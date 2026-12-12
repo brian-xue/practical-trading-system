@@ -76,7 +76,7 @@ def main(args: list[str]) -> int:
         crisis = rep["stress_windows"].get("2008_crisis")
         if crisis:
             print("  2008 crisis: " + ", ".join(f"{k} {v['return']:+.1%}" for k, v in crisis.items()))
-    print(f"\nreports: {out_dir}")
+    print(f"\nreports: {out_dir.relative_to(ROOT)}")
     return 0
 
 

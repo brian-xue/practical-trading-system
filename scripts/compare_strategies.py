@@ -145,7 +145,7 @@ def main(args: list[str]) -> int:
             f"| {b['vol_tracking']['median_realised_over_target']:.2f} "
             f"| {a['max_drawdown']:.1%} | {b['max_drawdown']:.1%} |"
         )
-    print(f"\nreports: {out_dir}")
+    print(f"\nreports: {out_dir.relative_to(ROOT)}")
     return 0
 
 
