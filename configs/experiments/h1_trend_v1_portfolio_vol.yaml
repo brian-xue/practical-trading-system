@@ -1,0 +1,7 @@
+# H-1 v1: same signals and costs as v0, but the 10% vol target is applied to the whole
+# portfolio (ex-ante, from the 63-day covariance) instead of to each asset separately.
+# Motivation: v0 ran at about 4.5% realised vol against its 10% target (trials H-1-0001/2).
+# Logged as a new H-1 trial; it counts toward the H-1 trial total.
+base: configs/experiments/h1_trend_v0.yaml
+variants:
+  portfolio_vol_10: {strategy: {params: {sizing: portfolio}}}

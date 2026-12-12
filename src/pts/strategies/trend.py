@@ -6,6 +6,12 @@ Size:
     w_i = s_i * (target_vol / sigma_i) / N,   sigma_i = annualised vol over vol_window
 then all weights are scaled down so that sum(w) <= max_gross. Unused weight is cash.
 
+``sizing="portfolio"`` (added after the first real-data run, where per-asset sizing left the
+portfolio at about 4.5% realised vol against a 10% target) keeps the same signals and
+inverse-vol mix, but scales the whole weight vector so the ex-ante portfolio vol, from the
+covariance of daily returns over ``vol_window`` sessions up to t, equals ``target_vol``.
+The max_gross cap still applies, so in calm markets the target may not be reached.
+
 This is the standard multi-lookback trend rule of Moskowitz-Ooi-Pedersen (2012) and
 Hurst-Ooi-Pedersen (2017) in its simplest long-only form, with inverse-volatility sizing
 (H-3 in its simplest form). Parameters come from that literature, not from fitting here.
@@ -31,7 +37,10 @@ def trend_vol_target_weights(
     target_vol: float = 0.10,
     max_gross: float = 1.0,
     rebalance: str = "ME",
+    sizing: str = "per_asset",
 ) -> pd.DataFrame:
+    if sizing not in ("per_asset", "portfolio"):
+        raise ValueError(f"unknown sizing {sizing!r}")
     close = close.sort_index()
     n = close.shape[1]
     signals = sum((close / close.shift(lb) - 1 > 0).astype(float) for lb in lookbacks)
@@ -40,11 +49,25 @@ def trend_vol_target_weights(
     sigma = close.pct_change().rolling(vol_window).std() * np.sqrt(252)
     raw = signals * (target_vol / sigma) / n
     raw = raw.where(enough_history, 0.0).fillna(0.0)
+    dates = rebalance_dates(close.index, rebalance)
+    dates = dates[dates >= close.index[max(lookbacks)]] if len(close) > max(lookbacks) else dates[:0]
+    if sizing == "portfolio":
+        raw = raw.loc[dates].copy()
+        returns = close.pct_change()
+        for t in dates:
+            w = raw.loc[t].to_numpy()
+            if not w.any():
+                continue
+            window = returns.loc[:t].tail(vol_window).dropna(how="any")
+            if len(window) < vol_window // 2:
+                raw.loc[t] = 0.0
+                continue
+            port_vol = float(np.sqrt(w @ window.cov().to_numpy() @ w * 252))
+            if port_vol > 0:
+                raw.loc[t] = w * (target_vol / port_vol)
     gross = raw.sum(axis=1)
     scale = np.minimum(1.0, max_gross / gross.where(gross > 0, np.inf))
     weights = raw.mul(scale, axis=0)
-    dates = rebalance_dates(close.index, rebalance)
-    dates = dates[dates >= close.index[max(lookbacks)]] if len(close) > max(lookbacks) else dates[:0]
     return weights.loc[dates]
 
 

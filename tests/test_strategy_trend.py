@@ -50,3 +50,30 @@ def test_fixed_weights_starts_on_first_session(synthetic):
     c = closes(synthetic)
     w = fixed_weights(c, {"SPY": 1.0})
     assert w.index[0] == c.index[0] and (w["SPY"] == 1.0).all()
+
+
+def test_portfolio_sizing_hits_target_ex_ante_when_uncapped(synthetic):
+    c = closes(synthetic)
+    w = trend_vol_target_weights(c, sizing="portfolio", target_vol=0.05, max_gross=10.0)
+    r = c.pct_change()
+    hit = 0
+    for t, row in w.iterrows():
+        if row.sum() == 0:
+            continue
+        cov = r.loc[:t].tail(63).dropna().cov().to_numpy()
+        vol = float(np.sqrt(row.to_numpy() @ cov @ row.to_numpy() * 252))
+        assert abs(vol - 0.05) < 1e-9
+        hit += 1
+    assert hit > 0
+
+
+def test_portfolio_sizing_respects_cap_and_is_causal(synthetic):
+    c = closes(synthetic)
+    w = trend_vol_target_weights(c, sizing="portfolio", target_vol=0.5)
+    assert (w >= 0).all().all() and (w.sum(axis=1) <= 1 + 1e-12).all()
+    probes = list(rebalance_dates(c.index)[-12:-1])
+
+    def fn(close):
+        return trend_vol_target_weights(close, sizing="portfolio")
+
+    assert check_causal(fn, c, probes) == []

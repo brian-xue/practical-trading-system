@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 DEFAULT_LEDGER = Path("ledger/trials.jsonl")
+OUTPUT_DIRS = ("ledger/", "reports/")
 
 
 def git_info(cwd: Path | None = None) -> dict:
@@ -25,8 +26,10 @@ def git_info(cwd: Path | None = None) -> dict:
 
     commit = run("rev-parse", "HEAD") or "unknown"
     changed = run("status", "--porcelain", "--untracked-files=no")
-    # paths only (no contents), so a dirty run says which tracked files differed
-    dirty_files = sorted(line.split(maxsplit=1)[1] for line in changed.splitlines() if line.strip())
+    # paths only (no contents), so a dirty run says which tracked files differed. The ledger
+    # and reports are outputs written by earlier runs, not code, so they don't count.
+    paths = (line.split(maxsplit=1)[1] for line in changed.splitlines() if line.strip())
+    dirty_files = sorted(f for f in paths if not f.startswith(OUTPUT_DIRS))
     return {"commit": commit, "dirty": bool(dirty_files), "dirty_files": dirty_files}
 
 

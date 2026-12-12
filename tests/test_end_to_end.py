@@ -65,3 +65,9 @@ def test_ff_rf_without_factors_fails_loudly(tmp_path):
     }
     with pytest.raises(ValueError, match="Ken French"):
         run(config, data_root=tmp_path, log=False)
+
+
+def test_dirty_check_ignores_ledger_and_reports():
+    from pts.ledger import OUTPUT_DIRS
+
+    assert "ledger/" in OUTPUT_DIRS and "reports/" in OUTPUT_DIRS
