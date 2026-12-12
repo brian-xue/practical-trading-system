@@ -37,6 +37,8 @@ CLI="docker run --rm -v \$W:\$W gcr.io/google.com/cloudsdktool/google-cloud-cli:
 # /root is read-only on COS, so Docker's credential config must live somewhere writable.
 export HOME=\$W/home; mkdir -p \$HOME
 docker-credential-gcr configure-docker --registries=${REGION}-docker.pkg.dev >> \$W/job.log 2>&1
+# A start clears the last run's exit_code, so its presence always means this run has finished.
+\$CLI gcloud storage rm gs://$BUCKET/jobs/$NAME/exit_code 2>/dev/null || true
 \$CLI gcloud storage rsync -r gs://$BUCKET/data \$W/data
 # Ledger and reports baked into the image, then anything this job already wrote (restart).
 docker run --rm -v \$W:/out $IMAGE bash -c 'cp -r /app/ledger/. /out/ledger/; cp -r /app/reports/. /out/reports/; true'
