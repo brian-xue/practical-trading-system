@@ -3,6 +3,14 @@
 # commit, from the same Dockerfile and uv.lock, and push it to Artifact Registry.
 source "$(dirname "$0")/_common.sh" "$@"
 ROOT="$(cd "$HERE/../.." && pwd)"
+# Check for Docker before creating anything, so a missing Docker stops the script with a clear message.
+if ! command -v docker >/dev/null 2>&1 || ! docker buildx version >/dev/null 2>&1; then
+  MSG="Docker with buildx is needed to build the image. Install Docker Desktop (free for personal use), start it, then rerun."
+  if [[ $APPLY -eq 1 ]]; then echo "$MSG" >&2; exit 1; else echo "[dry run] warning: $MSG"; fi
+fi
+if [[ $APPLY -eq 1 ]] && ! docker info >/dev/null 2>&1; then
+  echo "Docker is installed but not running. Start Docker Desktop, then rerun." >&2; exit 1
+fi
 if [[ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]]; then
   echo "Commit or stash your changes first: the image must match one commit." >&2; exit 1
 fi
