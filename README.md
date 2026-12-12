@@ -65,6 +65,10 @@ uv run python scripts/run_experiment.py configs/experiments/h1_trend_long_histor
 git add ledger reports && git commit -m "ledger: H-1 on Tiingo history" && git push
 ```
 
+To test whether a strategy's Sharpe really differs from its benchmarks (paired, with a
+block bootstrap) and see calendar-year and stress-period returns, without logging a new
+trial: `uv run python scripts/analyze_run.py --last 4` (writes `reports/runs/`).
+
 ## Layout
 
 ```
