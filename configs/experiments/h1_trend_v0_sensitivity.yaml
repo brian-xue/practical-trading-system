@@ -1,0 +1,10 @@
+# Sensitivity of the H-1 prototype to lookbacks, band, costs and the vol target. Each variant
+# is logged as its own trial, so the trial count behind any reported H-1 number includes these.
+base: configs/experiments/h1_trend_v0.yaml
+variants:
+  single_3m:  {strategy: {params: {lookbacks: [63]}}}
+  single_6m:  {strategy: {params: {lookbacks: [126]}}}
+  single_12m: {strategy: {params: {lookbacks: [252]}}}
+  no_band:    {strategy: {band: 0.0}}
+  costs_x3:   {costs: {half_spread_bps: 6.0, half_spread_bps_by_symbol: {DBC: 15.0}, impact_coef: 0.3}}
+  target_vol_20: {strategy: {params: {target_vol: 0.20}}}

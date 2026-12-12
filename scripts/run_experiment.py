@@ -1,0 +1,52 @@
+"""Run an experiment config (or a sensitivity file with variants) and log every trial.
+
+Usage:
+  python scripts/run_experiment.py configs/experiments/h1_trend_v0.yaml
+  python scripts/run_experiment.py configs/experiments/h1_trend_v0_sensitivity.yaml
+  ... --snapshot <id>     override the data snapshot
+Commit your code first: the ledger records the git commit and whether the tree was dirty.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _env import deep_merge, read_yaml
+
+from pts.experiment import format_results, run
+
+
+def main() -> int:
+    p = argparse.ArgumentParser()
+    p.add_argument("config")
+    p.add_argument("--snapshot")
+    a = p.parse_args()
+    cfg = read_yaml(a.config)
+    if "variants" in cfg:
+        base = read_yaml(cfg["base"])
+        configs = [
+            deep_merge(base, {**v, "name": f"{base['name']}__{k}"}) for k, v in cfg["variants"].items()
+        ]
+    else:
+        configs = [cfg]
+    for c in configs:
+        if a.snapshot:
+            c = deep_merge(c, {"data": {"snapshot": a.snapshot}})
+        rec = run(c)
+        flag = "  [SYNTHETIC DATA: pipeline check only]" if rec["synthetic_data"] else ""
+        print(
+            f"\n{rec['trial_id']} {c['name']} data={rec['data_snapshot']} "
+            f"commit={rec['git']['commit'][:10]}{' (dirty)' if rec['git']['dirty'] else ''}{flag}"
+        )
+        print(f"window {rec['window']['start']} .. {rec['window']['end']}")
+        print(format_results(rec))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

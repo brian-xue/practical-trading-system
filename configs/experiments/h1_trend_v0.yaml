@@ -1,0 +1,36 @@
+# H-1 first-wave experiment, prototype version. Parameters are the literature defaults;
+# nothing here was tuned. Every run is appended to ledger/trials.jsonl.
+name: h1_trend_vol_target_v0
+hypothesis: H-1
+idea_source: literature   # Moskowitz-Ooi-Pedersen 2012; Hurst-Ooi-Pedersen 2017
+purpose: research
+data:
+  snapshot: latest       # or an explicit id such as 20261212-abcdef123456
+universe: [SPY, EFA, IEF, TLT, GLD, DBC]
+strategy:
+  name: trend_vol_target
+  params:
+    lookbacks: [21, 63, 126, 252]
+    vol_window: 63
+    target_vol: 0.10
+    max_gross: 1.0
+    rebalance: ME
+  band: 0.02             # no-trade band in weight units
+fill: next_open
+initial_cash: 100000
+cash_rate: ff_rf         # idle cash earns the Ken French risk-free rate
+costs:
+  half_spread_bps: 2.0
+  half_spread_bps_by_symbol: {DBC: 5.0}
+  impact_coef: 0.1
+  commission_per_share: 0.0
+  sell_fee_bps: 0.0
+benchmarks:
+  spy_buy_and_hold:
+    kind: buy_and_hold
+    weights: {SPY: 1.0}
+  equal_weight_monthly:
+    kind: fixed_mix
+    weights: {SPY: 0.1667, EFA: 0.1667, IEF: 0.1667, TLT: 0.1667, GLD: 0.1667, DBC: 0.1665}
+    rebalance: ME
+    band: 0.02

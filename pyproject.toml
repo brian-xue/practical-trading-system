@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "practical-trading-system"
+version = "0.1.0"
+description = "Personal systematic trading research system (Stage 1: data and research infrastructure)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "pyarrow>=16",
+  "PyYAML>=6.0",
+  "requests>=2.31",
+  "exchange-calendars>=4.5",
+  "alpaca-py>=0.43",
+  "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+# Optional outside check of the simulator; vectorbt is Apache-2.0 + Commons Clause (fine for personal use).
+crosscheck = ["vectorbt>=0.26"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 110
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF"]

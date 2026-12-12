@@ -1,0 +1,71 @@
+# practical-trading-system
+
+A personal systematic trading research system. **Stage 1** (this code): free-data
+snapshots with quality checks, a small daily backtest simulator with a cost model, one
+first-wave strategy (H-1 ETF trend with volatility sizing), benchmarks, and an
+experiment ledger that records git commit, config and data version for every trial.
+
+Nothing in this repository places orders. There is no trading client in Stage 1.
+Research reports and plans live in Google Drive (`trading/Stage 1 - Data and Research
+Infrastructure/`); this repository holds code, configs, tests, experiment scripts and
+technical docs. Data, run outputs, models and credentials are never committed.
+
+## Setup (macOS)
+
+Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/) (`brew install uv`).
+
+```bash
+git pull origin main            # first time, if your local repo has no commits yet:
+                                #   git fetch origin && git checkout -B main origin/main
+uv sync --extra dev             # creates .venv from uv.lock
+uv run pytest                   # all tests run offline on synthetic data
+cp .env.example .env            # then fill in Alpaca PAPER keys and SEC_USER_AGENT
+```
+
+Optional outside check against vectorbt: `uv sync --extra dev --extra crosscheck`, then
+`uv run pytest tests/test_crosscheck_vectorbt.py`.
+
+## First real run (about 5 minutes)
+
+```bash
+uv run python scripts/probe_sources.py                       # which free sources work from here
+uv run python scripts/download_data.py configs/data/etf_daily.yaml   # prints a snapshot id
+uv run python scripts/validate_snapshot.py latest            # integrity, quality, SPY vs market check
+git status                                                    # commit any local changes first
+uv run python scripts/run_experiment.py configs/experiments/h1_trend_v0.yaml
+uv run python scripts/run_experiment.py configs/experiments/h1_trend_v0_sensitivity.yaml
+git add ledger/trials.jsonl && git commit -m "ledger: H-1 v0 trials on <snapshot id>"
+```
+
+`probe_sources.py` writes `runs/probe/<time>.json`; `download_data.py` writes
+`data/snapshots/<id>/` (Parquet + `manifest.json` + `validation.json`); each experiment
+writes `runs/<run id>/` and appends one line per trial to `ledger/trials.jsonl`.
+
+Without network access to data sources you can still dry-run the whole pipeline:
+`uv run python scripts/make_synthetic_snapshot.py` then run an experiment. Synthetic runs
+are flagged, and logged to `ledger/trials_synthetic.jsonl` (not committed), so they never
+count as research trials.
+
+## Layout
+
+```
+configs/data/            data snapshot definitions (universe, window, feed)
+configs/experiments/     experiment configs; *_sensitivity.yaml = variants of a base config
+src/pts/data/            Alpaca bars, Ken French factors, FRED/SEC probes, checks, snapshots
+src/pts/backtest/        simulator (sells first, next-bar fills, band), cost model, metrics
+src/pts/strategies/      H-1 trend / vol-target rule and benchmark weights
+src/pts/causality.py     look-ahead canary used in tests
+src/pts/ledger.py        append-only trial ledger (commit, config hash, data snapshot)
+src/pts/experiment.py    one experiment end to end
+scripts/                 command-line entry points
+docs/                    DATA.md, CONVENTIONS.md, LEGACY_REUSE.md
+ledger/trials.jsonl      research trial ledger (committed)
+```
+
+## Rules this code follows
+
+- Decisions use data up to the close of day t and fill at the next open (or close).
+- Every trial is logged; synthetic runs are kept apart.
+- Data versions are content hashes; experiments name the snapshot they used.
+- No orders, no live trading, no paid data. Legacy repo `personal-trading-system` is
+  read-only; reused code is credited in `docs/LEGACY_REUSE.md`.
