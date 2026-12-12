@@ -10,7 +10,7 @@ run gcloud billing projects link "$PROJECT_ID" --billing-account="$BILLING_ACCOU
 run gcloud services enable compute.googleapis.com storage.googleapis.com \
     artifactregistry.googleapis.com billingbudgets.googleapis.com --project="$PROJECT_ID"
 # Email alerts as Free Trial credit is used (the trial itself stops billing at the limit).
-run gcloud billing budgets create --billing-account="$BILLING_ACCOUNT" \
+run gcloud billing budgets create --billing-project="$PROJECT_ID" --billing-account="$BILLING_ACCOUNT" \
     --display-name="pts-research-scope" --budget-amount="${SCOPE_SPEND_USD}USD" \
     --filter-projects="projects/$PROJECT_ID" \
     --threshold-rule=percent=0.25 --threshold-rule=percent=0.50 --threshold-rule=percent=0.75 \
