@@ -4,7 +4,7 @@ test on daily excess returns over the common dates, vol-target tracking, max dra
 Usage:  python scripts/compare_strategies.py H-3-0004:H-1-0013 [A:B ...]
         python scripts/compare_strategies.py --auto H-3 H-1
         add --ledger ledger/trials_synthetic.jsonl to compare synthetic pipeline checks
---auto pairs the newest trial of each experiment variant of the first hypothesis with the
+--auto pairs the newest locally available trial of each experiment variant of the first hypothesis with the
 newest trial of the second hypothesis that has the same variant suffix, data snapshot and
 window (for H-3 vs H-1: v1_full with v1_full, and so on).
 Writes reports/compare/<A>_vs_<B>.json (not for synthetic data) and prints a table.
@@ -81,7 +81,12 @@ def auto_pairs(trials: list[dict], hyp_a: str, hyp_b: str) -> list[tuple[dict, d
     def newest(hyp: str) -> dict:
         out: dict = {}
         for t in trials:
-            if t.get("hypothesis") == hyp and "__" in t["experiment"]:
+            # only runs whose folder is on this machine (cloud reproductions may not be)
+            if (
+                t.get("hypothesis") == hyp
+                and "__" in t["experiment"]
+                and (Path("runs") / t["run_id"]).exists()
+            ):
                 out[t["experiment"]] = t  # ledger is in run order; later wins
         return out
 
