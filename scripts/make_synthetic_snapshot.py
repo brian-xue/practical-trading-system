@@ -16,7 +16,7 @@ import pandas as pd
 
 from pts.data.checks import expected_sessions, validate_bars
 from pts.data.store import write_snapshot
-from pts.data.synthetic import make_synthetic
+from pts.data.synthetic import make_synthetic, make_synthetic_members
 
 
 def main() -> int:
@@ -25,13 +25,21 @@ def main() -> int:
     p.add_argument("--end", default="2026-11-30")
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--root", default="data/snapshots")
+    p.add_argument("--members", type=int, default=0, help="add N synthetic member stocks (H-2 layout)")
     a = p.parse_args()
     sessions = expected_sessions(pd.Timestamp(a.start), pd.Timestamp(a.end))
     bars, factors = make_synthetic(sessions, seed=a.seed)
     quality = validate_bars(bars, sessions)
+    datasets = {"bars": bars, "factors": factors}
+    meta_name = None
+    if a.members:
+        stock_bars, spells = make_synthetic_members(sessions, a.members, seed=a.seed)
+        datasets = {"bars": stock_bars, "factors": factors, "membership": spells}
+        meta_name = "sp500_daily_synthetic"
     path = write_snapshot(
-        {"bars": bars, "factors": factors},
+        datasets,
         {
+            **({"config": {"name": meta_name}} if meta_name else {}),
             "synthetic": True,
             "seed": a.seed,
             "quality": quality.to_dict(),

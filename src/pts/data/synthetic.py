@@ -87,3 +87,70 @@ def make_synthetic(
         columns=list(FACTOR_COLUMNS),
     )
     return bars, factors
+
+
+def make_synthetic_members(
+    sessions: pd.DatetimeIndex, n_stocks: int = 60, seed: int = 11
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Synthetic member stocks plus SPY and RSP, and membership spells in the layout that
+    scripts/download_sp500.py writes. About a quarter of the stocks leave the index (their
+    bars stop when they leave, as after a buyout), some join late, and one ticker ("REUSE")
+    is reused by an unrelated later company, so the panel rules can be exercised."""
+    rng = np.random.default_rng(seed)
+    n = len(sessions)
+    fetched = pd.Timestamp(datetime(2026, 1, 1, tzinfo=UTC))
+    market = rng.normal(0.08 / 252, 0.17 / np.sqrt(252), n)
+    frames, spells = [], []
+
+    def add(symbol: str, rets: np.ndarray, first: int, last: int) -> None:
+        idx = np.arange(first, last)
+        close = 50 * np.exp(np.cumsum(rets[idx]))
+        open_ = close * np.exp(-rets[idx] + rng.normal(0, 0.003, len(idx)))
+        frames.append(
+            pd.DataFrame(
+                {
+                    "symbol": symbol,
+                    "session": sessions[idx],
+                    "open": open_,
+                    "high": np.maximum(open_, close) * 1.005,
+                    "low": np.minimum(open_, close) * 0.995,
+                    "close": close,
+                    "volume": rng.lognormal(14, 0.3, len(idx)).round(),
+                    "vwap": (open_ + close) / 2,
+                    "trade_count": np.nan,
+                    "source": "synthetic",
+                    "feed": "none",
+                    "adjustment": "all",
+                    "knowledge_time": [session_close_utc(s.date()) for s in sessions[idx]],
+                    "fetched_at": fetched,
+                }
+            )
+        )
+
+    add("SPY", market, 0, n)
+    add("RSP", market + rng.normal(0, 0.002, n), 0, n)
+    first_change = sessions[0]
+    for k in range(n_stocks):
+        sym = f"S{k:03d}"
+        vol = rng.uniform(0.15, 0.45) / np.sqrt(252)
+        beta = rng.uniform(0.6, 1.4)
+        rets = beta * market + rng.normal(0, vol, n) - 0.5 * vol**2
+        start = 0 if k % 4 else int(rng.integers(300, n // 2))  # member from start, or joins late
+        leaves = k % 4 == 1
+        end = int(rng.integers(start + 300, n - 50)) if leaves else n
+        add(sym, rets, 0, end)  # bars stop when a leaver leaves
+        spells.append(
+            {
+                "symbol": sym,
+                "start": sessions[start] if start else first_change,
+                "end": sessions[end] if end < n else pd.NaT,
+            }
+        )
+    reuse = rng.normal(0, 0.02, n)
+    add("REUSE", reuse, 0, n // 3)
+    add("REUSE", reuse * 2, n // 3 + 200, n)  # a different company under the same ticker
+    spells.append({"symbol": "REUSE", "start": first_change, "end": sessions[n // 3]})
+    bars = pd.concat(frames, ignore_index=True)[list(BAR_COLUMNS)]
+    spells_df = pd.DataFrame(spells).assign(source="synthetic")
+    spells_df["end"] = pd.to_datetime(spells_df["end"])
+    return bars, spells_df

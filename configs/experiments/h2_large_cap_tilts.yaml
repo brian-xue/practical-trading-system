@@ -1,0 +1,46 @@
+# H-2: cross-sectional momentum and low-volatility tilts in S&P 500 stocks, monthly, long
+# only, net of costs, on a survivorship-free (point-in-time) universe. Quality waits for
+# EDGAR data (H-4). Everything below was fixed on 2026-12-12 after the data coverage report
+# (reports/h2/coverage__20261212-8e232d919190.json) and before any H-2 return was computed.
+#
+# Universe (src/pts/data/panel.py): S&P 500 members on each day per fja05680/sp500; a stock
+#   is eligible with a real bar that day and >= 252 bars in the last 273 sessions. Window
+#   ends 2026-08-18, the member list's last change. Renamed tickers are not aliased (~1.1%
+#   of member-days have no price). Delisted holdings are sold at their last price at the
+#   next rebalance (no CRSP delisting returns).
+# Strategies (src/pts/strategies/cross_section.py), literature defaults, nothing tuned:
+#   momentum  12-1 month return; low_vol  lowest 252-day daily-return volatility. Top 20% of
+#   eligible names, equal weight, month-end decisions, next-open fills; a holding stays
+#   while it ranks in the top 30%.
+# Costs: 3 bps half-spread + square-root impact (coef 0.1); stress variants at 10 bps.
+#
+# Pre-registered outcomes (paired block-bootstrap Sharpe test on daily excess returns,
+# scripts/analyze_run.py):
+#   primary   each of momentum and low_vol vs equal_weight_members (same universe, same
+#             costs): Sharpe difference > 0 with Holm-adjusted bootstrap p < 0.05 across
+#             the two (smaller p < 0.025, other < 0.05).
+#   robust    a supported tilt must still beat equal_weight_members (difference > 0) in
+#             its 10 bps cost-stress run.
+#   secondary vs RSP and SPY; max drawdown; turnover and cost drag; calendar years.
+#   checks    (not trials) scripts/h2_checks.py: our momentum long-short return should
+#             correlate >= 0.5 monthly with Ken French UMD, else suspect data or code first;
+#             the momentum_current run (today's members applied backwards) measures how much
+#             survivorship bias a naive universe would add.
+# Power: ~9.5 years of decisions, so a Sharpe difference below ~0.6 is unlikely to reach
+# significance. A tilt that is not supported is frozen, as H-1 and H-3 were.
+base: configs/experiments/h2_base.yaml
+name: h2_large_cap
+variants:
+  momentum: &momentum
+    strategy: {name: cross_section_momentum, params: {lookback: 252, skip: 21}}
+  low_vol: &low_vol
+    strategy: {name: cross_section_low_vol, params: {window: 252, min_obs: 200}}
+  momentum_cost10:
+    <<: *momentum
+    costs: {half_spread_bps: 10.0}
+  low_vol_cost10:
+    <<: *low_vol
+    costs: {half_spread_bps: 10.0}
+  momentum_current:
+    <<: *momentum
+    membership_universe: {mode: current}

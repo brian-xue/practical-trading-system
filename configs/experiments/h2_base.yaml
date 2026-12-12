@@ -1,0 +1,39 @@
+# Base for H-2 (see h2_large_cap_tilts.yaml for the pre-registration). Run the variants
+# file, not this one.
+name: h2_large_cap_momentum
+hypothesis: H-2
+idea_source: literature   # Jegadeesh-Titman 1993; Carhart 1997; Ang et al. 2006; Novy-Marx-Velikov 2016
+purpose: research
+data:
+  snapshot: latest:sp500_daily_v1
+  start: "2016-01-01"
+  end: "2026-08-18"        # last change in the fja05680 member list
+  first_decision: "2017-01-31"   # first month-end where every variant has 12 months of history
+membership_universe:
+  mode: point_in_time      # or current (survivorship check only)
+  min_history: 252
+  history_slack: 21
+  gap_sessions: 20         # bar gaps longer than this split a ticker into segments
+  extra_symbols: [SPY, RSP]
+strategy:
+  name: cross_section_momentum   # each variant in h2_large_cap_tilts.yaml sets its own params
+  params: {top: 0.2, keep: 0.3, rebalance: ME}
+  band: 0.0
+fill: next_open
+initial_cash: 100000
+cash_rate: ff_rf
+costs:
+  half_spread_bps: 3.0
+  impact_coef: 0.1
+  commission_per_share: 0.0
+  sell_fee_bps: 0.0
+benchmarks:
+  equal_weight_members:
+    kind: equal_weight_eligible
+    rebalance: ME
+  rsp_buy_and_hold:
+    kind: buy_and_hold
+    weights: {RSP: 1.0}
+  spy_buy_and_hold:
+    kind: buy_and_hold
+    weights: {SPY: 1.0}

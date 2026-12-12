@@ -14,14 +14,62 @@ from pts import ledger
 from pts.backtest.costs import CostModel
 from pts.backtest.metrics import summarize
 from pts.backtest.simulator import simulate
+from pts.data.panel import MemberPanel, build_member_panel
 from pts.data.store import DEFAULT_ROOT, load_snapshot, pivot_field, resolve_snapshot
-from pts.strategies import trend
+from pts.strategies import cross_section, trend
 
-STRATEGIES = {"trend_vol_target": trend.trend_vol_target_weights}
+STRATEGIES = {
+    "trend_vol_target": trend.trend_vol_target_weights,
+    "cross_section_momentum": cross_section.momentum_weights,
+    "cross_section_low_vol": cross_section.low_vol_weights,
+}
 
 
-def _benchmark_weights(close: pd.DataFrame, spec: dict) -> pd.DataFrame:
+def _fixed_universe_frames(bars: pd.DataFrame, config: dict):
+    """A fixed list of always-trading assets (ETFs): the common window where all trade."""
+    universe = config["universe"]
+    bars = bars[bars["symbol"].isin(universe)]
+    close = pivot_field(bars, "close")[universe]
+    open_ = pivot_field(bars, "open")[universe]
+    volume = pivot_field(bars, "volume")[universe]
+    high = pivot_field(bars, "high")[universe]
+    low = pivot_field(bars, "low")[universe]
+    start = pd.Timestamp(config["data"].get("start", close.index[0]))
+    end = pd.Timestamp(config["data"].get("end", close.index[-1]))
+    close, open_, volume, high, low = (x.loc[start:end] for x in (close, open_, volume, high, low))
+    close = close.dropna(how="any")  # common window where every asset trades
+    open_, volume = open_.reindex(close.index), volume.reindex(close.index)
+    high, low = high.reindex(close.index), low.reindex(close.index)
+    return close, open_, volume, high, low
+
+
+def _member_panel(datasets: dict, config: dict) -> MemberPanel:
+    """A point-in-time stock universe from the snapshot's membership spells."""
+    rule = config["membership_universe"]
+    if "membership" not in datasets:
+        raise ValueError("membership_universe needs a snapshot with a membership dataset")
+    bars = datasets["bars"]
+    start = pd.Timestamp(config["data"].get("start", bars["session"].min()))
+    end = pd.Timestamp(config["data"].get("end", bars["session"].max()))
+    return build_member_panel(
+        bars,
+        datasets["membership"],
+        start=start,
+        end=end,
+        extra_symbols=list(rule.get("extra_symbols", [])),
+        mode=rule.get("mode", "point_in_time"),
+        min_history=int(rule.get("min_history", 252)),
+        history_slack=int(rule.get("history_slack", 21)),
+        gap_sessions=int(rule.get("gap_sessions", 20)),
+    )
+
+
+def _benchmark_weights(close: pd.DataFrame, spec: dict, eligible: pd.DataFrame | None = None) -> pd.DataFrame:
     kind = spec["kind"]
+    if kind == "equal_weight_eligible":
+        if eligible is None:
+            raise ValueError("equal_weight_eligible needs a membership universe")
+        return cross_section.equal_weight_eligible(eligible.loc[close.index], spec.get("rebalance", "ME"))
     if kind == "buy_and_hold":
         return trend.buy_and_hold_weights(close, spec["weights"])
     if kind == "fixed_mix":
@@ -40,20 +88,16 @@ def run(
     snap_path = resolve_snapshot(config["data"]["snapshot"], data_root)
     manifest, datasets = load_snapshot(snap_path)
     bars = datasets["bars"]
-    universe = config["universe"]
-    bars = bars[bars["symbol"].isin(universe)]
-    close = pivot_field(bars, "close")[universe]
-    open_ = pivot_field(bars, "open")[universe]
-    volume = pivot_field(bars, "volume")[universe]
-    high = pivot_field(bars, "high")[universe]
-    low = pivot_field(bars, "low")[universe]
-    start = pd.Timestamp(config["data"].get("start", close.index[0]))
-    end = pd.Timestamp(config["data"].get("end", close.index[-1]))
-    close, open_, volume, high, low = (x.loc[start:end] for x in (close, open_, volume, high, low))
-    close = close.dropna(how="any")  # common window where every asset trades
-    open_, volume = open_.reindex(close.index), volume.reindex(close.index)
-    high, low = high.reindex(close.index), low.reindex(close.index)
-
+    universe_info = None
+    panel_extra: dict = {}
+    if "universe" in config:
+        close, open_, volume, high, low = _fixed_universe_frames(bars, config)
+    else:
+        panel = _member_panel(datasets, config)
+        close, open_, volume = panel.close, panel.open_, panel.volume
+        high = low = None
+        panel_extra = {"eligible": panel.eligible, "close_raw": panel.close_raw}
+        universe_info = panel.info
     rf = None
     rf_info: dict = {"source": None}
     if config.get("cash_rate") == "ff_rf":
@@ -81,9 +125,14 @@ def run(
     strat_cfg = config["strategy"]
     strategy_fn = STRATEGIES[strat_cfg["name"]]
     extra = {}
-    if "ohlc" in inspect.signature(strategy_fn).parameters:
+    accepted = inspect.signature(strategy_fn).parameters
+    if "ohlc" in accepted:
         extra["ohlc"] = {"open": open_, "high": high, "low": low}
+    extra.update({k: v for k, v in panel_extra.items() if k in accepted})
     weights = strategy_fn(close, **strat_cfg.get("params", {}), **extra)
+    if config["data"].get("first_decision"):
+        # one shared first decision, so runs whose lookbacks differ cover the same window
+        weights = trend.first_decision_aligned(weights, pd.Timestamp(config["data"]["first_decision"]))
     if weights.empty:
         raise ValueError("strategy produced no decisions: window too short for its lookbacks")
     first_decision = weights.index[0]
@@ -100,7 +149,7 @@ def run(
     results["strategy"] = summarize(sim.equity, rf=rf, costs=sim.costs, trades=sim.trades)
     curves = {"strategy": sim.equity}
     for name, spec in config.get("benchmarks", {}).items():
-        bw = _benchmark_weights(close.loc[eval_index], spec)
+        bw = _benchmark_weights(close.loc[eval_index], spec, panel_extra.get("eligible"))
         bsim = simulate(
             open_.loc[eval_index],
             close.loc[eval_index],
@@ -131,6 +180,7 @@ def run(
         "cash_rate": rf_info,
         "synthetic_data": bool((bars["source"] == "synthetic").any()),
         "window": {"start": str(eval_index[0].date()), "end": str(eval_index[-1].date())},
+        **({"universe": universe_info} if universe_info is not None else {}),
         "results": results,
     }
     if log:

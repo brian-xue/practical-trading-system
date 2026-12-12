@@ -100,6 +100,22 @@ git add reports/h2 && git commit -m "H-2 data coverage report" && git push
 
 Only the coverage report is committed; prices and membership stay in `data/`.
 
+## H-2: momentum and low-volatility tilts in S&P 500 stocks (a few minutes)
+
+The rules and the pass mark are fixed in `configs/experiments/h2_large_cap_tilts.yaml`
+before any result. Five runs: momentum, low volatility, each again at 10 bps costs, and
+momentum on today's members applied backwards (to measure survivorship bias).
+
+```bash
+uv run python scripts/h2_checks.py
+uv run python scripts/run_experiment.py configs/experiments/h2_large_cap_tilts.yaml
+uv run python scripts/analyze_run.py --last 5
+git add ledger reports && git commit -m "H-2 runs" && git push
+```
+
+`h2_checks.py` is not a trial: it checks our momentum spread against Ken French's UMD
+factor and measures the survivorship gap, writing `reports/h2/checks__<snapshot>.json`.
+
 ## Cloud
 
 The same code runs in a container on GCP or any VPS. See `docs/CLOUD.md`. Every cloud script is a
@@ -114,6 +130,8 @@ src/pts/data/            Alpaca bars, Ken French factors, FRED/SEC probes, check
 src/pts/backtest/        simulator (sells first, next-bar fills, band), cost model, metrics
 src/pts/strategies/      H-1 trend / vol-target rule and benchmark weights
 src/pts/data/membership.py  point-in-time S&P 500 membership (H-2)
+src/pts/data/panel.py    point-in-time stock panel: eligibility, ticker-reuse guard (H-2)
+src/pts/strategies/cross_section.py  H-2 momentum / low-vol tilts with a holding buffer
 src/pts/forecast/        H-3 volatility forecasts (sample, EWMA, HAR) and forecast scoring
 src/pts/causality.py     look-ahead canary used in tests
 src/pts/ledger.py        append-only trial ledger (commit, config hash, data snapshot)
