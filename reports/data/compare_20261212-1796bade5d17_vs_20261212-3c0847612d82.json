@@ -1,0 +1,73 @@
+{
+  "a": "20261212-1796bade5d17",
+  "b": "20261212-3c0847612d82",
+  "symbols": {
+    "DBC": {
+      "sessions": 2750,
+      "first": "2016-01-05",
+      "last": "2026-12-10",
+      "daily_corr": 0.9994150548968959,
+      "ann_return_a": 0.09199614620946783,
+      "ann_return_b": 0.09341762638934137,
+      "ann_difference": -0.0014214801798735355,
+      "days_diff_over_0.5pct": 1,
+      "passed": true
+    },
+    "EFA": {
+      "sessions": 2750,
+      "first": "2016-01-05",
+      "last": "2026-12-10",
+      "daily_corr": 0.9987422723412814,
+      "ann_return_a": 0.0808872864508734,
+      "ann_return_b": 0.0807706059264095,
+      "ann_difference": 0.00011668052446389687,
+      "days_diff_over_0.5pct": 2,
+      "passed": true
+    },
+    "GLD": {
+      "sessions": 2750,
+      "first": "2016-01-05",
+      "last": "2026-12-10",
+      "daily_corr": 0.9959829797972839,
+      "ann_return_a": 0.11519458416519024,
+      "ann_return_b": 0.11519458416519024,
+      "ann_difference": 0.0,
+      "days_diff_over_0.5pct": 4,
+      "passed": true
+    },
+    "IEF": {
+      "sessions": 2750,
+      "first": "2016-01-05",
+      "last": "2026-12-10",
+      "daily_corr": 0.9999028304471931,
+      "ann_return_a": 0.010044756095569207,
+      "ann_return_b": 0.009913060123687867,
+      "ann_difference": 0.0001316959718813404,
+      "days_diff_over_0.5pct": 0,
+      "passed": true
+    },
+    "SPY": {
+      "sessions": 2750,
+      "first": "2016-01-05",
+      "last": "2026-12-10",
+      "daily_corr": 0.9962132078248694,
+      "ann_return_a": 0.13965377349970365,
+      "ann_return_b": 0.1385807293267396,
+      "ann_difference": 0.001073044172964055,
+      "days_diff_over_0.5pct": 7,
+      "passed": true
+    },
+    "TLT": {
+      "sessions": 2750,
+      "first": "2016-01-05",
+      "last": "2026-12-10",
+      "daily_corr": 0.9999606015151183,
+      "ann_return_a": -0.007826965106950134,
+      "ann_return_b": -0.007989066691573732,
+      "ann_difference": 0.00016210158462359736,
+      "days_diff_over_0.5pct": 0,
+      "passed": true
+    }
+  },
+  "passed": true
+}
