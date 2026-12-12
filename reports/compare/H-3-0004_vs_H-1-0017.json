@@ -1,0 +1,52 @@
+{
+  "a": {
+    "trial_id": "H-3-0004",
+    "experiment": "h3_trend_har__v1_full",
+    "vol_estimator": "har",
+    "sizing": "portfolio",
+    "vol_tracking": {
+      "decisions_scored": 50,
+      "decisions_total": 238,
+      "rms_log_ratio": 0.3721480063094331,
+      "mean_log_ratio": -0.2026229214553983,
+      "median_realised_over_target": 0.7966847711243255
+    },
+    "max_drawdown": -0.17230362512138386
+  },
+  "b": {
+    "trial_id": "H-1-0017",
+    "experiment": "h1_trend_vol_target_v0__v1_full",
+    "vol_estimator": "sample",
+    "sizing": "portfolio",
+    "vol_tracking": {
+      "decisions_scored": 41,
+      "decisions_total": 238,
+      "rms_log_ratio": 0.37292702524246796,
+      "mean_log_ratio": -0.228817810419921,
+      "median_realised_over_target": 0.7955333396200757
+    },
+    "max_drawdown": -0.16443595161124958
+  },
+  "data_snapshot": "20261212-1796bade5d17",
+  "window": {
+    "end": "2026-12-10",
+    "start": "2007-03-30"
+  },
+  "same_data_and_window": true,
+  "sharpe_difference_a_minus_b": {
+    "days": 4956,
+    "sharpe_a": 0.5966055714700212,
+    "sharpe_b": 0.6273161789042743,
+    "difference": -0.030710607434252992,
+    "return_correlation": 0.9822903309411464,
+    "jkm_z": -0.7231072257547974,
+    "jkm_p": 0.4696140103324674,
+    "bootstrap_p": 0.4325,
+    "bootstrap_ci95": [
+      -0.1099543161013345,
+      0.04330963620509668
+    ],
+    "bootstrap_block_days": 21,
+    "bootstrap_draws": 2000
+  }
+}
