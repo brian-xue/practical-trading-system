@@ -10,6 +10,10 @@ equal weight, with a holding buffer. Literature defaults, nothing tuned:
 
 Every decision uses data up to and including the decision close; fills are the
 simulator's (next open).
+
+Status (2026-12-12): the H-2 portfolio variants built from these functions were tested and
+frozen (H-2-0001..0005, not supported). The score functions are kept as factor inputs for
+later work; a failed portfolio construction is not evidence against the factor itself.
 """
 
 from __future__ import annotations

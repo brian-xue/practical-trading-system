@@ -1,3 +1,9 @@
+# STATUS 2026-12-12: run once (H-2-0001..0005, ledger commit 6c7357e), not supported, and
+# these five variants are FROZEN as tested. The momentum and low-volatility scores in
+# src/pts/strategies/cross_section.py stay available as inputs for later experiments (ML
+# features, combined factor scores, other portfolio constructions); any such use is a new
+# pre-registered trial. Report: H2_LARGE_CAP_TILTS_RESULTS.md in the Stage 1 Drive folder.
+#
 # H-2: cross-sectional momentum and low-volatility tilts in S&P 500 stocks, monthly, long
 # only, net of costs, on a survivorship-free (point-in-time) universe. Quality waits for
 # EDGAR data (H-4). Everything below was fixed on 2026-12-12 after the data coverage report
