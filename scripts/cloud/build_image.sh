@@ -15,8 +15,12 @@ if [[ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]]; then
   echo "Commit or stash your changes first: the image must match one commit." >&2; exit 1
 fi
 COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
-run gcloud artifacts repositories create pts --repository-format=docker --location="$REGION" \
-    --project="$PROJECT_ID" --labels="$LABELS" || true
+if gcloud artifacts repositories describe pts --location="$REGION" --project="$PROJECT_ID" >/dev/null 2>&1; then
+  echo "[skip] Artifact Registry repository pts exists"
+else
+  run gcloud artifacts repositories create pts --repository-format=docker --location="$REGION" \
+      --project="$PROJECT_ID" --labels="$LABELS"
+fi
 run gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
 # Docker Desktop's default builder can't push a multi-arch image; use a docker-container builder.
 docker buildx inspect pts >/dev/null 2>&1 || run docker buildx create --name pts --driver docker-container
