@@ -1,0 +1,970 @@
+{
+  "window": {
+    "start": "2016-01-01",
+    "end": "2026-12-11"
+  },
+  "membership_sources": {
+    "fja05680": {
+      "url": "https://raw.githubusercontent.com/fja05680/sp500/master/S%26P%20500%20Historical%20Components%20%26%20Changes%20(Updated).csv",
+      "sha256": "36326709d46d6cd25834de5df457b16f5f96fad3a06b9beac28f7b88aa0b0d54",
+      "terms": "github.com/fja05680/sp500; no licence file; derived from Clenow (Trading Evolved) and index announcements. Personal research use; not redistributed.",
+      "fetched_at": "2026-12-12T06:19:09.982882+00:00",
+      "last_change": "2026-08-18"
+    },
+    "hanshof": {
+      "url": "https://raw.githubusercontent.com/hanshof/sp500_constituents/main/sp_500_historical_components.csv",
+      "sha256": "02f37a12c11f82218fce422ecf7d95fae1074bd96e664c262a5ea42c120d5fe9",
+      "terms": "github.com/hanshof/sp500_constituents; MIT licence; derived from Wikipedia.",
+      "fetched_at": "2026-12-12T06:19:10.406513+00:00",
+      "last_change": "2025-08-23"
+    },
+    "wikipedia_current": {
+      "url": "https://en.wikipedia.org/w/index.php?title=List_of_S%26P_500_companies&action=raw",
+      "sha256": "f6eba81b5670c3a8c3d5c43da16dccb634b203edb70e7bd2664c766ad6f9ab26",
+      "terms": "Wikipedia, CC BY-SA; current constituents table only.",
+      "fetched_at": "2026-12-12T06:19:10.873787+00:00",
+      "members": 502
+    }
+  },
+  "membership_checks": {
+    "daily_symmetric_difference_vs_hanshof": {
+      "through": "2025-08-23",
+      "mean": 8.063195548489666,
+      "max": 33,
+      "by_year_mean": {
+        "2016": 26.3,
+        "2017": 17.1,
+        "2018": 10.8,
+        "2019": 7.9,
+        "2020": 4.6,
+        "2021": 4.0,
+        "2022": 5.0,
+        "2023": 2.0,
+        "2024": 0.1,
+        "2025": 0.1
+      },
+      "only_in_primary_on_last_day": [],
+      "only_in_other_on_last_day": []
+    },
+    "primary_latest_vs_wikipedia_current": {
+      "primary_last_change": "2026-08-18",
+      "only_in_primary": [
+        "AES",
+        "BLDR",
+        "CBOE",
+        "CTVA",
+        "KVUE",
+        "PSKY",
+        "TAP",
+        "TECH",
+        "TTD",
+        "WBD"
+      ],
+      "only_in_wikipedia": [
+        "BE",
+        "ILMN",
+        "OKTA",
+        "P",
+        "RKT",
+        "SKYD",
+        "SN",
+        "TWLO",
+        "VYLR"
+      ]
+    }
+  },
+  "spells": 753,
+  "symbols_in_universe": 745,
+  "member_days_expected": 1387967,
+  "member_day_coverage": 0.9891,
+  "member_day_coverage_by_year": {
+    "2016": 0.9696,
+    "2017": 0.9796,
+    "2018": 0.9853,
+    "2019": 0.9867,
+    "2020": 0.992,
+    "2021": 0.992,
+    "2022": 0.9952,
+    "2023": 0.9948,
+    "2024": 0.994,
+    "2025": 0.9943,
+    "2026": 0.9974
+  },
+  "spells_full_coverage": 708,
+  "spells_below_95pct": 20,
+  "spells_with_no_bars": 14,
+  "left_index_spells": 250,
+  "left_index_member_day_coverage": 0.9468,
+  "symbols_with_no_bars": [
+    "BHGE",
+    "BK",
+    "BLL",
+    "CCE",
+    "FI",
+    "JEC",
+    "MMC",
+    "WLTW"
+  ],
+  "worst_spells": [
+    {
+      "symbol": "SNDK",
+      "start": "2016-01-04",
+      "end": "2016-05-11",
+      "left_index": true,
+      "expected": 90,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "FI",
+      "start": "2023-06-07",
+      "end": "2025-11-10",
+      "left_index": true,
+      "expected": 610,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "WYND",
+      "start": "2016-01-04",
+      "end": "2018-05-30",
+      "left_index": true,
+      "expected": 606,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "STI",
+      "start": "2016-01-04",
+      "end": "2019-12-06",
+      "left_index": true,
+      "expected": 990,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "BLL",
+      "start": "2016-01-04",
+      "end": "2022-05-09",
+      "left_index": true,
+      "expected": 1599,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "BK",
+      "start": "2016-01-04",
+      "end": "2026-05-20",
+      "left_index": true,
+      "expected": 2610,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "SATS",
+      "start": "2026-03-23",
+      "end": "2026-06-23",
+      "left_index": true,
+      "expected": 64,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "BHGE",
+      "start": "2016-01-04",
+      "end": "2019-10-17",
+      "left_index": true,
+      "expected": 955,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "MMC",
+      "start": "2016-01-04",
+      "end": "2026-01-13",
+      "left_index": true,
+      "expected": 2522,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "JEC",
+      "start": "2016-01-04",
+      "end": "2019-12-09",
+      "left_index": true,
+      "expected": 991,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "CCE",
+      "start": "2016-01-04",
+      "end": "2016-05-27",
+      "left_index": true,
+      "expected": 102,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "TE",
+      "start": "2016-01-04",
+      "end": "2016-06-30",
+      "left_index": true,
+      "expected": 125,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "AABA",
+      "start": "2016-01-04",
+      "end": "2017-06-16",
+      "left_index": true,
+      "expected": 367,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "WLTW",
+      "start": "2016-01-05",
+      "end": "2022-01-07",
+      "left_index": true,
+      "expected": 1515,
+      "covered": 0,
+      "coverage": 0.0,
+      "first_bar": "NaT",
+      "last_bar": "NaT"
+    },
+    {
+      "symbol": "ANDV",
+      "start": "2016-01-04",
+      "end": "2018-09-28",
+      "left_index": true,
+      "expected": 691,
+      "covered": 294,
+      "coverage": 0.42547033285094066,
+      "first_bar": "2017-08-01",
+      "last_bar": "2018-09-28"
+    },
+    {
+      "symbol": "FTI",
+      "start": "2016-01-04",
+      "end": "2021-02-11",
+      "left_index": true,
+      "expected": 1287,
+      "covered": 1026,
+      "coverage": 0.7972027972027972,
+      "first_bar": "2017-01-17",
+      "last_bar": "2021-02-11"
+    },
+    {
+      "symbol": "ARNC",
+      "start": "2016-01-04",
+      "end": "2020-04-03",
+      "left_index": true,
+      "expected": 1071,
+      "covered": 861,
+      "coverage": 0.803921568627451,
+      "first_bar": "2016-11-01",
+      "last_bar": "2020-04-03"
+    },
+    {
+      "symbol": "APTV",
+      "start": "2016-01-04",
+      "end": "2026-12-11",
+      "left_index": false,
+      "expected": 2752,
+      "covered": 2278,
+      "coverage": 0.8277616279069767,
+      "first_bar": "2017-11-17",
+      "last_bar": "2026-12-11"
+    },
+    {
+      "symbol": "PSKY",
+      "start": "2025-08-08",
+      "end": "2026-12-11",
+      "left_index": false,
+      "expected": 339,
+      "covered": 291,
+      "coverage": 0.8584070796460177,
+      "first_bar": "2025-08-08",
+      "last_bar": "2026-10-05"
+    },
+    {
+      "symbol": "IR",
+      "start": "2016-01-04",
+      "end": "2026-12-11",
+      "left_index": false,
+      "expected": 2752,
+      "covered": 2410,
+      "coverage": 0.8757267441860465,
+      "first_bar": "2017-05-12",
+      "last_bar": "2026-12-11"
+    },
+    {
+      "symbol": "WBD",
+      "start": "2022-04-11",
+      "end": "2026-12-11",
+      "left_index": false,
+      "expected": 1173,
+      "covered": 1125,
+      "coverage": 0.959079283887468,
+      "first_bar": "2022-04-11",
+      "last_bar": "2026-10-05"
+    },
+    {
+      "symbol": "UAA",
+      "start": "2016-01-04",
+      "end": "2022-06-17",
+      "left_index": true,
+      "expected": 1627,
+      "covered": 1561,
+      "coverage": 0.9594345421020283,
+      "first_bar": "2016-04-08",
+      "last_bar": "2022-06-17"
+    },
+    {
+      "symbol": "KVUE",
+      "start": "2023-08-25",
+      "end": "2026-12-11",
+      "left_index": false,
+      "expected": 828,
+      "covered": 799,
+      "coverage": 0.964975845410628,
+      "first_bar": "2023-08-25",
+      "last_bar": "2026-10-30"
+    },
+    {
+      "symbol": "DAY",
+      "start": "2024-02-01",
+      "end": "2026-02-06",
+      "left_index": true,
+      "expected": 506,
+      "covered": 503,
+      "coverage": 0.9940711462450593,
+      "first_bar": "2024-02-01",
+      "last_bar": "2026-02-03"
+    },
+    {
+      "symbol": "WCG",
+      "start": "2018-09-17",
+      "end": "2020-01-27",
+      "left_index": true,
+      "expected": 342,
+      "covered": 340,
+      "coverage": 0.9941520467836257,
+      "first_bar": "2018-09-17",
+      "last_bar": "2020-01-23"
+    },
+    {
+      "symbol": "TECH",
+      "start": "2021-08-30",
+      "end": "2026-12-11",
+      "left_index": false,
+      "expected": 1328,
+      "covered": 1321,
+      "coverage": 0.9947289156626506,
+      "first_bar": "2021-08-30",
+      "last_bar": "2026-12-02"
+    },
+    {
+      "symbol": "RHT",
+      "start": "2016-01-04",
+      "end": "2019-07-12",
+      "left_index": true,
+      "expected": 887,
+      "covered": 883,
+      "coverage": 0.9954904171364148,
+      "first_bar": "2016-01-04",
+      "last_bar": "2019-07-08"
+    },
+    {
+      "symbol": "NBL",
+      "start": "2016-01-04",
+      "end": "2020-10-09",
+      "left_index": true,
+      "expected": 1202,
+      "covered": 1197,
+      "coverage": 0.9958402662229617,
+      "first_bar": "2016-01-04",
+      "last_bar": "2020-10-02"
+    },
+    {
+      "symbol": "TSS",
+      "start": "2016-01-04",
+      "end": "2019-09-20",
+      "left_index": true,
+      "expected": 936,
+      "covered": 933,
+      "coverage": 0.9967948717948718,
+      "first_bar": "2016-01-04",
+      "last_bar": "2019-09-17"
+    },
+    {
+      "symbol": "AES",
+      "start": "2016-01-04",
+      "end": "2026-12-11",
+      "left_index": false,
+      "expected": 2752,
+      "covered": 2744,
+      "coverage": 0.997093023255814,
+      "first_bar": "2016-01-04",
+      "last_bar": "2026-12-01"
+    },
+    {
+      "symbol": "MXIM",
+      "start": "2018-12-03",
+      "end": "2021-08-27",
+      "left_index": true,
+      "expected": 689,
+      "covered": 687,
+      "coverage": 0.9970972423802612,
+      "first_bar": "2018-12-03",
+      "last_bar": "2021-08-25"
+    },
+    {
+      "symbol": "CTLT",
+      "start": "2020-09-21",
+      "end": "2024-12-20",
+      "left_index": true,
+      "expected": 1071,
+      "covered": 1068,
+      "coverage": 0.9971988795518207,
+      "first_bar": "2020-09-21",
+      "last_bar": "2024-12-17"
+    },
+    {
+      "symbol": "FRC",
+      "start": "2019-01-02",
+      "end": "2023-05-03",
+      "left_index": true,
+      "expected": 1092,
+      "covered": 1089,
+      "coverage": 0.9972527472527473,
+      "first_bar": "2019-01-02",
+      "last_bar": "2023-04-28"
+    },
+    {
+      "symbol": "ETFC",
+      "start": "2016-01-04",
+      "end": "2020-10-06",
+      "left_index": true,
+      "expected": 1199,
+      "covered": 1196,
+      "coverage": 0.9974979149291076,
+      "first_bar": "2016-01-04",
+      "last_bar": "2020-10-01"
+    },
+    {
+      "symbol": "SIVB",
+      "start": "2018-03-19",
+      "end": "2023-03-14",
+      "left_index": true,
+      "expected": 1256,
+      "covered": 1253,
+      "coverage": 0.9976114649681529,
+      "first_bar": "2018-03-19",
+      "last_bar": "2023-03-09"
+    },
+    {
+      "symbol": "VAR",
+      "start": "2016-01-04",
+      "end": "2021-04-19",
+      "left_index": true,
+      "expected": 1332,
+      "covered": 1329,
+      "coverage": 0.9977477477477478,
+      "first_bar": "2016-01-04",
+      "last_bar": "2021-04-14"
+    },
+    {
+      "symbol": "TWTR",
+      "start": "2018-06-07",
+      "end": "2022-10-31",
+      "left_index": true,
+      "expected": 1109,
+      "covered": 1107,
+      "coverage": 0.9981965734896303,
+      "first_bar": "2018-06-07",
+      "last_bar": "2022-10-27"
+    },
+    {
+      "symbol": "JNPR",
+      "start": "2016-01-04",
+      "end": "2025-07-08",
+      "left_index": true,
+      "expected": 2391,
+      "covered": 2387,
+      "coverage": 0.9983270598076118,
+      "first_bar": "2016-01-04",
+      "last_bar": "2025-07-01"
+    },
+    {
+      "symbol": "CXO",
+      "start": "2016-02-22",
+      "end": "2021-01-20",
+      "left_index": true,
+      "expected": 1238,
+      "covered": 1236,
+      "coverage": 0.9983844911147012,
+      "first_bar": "2016-02-22",
+      "last_bar": "2021-01-15"
+    },
+    {
+      "symbol": "PXD",
+      "start": "2016-01-04",
+      "end": "2024-05-07",
+      "left_index": true,
+      "expected": 2100,
+      "covered": 2097,
+      "coverage": 0.9985714285714286,
+      "first_bar": "2016-01-04",
+      "last_bar": "2024-05-02"
+    },
+    {
+      "symbol": "NFX",
+      "start": "2016-01-04",
+      "end": "2019-02-14",
+      "left_index": true,
+      "expected": 785,
+      "covered": 784,
+      "coverage": 0.9987261146496815,
+      "first_bar": "2016-01-04",
+      "last_bar": "2019-02-13"
+    },
+    {
+      "symbol": "HES",
+      "start": "2016-01-04",
+      "end": "2025-07-22",
+      "left_index": true,
+      "expected": 2401,
+      "covered": 2398,
+      "coverage": 0.9987505206164098,
+      "first_bar": "2016-01-04",
+      "last_bar": "2025-07-17"
+    },
+    {
+      "symbol": "FBHS",
+      "start": "2016-06-24",
+      "end": "2022-12-16",
+      "left_index": true,
+      "expected": 1633,
+      "covered": 1631,
+      "coverage": 0.9987752602571953,
+      "first_bar": "2016-06-24",
+      "last_bar": "2022-12-14"
+    },
+    {
+      "symbol": "AMCR",
+      "start": "2019-06-07",
+      "end": "2026-12-11",
+      "left_index": false,
+      "expected": 1890,
+      "covered": 1888,
+      "coverage": 0.9989417989417989,
+      "first_bar": "2019-06-11",
+      "last_bar": "2026-12-11"
+    },
+    {
+      "symbol": "ATVI",
+      "start": "2016-01-04",
+      "end": "2023-10-17",
+      "left_index": true,
+      "expected": 1961,
+      "covered": 1959,
+      "coverage": 0.9989801121876594,
+      "first_bar": "2016-01-04",
+      "last_bar": "2023-10-13"
+    }
+  ],
+  "splice_suspects": 149,
+  "splice_examples": [
+    {
+      "symbol": "ADT",
+      "session": "2018-01-19",
+      "kind": "jump",
+      "value": -1.22
+    },
+    {
+      "symbol": "ANSS",
+      "session": "2026-11-23",
+      "kind": "jump",
+      "value": -3.202
+    },
+    {
+      "symbol": "ANSS",
+      "session": "2026-11-23",
+      "kind": "gap",
+      "value": 342.0
+    },
+    {
+      "symbol": "APA",
+      "session": "2020-03-09",
+      "kind": "jump",
+      "value": -0.774
+    },
+    {
+      "symbol": "APC",
+      "session": "2026-02-12",
+      "kind": "jump",
+      "value": -1.423
+    },
+    {
+      "symbol": "APC",
+      "session": "2026-02-12",
+      "kind": "gap",
+      "value": 1637.0
+    },
+    {
+      "symbol": "APTV",
+      "session": "2017-12-05",
+      "kind": "jump",
+      "value": -1.26
+    },
+    {
+      "symbol": "ARNC",
+      "session": "2020-04-01",
+      "kind": "jump",
+      "value": -2.228
+    },
+    {
+      "symbol": "BBBY",
+      "session": "2022-08-19",
+      "kind": "jump",
+      "value": -0.52
+    },
+    {
+      "symbol": "BBBY",
+      "session": "2023-01-11",
+      "kind": "jump",
+      "value": 0.522
+    },
+    {
+      "symbol": "BBBY",
+      "session": "2023-02-06",
+      "kind": "jump",
+      "value": 0.653
+    },
+    {
+      "symbol": "BBBY",
+      "session": "2023-02-07",
+      "kind": "jump",
+      "value": -0.666
+    },
+    {
+      "symbol": "BBBY",
+      "session": "2023-04-26",
+      "kind": "jump",
+      "value": -0.576
+    },
+    {
+      "symbol": "BBBY",
+      "session": "2025-08-29",
+      "kind": "jump",
+      "value": 4.787
+    },
+    {
+      "symbol": "BBBY",
+      "session": "2025-08-29",
+      "kind": "gap",
+      "value": 584.0
+    },
+    {
+      "symbol": "CA",
+      "session": "2023-12-15",
+      "kind": "jump",
+      "value": -0.566
+    },
+    {
+      "symbol": "CAM",
+      "session": "2025-10-06",
+      "kind": "jump",
+      "value": -0.97
+    },
+    {
+      "symbol": "CAM",
+      "session": "2025-10-06",
+      "kind": "gap",
+      "value": 2392.0
+    },
+    {
+      "symbol": "CHK",
+      "session": "2020-03-13",
+      "kind": "jump",
+      "value": 0.673
+    },
+    {
+      "symbol": "CHK",
+      "session": "2020-04-30",
+      "kind": "jump",
+      "value": -0.616
+    },
+    {
+      "symbol": "CHK",
+      "session": "2020-06-05",
+      "kind": "jump",
+      "value": 0.568
+    },
+    {
+      "symbol": "CHK",
+      "session": "2020-06-08",
+      "kind": "jump",
+      "value": 1.037
+    },
+    {
+      "symbol": "CHK",
+      "session": "2020-06-09",
+      "kind": "jump",
+      "value": -1.08
+    },
+    {
+      "symbol": "CHK",
+      "session": "2021-02-10",
+      "kind": "jump",
+      "value": 1.334
+    },
+    {
+      "symbol": "CNC",
+      "session": "2025-07-02",
+      "kind": "jump",
+      "value": -0.517
+    },
+    {
+      "symbol": "CNX",
+      "session": "2017-11-29",
+      "kind": "jump",
+      "value": -2.259
+    },
+    {
+      "symbol": "CPRI",
+      "session": "2024-10-25",
+      "kind": "jump",
+      "value": -0.671
+    },
+    {
+      "symbol": "CSRA",
+      "session": "2026-08-12",
+      "kind": "gap",
+      "value": 2101.0
+    },
+    {
+      "symbol": "CTRA",
+      "session": "2019-11-14",
+      "kind": "jump",
+      "value": -0.665
+    },
+    {
+      "symbol": "CTRA",
+      "session": "2021-10-04",
+      "kind": "jump",
+      "value": 0.535
+    },
+    {
+      "symbol": "CVNA",
+      "session": "2022-12-07",
+      "kind": "jump",
+      "value": -0.561
+    },
+    {
+      "symbol": "DNB",
+      "session": "2020-07-01",
+      "kind": "jump",
+      "value": -1.744
+    },
+    {
+      "symbol": "DO",
+      "session": "2020-03-13",
+      "kind": "jump",
+      "value": 0.974
+    },
+    {
+      "symbol": "DO",
+      "session": "2022-03-30",
+      "kind": "jump",
+      "value": 2.078
+    },
+    {
+      "symbol": "DXCM",
+      "session": "2024-07-26",
+      "kind": "jump",
+      "value": -0.522
+    },
+    {
+      "symbol": "ECHO",
+      "session": "2025-08-26",
+      "kind": "jump",
+      "value": 0.532
+    },
+    {
+      "symbol": "ENDP",
+      "session": "2021-08-20",
+      "kind": "jump",
+      "value": -0.511
+    },
+    {
+      "symbol": "ENDP",
+      "session": "2022-05-18",
+      "kind": "jump",
+      "value": -0.626
+    },
+    {
+      "symbol": "ENDP",
+      "session": "2022-06-28",
+      "kind": "jump",
+      "value": 0.617
+    },
+    {
+      "symbol": "ENDP",
+      "session": "2022-08-09",
+      "kind": "jump",
+      "value": -0.505
+    },
+    {
+      "symbol": "EPAM",
+      "session": "2022-02-28",
+      "kind": "jump",
+      "value": -0.61
+    },
+    {
+      "symbol": "EQT",
+      "session": "2018-11-13",
+      "kind": "jump",
+      "value": -0.847
+    },
+    {
+      "symbol": "EVHC",
+      "session": "2016-12-02",
+      "kind": "jump",
+      "value": 1.13
+    },
+    {
+      "symbol": "EXE",
+      "session": "2020-03-13",
+      "kind": "jump",
+      "value": 0.673
+    },
+    {
+      "symbol": "EXE",
+      "session": "2020-04-30",
+      "kind": "jump",
+      "value": -0.616
+    },
+    {
+      "symbol": "EXE",
+      "session": "2020-06-05",
+      "kind": "jump",
+      "value": 0.568
+    },
+    {
+      "symbol": "EXE",
+      "session": "2020-06-08",
+      "kind": "jump",
+      "value": 1.037
+    },
+    {
+      "symbol": "EXE",
+      "session": "2020-06-09",
+      "kind": "jump",
+      "value": -1.08
+    },
+    {
+      "symbol": "EXE",
+      "session": "2021-02-10",
+      "kind": "jump",
+      "value": 1.334
+    },
+    {
+      "symbol": "FANG",
+      "session": "2020-03-09",
+      "kind": "jump",
+      "value": -0.592
+    },
+    {
+      "symbol": "FB",
+      "session": "2025-06-26",
+      "kind": "jump",
+      "value": -1.595
+    },
+    {
+      "symbol": "FB",
+      "session": "2025-06-26",
+      "kind": "gap",
+      "value": 764.0
+    },
+    {
+      "symbol": "FISV",
+      "session": "2025-10-29",
+      "kind": "jump",
+      "value": -0.581
+    },
+    {
+      "symbol": "FL",
+      "session": "2025-05-15",
+      "kind": "jump",
+      "value": 0.619
+    },
+    {
+      "symbol": "FLR",
+      "session": "2020-03-19",
+      "kind": "jump",
+      "value": 0.566
+    },
+    {
+      "symbol": "FMC",
+      "session": "2025-10-30",
+      "kind": "jump",
+      "value": -0.626
+    },
+    {
+      "symbol": "FOSL",
+      "session": "2018-02-14",
+      "kind": "jump",
+      "value": 0.63
+    },
+    {
+      "symbol": "FOSL",
+      "session": "2021-01-27",
+      "kind": "jump",
+      "value": 0.626
+    },
+    {
+      "symbol": "FRC",
+      "session": "2023-03-13",
+      "kind": "jump",
+      "value": -0.963
+    },
+    {
+      "symbol": "FRC",
+      "session": "2023-03-20",
+      "kind": "jump",
+      "value": -0.637
+    }
+  ],
+  "fetch_failures": [],
+  "terms": "Alpaca market data: personal use, no redistribution. Bars stay in data/ (gitignored)."
+}
