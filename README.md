@@ -52,6 +52,19 @@ Without network access to data sources you can still dry-run the whole pipeline:
 are flagged, and logged to `ledger/trials_synthetic.jsonl` (not committed), so they never
 count as research trials.
 
+## Longer history from Tiingo
+
+Needs `TIINGO_API_KEY` in `.env` (free account). Tiingo data is for personal use and is
+never committed; only small check reports are.
+
+```bash
+uv run python scripts/download_data.py configs/data/etf_daily_tiingo.yaml
+uv run python scripts/validate_snapshot.py latest:etf_daily_tiingo_v1
+uv run python scripts/compare_snapshots.py latest:etf_daily_tiingo_v1 latest:etf_daily_v1
+uv run python scripts/run_experiment.py configs/experiments/h1_trend_long_history.yaml
+git add ledger reports && git commit -m "ledger: H-1 on Tiingo history" && git push
+```
+
 ## Layout
 
 ```

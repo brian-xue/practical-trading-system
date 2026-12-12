@@ -11,7 +11,7 @@
 Writes validation.json next to the snapshot and a small committed copy (manifest without
 data, plus the checks) to reports/data/<snapshot_id>.json, so reports can cite it.
 
-Usage:  python scripts/validate_snapshot.py [snapshot_id|latest]
+Usage:  python scripts/validate_snapshot.py [snapshot_id|latest|latest:<data config name>]
 """
 
 from __future__ import annotations

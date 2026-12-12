@@ -21,7 +21,7 @@ def alpaca_keys() -> tuple[str, str] | None:
     return (key, secret) if key and secret else None
 
 
-SECRET_ENV_VARS = ("ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY", "SEC_USER_AGENT")
+SECRET_ENV_VARS = ("ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY", "SEC_USER_AGENT", "TIINGO_API_KEY")
 
 
 def redact(text: str) -> str:

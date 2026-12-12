@@ -1,0 +1,11 @@
+# Longer history for the same six ETFs from Tiingo (free account, personal use only; the
+# data stays in data/ and is never committed). DBC, the youngest fund, started trading
+# in February 2006, so the common window starts in March 2006 and includes 2008.
+name: etf_daily_tiingo_v1
+provider: tiingo
+universe: [SPY, EFA, IEF, TLT, GLD, DBC]
+start: "2006-03-01"
+end: null              # null = last completed session before today
+factors:
+  ken_french_ff3_daily: true   # market return and risk-free rate
+calendar: XNYS

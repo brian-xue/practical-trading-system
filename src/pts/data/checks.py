@@ -34,7 +34,9 @@ class BarQualityReport:
 def expected_sessions(start: pd.Timestamp, end: pd.Timestamp, calendar: str = "XNYS") -> pd.Index:
     import exchange_calendars as xcals
 
-    cal = xcals.get_calendar(calendar)
+    # The library builds only ~20 years of sessions by default; ask for the range we need so
+    # older windows are checked instead of silently clipped.
+    cal = xcals.get_calendar(calendar, start=pd.Timestamp(start).strftime("%Y-%m-%d"))
     start = max(pd.Timestamp(start), cal.first_session)
     end = min(pd.Timestamp(end), cal.last_session)
     return pd.DatetimeIndex(cal.sessions_in_range(start, end)).tz_localize(None)

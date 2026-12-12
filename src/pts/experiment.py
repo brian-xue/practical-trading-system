@@ -115,7 +115,7 @@ def run(
         "config": config,
         "data_snapshot": manifest["snapshot_id"],
         "data_sources": sorted({d for d in bars["source"].unique()}),
-        "data_feed": manifest.get("alpaca_feed_used"),
+        "data_feed": manifest.get("feed_used") or manifest.get("alpaca_feed_used"),
         "cash_rate": rf_info,
         "synthetic_data": bool((bars["source"] == "synthetic").any()),
         "window": {"start": str(eval_index[0].date()), "end": str(eval_index[-1].date())},

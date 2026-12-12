@@ -1,0 +1,11 @@
+# H-1 on Tiingo history from 2006 (includes 2008, 2011 and 2022). The configs are fixed in
+# advance: v0 and v1 exactly as already tested on 2017-2026, nothing re-tuned. Each run is
+# logged as its own H-1 trial.
+#   *_pre2017: 2007-2016 only, data H-1 has never been tested on (out-of-sample check).
+#   *_full:    2007-2026, the whole common window.
+base: configs/experiments/h1_trend_v0.yaml
+variants:
+  v0_pre2017: {data: {snapshot: "latest:etf_daily_tiingo_v1", end: "2016-12-31"}}
+  v1_pre2017: {data: {snapshot: "latest:etf_daily_tiingo_v1", end: "2016-12-31"}, strategy: {params: {sizing: portfolio}}}
+  v0_full:    {data: {snapshot: "latest:etf_daily_tiingo_v1"}}
+  v1_full:    {data: {snapshot: "latest:etf_daily_tiingo_v1"}, strategy: {params: {sizing: portfolio}}}

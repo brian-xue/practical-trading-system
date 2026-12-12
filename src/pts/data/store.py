@@ -59,13 +59,28 @@ def write_snapshot(
     return target
 
 
+def _snapshot_name(manifest: dict) -> str | None:
+    return (manifest.get("config") or {}).get("name")
+
+
 def resolve_snapshot(snapshot: str, root: Path = DEFAULT_ROOT) -> Path:
+    """An explicit snapshot id, ``latest`` (newest of any), or ``latest:<name>`` (newest
+    snapshot built from the data config with that ``name``). Newest means latest
+    ``created_at``; ids alone don't order snapshots made on the same day."""
     root = Path(root)
-    if snapshot == "latest":
-        candidates = sorted(p for p in root.iterdir() if (p / "manifest.json").exists())
-        if not candidates:
-            raise FileNotFoundError(f"no snapshots under {root}")
-        return candidates[-1]
+    if snapshot == "latest" or snapshot.startswith("latest:"):
+        want = snapshot.split(":", 1)[1] if ":" in snapshot else None
+        found = []
+        for p in root.iterdir() if root.exists() else ():
+            mf = p / "manifest.json"
+            if not mf.exists():
+                continue
+            manifest = json.loads(mf.read_text())
+            if want is None or _snapshot_name(manifest) == want:
+                found.append((manifest.get("created_at", ""), p.name, p))
+        if not found:
+            raise FileNotFoundError(f"no snapshots under {root}" + (f" named {want}" if want else ""))
+        return max(found)[2]
     path = root / snapshot
     if not (path / "manifest.json").exists():
         raise FileNotFoundError(f"snapshot not found: {path}")

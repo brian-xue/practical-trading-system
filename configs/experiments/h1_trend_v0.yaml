@@ -5,7 +5,7 @@ hypothesis: H-1
 idea_source: literature   # Moskowitz-Ooi-Pedersen 2012; Hurst-Ooi-Pedersen 2017
 purpose: research
 data:
-  snapshot: latest       # or an explicit id such as 20261212-abcdef123456
+  snapshot: latest:etf_daily_v1   # newest Alpaca snapshot; or an explicit id
 universe: [SPY, EFA, IEF, TLT, GLD, DBC]
 strategy:
   name: trend_vol_target

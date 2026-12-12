@@ -8,13 +8,12 @@ Checked 2026-12-12. Run `scripts/probe_sources.py` on your own machine to refres
 | Kenneth French Data Library | Daily market return and risk-free rate (cash leg, replication check) | Keyless HTTPS zip | 1926 onward | Free academic data; cite the source | Factor files are revised when CRSP updates; snapshot them. |
 | FRED (St. Louis Fed) | Probe only (T-bill rates etc.) | Keyless CSV | Series-dependent | Most U.S. government series public domain; check each series | Values can be revised; ALFRED has vintages if needed later. |
 | SEC EDGAR | Probe only (event research in Stage 2) | Keyless; User-Agent "Name email" required | 1994 onward | Public; fair access <= 10 requests/second | Filing acceptance timestamps give true knowledge times. |
+| Tiingo EOD | Six-ETF history from 2006 (`configs/data/etf_daily_tiingo.yaml`) | Free account token in `.env` as `TIINGO_API_KEY`, sent in a header | 1993+ for SPY; common window from 2006-03 (DBC inception) | Personal and internal use only; no redistribution, so data stays in `data/` | Adjusted fields (adjOpen..adjClose, adjVolume, CRSP-style). Cross-checked against Alpaca on 2016+ with `scripts/compare_snapshots.py`. |
 | Cboe VIX history | Probe only | Keyless CSV | 1990 onward | Cboe site terms | Index values, not tradable prices. |
 
 Not used, and why:
 - **Stooq**: has required an API key for downloads since about March 2026.
 - **Yahoo Finance (yfinance)**: unofficial endpoint, terms unclear for automated use.
-- **Tiingo**: free account gives long EOD history (useful before 2016), personal use only,
-  no redistribution. Needs an account you would open; not needed for the 2016+ prototype.
 
 ## Snapshot layout
 
@@ -32,8 +31,8 @@ basis date of the adjustment factors.
 
 ## Known limits of the Stage 1 data
 
-1. **2016 start.** No 2008 or 2011 stress window from Alpaca Basic. 2020 and 2022 are in.
-   A pre-2016 source (e.g. Tiingo, an account you would open) is needed for 2008.
+1. **2016 start for Alpaca.** No 2008 or 2011 from Alpaca Basic; the Tiingo snapshot
+   covers 2006 onward. Experiments name the snapshot they use (`latest:<data config name>`).
 2. **IEX fallback.** If the SIP feed is refused, `download_data.py` falls back to IEX,
    whose OHLC and volume cover IEX trades only. The manifest records which feed was used.
 3. **Volume-based impact.** The cost model uses 20-day average dollar volume; with IEX
