@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Emergency stop. Deletes every Spot job VM and every unattached pts disk (label app=pts or name pts-*);
-# the ops VM (its disk is kept). Bucket contents are never touched. Dry run by default.
+# with --ops, also stops the ops VM (its disk is kept). Bucket contents are never touched. Dry run by default.
 # Usage: scripts/cloud/stop_all.sh [--ops] [--apply]
 source "$(dirname "$0")/_common.sh" "$@"
 OPS=0; for a in "$@"; do [[ "$a" == "--ops" ]] && OPS=1; done
