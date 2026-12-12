@@ -21,8 +21,8 @@ VCPU="${MACHINE##*-}"
 (( HOURS >= 1 && HOURS <= MAX_JOB_HOURS )) || { echo "Outside scope: MAX_HOURS must be 1..$MAX_JOB_HOURS" >&2; exit 1; }
 RUNNING=0
 while read -r mt; do [[ -n "$mt" ]] && RUNNING=$(( RUNNING + ${mt##*-} )); done < <(
-  gcloud compute instances list --project="$PROJECT_ID" --filter="labels.role=job AND status=RUNNING" \
-    --format="value(machineType.basename())" 2>/dev/null || true)
+  gcloud compute instances list --verbosity=error --project="$PROJECT_ID" --filter="labels.role=job AND status=RUNNING" \
+    --format="value(machineType.basename())" || true)
 (( RUNNING + VCPU <= MAX_TOTAL_JOB_VCPU )) || {
   echo "Outside scope: $RUNNING job vCPUs running + $VCPU > MAX_TOTAL_JOB_VCPU=$MAX_TOTAL_JOB_VCPU" >&2; exit 1; }
 

@@ -36,8 +36,8 @@ case "$STEP" in
     echo "5) scripts/cloud/collect_job.sh resume-test --apply  -> each variant must appear once"
     ;;
   check)
-    echo "Job VMs:";         gcloud compute instances list --project="$PROJECT_ID" --filter="labels.role=job"
-    echo "Unattached disks:"; gcloud compute disks list --project="$PROJECT_ID" --filter="-users:*"
+    echo "Job VMs:";         gcloud compute instances list --verbosity=error --project="$PROJECT_ID" --filter="labels.role=job"
+    echo "Unattached disks:"; gcloud compute disks list --verbosity=error --project="$PROJECT_ID" --filter="-users:*"
     ;;
   *) echo "usage: verify_platform.sh quotas|spot-expiry|resume|check [--apply]" >&2; exit 2 ;;
 esac
