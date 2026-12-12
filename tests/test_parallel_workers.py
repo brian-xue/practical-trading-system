@@ -104,3 +104,42 @@ def test_compare_runs_pairs_worker_runs_with_newest_local_run(tmp_path):
     )
     assert out.returncode == 0, out.stdout
     assert "20261202T000000Z-c0000000 vs 20261212T050000Z-c0000000-h1-repro: agree" in out.stdout
+
+
+def test_runs_match_when_only_the_snapshot_selector_differs(tmp_path):
+    """Mac runs said "latest:..."; the cloud job passed --snapshot <id>. Same experiment, same data."""
+    base = {"name": "x", "data": {"snapshot": "latest:etf", "end": "2016-12-31"}, "strategy": {"a": 1}}
+    pinned = {**base, "data": {"snapshot": "20261212-abc", "end": "2016-12-31"}}
+    assert ledger.config_hash(base) != ledger.config_hash(pinned)
+    assert ledger.experiment_hash(base) == ledger.experiment_hash(pinned)
+    other_end = {**base, "data": {"snapshot": "latest:etf", "end": "2026-12-31"}}
+    assert ledger.experiment_hash(base) != ledger.experiment_hash(other_end)
+
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    for name, cfg in (("20261212T034117Z-053be0a9", base), ("20261212T053216Z-9acde75a-w1", pinned)):
+        d = _run_dir(runs / name, 0.7, 1.0)
+        rec = json.loads((d / "record.json").read_text())
+        rec.update(config=cfg, config_hash=ledger.config_hash(cfg))
+        (d / "record.json").write_text(json.dumps(rec))
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/compare_runs.py"), "--worker", "w1", "--runs", str(runs)],
+        capture_output=True,
+        text=True,
+    )
+    assert out.returncode == 0, out.stdout + out.stderr
+
+    p = tmp_path / "l.jsonl"
+    p.write_text(
+        json.dumps(
+            {
+                "trial_id": "t",
+                "config": base,
+                "config_hash": ledger.config_hash(base),
+                "data_snapshot": "s1",
+                "git": {"commit": "abc"},
+            }
+        )
+        + "\n"
+    )
+    assert ledger.find_done(ledger.experiment_hash(pinned), "s1", "abc", [p])["trial_id"] == "t"

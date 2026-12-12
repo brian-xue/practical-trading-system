@@ -6,7 +6,8 @@ Usage: python scripts/compare_runs.py RUN_DIR_A RUN_DIR_B [--rtol 1e-6] [--sharp
        [--allow-commit-change]   (reproducing an older trial with newer code: note, don't fail)
        python scripts/compare_runs.py --worker NAME [--runs runs] [...]
          pairs every run folder of cloud worker NAME with the latest local run (no worker
-         suffix) of the same config_hash and data_snapshot, and compares each pair.
+         suffix) of the same experiment (config minus its snapshot selector) and
+         data_snapshot, and compares each pair.
 Exit code 0 when they agree. Each RUN_DIR holds record.json and equity.parquet.
 """
 
@@ -14,10 +15,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from pts.ledger import record_experiment_hash
 
 
 def compare(
@@ -25,9 +30,11 @@ def compare(
 ) -> list[str]:
     problems = []
     ra, rb = (json.loads((d / "record.json").read_text()) for d in (a, b))
-    for key in ("config_hash", "data_snapshot"):
-        if ra.get(key) != rb.get(key):
-            problems.append(f"{key} differs: {ra.get(key)} vs {rb.get(key)}")
+    # Same experiment even if one run named its data "latest:..." and the other the snapshot id.
+    if record_experiment_hash(ra) != record_experiment_hash(rb):
+        problems.append("experiment config differs")
+    if ra.get("data_snapshot") != rb.get("data_snapshot"):
+        problems.append(f"data_snapshot differs: {ra.get('data_snapshot')} vs {rb.get('data_snapshot')}")
     ca, cb = ra.get("git", {}).get("commit"), rb.get("git", {}).get("commit")
     if ca != cb:
         if allow_commit_change:
@@ -57,7 +64,7 @@ def pair_worker_runs(runs: Path, worker: str) -> tuple[list[tuple[Path, Path]], 
 
     def key(d: Path) -> tuple:
         r = json.loads((d / "record.json").read_text())
-        return r.get("config_hash"), r.get("data_snapshot")
+        return record_experiment_hash(r), r.get("data_snapshot")
 
     dirs = sorted(d for d in runs.iterdir() if (d / "record.json").is_file())
     cloud = [d for d in dirs if d.name.endswith(f"-{worker}")]

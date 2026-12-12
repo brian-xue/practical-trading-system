@@ -115,6 +115,7 @@ def run(
         "run_id": run_id,
         "git": ledger.git_info(),
         "config_hash": ledger.config_hash(config),
+        "experiment_hash": ledger.experiment_hash(config),
         "config": config,
         "data_snapshot": manifest["snapshot_id"],
         "data_sources": sorted({d for d in bars["source"].unique()}),

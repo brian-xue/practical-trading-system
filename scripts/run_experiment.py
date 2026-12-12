@@ -46,7 +46,9 @@ def main() -> int:
             snap_id = resolve_snapshot(c["data"]["snapshot"]).name
             commit = ledger.git_info()["commit"]
             shards = sorted(ledger.SHARD_DIR.glob("*.jsonl"))
-            done = ledger.find_done(ledger.config_hash(c), snap_id, commit, [ledger.DEFAULT_LEDGER, *shards])
+            done = ledger.find_done(
+                ledger.experiment_hash(c), snap_id, commit, [ledger.DEFAULT_LEDGER, *shards]
+            )
             if done:
                 print(f"skip {c['name']}: already logged as {done['trial_id']}")
                 continue

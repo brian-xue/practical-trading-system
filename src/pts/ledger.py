@@ -58,6 +58,25 @@ def config_hash(config: dict) -> str:
     return hashlib.sha256(json.dumps(config, sort_keys=True, default=str).encode()).hexdigest()
 
 
+def experiment_hash(config: dict) -> str:
+    """Hash of the experiment itself: the config without the data snapshot selector.
+
+    config_hash changes when the same experiment is pointed at its data differently
+    ("latest:etf_daily_tiingo_v1" vs the resolved snapshot id). The data actually used is
+    recorded separately as data_snapshot, so matching runs uses experiment_hash + data_snapshot.
+    """
+    c = json.loads(json.dumps(config, default=str))
+    c.get("data", {}).pop("snapshot", None)
+    return config_hash(c)
+
+
+def record_experiment_hash(record: dict) -> str | None:
+    """experiment_hash of a logged trial or run record (older records lack the field)."""
+    if record.get("experiment_hash"):
+        return record["experiment_hash"]
+    return experiment_hash(record["config"]) if isinstance(record.get("config"), dict) else None
+
+
 def read_trials(path: Path = DEFAULT_LEDGER) -> list[dict]:
     path = Path(path)
     if not path.exists():
@@ -122,12 +141,13 @@ def merge_shards(shard_paths: list[Path], path: Path = DEFAULT_LEDGER) -> list[d
 
 
 def find_done(config_hash_: str, snapshot_id: str, commit: str, paths: list[Path]) -> dict | None:
-    """A trial with this config, data and code already logged in any of these ledgers, if
-    one exists. Lets a restarted worker skip what it finished before it was preempted."""
+    """A trial with this experiment, data and code already logged in any of these ledgers, if
+    one exists. Lets a restarted worker skip what it finished before it was preempted.
+    config_hash_ may be a config_hash or an experiment_hash; either matches."""
     for p in paths:
         for t in read_trials(Path(p)):
             if (
-                t.get("config_hash") == config_hash_
+                config_hash_ in (t.get("config_hash"), record_experiment_hash(t))
                 and t.get("data_snapshot") == snapshot_id
                 and t.get("git", {}).get("commit") == commit
             ):
