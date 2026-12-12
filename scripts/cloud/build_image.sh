@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build the container and push it to Artifact Registry in the project (needed before Spot jobs).
+# Build one multi-architecture image (linux/arm64 for the Mac, linux/amd64 for GCP) from a clean
+# commit, from the same Dockerfile and uv.lock, and push it to Artifact Registry.
 source "$(dirname "$0")/_common.sh" "$@"
 ROOT="$(cd "$HERE/../.." && pwd)"
 if [[ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]]; then
@@ -7,8 +8,7 @@ if [[ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]]; then
 fi
 COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
 run gcloud artifacts repositories create pts --repository-format=docker --location="$REGION" \
-    --project="$PROJECT_ID" --labels="$LABELS"
+    --project="$PROJECT_ID" --labels="$LABELS" || true
 run gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
-run docker build --platform=linux/amd64 --build-arg GIT_COMMIT="$COMMIT" \
-    -t "$IMAGE" -t "${IMAGE%:*}:${COMMIT:0:12}" "$ROOT"
-run docker push --all-tags "${IMAGE%:*}"
+run docker buildx build --platform=linux/amd64,linux/arm64 --build-arg GIT_COMMIT="$COMMIT" \
+    -t "$IMAGE" -t "${IMAGE%:*}:${COMMIT:0:12}" --push "$ROOT"

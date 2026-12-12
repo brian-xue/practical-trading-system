@@ -16,7 +16,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 DEFAULT_LEDGER = Path("ledger/trials.jsonl")
+SHARD_DIR = Path("ledger/shards")
 OUTPUT_DIRS = ("ledger/", "reports/")
+
+
+def worker_id() -> str | None:
+    """Set PTS_WORKER_ID on parallel cloud workers. Each worker then writes its own shard
+    (ledger/shards/<worker>.jsonl) with provisional ids; merge_shards() numbers them later,
+    so two workers never claim the same trial number."""
+    w = os.environ.get("PTS_WORKER_ID", "").strip()
+    if w and not all(c.isalnum() or c in "-_." for c in w):
+        raise ValueError(f"PTS_WORKER_ID may only use letters, digits, - _ . (got {w!r})")
+    return w or None
 
 
 def git_info(cwd: Path | None = None) -> dict:
@@ -68,3 +79,57 @@ def append_trial(record: dict, path: Path = DEFAULT_LEDGER) -> dict:
     with path.open("a") as f:
         f.write(json.dumps(entry, sort_keys=True, default=str) + "\n")
     return entry
+
+
+def append_shard_record(record: dict, worker: str, shard_dir: Path = SHARD_DIR) -> dict:
+    """A worker's trial: provisional id, final number assigned by merge_shards()."""
+    shard_dir = Path(shard_dir)
+    shard_dir.mkdir(parents=True, exist_ok=True)
+    entry = {
+        "trial_id": f"{record.get('hypothesis', 'X')}-pending-{record['run_id']}",
+        "trial_number_in_hypothesis": None,
+        "logged_at": datetime.now(UTC).isoformat(),
+        "worker": worker,
+        **record,
+    }
+    with (shard_dir / f"{worker}.jsonl").open("a") as f:
+        f.write(json.dumps(entry, sort_keys=True, default=str) + "\n")
+    return entry
+
+
+def merge_shards(shard_paths: list[Path], path: Path = DEFAULT_LEDGER) -> list[dict]:
+    """Append shard records to the main ledger in the order they ran, numbering each trial
+    after the ones already there. Records already merged (same run_id) are skipped, so
+    merging the same shards twice changes nothing. Returns the newly merged entries."""
+    path = Path(path)
+    known = {t.get("run_id") for t in read_trials(path)}
+    pending: list[dict] = []
+    for sp in shard_paths:
+        for rec in read_trials(Path(sp)):
+            if rec.get("run_id") in known:
+                continue
+            known.add(rec.get("run_id"))
+            pending.append(rec)
+    pending.sort(key=lambda r: (r.get("logged_at", ""), r.get("run_id", "")))
+    merged = []
+    for rec in pending:
+        rec = dict(rec)
+        rec["provisional_trial_id"] = rec.pop("trial_id")
+        rec["run_logged_at"] = rec.pop("logged_at", None)
+        rec.pop("trial_number_in_hypothesis", None)
+        merged.append(append_trial(rec, path))
+    return merged
+
+
+def find_done(config_hash_: str, snapshot_id: str, commit: str, paths: list[Path]) -> dict | None:
+    """A trial with this config, data and code already logged in any of these ledgers, if
+    one exists. Lets a restarted worker skip what it finished before it was preempted."""
+    for p in paths:
+        for t in read_trials(Path(p)):
+            if (
+                t.get("config_hash") == config_hash_
+                and t.get("data_snapshot") == snapshot_id
+                and t.get("git", {}).get("commit") == commit
+            ):
+                return t
+    return None

@@ -4,6 +4,8 @@ Usage:
   python scripts/run_experiment.py configs/experiments/h1_trend_v0.yaml
   python scripts/run_experiment.py configs/experiments/h1_trend_v0_sensitivity.yaml
   ... --snapshot <id>     override the data snapshot
+  ... --skip-done         skip variants already logged with the same config, data and commit
+                          (a restarted cloud worker resumes where it stopped)
 Commit your code first: the ledger records the git commit and whether the tree was dirty.
 """
 
@@ -18,6 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _env import deep_merge, read_yaml
 
+from pts import ledger
+from pts.data.store import resolve_snapshot
 from pts.experiment import format_results, run
 
 
@@ -25,6 +29,7 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("config")
     p.add_argument("--snapshot")
+    p.add_argument("--skip-done", action="store_true")
     a = p.parse_args()
     cfg = read_yaml(a.config)
     if "variants" in cfg:
@@ -37,6 +42,14 @@ def main() -> int:
     for c in configs:
         if a.snapshot:
             c = deep_merge(c, {"data": {"snapshot": a.snapshot}})
+        if a.skip_done:
+            snap_id = resolve_snapshot(c["data"]["snapshot"]).name
+            commit = ledger.git_info()["commit"]
+            shards = sorted(ledger.SHARD_DIR.glob("*.jsonl"))
+            done = ledger.find_done(ledger.config_hash(c), snap_id, commit, [ledger.DEFAULT_LEDGER, *shards])
+            if done:
+                print(f"skip {c['name']}: already logged as {done['trial_id']}")
+                continue
         rec = run(c)
         flag = "  [SYNTHETIC DATA: pipeline check only]" if rec["synthetic_data"] else ""
         print(

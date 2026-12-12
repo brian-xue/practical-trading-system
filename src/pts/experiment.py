@@ -103,7 +103,10 @@ def run(
         results[name] = summarize(bsim.equity, rf=rf, costs=bsim.costs, trades=bsim.trades)
         curves[name] = bsim.equity
 
+    worker = ledger.worker_id()
     run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{ledger.config_hash(config)[:8]}"
+    if worker:
+        run_id = f"{run_id}-{worker}"
     record = {
         "hypothesis": config["hypothesis"],
         "experiment": config["name"],
@@ -125,7 +128,10 @@ def run(
         if record["synthetic_data"]:
             # pipeline checks never count as research trials
             ledger_path = Path(ledger_path).with_name("trials_synthetic.jsonl")
-        record = ledger.append_trial(record, ledger_path)
+        if worker and not record["synthetic_data"]:
+            record = ledger.append_shard_record(record, worker, Path(ledger_path).parent / "shards")
+        else:
+            record = ledger.append_trial(record, ledger_path)
         out = Path(runs_root) / run_id
         out.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(curves).to_parquet(out / "equity.parquet")
