@@ -32,3 +32,6 @@ ledger/trials_synthetic.jsonl
 
 # Cloud settings (project ids, bucket names)
 scripts/cloud/config.env
+
+# Cloud worker shards: provisional copies, merged into ledger/trials.jsonl by collect_job.sh
+ledger/shards/

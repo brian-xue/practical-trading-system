@@ -11,3 +11,4 @@ mlruns/
 .pytest_cache/
 .ruff_cache/
 ledger/trials_synthetic.jsonl
+ledger/shards/
