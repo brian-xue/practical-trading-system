@@ -1,0 +1,19 @@
+# H-2 data: every stock that was in the S&P 500 at any time in the window, with the dates
+# it was a member, so a backtest picks only from stocks that were in the index then
+# (no survivorship bias), plus SPY and RSP (equal-weight S&P 500 ETF) as benchmarks.
+name: sp500_daily_v1
+start: "2016-01-01"        # Alpaca Basic serves history from 2016; pre-2016 via Tiingo later
+end: null                  # null = last completed session before today
+provider: alpaca
+alpaca:
+  feed: sip
+  adjustment: all          # split- and dividend-adjusted
+  batch_size: 50
+membership:
+  primary: fja05680        # Clenow's 1996-2019 list, updated from index announcements
+  cross_check: [hanshof, wikipedia_current]
+extra_symbols: [SPY, RSP]
+factors:
+  ken_french_ff3_daily: true
+  ken_french_momentum_daily: true   # UMD, for the momentum replication check
+calendar: XNYS

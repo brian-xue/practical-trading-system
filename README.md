@@ -87,6 +87,19 @@ Step 1 scores the forecasts only (no trial). Step 2 logs four H-3 trials that mi
 H-1-0010..0013. Step 3 pairs each with its H-1 twin: Sharpe difference, how far realised
 vol strayed from the 10% target, max drawdown.
 
+## H-2 data: S&P 500 stocks without survivorship bias (a few minutes)
+
+Downloads every stock that was in the S&P 500 at any time since 2016, with the dates it
+was a member, and reports how many member-days the free source actually covers (stocks
+that were acquired or delisted are the ones that tend to go missing).
+
+```bash
+uv run python scripts/download_sp500.py
+git add reports/h2 && git commit -m "H-2 data coverage report" && git push
+```
+
+Only the coverage report is committed; prices and membership stay in `data/`.
+
 ## Cloud
 
 The same code runs in a container on GCP or any VPS. See `docs/CLOUD.md`. Every cloud script is a
@@ -100,6 +113,7 @@ configs/experiments/     experiment configs; *_sensitivity.yaml = variants of a 
 src/pts/data/            Alpaca bars, Ken French factors, FRED/SEC probes, checks, snapshots
 src/pts/backtest/        simulator (sells first, next-bar fills, band), cost model, metrics
 src/pts/strategies/      H-1 trend / vol-target rule and benchmark weights
+src/pts/data/membership.py  point-in-time S&P 500 membership (H-2)
 src/pts/forecast/        H-3 volatility forecasts (sample, EWMA, HAR) and forecast scoring
 src/pts/causality.py     look-ahead canary used in tests
 src/pts/ledger.py        append-only trial ledger (commit, config hash, data snapshot)

@@ -22,6 +22,9 @@ from pts.data.schema import FACTOR_COLUMNS
 KEN_FRENCH_FF3_DAILY = (
     "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip"
 )
+KEN_FRENCH_MOM_DAILY = (
+    "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Momentum_Factor_daily_CSV.zip"
+)
 FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
 SEC_TICKERS = "https://www.sec.gov/files/company_tickers.json"
 
@@ -65,6 +68,38 @@ def fetch_ff3_daily() -> pd.DataFrame:
         name = next(n for n in archive.namelist() if n.lower().endswith(".csv"))
         text = archive.read(name).decode("latin-1")
     return parse_ff_daily_csv(text)
+
+
+def parse_ff_momentum_daily_csv(text: str) -> pd.DataFrame:
+    """Ken French daily momentum factor (UMD, percent) as decimals: session, mom."""
+    rows = []
+    for line in text.splitlines():
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) >= 2 and len(parts[0]) == 8 and parts[0].isdigit() and parts[1]:
+            rows.append(parts[:2])
+    if not rows:
+        raise ValueError("no daily momentum rows found")
+    frame = pd.DataFrame(rows, columns=["session", "mom"])
+    frame["session"] = pd.to_datetime(frame["session"], format="%Y%m%d")
+    frame["mom"] = pd.to_numeric(frame["mom"]) / 100.0
+    frame["source"] = "ken_french_mom_daily"
+    return frame.sort_values("session").reset_index(drop=True)
+
+
+def _ken_french_zip_text(url: str) -> str:
+    response = _get(url)
+    with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+        name = next(n for n in archive.namelist() if n.lower().endswith(".csv"))
+        return archive.read(name).decode("latin-1")
+
+
+def fetch_ff_momentum_daily() -> pd.DataFrame:
+    return parse_ff_momentum_daily_csv(_ken_french_zip_text(KEN_FRENCH_MOM_DAILY))
+
+
+def fetch_text(url: str) -> str:
+    """Plain GET with the shared retry policy (membership CSVs, wikitext)."""
+    return _get(url, headers={"User-Agent": "practical-trading-system research (personal use)"}).text
 
 
 def fetch_fred_series(series: str) -> pd.DataFrame:
