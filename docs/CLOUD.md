@@ -50,7 +50,10 @@ compares a newer reproduction against an older trial.
 
 ## Order of first use
 
-1. `setup_project.sh --apply`, then `verify_platform.sh quotas` and set `MAX_TOTAL_JOB_VCPU`.
+1. `setup_project.sh --apply` (safe to rerun), then `verify_platform.sh quotas` and set `MAX_TOTAL_JOB_VCPU`.
+   A Free Trial billing account can be linked to only a few projects. If linking fails with
+   "Cloud billing quota exceeded", unlink an old project (`gcloud billing projects unlink OLD_ID`)
+   and rerun.
 2. `create_bucket.sh --apply`, `sync_data.sh push --apply`, `build_image.sh --apply`.
 3. `verify_platform.sh spot-expiry --apply`, then `check` after 12 minutes.
 4. Reproduce H-1-0010..0013 on GCP (`verify_platform.sh resume` prints the steps, which also test
