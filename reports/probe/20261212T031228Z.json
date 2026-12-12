@@ -1,0 +1,54 @@
+{
+  "probed_at": "2026-12-12T03:12:17.416395+00:00",
+  "host": "local machine",
+  "sources": {
+    "alpaca_bars_sip": {
+      "recent_rows": 9,
+      "recent_last_session": "2026-12-10",
+      "earliest_session_returned": "2016-01-04",
+      "reachable": true,
+      "seconds": 0.61,
+      "terms": "Alpaca Market Data terms; Basic plan: history since 2016, latest 15 min restricted, 200 calls/min. For your own use; no redistribution."
+    },
+    "alpaca_bars_iex": {
+      "recent_rows": 9,
+      "recent_last_session": "2026-12-10",
+      "earliest_session_returned": null,
+      "reachable": true,
+      "seconds": 0.11,
+      "terms": "Alpaca Market Data terms; Basic plan: history since 2016, latest 15 min restricted, 200 calls/min. For your own use; no redistribution."
+    },
+    "ken_french_ff3_daily": {
+      "rows": 26360,
+      "first": "1926-07-01",
+      "last": "2026-10-30",
+      "reachable": true,
+      "seconds": 0.28,
+      "terms": "Free academic data library (Kenneth R. French). Cite the source."
+    },
+    "fred_dtb3": {
+      "series": "DTB3",
+      "rows": 18226,
+      "first": "1954-01-04",
+      "last": "2026-12-10",
+      "reachable": true,
+      "seconds": 9.21,
+      "terms": "FRED series terms vary by series; most U.S. government series are public domain."
+    },
+    "sec_edgar_tickers": {
+      "companies": 10338,
+      "has_AAPL": true,
+      "reachable": true,
+      "seconds": 0.19,
+      "terms": "Public. Fair access: <=10 requests/s and a User-Agent with name and email."
+    },
+    "cboe_vix_history": {
+      "rows": 9336,
+      "first": "01/02/1990",
+      "last": "12/11/2026",
+      "reachable": true,
+      "seconds": 0.46,
+      "terms": "Cboe public index history; Cboe site terms (personal, non-commercial use)."
+    }
+  }
+}

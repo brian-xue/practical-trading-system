@@ -1,0 +1,123 @@
+{
+  "manifest": {
+    "snapshot_id": "20261212-3c0847612d82",
+    "created_at": "2026-12-12T03:03:25.438410+00:00",
+    "datasets": {
+      "bars": {
+        "file": "bars.parquet",
+        "rows": 16506,
+        "content_sha256": "da1b579c4f12a334d9cbc2a3be25b2b4aebe3a22a89abb7b0f83bd5468ab7d5c",
+        "columns": [
+          "symbol",
+          "session",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "vwap",
+          "trade_count",
+          "source",
+          "feed",
+          "adjustment",
+          "knowledge_time",
+          "fetched_at"
+        ]
+      },
+      "factors": {
+        "file": "factors.parquet",
+        "rows": 2723,
+        "content_sha256": "1efb411821cab47d43bc8ede7f7ec25d40d13b5c87f8f8229d7bc8d8a24310af",
+        "columns": [
+          "session",
+          "mkt_rf",
+          "smb",
+          "hml",
+          "rf",
+          "source",
+          "fetched_at"
+        ]
+      }
+    },
+    "config": {
+      "name": "etf_daily_v1",
+      "universe": [
+        "SPY",
+        "EFA",
+        "IEF",
+        "TLT",
+        "GLD",
+        "DBC"
+      ],
+      "start": "2016-01-01",
+      "end": null,
+      "alpaca": {
+        "feed": "sip",
+        "adjustment": "all"
+      },
+      "factors": {
+        "ken_french_ff3_daily": true
+      },
+      "calendar": "XNYS"
+    },
+    "config_file": "configs/data/etf_daily.yaml",
+    "alpaca_feed_used": "sip",
+    "window": {
+      "start": "2016-01-01",
+      "end": "2026-12-10"
+    },
+    "quality": {
+      "valid": true,
+      "n_rows": 16506,
+      "symbols": [
+        "DBC",
+        "EFA",
+        "GLD",
+        "IEF",
+        "SPY",
+        "TLT"
+      ],
+      "first_session": "2016-01-04",
+      "last_session": "2026-12-10",
+      "missing_sessions": {},
+      "duplicate_sessions": {},
+      "invalid_bars": [],
+      "stale_symbols": [],
+      "warnings": []
+    },
+    "fetched_at": "2026-12-12T03:03:24.668465+00:00"
+  },
+  "validation": {
+    "snapshot_id": "20261212-3c0847612d82",
+    "integrity": "ok",
+    "quality_valid": true,
+    "quality": {
+      "valid": true,
+      "n_rows": 16506,
+      "symbols": [
+        "DBC",
+        "EFA",
+        "GLD",
+        "IEF",
+        "SPY",
+        "TLT"
+      ],
+      "first_session": "2016-01-04",
+      "last_session": "2026-12-10",
+      "missing_sessions": {},
+      "duplicate_sessions": {},
+      "invalid_bars": [],
+      "stale_symbols": [],
+      "warnings": []
+    },
+    "market_replication": {
+      "days": 2722,
+      "daily_corr": 0.9918604650123872,
+      "spy_ann_return": 0.14768453642929136,
+      "ff_market_ann_return": 0.14936193306578427,
+      "ann_difference": -0.0016773966364929116,
+      "tracking_error": 0.0243945810275556,
+      "passed": true
+    }
+  }
+}
