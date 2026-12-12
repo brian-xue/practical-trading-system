@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+data/
+runs/
+artifacts/
+models/
+mlruns/
+.venv/
+**/__pycache__
+.pytest_cache/
+.ruff_cache/
+ledger/trials_synthetic.jsonl

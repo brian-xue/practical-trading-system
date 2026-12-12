@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
@@ -19,10 +20,19 @@ OUTPUT_DIRS = ("ledger/", "reports/")
 
 
 def git_info(cwd: Path | None = None) -> dict:
+    # Inside the container there is no .git: the image is built from a clean commit and
+    # carries it in PTS_GIT_COMMIT (see Dockerfile and scripts/cloud/build_image.sh).
+    baked = os.environ.get("PTS_GIT_COMMIT")
+    if baked:
+        return {"commit": baked, "dirty": False, "dirty_files": [], "source": "image"}
+
     def run(*args: str) -> str:
-        return subprocess.run(
-            ["git", *args], cwd=cwd, capture_output=True, text=True, check=False
-        ).stdout.strip()
+        try:
+            return subprocess.run(
+                ["git", *args], cwd=cwd, capture_output=True, text=True, check=False
+            ).stdout.strip()
+        except FileNotFoundError:
+            return ""
 
     commit = run("rev-parse", "HEAD") or "unknown"
     changed = run("status", "--porcelain", "--untracked-files=no")

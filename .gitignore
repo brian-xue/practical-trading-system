@@ -29,3 +29,6 @@ dist/
 build/
 .DS_Store
 ledger/trials_synthetic.jsonl
+
+# Cloud settings (project ids, bucket names)
+scripts/cloud/config.env

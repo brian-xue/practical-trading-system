@@ -69,6 +69,11 @@ To test whether a strategy's Sharpe really differs from its benchmarks (paired, 
 block bootstrap) and see calendar-year and stress-period returns, without logging a new
 trial: `uv run python scripts/analyze_run.py --last 4` (writes `reports/runs/`).
 
+## Cloud
+
+The same code runs in a container on GCP or any VPS. See `docs/CLOUD.md`. Every cloud script is a
+dry run unless `--apply` is given, and nothing is created without approval.
+
 ## Layout
 
 ```

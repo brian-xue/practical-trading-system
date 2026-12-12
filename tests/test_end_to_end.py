@@ -71,3 +71,11 @@ def test_dirty_check_ignores_ledger_and_reports():
     from pts.ledger import OUTPUT_DIRS
 
     assert "ledger/" in OUTPUT_DIRS and "reports/" in OUTPUT_DIRS
+
+
+def test_git_info_uses_commit_baked_into_image(monkeypatch):
+    from pts.ledger import git_info
+
+    monkeypatch.setenv("PTS_GIT_COMMIT", "abc123")
+    info = git_info()
+    assert info["commit"] == "abc123" and info["dirty"] is False and info["source"] == "image"
