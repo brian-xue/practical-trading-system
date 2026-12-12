@@ -6,14 +6,14 @@
 *.key
 
 # Data, run outputs and model artifacts stay local (see README: data versions)
-data/
-runs/
-artifacts/
-models/
+/data/
+/runs/
+/artifacts/
+/models/
 *.parquet
 *.duckdb
 *.duckdb.wal
-mlruns/
+/mlruns/
 
 # Python / tooling
 .venv/

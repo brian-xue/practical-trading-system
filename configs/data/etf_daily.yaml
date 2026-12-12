@@ -1,0 +1,11 @@
+# Stage 1 data snapshot: a few liquid ETFs spanning equities, bonds, gold, commodities.
+name: etf_daily_v1
+universe: [SPY, EFA, IEF, TLT, GLD, DBC]
+start: "2016-01-01"   # Alpaca's free (Basic) plan serves history from 2016
+end: null              # null = last completed session before today
+alpaca:
+  feed: sip            # consolidated tape; fall back to iex if your plan refuses sip
+  adjustment: all      # split- and dividend-adjusted
+factors:
+  ken_french_ff3_daily: true   # market return and risk-free rate
+calendar: XNYS
