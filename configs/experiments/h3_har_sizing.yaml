@@ -1,0 +1,24 @@
+# H-3 part 2: does a HAR volatility forecast make H-1's vol targeting better? Fixed in
+# advance, before any real-data H-3 result was seen:
+#   - estimator har_range (HAR on overnight gap^2 + Garman-Klass), chosen in
+#     h3_vol_forecast_eval.yaml before its results; nothing else changed from H-1 v0/v1.
+#   - the four runs mirror H-1-0010..0013 (v0/v1 x pre2017/full) so each pairs with one.
+# Pre-registered outcomes (scripts/compare_strategies.py):
+#   primary 1 (forecast): har_range pooled QLIKE below sample63, Diebold-Mariano p < 0.05,
+#                         in both windows (scripts/eval_vol_forecasts.py).
+#   primary 2 (sizing):   v1+HAR tracks the 10% target better than v1 with sample vol: lower
+#                         RMS log(realised forward 21-day vol / target) in both windows.
+#   secondary:            paired Sharpe difference vs the matching H-1 run, max drawdown.
+# H-3 counts as supported only if both primary outcomes hold.
+base: configs/experiments/h1_trend_v0.yaml
+name: h3_trend_har
+common:
+  hypothesis: H-3
+  idea_source: literature   # Corsi 2009 (HAR-RV); Garman-Klass 1980; Patton 2011 (QLIKE)
+  data: {snapshot: "latest:etf_daily_tiingo_v1"}
+  strategy: {params: {vol_estimator: har, vol_proxy: range, har_min_obs: 252}}
+variants:
+  v0_pre2017: {data: {end: "2016-12-31"}}
+  v1_pre2017: {data: {end: "2016-12-31"}, strategy: {params: {sizing: portfolio}}}
+  v0_full:    {}
+  v1_full:    {strategy: {params: {sizing: portfolio}}}

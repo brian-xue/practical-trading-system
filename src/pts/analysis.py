@@ -92,3 +92,44 @@ STRESS_WINDOWS = {
     "2020_covid": ("2020-02-19", "2020-03-23"),
     "2022_rates": ("2022-01-03", "2022-12-30"),
 }
+
+
+def vol_tracking(
+    returns: pd.Series,
+    decisions: pd.DataFrame,
+    target: float,
+    *,
+    max_gross: float = 1.0,
+    horizon: int = 21,
+    fill_lag: int = 1,
+) -> dict:
+    """How closely a vol-targeting strategy hit its target: for each decision date where the
+    target weights were not capped at ``max_gross``, the realised vol of the strategy's daily
+    returns over the next ``horizon`` sessions (starting after the fill, ``fill_lag`` sessions
+    later) versus ``target``. Capped decisions are left out because the cap, not the vol
+    forecast, set their size. Returns RMS and mean of log(realised / target)."""
+    r = returns.dropna()
+    pos = r.index
+    logs = []
+    for t, w in decisions.iterrows():
+        if w.abs().sum() >= max_gross - 1e-6 or w.abs().sum() == 0:
+            continue
+        i = pos.searchsorted(t, side="right") + fill_lag
+        window = r.iloc[i : i + horizon]
+        if len(window) < horizon:
+            continue
+        rv = float(window.std(ddof=0)) * math.sqrt(PERIODS)
+        if rv > 0:
+            logs.append(math.log(rv / target))
+    x = np.asarray(logs)
+    return {
+        "decisions_scored": len(x),
+        "decisions_total": len(decisions),
+        "rms_log_ratio": float(np.sqrt((x**2).mean())) if len(x) else float("nan"),
+        "mean_log_ratio": float(x.mean()) if len(x) else float("nan"),
+        "median_realised_over_target": float(np.exp(np.median(x))) if len(x) else float("nan"),
+    }
+
+
+def max_drawdown(equity: pd.Series) -> float:
+    return float((equity / equity.cummax() - 1).min())

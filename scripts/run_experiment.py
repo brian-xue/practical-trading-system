@@ -33,10 +33,11 @@ def main() -> int:
     a = p.parse_args()
     cfg = read_yaml(a.config)
     if "variants" in cfg:
-        base = read_yaml(cfg["base"])
-        configs = [
-            deep_merge(base, {**v, "name": f"{base['name']}__{k}"}) for k, v in cfg["variants"].items()
-        ]
+        # ``common`` (optional) is merged into the base first, so a new hypothesis can reuse
+        # an earlier base config; ``name`` (optional) replaces the base name as the prefix.
+        base = deep_merge(read_yaml(cfg["base"]), cfg.get("common", {}))
+        prefix = cfg.get("name", base["name"])
+        configs = [deep_merge(base, {**v, "name": f"{prefix}__{k}"}) for k, v in cfg["variants"].items()]
     else:
         configs = [cfg]
     for c in configs:

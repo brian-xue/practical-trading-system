@@ -69,6 +69,24 @@ To test whether a strategy's Sharpe really differs from its benchmarks (paired, 
 block bootstrap) and see calendar-year and stress-period returns, without logging a new
 trial: `uv run python scripts/analyze_run.py --last 4` (writes `reports/runs/`).
 
+## H-3: volatility forecasts (about 5 minutes on a laptop)
+
+Does a HAR forecast of volatility (Corsi 2009, fed by an overnight-gap plus Garman-Klass
+range proxy) beat H-1's 63-day sample vol, and does it make H-1's vol targeting more
+accurate? The estimator and the outcomes were fixed before any real-data result; see the
+comments in `configs/experiments/h3_har_sizing.yaml`.
+
+```bash
+uv run python scripts/eval_vol_forecasts.py configs/experiments/h3_vol_forecast_eval.yaml
+uv run python scripts/run_experiment.py configs/experiments/h3_har_sizing.yaml
+uv run python scripts/compare_strategies.py --auto H-3 H-1
+git add ledger reports && git commit -m "ledger: H-3 HAR sizing on Tiingo history" && git push
+```
+
+Step 1 scores the forecasts only (no trial). Step 2 logs four H-3 trials that mirror
+H-1-0010..0013. Step 3 pairs each with its H-1 twin: Sharpe difference, how far realised
+vol strayed from the 10% target, max drawdown.
+
 ## Cloud
 
 The same code runs in a container on GCP or any VPS. See `docs/CLOUD.md`. Every cloud script is a
@@ -82,6 +100,7 @@ configs/experiments/     experiment configs; *_sensitivity.yaml = variants of a 
 src/pts/data/            Alpaca bars, Ken French factors, FRED/SEC probes, checks, snapshots
 src/pts/backtest/        simulator (sells first, next-bar fills, band), cost model, metrics
 src/pts/strategies/      H-1 trend / vol-target rule and benchmark weights
+src/pts/forecast/        H-3 volatility forecasts (sample, EWMA, HAR) and forecast scoring
 src/pts/causality.py     look-ahead canary used in tests
 src/pts/ledger.py        append-only trial ledger (commit, config hash, data snapshot)
 src/pts/experiment.py    one experiment end to end

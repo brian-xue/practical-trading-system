@@ -1,0 +1,22 @@
+# H-3, part 1: which volatility forecast best predicts next month's realised variance?
+# Fixed before any H-3 result was seen. Not a trading trial: no ledger entry, the report
+# goes to reports/h3/. Evaluated at month ends, where H-1 rebalances, on each asset.
+# Realised variance = mean squared daily log return over the next 21 sessions (annualised).
+# Primary measure: QLIKE (Patton 2011); MSE also reported. Diebold-Mariano tests vs baseline.
+name: h3_vol_forecast_eval
+hypothesis: H-3
+idea_source: literature   # Corsi 2009 (HAR); J.P. Morgan 1996 (EWMA); Garman-Klass 1980
+data:
+  snapshot: latest:etf_daily_tiingo_v1
+universe: [SPY, EFA, IEF, TLT, GLD, DBC]
+horizon: 21
+har_min_obs: 252
+baseline: sample63
+estimators:
+  sample63:  {estimator: sample, window: 63}    # what H-1 uses today
+  ewma94:    {estimator: ewma}
+  har_sq:    {estimator: har, proxy: squared_return}
+  har_range: {estimator: har, proxy: range}     # the one H-3 sizing trials use (fixed in advance)
+windows:
+  pre2017: {end: "2016-12-31"}
+  full: {}

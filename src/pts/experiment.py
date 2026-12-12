@@ -3,6 +3,7 @@ strategy and its benchmarks over the same window, summarise, log to the ledger."
 
 from __future__ import annotations
 
+import inspect
 import json
 from datetime import UTC, datetime
 from pathlib import Path
@@ -44,11 +45,14 @@ def run(
     close = pivot_field(bars, "close")[universe]
     open_ = pivot_field(bars, "open")[universe]
     volume = pivot_field(bars, "volume")[universe]
+    high = pivot_field(bars, "high")[universe]
+    low = pivot_field(bars, "low")[universe]
     start = pd.Timestamp(config["data"].get("start", close.index[0]))
     end = pd.Timestamp(config["data"].get("end", close.index[-1]))
-    close, open_, volume = (x.loc[start:end] for x in (close, open_, volume))
+    close, open_, volume, high, low = (x.loc[start:end] for x in (close, open_, volume, high, low))
     close = close.dropna(how="any")  # common window where every asset trades
     open_, volume = open_.reindex(close.index), volume.reindex(close.index)
+    high, low = high.reindex(close.index), low.reindex(close.index)
 
     rf = None
     rf_info: dict = {"source": None}
@@ -75,7 +79,11 @@ def run(
     )
 
     strat_cfg = config["strategy"]
-    weights = STRATEGIES[strat_cfg["name"]](close, **strat_cfg.get("params", {}))
+    strategy_fn = STRATEGIES[strat_cfg["name"]]
+    extra = {}
+    if "ohlc" in inspect.signature(strategy_fn).parameters:
+        extra["ohlc"] = {"open": open_, "high": high, "low": low}
+    weights = strategy_fn(close, **strat_cfg.get("params", {}), **extra)
     if weights.empty:
         raise ValueError("strategy produced no decisions: window too short for its lookbacks")
     first_decision = weights.index[0]
