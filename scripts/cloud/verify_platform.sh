@@ -17,7 +17,7 @@ case "$STEP" in
     gcloud compute regions describe "$REGION" --project="$PROJECT_ID" \
       --flatten="quotas[]" --format="table(quotas.metric,quotas.limit,quotas.usage)" \
       | grep -E "METRIC|^CPUS |N2D_CPUS|PREEMPTIBLE_CPUS|SSD_TOTAL_GB|DISKS_TOTAL_GB|IN_USE_ADDRESSES" || true
-    echo "Spot VMs count against PREEMPTIBLE_CPUS when that quota is set, otherwise the normal CPU quotas."
+    echo "Spot VMs count against PREEMPTIBLE_CPUS when it is above 0, otherwise the normal CPU quotas."
     echo "Set MAX_TOTAL_JOB_VCPU in config.env to the lower of those, minus the ops VM's 2 vCPUs."
     ;;
   spot-expiry)

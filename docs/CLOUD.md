@@ -51,6 +51,8 @@ compares a newer reproduction against an older trial.
 ## Order of first use
 
 1. `setup_project.sh --apply` (safe to rerun), then `verify_platform.sh quotas` and set `MAX_TOTAL_JOB_VCPU`.
+   The Free Trial quotas seen on 2026-12-12 were 12 vCPUs in all regions and 8 N2D vCPUs, with no
+   separate Spot quota, so the limit is 10 (12 minus the ops VM) and one n2d-standard-8 job at a time.
    A Free Trial billing account can be linked to only a few projects. If linking fails with
    "Cloud billing quota exceeded", unlink an old project (`gcloud billing projects unlink OLD_ID`)
    and rerun.

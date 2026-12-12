@@ -10,5 +10,7 @@ COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
 run gcloud artifacts repositories create pts --repository-format=docker --location="$REGION" \
     --project="$PROJECT_ID" --labels="$LABELS" || true
 run gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
-run docker buildx build --platform=linux/amd64,linux/arm64 --build-arg GIT_COMMIT="$COMMIT" \
+# Docker Desktop's default builder can't push a multi-arch image; use a docker-container builder.
+docker buildx inspect pts >/dev/null 2>&1 || run docker buildx create --name pts --driver docker-container
+run docker buildx build --builder pts --platform=linux/amd64,linux/arm64 --build-arg GIT_COMMIT="$COMMIT" \
     -t "$IMAGE" -t "${IMAGE%:*}:${COMMIT:0:12}" --push "$ROOT"
