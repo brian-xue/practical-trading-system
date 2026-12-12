@@ -2,7 +2,7 @@
 
 Nothing here has been run against a real GCP account yet. Every script is a **dry run unless you add
 `--apply`**. The plan and the approved research scope are in the Stage 1 Drive folder
-(`GCP_DEPLOYMENT_PLAN.md`). Within that scope, routine resource creation and experiment runs need no
+(`GCP_DEPLOYMENT_PLAN_v2_1.md`). Within that scope, routine resource creation and experiment runs need no
 further approval; the scripts refuse jobs outside it. Never press "Activate full account" in Billing:
 that is a billing upgrade and needs Brian's explicit approval.
 

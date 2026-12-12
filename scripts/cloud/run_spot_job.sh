@@ -31,6 +31,7 @@ cat > "$STARTUP" <<SH
 #!/bin/bash
 # Container-Optimized OS: only /var and /home are writable; gcloud runs from Google's CLI image.
 set -uo pipefail
+BOOT=\$(date -u +%Y%m%dT%H%M%SZ)  # one log file per VM start, so a restart never overwrites the last log
 W=/var/pts; mkdir -p \$W/data \$W/runs \$W/ledger \$W/reports
 CLI="docker run --rm -v \$W:\$W gcr.io/google.com/cloudsdktool/google-cloud-cli:slim"
 docker-credential-gcr configure-docker --registries=${REGION}-docker.pkg.dev
@@ -42,11 +43,12 @@ docker run --rm -v \$W:/out $IMAGE bash -c 'cp -r /app/ledger/. /out/ledger/; cp
 save() {
   \$CLI gcloud storage cp -r --no-clobber \$W/runs/* gs://$BUCKET/jobs/$NAME/runs/ 2>/dev/null
   \$CLI gcloud storage rsync -r \$W/ledger/shards gs://$BUCKET/jobs/$NAME/ledger/shards 2>/dev/null
+  \$CLI gcloud storage cp \$W/job.log gs://$BUCKET/jobs/$NAME/logs/\$(hostname)-\$BOOT.log 2>/dev/null
 }
 ( while sleep 120; do save; done ) &
 docker run --rm -e PTS_WORKER_ID=$NAME -v \$W/data:/app/data -v \$W/runs:/app/runs \\
-  -v \$W/ledger:/app/ledger -v \$W/reports:/app/reports $IMAGE bash -c '$CMD'
-echo \$? > \$W/exit_code
+  -v \$W/ledger:/app/ledger -v \$W/reports:/app/reports $IMAGE bash -c '$CMD' 2>&1 | tee -a \$W/job.log
+echo \${PIPESTATUS[0]} > \$W/exit_code
 save
 \$CLI gcloud storage cp \$W/exit_code gs://$BUCKET/jobs/$NAME/exit_code
 # Delete this VM and its boot disk; if that fails, stop it so it no longer bills for CPU.
@@ -56,5 +58,7 @@ run gcloud compute instances create "pts-job-$NAME" --project="$PROJECT_ID" --zo
     --machine-type="$MACHINE" --provisioning-model=SPOT --instance-termination-action=DELETE \
     --max-run-duration="${HOURS}h" --image-family=cos-stable --image-project=cos-cloud \
     --boot-disk-size=20GB --boot-disk-auto-delete --no-address --labels="$LABELS,role=job" \
-    --scopes=storage-rw,logging-write,compute-rw --metadata-from-file=startup-script="$STARTUP"
+    --scopes=storage-rw,logging-write,compute-rw --metadata=google-logging-enabled=true \
+    --metadata-from-file=startup-script="$STARTUP"
+echo "Logs: gs://$BUCKET/jobs/$NAME/logs/ (every 2 minutes) and Cloud Logging (Logs Explorer, resource gce_instance)."
 echo "Outputs: gs://$BUCKET/jobs/$NAME/. The VM deletes itself when done, preempted, or after ${HOURS}h."
