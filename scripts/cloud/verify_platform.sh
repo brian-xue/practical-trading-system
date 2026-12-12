@@ -34,6 +34,7 @@ case "$STEP" in
     echo "3) Simulate preemption: gcloud compute instances delete pts-job-resume-test --zone=$ZONE --quiet"
     echo "4) Rerun step 1 and wait for gs://$BUCKET/jobs/resume-test/exit_code"
     echo "5) scripts/cloud/collect_job.sh resume-test --apply  -> each variant must appear once"
+    echo "6) uv run python scripts/compare_runs.py --worker resume-test --allow-commit-change  -> matches the Mac runs"
     ;;
   check)
     echo "Job VMs:";         gcloud compute instances list --verbosity=error --project="$PROJECT_ID" --filter="labels.role=job"

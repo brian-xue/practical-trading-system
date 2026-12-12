@@ -89,3 +89,18 @@ def test_compare_runs_tolerates_float_noise_but_not_real_differences(tmp_path):
     assert _compare(base, _run_dir(tmp_path / "b", 0.50000001, 1.0 + 1e-12)) == 0
     assert _compare(base, _run_dir(tmp_path / "c", 0.5, 1.001)) == 1
     assert _compare(base, _run_dir(tmp_path / "d", 0.5, 1.0, fills=11)) == 1
+
+
+def test_compare_runs_pairs_worker_runs_with_newest_local_run(tmp_path):
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    _run_dir(runs / "20261201T000000Z-c0000000", 0.4, 1.001)  # older local run, ignored
+    _run_dir(runs / "20261202T000000Z-c0000000", 0.5, 1.0)
+    _run_dir(runs / "20261212T050000Z-c0000000-h1-repro", 0.5, 1.0 + 1e-12)
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/compare_runs.py"), "--worker", "h1-repro", "--runs", str(runs)],
+        capture_output=True,
+        text=True,
+    )
+    assert out.returncode == 0, out.stdout
+    assert "20261202T000000Z-c0000000 vs 20261212T050000Z-c0000000-h1-repro: agree" in out.stdout
