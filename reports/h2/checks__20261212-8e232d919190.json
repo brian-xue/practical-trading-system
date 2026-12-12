@@ -1,0 +1,141 @@
+{
+  "data_snapshot": "20261212-8e232d919190",
+  "window": {
+    "snapshot": "latest:sp500_daily_v1",
+    "start": "2016-01-01",
+    "end": "2026-08-18",
+    "first_decision": "2017-01-31"
+  },
+  "universe": {
+    "membership_mode": "point_in_time",
+    "min_history": 252,
+    "history_slack": 21,
+    "gap_sessions": 20,
+    "reused_segments_dropped": [
+      {
+        "symbol": "AABA",
+        "first": "2017-06-19",
+        "last": "2019-10-02",
+        "bars": 577
+      },
+      {
+        "symbol": "ANSS",
+        "first": "2026-11-23",
+        "last": "2026-12-11",
+        "bars": 14
+      },
+      {
+        "symbol": "APC",
+        "first": "2026-02-12",
+        "last": "2026-12-11",
+        "bars": 210
+      },
+      {
+        "symbol": "BBBY",
+        "first": "2025-08-29",
+        "last": "2026-08-14",
+        "bars": 241
+      },
+      {
+        "symbol": "CAM",
+        "first": "2025-10-06",
+        "last": "2026-12-11",
+        "bars": 299
+      },
+      {
+        "symbol": "CSRA",
+        "first": "2026-08-12",
+        "last": "2026-12-11",
+        "bars": 86
+      },
+      {
+        "symbol": "FB",
+        "first": "2025-06-26",
+        "last": "2026-12-11",
+        "bars": 369
+      },
+      {
+        "symbol": "NFX",
+        "first": "2026-07-07",
+        "last": "2026-12-11",
+        "bars": 112
+      },
+      {
+        "symbol": "PCL",
+        "first": "2025-08-01",
+        "last": "2026-12-11",
+        "bars": 344
+      },
+      {
+        "symbol": "POM",
+        "first": "2025-10-08",
+        "last": "2026-12-11",
+        "bars": 297
+      },
+      {
+        "symbol": "SATS",
+        "first": "2026-10-20",
+        "last": "2026-12-11",
+        "bars": 38
+      },
+      {
+        "symbol": "SPLS",
+        "first": "2026-01-16",
+        "last": "2026-12-11",
+        "bars": 228
+      },
+      {
+        "symbol": "STI",
+        "first": "2022-05-02",
+        "last": "2026-12-11",
+        "bars": 1159
+      },
+      {
+        "symbol": "TE",
+        "first": "2020-01-10",
+        "last": "2026-12-11",
+        "bars": 1740
+      },
+      {
+        "symbol": "WYND",
+        "first": "2018-06-01",
+        "last": "2021-02-16",
+        "bars": 682
+      }
+    ],
+    "member_symbols": 732,
+    "eligible_count": {
+      "min": 0,
+      "median": 495.0,
+      "max": 499
+    }
+  },
+  "eligible_median_by_year": {
+    "2016": 0.0,
+    "2017": 489.0,
+    "2018": 493.0,
+    "2019": 495.0,
+    "2020": 494.0,
+    "2021": 497.0,
+    "2022": 498.0,
+    "2023": 498.0,
+    "2024": 495.0,
+    "2025": 498.0,
+    "2026": 498.0
+  },
+  "momentum_vs_ken_french_umd": {
+    "months": 115,
+    "correlation": 0.8826751331137251,
+    "threshold": 0.5,
+    "passes": true,
+    "ours_mean_monthly": 0.00261413856170164,
+    "umd_mean_monthly": 0.0031699654147597798
+  },
+  "survivorship_gross_ew": {
+    "months": 115,
+    "pit_ann_return": 0.1190138484841532,
+    "current_ann_return": 0.1730141181917475,
+    "ann_gap": 0.04703158932726225,
+    "monthly_gap_t": 7.503945966731664
+  }
+}

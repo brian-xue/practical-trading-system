@@ -1,0 +1,162 @@
+{
+  "run_id": "20261212T064332Z-d75047c4",
+  "trial_id": "H-2-0004",
+  "experiment": "h2_large_cap__low_vol_cost10",
+  "data_snapshot": "20261212-8e232d919190",
+  "git_commit": "e9715581591e7a1bdd474fb43c6d4767e9e63ca8",
+  "window": {
+    "start": "2017-01-31",
+    "end": "2026-08-18"
+  },
+  "sharpe_difference_vs": {
+    "equal_weight_members": {
+      "days": 2399,
+      "sharpe_a": 0.4835652230698167,
+      "sharpe_b": 0.5580192491053289,
+      "difference": -0.07445402603551209,
+      "return_correlation": 0.8318058746606601,
+      "jkm_z": -0.39587919455870646,
+      "jkm_p": 0.6921941501934188,
+      "bootstrap_p": 0.667,
+      "bootstrap_ci95": [
+        -0.41459102637417533,
+        0.28604211134686774
+      ],
+      "bootstrap_block_days": 21,
+      "bootstrap_draws": 2000
+    },
+    "rsp_buy_and_hold": {
+      "days": 2399,
+      "sharpe_a": 0.4835652230698167,
+      "sharpe_b": 0.5654493529561061,
+      "difference": -0.08188412988628939,
+      "return_correlation": 0.8295898293178581,
+      "jkm_z": -0.43254165605375416,
+      "jkm_p": 0.6653477833895558,
+      "bootstrap_p": 0.639,
+      "bootstrap_ci95": [
+        -0.4175459023500129,
+        0.277931167837516
+      ],
+      "bootstrap_block_days": 21,
+      "bootstrap_draws": 2000
+    },
+    "spy_buy_and_hold": {
+      "days": 2399,
+      "sharpe_a": 0.4835652230698167,
+      "sharpe_b": 0.7411094755131392,
+      "difference": -0.2575442524433225,
+      "return_correlation": 0.7634616192141062,
+      "jkm_z": -1.154432294797388,
+      "jkm_p": 0.24832298134588177,
+      "bootstrap_p": 0.2145,
+      "bootstrap_ci95": [
+        -0.6541242701808277,
+        0.18158646457291136
+      ],
+      "bootstrap_block_days": 21,
+      "bootstrap_draws": 2000
+    }
+  },
+  "calendar_years": {
+    "2017": {
+      "strategy": 0.1540482181940841,
+      "equal_weight_members": 0.1556817541203308,
+      "rsp_buy_and_hold": 0.15824266666722098,
+      "spy_buy_and_hold": 0.19098976677023094
+    },
+    "2018": {
+      "strategy": 0.0010031418343403598,
+      "equal_weight_members": -0.07929037887025447,
+      "rsp_buy_and_hold": -0.07831603229518147,
+      "spy_buy_and_hold": -0.04961669505956223
+    },
+    "2019": {
+      "strategy": 0.27612909029773447,
+      "equal_weight_members": 0.3003342294908693,
+      "rsp_buy_and_hold": 0.2890752096105589,
+      "spy_buy_and_hold": 0.31136007170039104
+    },
+    "2020": {
+      "strategy": 0.0355996128067253,
+      "equal_weight_members": 0.11550624723206271,
+      "rsp_buy_and_hold": 0.12649257353645815,
+      "spy_buy_and_hold": 0.18453336978424284
+    },
+    "2021": {
+      "strategy": 0.2458628161147145,
+      "equal_weight_members": 0.3003887227354771,
+      "rsp_buy_and_hold": 0.29412271630452147,
+      "spy_buy_and_hold": 0.28601102039621606
+    },
+    "2022": {
+      "strategy": -0.038320969071184985,
+      "equal_weight_members": -0.11290461720097467,
+      "rsp_buy_and_hold": -0.1161350469467256,
+      "spy_buy_and_hold": -0.18175292191031112
+    },
+    "2023": {
+      "strategy": -0.00805979312304217,
+      "equal_weight_members": 0.14496582129715674,
+      "rsp_buy_and_hold": 0.1369697882919696,
+      "spy_buy_and_hold": 0.26176833447554637
+    },
+    "2024": {
+      "strategy": 0.14913298840140254,
+      "equal_weight_members": 0.11633473345233791,
+      "rsp_buy_and_hold": 0.1278907958385369,
+      "spy_buy_and_hold": 0.2488538339524935
+    },
+    "2025": {
+      "strategy": 0.0477207791326868,
+      "equal_weight_members": 0.11373057039659806,
+      "rsp_buy_and_hold": 0.11215557252802189,
+      "spy_buy_and_hold": 0.17718699979116614
+    },
+    "2026": {
+      "strategy": 0.04816944785093247,
+      "equal_weight_members": 0.15026412937486033,
+      "rsp_buy_and_hold": 0.15673534072893514,
+      "spy_buy_and_hold": 0.13146615430087638
+    }
+  },
+  "stress_windows": {
+    "2008_crisis": null,
+    "2020_covid": {
+      "strategy": {
+        "return": -0.36094766287388613,
+        "max_drawdown": -0.36099991918649854
+      },
+      "equal_weight_members": {
+        "return": -0.39747057301642197,
+        "max_drawdown": -0.39768236041093485
+      },
+      "rsp_buy_and_hold": {
+        "return": -0.39028776978387913,
+        "max_drawdown": -0.39028776978387913
+      },
+      "spy_buy_and_hold": {
+        "return": -0.33793888166426933,
+        "max_drawdown": -0.33793888166426933
+      }
+    },
+    "2022_rates": {
+      "strategy": {
+        "return": -0.031126399355885903,
+        "max_drawdown": -0.16366687475898922
+      },
+      "equal_weight_members": {
+        "return": -0.1138173009226,
+        "max_drawdown": -0.21222681535484333
+      },
+      "rsp_buy_and_hold": {
+        "return": -0.11689953426473554,
+        "max_drawdown": -0.21384727080709331
+      },
+      "spy_buy_and_hold": {
+        "return": -0.18646146983374245,
+        "max_drawdown": -0.24496487119426313
+      }
+    }
+  }
+}
