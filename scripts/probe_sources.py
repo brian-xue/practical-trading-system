@@ -2,7 +2,8 @@
 was reachable, how much history came back and what the terms say.
 
 Usage (from the repo root):  python scripts/probe_sources.py
-Writes runs/probe/<UTC timestamp>.json and prints a summary table. Read-only; it places
+Writes reports/probe/<UTC timestamp>.json (small, committed; secrets redacted) and prints
+a summary table. Read-only; it places
 no orders and downloads only a few rows per source.
 """
 
@@ -18,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _env import alpaca_keys, load_env
+from _env import alpaca_keys, load_env, redact
 
 TERMS = {
     "alpaca_bars": "Alpaca Market Data terms; Basic plan: history since 2016, latest 15 min "
@@ -36,7 +37,7 @@ def probe(name: str, fn) -> dict:
         info = fn()
         info.update(reachable=True)
     except Exception as exc:  # report, never crash the probe
-        info = {"reachable": False, "error": f"{type(exc).__name__}: {str(exc)[:300]}"}
+        info = {"reachable": False, "error": redact(f"{type(exc).__name__}: {str(exc)[:300]}")}
     info["seconds"] = round(time.time() - t0, 2)
     info["terms"] = TERMS.get(name, "")
     return info
@@ -117,7 +118,7 @@ def main() -> int:
             "cboe_vix_history": probe("cboe_vix", vix_probe),
         },
     }
-    out = Path("runs/probe")
+    out = Path("reports/probe")
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}.json"
     path.write_text(json.dumps(report, indent=2))

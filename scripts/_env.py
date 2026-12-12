@@ -21,6 +21,19 @@ def alpaca_keys() -> tuple[str, str] | None:
     return (key, secret) if key and secret else None
 
 
+SECRET_ENV_VARS = ("ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY", "SEC_USER_AGENT")
+
+
+def redact(text: str) -> str:
+    """Remove secret or personal values from text that may be committed (e.g. error messages)."""
+    for name in SECRET_ENV_VARS:
+        value = os.getenv(name)
+        if value:
+            text = text.replace(value, f"[{name}]")
+    home = str(Path.home())
+    return text.replace(home, "~") if home not in ("/", "") else text
+
+
 def read_yaml(path: str | Path) -> dict:
     return yaml.safe_load(Path(path).read_text())
 

@@ -14,6 +14,8 @@ technical docs. Data, run outputs, models and credentials are never committed.
 
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/) (`brew install uv`).
 
+Run everything from the repository root.
+
 ```bash
 git pull origin main            # first time, if your local repo has no commits yet:
                                 #   git fetch origin && git checkout -B main origin/main
@@ -34,12 +36,16 @@ uv run python scripts/validate_snapshot.py latest            # integrity, qualit
 git status                                                    # commit any local changes first
 uv run python scripts/run_experiment.py configs/experiments/h1_trend_v0.yaml
 uv run python scripts/run_experiment.py configs/experiments/h1_trend_v0_sensitivity.yaml
-git add ledger/trials.jsonl && git commit -m "ledger: H-1 v0 trials on <snapshot id>"
+git add ledger/trials.jsonl reports/ && git commit -m "ledger: H-1 v0 trials on <snapshot id>"
 ```
 
-`probe_sources.py` writes `runs/probe/<time>.json`; `download_data.py` writes
-`data/snapshots/<id>/` (Parquet + `manifest.json` + `validation.json`); each experiment
-writes `runs/<run id>/` and appends one line per trial to `ledger/trials.jsonl`.
+`probe_sources.py` writes `reports/probe/<time>.json`; `download_data.py` writes
+`data/snapshots/<id>/` (Parquet + `manifest.json`, kept local); `validate_snapshot.py`
+adds `validation.json` there and a small copy without any data rows to
+`reports/data/<id>.json`; each experiment writes `runs/<run id>/` (local) and appends one
+line per trial to `ledger/trials.jsonl`. Everything under `reports/` and `ledger/` is
+small, has keys, the SEC user agent and your home folder redacted, and is committed so
+the Drive reports can cite it.
 
 Without network access to data sources you can still dry-run the whole pipeline:
 `uv run python scripts/make_synthetic_snapshot.py` then run an experiment. Synthetic runs
@@ -60,6 +66,7 @@ src/pts/experiment.py    one experiment end to end
 scripts/                 command-line entry points
 docs/                    DATA.md, CONVENTIONS.md, LEGACY_REUSE.md
 ledger/trials.jsonl      research trial ledger (committed)
+reports/                 probe results and snapshot validation summaries (committed, no data rows)
 ```
 
 ## Rules this code follows

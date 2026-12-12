@@ -51,8 +51,19 @@ def run(
     open_, volume = open_.reindex(close.index), volume.reindex(close.index)
 
     rf = None
-    if config.get("cash_rate") == "ff_rf" and "factors" in datasets:
-        rf = datasets["factors"].set_index("session")["rf"].reindex(close.index).fillna(0.0)
+    rf_info: dict = {"source": None}
+    if config.get("cash_rate") == "ff_rf":
+        if "factors" not in datasets:
+            raise ValueError("cash_rate ff_rf needs a snapshot with Ken French factors")
+        raw = datasets["factors"].set_index("session")["rf"].reindex(close.index)
+        # Ken French daily files lag by a month or two; sessions after the last factor date
+        # earn 0 on cash. The ledger records how many sessions that affects.
+        rf_info = {
+            "source": "ken_french_ff3_daily",
+            "last_date": str(raw.last_valid_index().date()) if raw.notna().any() else None,
+            "sessions_filled_with_zero": int(raw.isna().sum()),
+        }
+        rf = raw.fillna(0.0)
 
     cost_model = CostModel.from_dict(config.get("costs"))
     sim_kw = dict(
@@ -104,6 +115,8 @@ def run(
         "config": config,
         "data_snapshot": manifest["snapshot_id"],
         "data_sources": sorted({d for d in bars["source"].unique()}),
+        "data_feed": manifest.get("alpaca_feed_used"),
+        "cash_rate": rf_info,
         "synthetic_data": bool((bars["source"] == "synthetic").any()),
         "window": {"start": str(eval_index[0].date()), "end": str(eval_index[-1].date())},
         "results": results,

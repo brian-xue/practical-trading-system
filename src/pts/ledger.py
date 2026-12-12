@@ -24,8 +24,10 @@ def git_info(cwd: Path | None = None) -> dict:
         ).stdout.strip()
 
     commit = run("rev-parse", "HEAD") or "unknown"
-    dirty = bool(run("status", "--porcelain", "--untracked-files=no"))
-    return {"commit": commit, "dirty": dirty}
+    changed = run("status", "--porcelain", "--untracked-files=no")
+    # paths only (no contents), so a dirty run says which tracked files differed
+    dirty_files = sorted(line.split(maxsplit=1)[1] for line in changed.splitlines() if line.strip())
+    return {"commit": commit, "dirty": bool(dirty_files), "dirty_files": dirty_files}
 
 
 def config_hash(config: dict) -> str:

@@ -8,6 +8,9 @@
    difference within 2.5 percentage points. A failure means the price or factor data
    (or our parsing) is wrong somewhere.
 
+Writes validation.json next to the snapshot and a small committed copy (manifest without
+data, plus the checks) to reports/data/<snapshot_id>.json, so reports can cite it.
+
 Usage:  python scripts/validate_snapshot.py [snapshot_id|latest]
 """
 
@@ -21,6 +24,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _env import load_env, redact
 
 from pts.data.checks import expected_sessions, validate_bars
 from pts.data.store import load_snapshot, pivot_field, resolve_snapshot
@@ -48,6 +55,7 @@ def replicate_market(bars: pd.DataFrame, factors: pd.DataFrame) -> dict:
 
 
 def main(snapshot: str) -> int:
+    load_env()
     path = resolve_snapshot(snapshot)
     manifest, data = load_snapshot(path)  # integrity check happens here
     bars = data["bars"]
@@ -67,6 +75,13 @@ def main(snapshot: str) -> int:
         report["market_replication"] = replicate_market(bars, data["factors"])
     out = path / "validation.json"
     out.write_text(json.dumps(report, indent=2, default=str))
+    if not (bars["source"] == "synthetic").all():  # synthetic checks stay local
+        tracked = Path(__file__).resolve().parents[1] / "reports" / "data"
+        tracked.mkdir(parents=True, exist_ok=True)
+        summary = {"manifest": manifest, "validation": report}
+        (tracked / f"{manifest['snapshot_id']}.json").write_text(
+            redact(json.dumps(summary, indent=2, default=str))
+        )
     rep = report.get("market_replication", {})
     print(f"snapshot {manifest['snapshot_id']}: integrity ok, quality valid={quality.valid}")
     if rep:

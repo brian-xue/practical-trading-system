@@ -42,3 +42,26 @@ def test_h1_prototype_runs_and_logs(tmp_path):
     # second run counts as trial 2 of H-1
     rec2 = run(cfg, data_root=tmp_path / "snaps", ledger_path=ledger_path, runs_root=tmp_path / "runs")
     assert rec2["trial_number_in_hypothesis"] == 2
+
+
+def test_ff_rf_without_factors_fails_loudly(tmp_path):
+    import pandas as pd
+    import pytest
+
+    from pts.data.checks import expected_sessions
+    from pts.data.store import write_snapshot
+    from pts.data.synthetic import make_synthetic
+    from pts.experiment import run
+
+    bars, _factors = make_synthetic(expected_sessions(pd.Timestamp("2018-01-02"), pd.Timestamp("2020-12-31")))
+    snap = write_snapshot({"bars": bars}, {"source": "test"}, root=tmp_path)
+    config = {
+        "name": "t",
+        "hypothesis": "H-1",
+        "universe": sorted(bars.symbol.unique()),
+        "data": {"snapshot": snap.name},
+        "strategy": {"name": "trend_vol_target", "params": {}},
+        "cash_rate": "ff_rf",
+    }
+    with pytest.raises(ValueError, match="Ken French"):
+        run(config, data_root=tmp_path, log=False)
