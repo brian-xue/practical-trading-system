@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import re
 import xml.etree.ElementTree as ET
+import zipfile
 
 import pandas as pd
 
@@ -126,3 +127,143 @@ def parse_ishares_csv(text: str) -> tuple[str | None, pd.DataFrame]:
             break
         body.append(line)
     return as_of, pd.read_csv(io.StringIO("\n".join(body)))
+
+
+# ---------------------------------------------------------------------------------------
+# H-7 universe: N-PORT holdings carry CUSIPs, not tickers. Tickers come from two free
+# sources: SEC fails-to-deliver files (CUSIP, ticker and date together, so the ticker in use
+# on that date) and OpenFIGI (CUSIP -> latest ticker; fallback for names with no fails).
+# ---------------------------------------------------------------------------------------
+
+FTD_URL = "https://www.sec.gov/files/data/fails-deliver-data/cnsfails{ym}{half}.zip"
+OPENFIGI_URL = "https://api.openfigi.com/v3/mapping"
+
+
+def normalize_symbol(t: str | None) -> str | None:
+    """Exchange share-class spellings to Alpaca's: 'BRK/B', 'BRK B', 'BRK-B' -> 'BRK.B'."""
+    if t is None or (isinstance(t, float) and pd.isna(t)):
+        return None
+    t = re.sub(r"[/\s\-]+", ".", str(t).strip().upper()).strip(".")
+    return t or None
+
+
+def ftd_files_near(dates: list[pd.Timestamp], window_days: int = 45) -> list[tuple[str, str]]:
+    """Half-month fails files ((yyyymm, 'a'|'b')) overlapping +-window around each date."""
+    out = set()
+    for d in dates:
+        for day in pd.date_range(d - pd.Timedelta(days=window_days), d + pd.Timedelta(days=window_days)):
+            out.add((f"{day:%Y%m}", "a" if day.day <= 15 else "b"))
+    return sorted(out)
+
+
+def parse_ftd(content: bytes) -> pd.DataFrame:
+    """One cnsfails zip -> settlement_date, cusip, symbol, price. Pipe-delimited, with a
+    header row and sometimes a trailing note line."""
+    with zipfile.ZipFile(io.BytesIO(content)) as z:
+        name = next(n for n in z.namelist() if not n.endswith("/"))
+        text = z.read(name).decode("latin-1")
+    rows = []
+    for line in text.splitlines():
+        parts = line.split("|")
+        if len(parts) < 6 or not parts[0].strip().isdigit():
+            continue  # header, notes
+        rows.append(
+            {
+                "settlement_date": pd.to_datetime(parts[0].strip(), format="%Y%m%d", errors="coerce"),
+                "cusip": parts[1].strip().upper(),
+                "symbol": normalize_symbol(parts[2]),
+                "price": pd.to_numeric(parts[5].strip(), errors="coerce"),
+            }
+        )
+    df = pd.DataFrame(rows, columns=["settlement_date", "cusip", "symbol", "price"])
+    return df.dropna(subset=["settlement_date", "symbol"])
+
+
+def map_from_ftd(holdings: pd.DataFrame, ftd: pd.DataFrame, window_days: int = 45) -> pd.DataFrame:
+    """For each (report_date, cusip) the ticker on the fails row nearest that date, within
+    the window. Returns report_date, cusip, symbol, ftd_days (distance in days)."""
+    keys = holdings[["report_date", "cusip"]].drop_duplicates()
+    m = keys.merge(ftd[["cusip", "settlement_date", "symbol"]], on="cusip", how="inner")
+    m["ftd_days"] = (m["settlement_date"] - m["report_date"]).dt.days.abs()
+    m = m[m["ftd_days"] <= window_days].sort_values(["report_date", "cusip", "ftd_days", "settlement_date"])
+    return m.drop_duplicates(["report_date", "cusip"])[["report_date", "cusip", "symbol", "ftd_days"]]
+
+
+def openfigi_jobs(cusips: list[str]) -> list[dict]:
+    """OpenFIGI mapping jobs: US listings, including delisted ('unlisted') equities."""
+    return [
+        {"idType": "ID_CUSIP", "idValue": c, "exchCode": "US", "includeUnlistedEquities": True}
+        for c in cusips
+    ]
+
+
+def parse_openfigi(cusips: list[str], response: list[dict]) -> pd.DataFrame:
+    """One OpenFIGI response (same order as the jobs) -> cusip, symbol, figi, security_type,
+    name. Prefers a common-stock-like row when a CUSIP maps to several."""
+    pref = ("Common Stock", "REIT", "ADR", "Ltd Part", "MLP", "Tracking Stk", "Dutch Cert")
+    rows = []
+    for c, res in zip(cusips, response, strict=True):
+        data = res.get("data") or []
+        if not data:
+            continue
+        best = next((d for d in data if d.get("securityType") in pref), data[0])
+        rows.append(
+            {
+                "cusip": c,
+                "symbol": normalize_symbol(best.get("ticker")),
+                "figi": best.get("compositeFIGI") or best.get("figi"),
+                "security_type": best.get("securityType"),
+                "name": best.get("name"),
+            }
+        )
+    return pd.DataFrame(rows, columns=["cusip", "symbol", "figi", "security_type", "name"])
+
+
+def assign_entities(mapped: pd.DataFrame, max_gap_days: int = 120) -> pd.DataFrame:
+    """Turn (report_date, cusip, symbol) rows into price-series keys.
+
+    A stock is requested from Alpaca under the ticker it had on the last report date it was
+    held, with ``asof`` = that date. CUSIPs that end on the same ticker are one stock when
+    their holding dates follow on (a CUSIP change from a reverse split or reincorporation) and
+    separate stocks when apart in time (a ticker reused by another company); the later ones
+    get a ``~yyyymm`` suffix so keys stay unique. Returns cusip, key, symbol, asof."""
+    m = mapped.dropna(subset=["symbol"]).sort_values("report_date")
+    last = m.groupby("cusip").tail(1).set_index("cusip")["symbol"]
+    span = m.groupby("cusip")["report_date"].agg(["min", "max"])
+    span["symbol"] = last
+    out = []
+    for sym, g in span.sort_values("min").groupby("symbol", sort=False):
+        chains: list[list] = []
+        for c, r in g.sort_values("min").iterrows():
+            if chains and (r["min"] - chains[-1][-1][1]).days <= max_gap_days:
+                chains[-1].append((c, max(r["max"], chains[-1][-1][1])))
+            else:
+                chains.append([(c, r["max"])])
+        for i, ch in enumerate(chains):
+            asof = max(x[1] for x in ch)
+            key = sym if i == 0 else f"{sym}~{asof:%Y%m}"
+            out += [{"cusip": c, "key": key, "symbol": sym, "asof": asof} for c, _ in ch]
+    return pd.DataFrame(out, columns=["cusip", "key", "symbol", "asof"])
+
+
+def snapshots_to_spells(snap: pd.DataFrame, report_dates: list[pd.Timestamp]) -> pd.DataFrame:
+    """Quarterly holdings (report_date, key) -> membership spells (symbol, start, end).
+
+    A stock held on report date d_i counts as a member from d_i until the next report date
+    (end exclusive), or open-ended after the last one. Additions between reports enter at the
+    next report, deletions leave at the next report: nothing uses a later report early."""
+    dates = sorted(pd.DatetimeIndex(report_dates).unique())
+    nxt = dict(zip(dates, [*dates[1:], pd.NaT], strict=True))
+    rows = []
+    for key, g in snap.groupby("key"):
+        held = sorted(set(g["report_date"]))
+        start = prev = held[0]
+        for d in held[1:]:
+            if nxt[prev] != d:
+                rows.append((key, start, nxt[prev]))
+                start = d
+            prev = d
+        rows.append((key, start, nxt[prev]))
+    return pd.DataFrame(rows, columns=["symbol", "start", "end"]).sort_values(
+        ["start", "symbol"], ignore_index=True
+    )

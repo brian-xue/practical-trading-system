@@ -1,0 +1,21 @@
+# H-7 data: mid and small caps without survivorship bias. Index membership comes from the
+# holdings iShares reports to the SEC each quarter (Form N-PORT-P, public from Sep 2019) for
+# IWM (Russell 2000), IJH (S&P MidCap 400) and IJR (S&P SmallCap 600). Holdings carry CUSIPs;
+# tickers come from SEC fails-to-deliver files (ticker in use on that date) and OpenFIGI.
+name: smallcap_nport_v1
+start: "2018-06-01"        # a year of history before the first holdings date (2019-09-30)
+end: null                  # null = last completed session before today
+funds: [IWM, IJH, IJR]
+primary: IWM               # 'membership' dataset = this fund; each fund also as membership_<fund>
+ftd_window_days: 45        # fails rows within +-45 days of a report date name its ticker
+openfigi:
+  check_sample: 300        # also map this many fails-mapped CUSIPs to measure agreement
+alpaca:
+  feed: sip
+  adjustment: all
+  batch_size: 50
+extra_symbols: [IWM, IJH, IJR, SPY, MDY, VB]
+factors:
+  ken_french_ff3_daily: true
+  ken_french_momentum_daily: true
+calendar: XNYS

@@ -39,7 +39,11 @@ def fetch_daily_bars(
     feed: str = "sip",
     adjustment: str = "all",
     fetched_at: datetime | None = None,
+    asof: date | None = None,
 ) -> pd.DataFrame:
+    """``asof`` names the date on which ``symbols`` were the tickers in use: Alpaca maps them
+    to the company as of that date, so a stock that later changed ticker or delisted is still
+    found under its old ticker (default: today)."""
     from alpaca.data.enums import Adjustment, DataFeed
     from alpaca.data.requests import StockBarsRequest
     from alpaca.data.timeframe import TimeFrame
@@ -51,6 +55,7 @@ def fetch_daily_bars(
         timeframe=TimeFrame.Day,
         feed=DataFeed(feed),
         adjustment=Adjustment(adjustment),
+        asof=asof.isoformat() if asof else None,
     )
     result = call_with_retry(lambda: client.get_stock_bars(request))
     data = result if isinstance(result, dict) else result.data

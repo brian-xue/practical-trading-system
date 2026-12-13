@@ -160,6 +160,25 @@ git add ledger reports && git commit -m "H-6 runs" && git push
 across stocks; a model that still "predicts" those would mean leakage in the pipeline, so if
 that check fails, stop there.
 
+
+## H-7 data: mid and small caps (about 20-40 minutes the first time)
+
+No free list of past S&P 400/600 or Russell 2000 members exists, so the membership record is
+the holdings iShares reports to the SEC each quarter for IWM (Russell 2000), IJH (S&P 400) and
+IJR (S&P 600), public from September 2019 (Form N-PORT-P). Holdings list CUSIPs, not tickers:
+tickers come from SEC fails-to-deliver files (the ticker in use near each report date), then
+OpenFIGI for the rest. Each stock's prices are asked from Alpaca under its ticker as of its
+last report date, so stocks that left the index or changed ticker are still found. The report
+includes a replication check: each fund's reported holdings, held for the quarter, against
+the fund's own return.
+
+```bash
+git pull origin main
+# optional: a free OpenFIGI key (openfigi.com/api) in .env as OPENFIGI_API_KEY makes the
+# ticker lookup about 10x faster; without one it waits on OpenFIGI's public rate limit
+uv run python scripts/download_smallcap.py      # writes reports/h7/coverage__<snapshot>.json
+git add reports && git commit -m "H-7 coverage" && git push
+```
 ## Cloud
 
 The same code runs in a container on GCP or any VPS. See `docs/CLOUD.md`. Every cloud script is a
@@ -178,6 +197,7 @@ src/pts/data/panel.py    point-in-time stock panel: eligibility, ticker-reuse gu
 src/pts/strategies/cross_section.py  H-2 momentum / low-vol tilts with a holding buffer
 src/pts/data/edgar.py    SEC EDGAR: Form 4 purchases, 8-K earnings dates, ticker->CIK per spell (H-4)
 src/pts/strategies/events.py  H-4 earnings drift and insider purchase signals, event studies
+src/pts/data/fund_holdings.py  H-7 ETF holdings, CUSIP-to-ticker mapping, membership spells
 src/pts/ml/              H-6 features, labels, purged walk-forward models, rank ICs
 src/pts/strategies/ml_rank.py  H-6 model-ranked and composite-ranked portfolios
 src/pts/forecast/        H-3 volatility forecasts (sample, EWMA, HAR) and forecast scoring

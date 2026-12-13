@@ -148,6 +148,9 @@ def probe_alpaca(holdings: dict) -> dict:
     out = {"removed_total": len(removed), "current_total": len(current)}
     for group, syms in sample.items():
         syms = [s.replace(" ", ".").replace("/", ".") for s in syms]
+        if not syms:  # N-PORT holdings carry no tickers; download_smallcap.py maps CUSIPs
+            out[group] = {"sampled": 0}
+            continue
         bars = fetch_daily_bars(client, syms, date(2016, 1, 1), date.today(), feed="sip")
         got = bars.groupby("symbol")["session"].agg(["min", "max", "size"]) if len(bars) else pd.DataFrame()
         out[group] = {

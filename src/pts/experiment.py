@@ -50,14 +50,15 @@ def _fixed_universe_frames(bars: pd.DataFrame, config: dict):
 def _member_panel(datasets: dict, config: dict) -> MemberPanel:
     """A point-in-time stock universe from the snapshot's membership spells."""
     rule = config["membership_universe"]
-    if "membership" not in datasets:
-        raise ValueError("membership_universe needs a snapshot with a membership dataset")
+    name = rule.get("dataset", "membership")  # e.g. membership_iwm in the small-cap snapshot
+    if name not in datasets:
+        raise ValueError(f"membership_universe needs a snapshot with a {name} dataset")
     bars = datasets["bars"]
     start = pd.Timestamp(config["data"].get("start", bars["session"].min()))
     end = pd.Timestamp(config["data"].get("end", bars["session"].max()))
     return build_member_panel(
         bars,
-        datasets["membership"],
+        datasets[name],
         start=start,
         end=end,
         extra_symbols=list(rule.get("extra_symbols", [])),
