@@ -1,3 +1,10 @@
+# STATUS 2026-12-13: run once (H-4-0001..0004, ledger commit 13e465f, snapshot
+# 20261213-86de729ddacd), not supported, and these four variants are FROZEN as tested.
+# Checks passed (timing peak on day 0 at 3.3x, 96.9% of member-quarters covered, median
+# holdings 97 and 107 names). The earnings events and insider purchase data stay available
+# as inputs for later experiments; any such use is a new pre-registered trial. Report:
+# H4_EVENT_SIGNALS_RESULTS.md in the Stage 1 Drive folder.
+#
 # H-4: event signals in S&P 500 stocks from free SEC EDGAR data, long only, weekly, net of
 # costs, on the same survivorship-free universe as H-2. Fixed on 2026-12-13, before the
 # EDGAR data was downloaded and before any H-4 return was computed.

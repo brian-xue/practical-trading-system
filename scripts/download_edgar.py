@@ -166,7 +166,12 @@ def main(config_path: str) -> int:
     purchases = purchases[edgar.INSIDER_COLUMNS].assign(source="sec_form345_datasets")
 
     # coverage
-    in_window = spells.assign(stop=spells["end"].fillna(last))
+    # member spells clipped to the bar window (spells can start decades before the bars)
+    first_bar = pd.Timestamp(bars["session"].min())
+    in_window = spells.assign(
+        start=spells["start"].clip(lower=first_bar), stop=spells["end"].fillna(last).clip(upper=last)
+    )
+    in_window = in_window[in_window["stop"] > in_window["start"]]
     member_years = float(((in_window["stop"] - in_window["start"]).dt.days / 365.25).sum())
     q = earnings_events.assign(q=earnings_events["event_session"].dt.to_period("Q"))
     member_q = 0
