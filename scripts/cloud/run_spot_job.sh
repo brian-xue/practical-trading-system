@@ -44,9 +44,11 @@ docker-credential-gcr configure-docker --registries=${REGION}-docker.pkg.dev >> 
 docker run --rm -v \$W:/out $IMAGE bash -c 'cp -r /app/ledger/. /out/ledger/; cp -r /app/reports/. /out/reports/; true'
 \$CLI gcloud storage rsync -r gs://$BUCKET/jobs/$NAME/ledger \$W/ledger 2>/dev/null || true
 \$CLI gcloud storage rsync -r gs://$BUCKET/jobs/$NAME/runs \$W/runs 2>/dev/null || true
+\$CLI gcloud storage rsync -r gs://$BUCKET/jobs/$NAME/reports/audit \$W/reports/audit 2>/dev/null || true
 save() {
   \$CLI gcloud storage cp -r --no-clobber \$W/runs/* gs://$BUCKET/jobs/$NAME/runs/ 2>/dev/null
   \$CLI gcloud storage rsync -r \$W/ledger/shards gs://$BUCKET/jobs/$NAME/ledger/shards 2>/dev/null
+  [ -d \$W/reports/audit ] && \$CLI gcloud storage rsync -r \$W/reports/audit gs://$BUCKET/jobs/$NAME/reports/audit 2>/dev/null
   \$CLI gcloud storage cp \$W/job.log gs://$BUCKET/jobs/$NAME/logs/\$(hostname)-\$BOOT.log 2>/dev/null
 }
 ( while sleep 120; do save; done ) &
