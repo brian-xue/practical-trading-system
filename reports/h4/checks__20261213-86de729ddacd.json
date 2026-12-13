@@ -1,0 +1,307 @@
+{
+  "data_snapshot": "20261213-86de729ddacd",
+  "synthetic_data": false,
+  "window": {
+    "first_decision": "2017-01-31",
+    "end": "2026-08-18",
+    "split": "2021-11-09"
+  },
+  "timing": {
+    "events": 22201,
+    "mean_abs_ar_by_day": {
+      "-3": 0.0107,
+      "-2": 0.01076,
+      "-1": 0.01157,
+      "0": 0.04082,
+      "1": 0.01575,
+      "2": 0.01297,
+      "3": 0.01195
+    },
+    "mean_abs_ar_all_days": 0.0125,
+    "peak_day": 0,
+    "peak_ratio": 3.26621,
+    "pass": true
+  },
+  "coverage": {
+    "member_quarters": 21709,
+    "with_earnings_event": 0.96854,
+    "pass": true
+  },
+  "holdings": {
+    "earnings_drift": {
+      "median_names": 97.0,
+      "p10_names": 81.0,
+      "weeks_in_cash": 0,
+      "weeks": 499,
+      "median_names_by_year": {
+        "2017": 89.0,
+        "2018": 105.5,
+        "2019": 102.0,
+        "2020": 89.0,
+        "2021": 93.0,
+        "2022": 109.5,
+        "2023": 94.0,
+        "2024": 101.0,
+        "2025": 97.0,
+        "2026": 106.5
+      }
+    },
+    "insider_purchases": {
+      "median_names": 107.0,
+      "p10_names": 80.0,
+      "weeks_in_cash": 0,
+      "weeks": 499,
+      "median_names_by_year": {
+        "2017": 109.5,
+        "2018": 128.0,
+        "2019": 131.0,
+        "2020": 128.0,
+        "2021": 87.0,
+        "2022": 105.0,
+        "2023": 91.5,
+        "2024": 84.5,
+        "2025": 106.0,
+        "2026": 118.0
+      },
+      "pass": true
+    }
+  },
+  "earnings_drift_event_study": {
+    "events": 19943,
+    "car_5": {
+      "by_quintile": {
+        "1": {
+          "mean": -0.00027,
+          "t": -0.26222,
+          "months": 115,
+          "events": 4062
+        },
+        "2": {
+          "mean": 0.00017,
+          "t": 0.21079,
+          "months": 114,
+          "events": 3948
+        },
+        "3": {
+          "mean": 0.0005,
+          "t": 0.37533,
+          "months": 115,
+          "events": 3942
+        },
+        "4": {
+          "mean": -0.00026,
+          "t": -0.17505,
+          "months": 115,
+          "events": 3911
+        },
+        "5": {
+          "mean": 0.00032,
+          "t": 0.25486,
+          "months": 116,
+          "events": 4066
+        }
+      },
+      "top_minus_bottom": {
+        "mean": 0.00013,
+        "t": 0.07462,
+        "months": 115
+      },
+      "top_quintile_halves": {
+        "first_half": {
+          "mean": 0.00042,
+          "t": 0.22181,
+          "months": 59,
+          "events": 1999
+        },
+        "second_half": {
+          "mean": 0.00037,
+          "t": 0.22954,
+          "months": 58,
+          "events": 2067
+        }
+      },
+      "top_minus_bottom_halves": {
+        "first_half": -0.00048,
+        "second_half": 0.00075
+      }
+    },
+    "car_21": {
+      "by_quintile": {
+        "1": {
+          "mean": 7e-05,
+          "t": 0.03797,
+          "months": 114,
+          "events": 3984
+        },
+        "2": {
+          "mean": 0.0002,
+          "t": 0.1001,
+          "months": 113,
+          "events": 3847
+        },
+        "3": {
+          "mean": -0.00112,
+          "t": -0.52901,
+          "months": 114,
+          "events": 3866
+        },
+        "4": {
+          "mean": -0.00239,
+          "t": -0.91857,
+          "months": 114,
+          "events": 3846
+        },
+        "5": {
+          "mean": -0.0013,
+          "t": -0.63139,
+          "months": 115,
+          "events": 3990
+        }
+      },
+      "top_minus_bottom": {
+        "mean": -0.00195,
+        "t": -0.70871,
+        "months": 114
+      },
+      "top_quintile_halves": {
+        "first_half": {
+          "mean": -0.00161,
+          "t": -0.58825,
+          "months": 59,
+          "events": 1999
+        },
+        "second_half": {
+          "mean": -0.00141,
+          "t": -0.45474,
+          "months": 57,
+          "events": 1991
+        }
+      },
+      "top_minus_bottom_halves": {
+        "first_half": -0.00335,
+        "second_half": -0.00051
+      }
+    },
+    "car_63": {
+      "by_quintile": {
+        "1": {
+          "mean": 0.00227,
+          "t": 0.55284,
+          "months": 112,
+          "events": 3957
+        },
+        "2": {
+          "mean": -0.00326,
+          "t": -0.87186,
+          "months": 111,
+          "events": 3818
+        },
+        "3": {
+          "mean": -0.00023,
+          "t": -0.06455,
+          "months": 112,
+          "events": 3855
+        },
+        "4": {
+          "mean": -0.00269,
+          "t": -0.59048,
+          "months": 112,
+          "events": 3828
+        },
+        "5": {
+          "mean": 0.00055,
+          "t": 0.14044,
+          "months": 113,
+          "events": 3962
+        }
+      },
+      "top_minus_bottom": {
+        "mean": -0.00157,
+        "t": -0.30347,
+        "months": 112
+      },
+      "top_quintile_halves": {
+        "first_half": {
+          "mean": -0.00282,
+          "t": -0.51715,
+          "months": 59,
+          "events": 1999
+        },
+        "second_half": {
+          "mean": 0.00255,
+          "t": 0.43531,
+          "months": 55,
+          "events": 1963
+        }
+      },
+      "top_minus_bottom_halves": {
+        "first_half": -0.0132,
+        "second_half": 0.01091
+      }
+    }
+  },
+  "insider_event_study": {
+    "events": 3698,
+    "companies": 539,
+    "car_21": {
+      "all": {
+        "mean": -0.00023,
+        "t": -0.10667,
+        "months": 114,
+        "events": 3669
+      },
+      "first_half": {
+        "mean": -0.0017,
+        "t": -0.60889,
+        "months": 58,
+        "events": 2038
+      },
+      "second_half": {
+        "mean": 0.00123,
+        "t": 0.36904,
+        "months": 57,
+        "events": 1631
+      }
+    },
+    "car_63": {
+      "all": {
+        "mean": -0.0036,
+        "t": -0.87033,
+        "months": 112,
+        "events": 3611
+      },
+      "first_half": {
+        "mean": -0.0048,
+        "t": -0.86781,
+        "months": 58,
+        "events": 2038
+      },
+      "second_half": {
+        "mean": -0.00178,
+        "t": -0.28841,
+        "months": 55,
+        "events": 1573
+      }
+    },
+    "car_126": {
+      "all": {
+        "mean": -0.00123,
+        "t": -0.21806,
+        "months": 109,
+        "events": 3477
+      },
+      "first_half": {
+        "mean": 0.00068,
+        "t": 0.09497,
+        "months": 58,
+        "events": 2038
+      },
+      "second_half": {
+        "mean": -0.00254,
+        "t": -0.28499,
+        "months": 52,
+        "events": 1439
+      }
+    }
+  }
+}

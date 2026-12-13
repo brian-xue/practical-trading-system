@@ -1,0 +1,254 @@
+{
+  "base_snapshot": "20261212-8e232d919190",
+  "window": {
+    "start": "2016-01-04",
+    "end": "2026-12-11"
+  },
+  "form345": {
+    "quarters": 45,
+    "failures": [
+      "2026q4: RuntimeError: Form 345 data set 2026q4 not found at either SEC path"
+    ]
+  },
+  "issuer_match": {
+    "spells": 753,
+    "by_method": {
+      "form345": 743,
+      "unmapped": 7,
+      "sec_ticker_list": 3
+    },
+    "low_share_spells": [
+      {
+        "symbol": "APA",
+        "start": "1997-07-28",
+        "end": "NaT",
+        "cik": 6769,
+        "cik_share": 0.5868385345997287,
+        "form345_filings": 1474,
+        "issuer_name": "APACHE CORP"
+      },
+      {
+        "symbol": "AVGO",
+        "start": "2014-05-08",
+        "end": "NaT",
+        "cik": 1730168,
+        "cik_share": 0.6740947075208914,
+        "form345_filings": 718,
+        "issuer_name": "Broadcom Inc."
+      },
+      {
+        "symbol": "BG",
+        "start": "2023-03-15",
+        "end": "NaT",
+        "cik": 1996862,
+        "cik_share": 0.7857142857142857,
+        "form345_filings": 378,
+        "issuer_name": "Bunge Global SA"
+      },
+      {
+        "symbol": "CI",
+        "start": "1996-01-02",
+        "end": "NaT",
+        "cik": 1739940,
+        "cik_share": 0.6976495726495726,
+        "form345_filings": 936,
+        "issuer_name": "Cigna Corp"
+      },
+      {
+        "symbol": "DIS",
+        "start": "1996-01-02",
+        "end": "NaT",
+        "cik": 1744489,
+        "cik_share": 0.6717892425905598,
+        "form345_filings": 911,
+        "issuer_name": "Walt Disney Co"
+      },
+      {
+        "symbol": "DLR",
+        "start": "2016-05-18",
+        "end": "NaT",
+        "cik": 1297996,
+        "cik_share": 0.5634648370497427,
+        "form345_filings": 1166,
+        "issuer_name": "DIGITAL REALTY TRUST, INC."
+      },
+      {
+        "symbol": "DOC",
+        "start": "2024-03-04",
+        "end": "NaT",
+        "cik": 765880,
+        "cik_share": 0.7142857142857143,
+        "form345_filings": 126,
+        "issuer_name": "HEALTHPEAK PROPERTIES, INC."
+      },
+      {
+        "symbol": "FOX",
+        "start": "2015-09-21",
+        "end": "NaT",
+        "cik": 1754301,
+        "cik_share": 0.6148867313915858,
+        "form345_filings": 618,
+        "issuer_name": "Fox Corp"
+      },
+      {
+        "symbol": "FTI",
+        "start": "2009-06-05",
+        "end": "2021-02-12",
+        "cik": 1681459,
+        "cik_share": 0.5413870246085011,
+        "form345_filings": 447,
+        "issuer_name": "TechnipFMC plc"
+      },
+      {
+        "symbol": "IR",
+        "start": "2010-11-17",
+        "end": "NaT",
+        "cik": 1699150,
+        "cik_share": 0.5452380952380952,
+        "form345_filings": 840,
+        "issuer_name": "Ingersoll Rand Inc."
+      },
+      {
+        "symbol": "LLL",
+        "start": "2004-12-01",
+        "end": "2019-07-01",
+        "cik": 1039101,
+        "cik_share": 0.6788732394366197,
+        "form345_filings": 355,
+        "issuer_name": "L3 TECHNOLOGIES, INC."
+      },
+      {
+        "symbol": "WRK",
+        "start": "2015-07-02",
+        "end": "2024-07-08",
+        "cik": 1732845,
+        "cik_share": 0.5979228486646885,
+        "form345_filings": 674,
+        "issuer_name": "WestRock Co"
+      },
+      {
+        "symbol": "XRX",
+        "start": "1996-01-02",
+        "end": "2021-03-22",
+        "cik": 108772,
+        "cik_share": 0.6216216216216216,
+        "form345_filings": 333,
+        "issuer_name": "XEROX CORP"
+      }
+    ],
+    "unmapped_spells": [
+      {
+        "symbol": "BIO",
+        "start": "2020-06-22",
+        "end": "2024-09-23"
+      },
+      {
+        "symbol": "CBS",
+        "start": "1996-01-02",
+        "end": "2019-12-05"
+      },
+      {
+        "symbol": "CCEP",
+        "start": "2016-01-04",
+        "end": "2016-05-31"
+      },
+      {
+        "symbol": "FRC",
+        "start": "2019-01-02",
+        "end": "2023-05-04"
+      },
+      {
+        "symbol": "SBNY",
+        "start": "2021-12-20",
+        "end": "2023-03-15"
+      },
+      {
+        "symbol": "VIAB",
+        "start": "2006-01-03",
+        "end": "2019-12-05"
+      },
+      {
+        "symbol": "VIAC",
+        "start": "2019-12-05",
+        "end": "2022-02-17"
+      }
+    ],
+    "companies": 704
+  },
+  "submissions": {
+    "failures": [],
+    "extra_files": 1112
+  },
+  "acceptance_time_reading": {
+    "used": "utc",
+    "filing_date_match": {
+      "eastern": 0.5888435565559933,
+      "utc": 0.9869513224535734
+    }
+  },
+  "earnings_events": {
+    "events": 22977,
+    "duplicates_dropped": 285,
+    "per_member_year": 1.91,
+    "member_quarters_with_event": 0.4473,
+    "by_year": {
+      "2016": 2083,
+      "2017": 2073,
+      "2018": 2090,
+      "2019": 2083,
+      "2020": 2146,
+      "2021": 2079,
+      "2022": 2071,
+      "2023": 2086,
+      "2024": 2098,
+      "2025": 2089,
+      "2026": 2079
+    },
+    "accepted_before_open_share": 0.514,
+    "accepted_after_close_share": 0.424,
+    "mapped_symbols_without_events": [
+      "BRCM",
+      "ECHO",
+      "FOSL",
+      "GMCR",
+      "PCP",
+      "SATS",
+      "VMRK"
+    ]
+  },
+  "insider_purchases": {
+    "filings": 7680,
+    "by_year": {
+      "2015": 200,
+      "2016": 723,
+      "2017": 734,
+      "2018": 799,
+      "2019": 733,
+      "2020": 839,
+      "2021": 523,
+      "2022": 634,
+      "2023": 659,
+      "2024": 424,
+      "2025": 787,
+      "2026": 625
+    },
+    "officer_or_director_25k": 5138,
+    "officer_or_director_25k_by_year": {
+      "2015": 130,
+      "2016": 507,
+      "2017": 451,
+      "2018": 560,
+      "2019": 560,
+      "2020": 605,
+      "2021": 334,
+      "2022": 418,
+      "2023": 466,
+      "2024": 307,
+      "2025": 455,
+      "2026": 345
+    },
+    "officer_or_director_25k_companies": 577,
+    "rule_10b5_1_share_from_2023": 0.067
+  },
+  "terms": "SEC EDGAR public data (Insider Transactions Data Sets; Submissions API). US government work, free to use; SEC fair-access policy: identify with a User-Agent, under 10 requests/s."
+}
