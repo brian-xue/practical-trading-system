@@ -1,0 +1,389 @@
+{
+  "data_snapshot": "20261213-352eb2bc9910",
+  "identity": {
+    "universe_stocks": 3949,
+    "ftd_files": 165,
+    "jumps_over_50pct": 3317,
+    "by_status": {
+      "confirmed": 1770,
+      "unverified": 1509,
+      "suspect": 29,
+      "split": 9
+    },
+    "unverified_over_100pct_log": 308,
+    "excluded_stocks": 29,
+    "excluded_share": 0.0073,
+    "threshold": 0.05,
+    "pass": true,
+    "suspect_examples": [
+      {
+        "key": "HONE",
+        "session": "2019-08-15",
+        "bars_logret": -0.64,
+        "fails_logret": 6.91
+      },
+      {
+        "key": "STXS",
+        "session": "2019-09-06",
+        "bars_logret": 1.277,
+        "fails_logret": 0.04
+      },
+      {
+        "key": "PVBC",
+        "session": "2019-10-17",
+        "bars_logret": -0.716,
+        "fails_logret": 6.987
+      },
+      {
+        "key": "IVR",
+        "session": "2020-05-20",
+        "bars_logret": 0.684,
+        "fails_logret": -0.099
+      },
+      {
+        "key": "CRC",
+        "session": "2020-10-28",
+        "bars_logret": 2.542,
+        "fails_logret": 0.0
+      },
+      {
+        "key": "CRC~202609",
+        "session": "2020-10-28",
+        "bars_logret": 2.448,
+        "fails_logret": 7.22
+      },
+      {
+        "key": "MDXG",
+        "session": "2020-11-04",
+        "bars_logret": 0.617,
+        "fails_logret": 0.033
+      },
+      {
+        "key": "OAS",
+        "session": "2020-11-20",
+        "bars_logret": 5.298,
+        "fails_logret": 0.0
+      },
+      {
+        "key": "CHK~202006",
+        "session": "2021-02-10",
+        "bars_logret": 1.334,
+        "fails_logret": -0.017
+      },
+      {
+        "key": "GPOR",
+        "session": "2021-05-18",
+        "bars_logret": 6.268,
+        "fails_logret": 0.0
+      },
+      {
+        "key": "GRUB",
+        "session": "2021-06-15",
+        "bars_logret": -1.172,
+        "fails_logret": 0.0
+      },
+      {
+        "key": "PMTS",
+        "session": "2021-08-05",
+        "bars_logret": 3.138,
+        "fails_logret": 0.074
+      },
+      {
+        "key": "DXLG",
+        "session": "2021-09-08",
+        "bars_logret": 3.428,
+        "fails_logret": -0.071
+      },
+      {
+        "key": "CBL~202609",
+        "session": "2021-11-02",
+        "bars_logret": 5.816,
+        "fails_logret": 8.006
+      },
+      {
+        "key": "SES",
+        "session": "2022-02-04",
+        "bars_logret": 0.938,
+        "fails_logret": -0.081
+      },
+      {
+        "key": "CFX",
+        "session": "2022-04-05",
+        "bars_logret": -0.509,
+        "fails_logret": 0.0
+      },
+      {
+        "key": "FG",
+        "session": "2022-12-01",
+        "bars_logret": 0.824,
+        "fails_logret": -0.184
+      },
+      {
+        "key": "RUBY",
+        "session": "2023-03-07",
+        "bars_logret": 0.747,
+        "fails_logret": -0.134
+      },
+      {
+        "key": "SESN",
+        "session": "2023-03-08",
+        "bars_logret": -1.232,
+        "fails_logret": 0.0
+      },
+      {
+        "key": "IDEX",
+        "session": "2023-05-01",
+        "bars_logret": 0.704,
+        "fails_logret": 0.916
+      },
+      {
+        "key": "APTX",
+        "session": "2023-05-19",
+        "bars_logret": 0.485,
+        "fails_logret": -0.357
+      },
+      {
+        "key": "DOUG",
+        "session": "2023-06-21",
+        "bars_logret": 0.553,
+        "fails_logret": -0.053
+      },
+      {
+        "key": "SPWR~202603",
+        "session": "2023-07-18",
+        "bars_logret": -0.556,
+        "fails_logret": 6.301
+      },
+      {
+        "key": "VRAY",
+        "session": "2023-07-25",
+        "bars_logret": -0.509,
+        "fails_logret": -0.288
+      },
+      {
+        "key": "IMPL",
+        "session": "2023-12-15",
+        "bars_logret": -0.541,
+        "fails_logret": -1.516
+      },
+      {
+        "key": "DZSI",
+        "session": "2024-08-07",
+        "bars_logret": -0.693,
+        "fails_logret": -1.179
+      },
+      {
+        "key": "AVTE",
+        "session": "2025-04-29",
+        "bars_logret": 3.589,
+        "fails_logret": 0.0
+      },
+      {
+        "key": "IKNA",
+        "session": "2025-07-28",
+        "bars_logret": 2.445,
+        "fails_logret": 0.007
+      },
+      {
+        "key": "SPRB~202609",
+        "session": "2025-09-15",
+        "bars_logret": 4.735,
+        "fails_logret": -0.326
+      }
+    ]
+  },
+  "coverage": {
+    "months": 88,
+    "median_names": 1798.0,
+    "min_names": 1735,
+    "by_year_median": {
+      "2019": 1811.0,
+      "2020": 1823.5,
+      "2021": 1774.0,
+      "2022": 1791.0,
+      "2023": 1826.0,
+      "2024": 1803.0,
+      "2025": 1795.5,
+      "2026": 1776.5
+    },
+    "threshold": 1200,
+    "pass": true
+  },
+  "momentum_vs_ken_french_umd": {
+    "months": 84,
+    "correlation": 0.70647,
+    "threshold": 0.5,
+    "pass": true,
+    "ours_mean_monthly": 0.00302,
+    "umd_mean_monthly": 0.00151
+  },
+  "shuffled_control": {
+    "mean": 0.00616,
+    "t": 1.77441,
+    "n": 59,
+    "threshold_abs_t": 2.0,
+    "pass": true
+  },
+  "ml_gbm_diagnostics": {
+    "ic": {
+      "mean": 0.06994,
+      "t": 4.30248,
+      "n": 59,
+      "hit_rate": 0.69492,
+      "by_year": {
+        "2022": {
+          "mean": 0.06216,
+          "t": 1.89764,
+          "n": 12
+        },
+        "2023": {
+          "mean": 0.0911,
+          "t": 2.72914,
+          "n": 12
+        },
+        "2024": {
+          "mean": 0.0812,
+          "t": 2.96205,
+          "n": 12
+        },
+        "2025": {
+          "mean": 0.0165,
+          "t": 0.42307,
+          "n": 12
+        },
+        "2026": {
+          "mean": 0.10133,
+          "t": 2.07364,
+          "n": 11
+        }
+      }
+    },
+    "top_quintile_excess_gross": {
+      "mean": 0.00153,
+      "t": 0.58074,
+      "n": 59
+    },
+    "fits": [
+      {
+        "fit_date": "2022-01-31",
+        "train_rows": 50507,
+        "train_dates": 28,
+        "last_label_end": "2022-01-31",
+        "scored_dates": 12
+      },
+      {
+        "fit_date": "2023-01-31",
+        "train_rows": 72003,
+        "train_dates": 40,
+        "last_label_end": "2023-01-31",
+        "scored_dates": 12
+      },
+      {
+        "fit_date": "2024-01-31",
+        "train_rows": 93921,
+        "train_dates": 52,
+        "last_label_end": "2024-01-31",
+        "scored_dates": 12
+      },
+      {
+        "fit_date": "2025-01-31",
+        "train_rows": 115559,
+        "train_dates": 64,
+        "last_label_end": "2025-01-31",
+        "scored_dates": 12
+      },
+      {
+        "fit_date": "2026-01-30",
+        "train_rows": 137455,
+        "train_dates": 76,
+        "last_label_end": "2026-01-30",
+        "scored_dates": 12
+      }
+    ],
+    "single_feature_ic_oos": {
+      "mom_12_1": {
+        "mean": 0.05011,
+        "t": 2.70736,
+        "n": 59
+      },
+      "mom_6_1": {
+        "mean": 0.03961,
+        "t": 2.34745,
+        "n": 59
+      },
+      "rev_1m": {
+        "mean": 0.02543,
+        "t": 1.99562,
+        "n": 59
+      },
+      "vol_252": {
+        "mean": -0.08178,
+        "t": -3.48751,
+        "n": 59
+      },
+      "vol_63": {
+        "mean": -0.07932,
+        "t": -3.3929,
+        "n": 59
+      },
+      "max_ret_21": {
+        "mean": -0.05793,
+        "t": -2.88906,
+        "n": 59
+      },
+      "high_52w": {
+        "mean": 0.07778,
+        "t": 3.55314,
+        "n": 59
+      },
+      "dollar_vol_63": {
+        "mean": 0.01586,
+        "t": 1.48951,
+        "n": 59
+      }
+    },
+    "single_feature_ic_all": {
+      "mom_12_1": {
+        "mean": 0.03625,
+        "t": 2.43777,
+        "n": 87
+      },
+      "mom_6_1": {
+        "mean": 0.03665,
+        "t": 2.81026,
+        "n": 87
+      },
+      "rev_1m": {
+        "mean": 0.01735,
+        "t": 1.55416,
+        "n": 87
+      },
+      "vol_252": {
+        "mean": -0.07034,
+        "t": -3.48297,
+        "n": 87
+      },
+      "vol_63": {
+        "mean": -0.07219,
+        "t": -3.60006,
+        "n": 87
+      },
+      "max_ret_21": {
+        "mean": -0.05622,
+        "t": -3.41733,
+        "n": 87
+      },
+      "high_52w": {
+        "mean": 0.06686,
+        "t": 3.51009,
+        "n": 87
+      },
+      "dollar_vol_63": {
+        "mean": 0.01456,
+        "t": 1.44472,
+        "n": 87
+      }
+    }
+  },
+  "all_pass": true
+}
