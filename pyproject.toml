@@ -17,6 +17,7 @@ dependencies = [
   "exchange-calendars>=4.5",
   "alpaca-py>=0.43",
   "python-dotenv>=1.0",
+  "scikit-learn>=1.5",   # H-6 walk-forward models
 ]
 
 [project.optional-dependencies]

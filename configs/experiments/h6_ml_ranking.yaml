@@ -1,0 +1,86 @@
+# H-6: machine-learning stock ranking in S&P 500 stocks from free data, long only, monthly,
+# net of costs, on the same survivorship-free universe as H-2 and H-4. Fixed on 2026-12-13,
+# before any H-6 model was fitted to real data and before any H-6 return was computed. The
+# H-2 factors and H-4 event data were tested before as single signals (all not supported);
+# H-6 asks whether a model combining them ranks next-month returns well enough to pay.
+#
+# Features (src/pts/ml/features.py), 12, all known at the decision close, each ranked across
+#   eligible names: 12-1 and 6-1 momentum, 1-month reversal, 252- and 63-day volatility,
+#   largest daily return in 21 days, distance from the 52-week high, 63-day dollar volume,
+#   latest earnings announcement return and sessions since it, officer/director purchase
+#   count and log value in the last 126 sessions. Label: next month's return, ranked.
+# Models (src/pts/ml/walkforward.py), fixed hyperparameters, nothing tuned:
+#   gbm    scikit-learn HistGradientBoostingRegressor(max_iter 200, learning_rate 0.05,
+#          max_leaf_nodes 15, min_samples_leaf 200, l2 1.0, no early stopping, seed 0)
+#   ridge  scikit-learn Ridge(alpha 1.0)
+#   Walk-forward, expanding window, refitted each January on every earlier month whose label
+#   has ended by the fit date (purge); first out-of-sample month 2019-01 (>= 24 training
+#   months; features need 12 months of bars from the 2016 data start).
+# Portfolio (src/pts/strategies/ml_rank.py): top 20% of eligible names by model score at
+#   equal weight, a held name stays while in the top 30% (as H-2), decided at each month's
+#   last session, filled at the next open. Costs 3 bps half-spread + square-root impact
+#   (coef 0.1); stress variants at 10 bps. Delisted holdings sold at their last price.
+#   composite_rank: the same rule on an equal-weight sum of 7 ranked features with literature
+#   signs (momentum +, reversal -, volatility -, max return -, 52-week high +, announcement
+#   return +, insider purchases +): a no-learning comparison, not a primary outcome.
+#
+# Validity checks first (scripts/h6_checks.py; not trials):
+#   coverage  median >= 400 eligible names with a label per out-of-sample month.
+#   control   gbm refitted on labels shuffled across names within each month must show no
+#             skill: |t| of the mean monthly rank IC < 2. Failing stops H-6 until fixed.
+#   (lookahead is also covered by tests/test_ml.py: decisions do not change when data after
+#   the decision date is removed.)
+# Pre-registered outcomes (paired block-bootstrap Sharpe test on daily excess returns,
+# scripts/analyze_run.py):
+#   primary   each of ml_gbm and ml_ridge vs equal_weight_members (same universe, same
+#             costs): Sharpe difference > 0 with Holm-adjusted bootstrap p < 0.05 across the
+#             two (smaller p < 0.025, other < 0.05).
+#   robust    a supported model must still beat equal_weight_members in its 10 bps run.
+#   secondary (h6_checks.py) out-of-sample monthly rank IC (mean, t, by year), gross
+#             top-quintile excess return, single-feature ICs, ML minus composite IC;
+#             composite_rank vs equal_weight_members; portfolios vs RSP and SPY; drawdown,
+#             turnover, cost drag, calendar years.
+# Power: ~7.6 years out of sample; a Sharpe difference below ~0.7 is unlikely to reach
+# significance, so a monthly IC near 0.02-0.03 (typical in large caps) would show in the
+# secondary IC test before the portfolio test. A model that is not supported is frozen as
+# tested; the features and dataset stay available.
+# Not in this test: hyperparameter search, more features (fundamentals from XBRL, filing
+# text), other universes, other horizons; each would be a new pre-registered trial.
+base: configs/experiments/h6_base.yaml
+name: h6_ml
+variants:
+  ml_gbm: &gbm
+    strategy:
+      name: ml_rank
+      params:
+        model: gbm
+        model_params: {max_iter: 200, learning_rate: 0.05, max_leaf_nodes: 15, min_samples_leaf: 200,
+                       l2_regularization: 1.0, early_stopping: false, random_state: 0}
+        first_oos: "2019-01-01"
+        min_train_periods: 24
+        refit: Y
+        top: 0.2
+        keep: 0.3
+        rebalance: ME
+  ml_ridge: &ridge
+    strategy:
+      name: ml_rank
+      params:
+        model: ridge
+        model_params: {alpha: 1.0}
+        first_oos: "2019-01-01"
+        min_train_periods: 24
+        refit: Y
+        top: 0.2
+        keep: 0.3
+        rebalance: ME
+  ml_gbm_cost10:
+    <<: *gbm
+    costs: {half_spread_bps: 10.0}
+  ml_ridge_cost10:
+    <<: *ridge
+    costs: {half_spread_bps: 10.0}
+  composite_rank:
+    strategy:
+      name: composite_rank
+      params: {first_oos: "2019-01-01", top: 0.2, keep: 0.3, rebalance: ME}

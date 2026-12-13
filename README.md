@@ -138,6 +138,28 @@ peak on the event day, not the day before or after), that most member-quarters h
 earnings release, and how many names each portfolio holds, and it runs the event studies.
 If the timing check fails, stop there: the portfolio runs would not mean anything.
 
+## H-6: machine-learning stock ranking (about 5-10 minutes)
+
+Uses the H-4 snapshot as it is (no new download). Twelve features from the H-2 price factors
+and the H-4 event data feed two models (gradient boosting and ridge regression, fixed
+settings), trained walk-forward: refitted each January on earlier months only, and only on
+months whose next-month return was already known. Each month the top 20% of names by model
+score are held. The rules and the pass mark are fixed in
+`configs/experiments/h6_ml_ranking.yaml` before any result.
+
+```bash
+git pull origin main
+uv sync --extra dev                              # adds scikit-learn
+uv run python scripts/h6_checks.py               # coverage, shuffled-label control, prediction ICs
+uv run python scripts/run_experiment.py configs/experiments/h6_ml_ranking.yaml
+uv run python scripts/analyze_run.py --last 5
+git add ledger reports && git commit -m "H-6 runs" && git push
+```
+
+`h6_checks.py` is not a trial. Its control refits the model on next-month returns shuffled
+across stocks; a model that still "predicts" those would mean leakage in the pipeline, so if
+that check fails, stop there.
+
 ## Cloud
 
 The same code runs in a container on GCP or any VPS. See `docs/CLOUD.md`. Every cloud script is a
@@ -156,6 +178,8 @@ src/pts/data/panel.py    point-in-time stock panel: eligibility, ticker-reuse gu
 src/pts/strategies/cross_section.py  H-2 momentum / low-vol tilts with a holding buffer
 src/pts/data/edgar.py    SEC EDGAR: Form 4 purchases, 8-K earnings dates, ticker->CIK per spell (H-4)
 src/pts/strategies/events.py  H-4 earnings drift and insider purchase signals, event studies
+src/pts/ml/              H-6 features, labels, purged walk-forward models, rank ICs
+src/pts/strategies/ml_rank.py  H-6 model-ranked and composite-ranked portfolios
 src/pts/forecast/        H-3 volatility forecasts (sample, EWMA, HAR) and forecast scoring
 src/pts/causality.py     look-ahead canary used in tests
 src/pts/ledger.py        append-only trial ledger (commit, config hash, data snapshot)

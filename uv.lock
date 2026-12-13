@@ -1258,6 +1258,7 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "pyyaml" },
     { name = "requests" },
+    { name = "scikit-learn" },
 ]
 
 [package.optional-dependencies]
@@ -1281,6 +1282,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "requests", specifier = ">=2.31" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
+    { name = "scikit-learn", specifier = ">=1.5" },
     { name = "vectorbt", marker = "extra == 'crosscheck'", specifier = ">=0.26" },
 ]
 provides-extras = ["dev", "crosscheck"]
