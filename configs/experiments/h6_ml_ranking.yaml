@@ -1,3 +1,11 @@
+# STATUS 2026-12-13: run once (H-6-0001..0005, ledger commit 2463fc5, snapshot
+# 20261213-86de729ddacd), not supported, and these five variants are FROZEN as tested.
+# Checks passed (median 497 names per month; shuffled-label control IC t -0.84). Out of
+# sample, gbm monthly rank IC +0.002 (t 0.13), ridge -0.011 (t -0.72); no single feature
+# reached |t| 1.6. The features, dataset and walk-forward code stay available; any change
+# (features, models, universe, horizon) is a new pre-registered trial. Report:
+# H6_ML_RANKING_RESULTS.md in the Stage 1 Drive folder.
+#
 # H-6: machine-learning stock ranking in S&P 500 stocks from free data, long only, monthly,
 # net of costs, on the same survivorship-free universe as H-2 and H-4. Fixed on 2026-12-13,
 # before any H-6 model was fitted to real data and before any H-6 return was computed. The
