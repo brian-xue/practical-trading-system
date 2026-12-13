@@ -1,0 +1,539 @@
+{
+ "fetched_at": "2026-12-13T17:13:20+00:00",
+ "funds": {
+  "IWM": [
+   {
+    "form": "NPORT-P",
+    "report_date": "2019-09-30",
+    "filing_date": "2019-11-25",
+    "accession": "0001752724-19-177690"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2019-12-31",
+    "filing_date": "2020-02-27",
+    "accession": "0001752724-20-038661"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2020-03-31",
+    "filing_date": "2020-06-01",
+    "accession": "0001752724-20-112053"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2020-06-30",
+    "filing_date": "2020-08-27",
+    "accession": "0001752724-20-176935"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2020-09-30",
+    "filing_date": "2020-11-25",
+    "accession": "0001752724-20-247680"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2020-12-31",
+    "filing_date": "2021-02-25",
+    "accession": "0001752724-21-040718"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2021-03-31",
+    "filing_date": "2021-05-27",
+    "accession": "0001752724-21-116355"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2021-06-30",
+    "filing_date": "2021-08-26",
+    "accession": "0001752724-21-186233"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2021-09-30",
+    "filing_date": "2021-11-24",
+    "accession": "0001752724-21-255836"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2021-12-31",
+    "filing_date": "2022-02-25",
+    "accession": "0001752724-22-046410"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2022-03-31",
+    "filing_date": "2022-05-26",
+    "accession": "0001752724-22-122853"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2022-06-30",
+    "filing_date": "2022-08-25",
+    "accession": "0001752724-22-193728"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2022-09-30",
+    "filing_date": "2022-11-28",
+    "accession": "0001752724-22-268676"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2022-12-31",
+    "filing_date": "2023-02-24",
+    "accession": "0001752724-23-039260"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2023-03-31",
+    "filing_date": "2023-05-26",
+    "accession": "0001752724-23-123227"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2023-06-30",
+    "filing_date": "2023-08-25",
+    "accession": "0001752724-23-191317"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2023-09-30",
+    "filing_date": "2023-11-22",
+    "accession": "0001752724-23-264256"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2023-12-31",
+    "filing_date": "2024-02-27",
+    "accession": "0001752724-24-043096"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2024-03-31",
+    "filing_date": "2024-05-28",
+    "accession": "0001752724-24-123298"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2024-06-30",
+    "filing_date": "2024-08-27",
+    "accession": "0001752724-24-194120"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2024-09-30",
+    "filing_date": "2024-11-26",
+    "accession": "0001752724-24-269957"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2024-12-31",
+    "filing_date": "2025-02-27",
+    "accession": "0001752724-25-043851"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2025-03-31",
+    "filing_date": "2025-05-27",
+    "accession": "0001752724-25-119784"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2025-06-30",
+    "filing_date": "2025-08-28",
+    "accession": "0001752724-25-210405"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2025-09-30",
+    "filing_date": "2025-11-26",
+    "accession": "0002071691-25-007652"
+   },
+   {
+    "form": "NPORT-P/A",
+    "report_date": "2025-09-30",
+    "filing_date": "2026-07-13",
+    "accession": "0002071691-26-015814"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2025-12-31",
+    "filing_date": "2026-02-25",
+    "accession": "0002071691-26-004226"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2026-03-31",
+    "filing_date": "2026-05-28",
+    "accession": "0002071691-26-012507"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2026-06-30",
+    "filing_date": "2026-08-25",
+    "accession": "0002071691-26-019749"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2026-09-30",
+    "filing_date": "2026-11-27",
+    "accession": "0002071691-26-029078"
+   }
+  ],
+  "IJH": [
+   {
+    "form": "NPORT-P",
+    "report_date": "2019-09-30",
+    "filing_date": "2019-11-25",
+    "accession": "0001752724-19-177703"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2019-12-31",
+    "filing_date": "2020-02-27",
+    "accession": "0001752724-20-038730"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2020-03-31",
+    "filing_date": "2020-06-01",
+    "accession": "0001752724-20-112133"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2020-06-30",
+    "filing_date": "2020-08-27",
+    "accession": "0001752724-20-176946"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2020-09-30",
+    "filing_date": "2020-11-25",
+    "accession": "0001752724-20-247768"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2020-12-31",
+    "filing_date": "2021-02-25",
+    "accession": "0001752724-21-040677"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2021-03-31",
+    "filing_date": "2021-05-27",
+    "accession": "0001752724-21-116445"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2021-06-30",
+    "filing_date": "2021-08-26",
+    "accession": "0001752724-21-186156"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2021-09-30",
+    "filing_date": "2021-11-24",
+    "accession": "0001752724-21-255769"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2021-12-31",
+    "filing_date": "2022-02-25",
+    "accession": "0001752724-22-046262"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2022-03-31",
+    "filing_date": "2022-05-26",
+    "accession": "0001752724-22-122800"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2022-06-30",
+    "filing_date": "2022-08-25",
+    "accession": "0001752724-22-193692"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2022-09-30",
+    "filing_date": "2022-11-23",
+    "accession": "0001752724-22-264576"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2022-12-30",
+    "filing_date": "2023-02-24",
+    "accession": "0001752724-23-037497"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2023-03-31",
+    "filing_date": "2023-05-24",
+    "accession": "0001752724-23-113954"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2023-06-30",
+    "filing_date": "2023-08-24",
+    "accession": "0001752724-23-188398"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2023-09-30",
+    "filing_date": "2023-11-22",
+    "accession": "0001752724-23-263518"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2023-12-31",
+    "filing_date": "2024-02-26",
+    "accession": "0001752724-24-038600"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2024-03-31",
+    "filing_date": "2024-05-28",
+    "accession": "0001752724-24-120743"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2024-06-30",
+    "filing_date": "2024-08-26",
+    "accession": "0001752724-24-191757"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2024-09-30",
+    "filing_date": "2024-11-27",
+    "accession": "0001752724-24-274349"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2024-12-31",
+    "filing_date": "2025-02-26",
+    "accession": "0001752724-25-041393"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2025-03-31",
+    "filing_date": "2025-05-27",
+    "accession": "0001752724-25-122139"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2025-06-30",
+    "filing_date": "2025-08-26",
+    "accession": "0001752724-25-205159"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2025-09-30",
+    "filing_date": "2025-11-25",
+    "accession": "0000940400-25-010613"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2025-12-31",
+    "filing_date": "2026-02-25",
+    "accession": "0000940400-26-007518"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2026-03-31",
+    "filing_date": "2026-05-26",
+    "accession": "0000940400-26-020794"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2026-06-30",
+    "filing_date": "2026-08-27",
+    "accession": "0000940400-26-034996"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2026-09-30",
+    "filing_date": "2026-11-25",
+    "accession": "0000940400-26-047659"
+   }
+  ],
+  "IJR": [
+   {
+    "form": "NPORT-P",
+    "report_date": "2019-09-30",
+    "filing_date": "2019-11-25",
+    "accession": "0001752724-19-177734"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2019-12-31",
+    "filing_date": "2020-02-27",
+    "accession": "0001752724-20-038667"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2020-03-31",
+    "filing_date": "2020-06-01",
+    "accession": "0001752724-20-112142"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2020-06-30",
+    "filing_date": "2020-08-27",
+    "accession": "0001752724-20-176953"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2020-09-30",
+    "filing_date": "2020-11-25",
+    "accession": "0001752724-20-247708"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2020-12-31",
+    "filing_date": "2021-02-25",
+    "accession": "0001752724-21-040685"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2021-03-31",
+    "filing_date": "2021-05-27",
+    "accession": "0001752724-21-116395"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2021-06-30",
+    "filing_date": "2021-08-26",
+    "accession": "0001752724-21-186087"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2021-09-30",
+    "filing_date": "2021-11-24",
+    "accession": "0001752724-21-255868"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2021-12-31",
+    "filing_date": "2022-02-25",
+    "accession": "0001752724-22-046380"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2022-03-31",
+    "filing_date": "2022-05-26",
+    "accession": "0001752724-22-122818"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2022-06-30",
+    "filing_date": "2022-08-25",
+    "accession": "0001752724-22-193701"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2022-09-30",
+    "filing_date": "2022-11-23",
+    "accession": "0001752724-22-264573"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2022-12-30",
+    "filing_date": "2023-02-24",
+    "accession": "0001752724-23-037514"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2023-03-31",
+    "filing_date": "2023-05-24",
+    "accession": "0001752724-23-113955"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2023-06-30",
+    "filing_date": "2023-08-24",
+    "accession": "0001752724-23-188406"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2023-09-30",
+    "filing_date": "2023-11-22",
+    "accession": "0001752724-23-263514"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2023-12-31",
+    "filing_date": "2024-02-26",
+    "accession": "0001752724-24-038606"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2024-03-31",
+    "filing_date": "2024-05-28",
+    "accession": "0001752724-24-120731"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2024-06-30",
+    "filing_date": "2024-08-26",
+    "accession": "0001752724-24-191760"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2024-09-30",
+    "filing_date": "2024-11-27",
+    "accession": "0001752724-24-274340"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2024-12-31",
+    "filing_date": "2025-02-26",
+    "accession": "0001752724-25-041377"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2025-03-31",
+    "filing_date": "2025-05-27",
+    "accession": "0001752724-25-122126"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2025-06-30",
+    "filing_date": "2025-08-26",
+    "accession": "0001752724-25-205172"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2025-09-30",
+    "filing_date": "2025-11-25",
+    "accession": "0000940400-25-010642"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2025-12-31",
+    "filing_date": "2026-02-25",
+    "accession": "0000940400-26-007526"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2026-03-31",
+    "filing_date": "2026-05-26",
+    "accession": "0000940400-26-020784"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2026-06-30",
+    "filing_date": "2026-08-27",
+    "accession": "0000940400-26-035007"
+   },
+   {
+    "form": "NPORT-P",
+    "report_date": "2026-09-30",
+    "filing_date": "2026-11-25",
+    "accession": "0000940400-26-047638"
+   }
+  ]
+ }
+}
