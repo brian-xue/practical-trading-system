@@ -69,6 +69,48 @@ def select_with_buffer(
     return out.loc[out.sum(axis=1) > 0]
 
 
+def exclude_with_buffer(
+    scores: pd.DataFrame,
+    eligible: pd.DataFrame,
+    dates: pd.DatetimeIndex,
+    *,
+    drop: float = 0.2,
+    keep_out: float = 0.3,
+) -> pd.DataFrame:
+    """H-8: every eligible name at equal weight except the lowest-``drop`` fraction by score
+    among scored names. A name excluded at the previous decision stays out while it ranks in
+    the lowest ``keep_out`` (the H-2 buffer, mirrored). Eligible names without a score are held,
+    so the portfolio differs from the equal-weight benchmark only by the names it excludes.
+    With ``drop=0`` it is the equal-weight benchmark."""
+    dates = pd.DatetimeIndex(dates)
+    elig = eligible.reindex(index=dates, columns=scores.columns, fill_value=False).astype(bool)
+    excluded = pd.DataFrame(False, index=dates, columns=scores.columns)
+    if drop > 0:
+        out_w = select_with_buffer(-scores, eligible, dates, top=drop, keep=keep_out)
+        excluded.loc[out_w.index] = out_w.reindex(columns=scores.columns, fill_value=0.0) > 0
+    held = elig & ~excluded
+    held = held.loc[held.any(axis=1)].astype(float)
+    return held.div(held.sum(axis=1), axis=0)
+
+
+def low_vol_filter_weights(
+    close: pd.DataFrame,
+    *,
+    eligible: pd.DataFrame,
+    close_raw: pd.DataFrame | None = None,
+    window: int = 252,
+    min_obs: int = 200,
+    drop: float = 0.2,
+    keep_out: float = 0.3,
+    rebalance: str = "ME",
+) -> pd.DataFrame:
+    """H-8: equal weight minus the highest-volatility ``drop`` fraction."""
+    scores = low_vol_scores(close if close_raw is None else close_raw, window, min_obs)
+    return exclude_with_buffer(
+        scores, eligible, _decision_dates(eligible, rebalance), drop=drop, keep_out=keep_out
+    )
+
+
 def _decision_dates(eligible: pd.DataFrame, rebalance: str) -> pd.DatetimeIndex:
     dates = rebalance_dates(eligible.index, rebalance)
     return dates[eligible.loc[dates].any(axis=1).to_numpy()]

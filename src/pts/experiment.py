@@ -26,6 +26,8 @@ STRATEGIES = {
     "insider_purchases": events.insider_purchase_weights,
     "ml_rank": ml_rank.ml_rank_weights,
     "composite_rank": ml_rank.composite_rank_weights,
+    "low_vol_filter": cross_section.low_vol_filter_weights,
+    "ml_filter": ml_rank.ml_filter_weights,
 }
 
 

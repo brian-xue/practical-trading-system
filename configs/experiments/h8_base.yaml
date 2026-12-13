@@ -1,0 +1,40 @@
+# Base for H-8 (see h8_loser_filter.yaml for the pre-registration). Run the variants file, not
+# this one.
+name: h8_loser_filter
+hypothesis: H-8
+idea_source: data   # suggested by H-7 diagnostics on the same 2019-2026 data (see pre-registration)
+purpose: research
+data:
+  snapshot: 20261213-352eb2bc9910      # pinned: the data the coverage report and audit checked
+  start: "2018-06-01"                  # bars start: lookbacks need the year before membership
+  first_decision: "2019-10-31"         # first month-end after the first holdings date (2019-09-30)
+membership_universe:
+  dataset: membership_iwm              # Russell 2000 members per IWM's quarterly holdings
+  exclude_file: reports/h7/excluded_keys__20261213-352eb2bc9910.json   # written by h7_checks.py
+  mode: point_in_time
+  min_history: 252
+  history_slack: 21
+  gap_sessions: 20
+  extra_symbols: [IWM, IJR, SPY]
+strategy:
+  name: low_vol_filter                 # each variant sets its own
+  params: {rebalance: ME}
+  band: 0.0
+fill: next_open
+initial_cash: 100000
+cash_rate: ff_rf
+costs:
+  half_spread_bps: 10.0                # small caps: wider spreads than the S&P 500's 3 bps
+  impact_coef: 0.1
+  commission_per_share: 0.0
+  sell_fee_bps: 0.0
+benchmarks:
+  equal_weight_members:
+    kind: equal_weight_eligible
+    rebalance: ME
+  iwm_buy_and_hold:
+    kind: buy_and_hold
+    weights: {IWM: 1.0}
+  spy_buy_and_hold:
+    kind: buy_and_hold
+    weights: {SPY: 1.0}

@@ -196,6 +196,21 @@ uv run python scripts/run_experiment.py configs/experiments/h7_small_cap.yaml
 uv run python scripts/analyze_run.py --last 6
 git add ledger reports && git commit -m "H-7 runs" && git push
 ```
+## H-8: small-cap loser filter (about 10-15 minutes)
+
+Every Russell 2000 member at equal weight except the lowest-ranked fifth (by 252-day
+volatility, and by the H-7 model), on the H-7 snapshot and exclusions. The idea came from the
+H-7 results on the same years, so a pass is only a candidate; the rules, pass mark and the
+confirmation a pass would need are in `configs/experiments/h8_loser_filter.yaml`.
+
+```bash
+git pull origin main
+uv run python scripts/run_experiment.py configs/experiments/h8_loser_filter.yaml
+uv run python scripts/analyze_run.py --last 6
+uv run python scripts/h8_diagnostics.py
+git add ledger reports && git commit -m "H-8 runs" && git push
+```
+
 ## Cloud
 
 The same code runs in a container on GCP or any VPS. See `docs/CLOUD.md`. Every cloud script is a

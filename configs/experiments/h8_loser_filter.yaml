@@ -1,0 +1,79 @@
+# H-8: the small-cap loser filter. Hold every eligible Russell 2000 member at equal weight
+# EXCEPT the lowest-ranked fifth, rather than buying only the top fifth. Long only, monthly,
+# net of small-cap costs, on the same survivorship-free universe, snapshot and exclusions as
+# H-7. Fixed on 2026-12-13, after the H-7 results and before any H-8 return was computed.
+#
+# Where the idea came from (read this before trusting a pass): H-8 was suggested by the H-7
+# diagnostics on the SAME 2019-2026 data. There the gbm model's out-of-sample rank IC was +0.070
+# (t 4.30) and single-feature ICs for 252-day volatility -0.082 and 52-week high +0.078, yet the
+# top-quintile portfolios did not beat equal weight. The reading was that the ranking separates
+# the losers rather than the winners. Testing a construction on the data that suggested it is
+# in-sample: it shares that data's luck. A pass here is therefore a CANDIDATE only (see
+# "confirmation" below), it counts against all trials run so far (37 before H-8, 43 after),
+# and the report must say so.
+#
+# Universe, costs, fills, checks: as H-7 (h8_base.yaml copies h7_base.yaml). The H-7 checks
+# (identity audit, coverage, UMD, shuffled control) already passed on this snapshot and its
+# exclusion file is reused unchanged; no new checks are needed before the runs.
+# Portfolio rule (src/pts/strategies/cross_section.py exclude_with_buffer): each month-end,
+#   rank scored eligible names; exclude the lowest 20%; hold every other eligible name at
+#   equal weight, unscored eligible names included, so the only difference from the
+#   equal_weight_members benchmark is the excluded names. A name excluded last month stays out
+#   while it ranks in the lowest 30% (the H-2 buffer, mirrored). Next-open fills.
+# Scores (nothing tuned):
+#   filter_vol  252-day daily-return volatility; excludes the most volatile fifth. One literature
+#               feature (Ang-Hodrick-Xing-Zhang 2006; Bali-Cakici-Whitelaw 2011 on lottery-like
+#               stocks), no learning, decisions from 2019-10.
+#   filter_gbm  the H-7 gbm model unchanged (same 8 price features, settings, yearly purged
+#               walk-forward); excludes the lowest-scored fifth; decisions from 2022-01.
+# Costs: 10 bps half-spread + square-root impact; stress variants at 25 bps.
+#
+# Pre-registered outcomes (paired block-bootstrap Sharpe test on daily excess returns,
+# scripts/analyze_run.py), each variant vs equal_weight_members over its own window:
+#   primary   filter_vol and filter_gbm: Sharpe difference > 0 with Holm-adjusted bootstrap
+#             p < 0.05 across the two (smaller p < 0.025, other < 0.05).
+#   robust    a supported variant must still beat equal_weight_members in its 25 bps run.
+#   secondary filter_vol excluding 10% and 30% (shape: a real effect should not flip sign);
+#             vs IWM and SPY; drawdown; turnover and cost drag; calendar years; the excluded
+#             group's gross monthly return vs the universe (scripts/h8_diagnostics.py).
+# Power: the filtered portfolio holds ~80% of the benchmark's names, so tracking error is much
+# smaller than in H-7 and the paired test can detect smaller Sharpe differences; the window is
+# still 7 years (5 for filter_gbm).
+# Confirmation a pass would need before any paper or live use (each its own logged trial):
+#   1. independent history: IWM holdings before 2019 from the older SEC form N-Q (2006-2019),
+#      which needs a parser; this is the only truly out-of-sample test available for free.
+#   2. the S&P 600 universe (membership_ijr), same years: weak, as the names overlap heavily.
+#   3. a forward record from 2027 on, computed from daily data each month (no broker); paper
+#      trading itself still needs Brian's yes.
+# A variant that is not supported is frozen as tested. Not in this test: short selling,
+# weighting schemes other than equal, other drop fractions as primaries, other features.
+base: configs/experiments/h8_base.yaml
+name: h8_loser_filter
+variants:
+  filter_vol: &vol
+    strategy: {name: low_vol_filter, params: {window: 252, min_obs: 200, drop: 0.2, keep_out: 0.3, rebalance: ME}}
+  filter_gbm: &gbm
+    data: {first_decision: "2022-01-31"}
+    strategy:
+      name: ml_filter
+      params:
+        model: gbm
+        model_params: {max_iter: 200, learning_rate: 0.05, max_leaf_nodes: 15, min_samples_leaf: 200,
+                       l2_regularization: 1.0, early_stopping: false, random_state: 0}
+        features: [mom_12_1, mom_6_1, rev_1m, vol_252, vol_63, max_ret_21, high_52w, dollar_vol_63]
+        first_oos: "2022-01-01"
+        min_train_periods: 24
+        refit: Y
+        drop: 0.2
+        keep_out: 0.3
+        rebalance: ME
+  filter_vol_cost25:
+    <<: *vol
+    costs: {half_spread_bps: 25.0}
+  filter_gbm_cost25:
+    <<: *gbm
+    costs: {half_spread_bps: 25.0}
+  filter_vol_drop10:
+    strategy: {name: low_vol_filter, params: {window: 252, min_obs: 200, drop: 0.1, keep_out: 0.15, rebalance: ME}}
+  filter_vol_drop30:
+    strategy: {name: low_vol_filter, params: {window: 252, min_obs: 200, drop: 0.3, keep_out: 0.4, rebalance: ME}}
