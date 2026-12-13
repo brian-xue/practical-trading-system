@@ -1,0 +1,83 @@
+# H-7: do the ideas that failed in the S&P 500 (H-2 momentum and low volatility, H-6 model
+# ranking) work in small caps, where the literature finds anomalies stronger? Russell 2000
+# stocks, long only, monthly, net of small-cap costs, on a survivorship-free universe. Fixed
+# on 2026-12-13 after the data coverage report (reports/h7/coverage__20261213-352eb2bc9910.json)
+# and before any H-7 return was computed or any model was fitted to this data.
+#
+# Universe: stocks IWM reported holding on each quarterly SEC filing date (Form N-PORT-P,
+#   2019-09-30 onward); a stock held on one report counts as a member until the next report
+#   (additions enter late, removals leave late; nothing uses a later report early). Eligible
+#   with a real bar that day and >= 252 bars in the last 273 sessions. Coverage: 98.5% of
+#   holdings weight matched to a ticker, 98.8% of member-days priced (97.6% for stocks that
+#   later left the index); holdings held for each quarter track IWM's return within 0.35% a
+#   quarter on average (correlation 0.9995 over 28 quarters).
+#   Price-identity audit first (scripts/h7_checks.py, before any trial): every one-day move
+#   over 50% is checked against the unadjusted price the SEC fails-to-deliver files give for
+#   that security's CUSIP. A stock whose move disagrees (two companies' prices joined under
+#   one ticker) is dropped from the universe for the whole test, listed in
+#   reports/h7/excluded_keys__<snapshot>.json. Moves with no fails price stay in (most small-
+#   cap 50% days are real). Delisted holdings are sold at their last price (no delisting
+#   returns, which flatters long-only small-cap portfolios a little).
+# Strategies, literature defaults, nothing tuned; top 20% of eligible names, equal weight,
+#   month-end decisions, next-open fills, a holding stays while in the top 30% (as H-2/H-6):
+#   momentum   12-1 month return (src/pts/strategies/cross_section.py)
+#   low_vol    lowest 252-day daily-return volatility
+#   ml_gbm     H-6 gradient boosting model, same fixed settings and purged yearly
+#              walk-forward, on the 8 price features only (the H-4 event features are not
+#              downloaded for small caps); first out-of-sample month 2022-01 (>= 24 training
+#              months from 2019-10).
+# Costs: 10 bps half-spread + square-root impact (coef 0.1); stress variants at 25 bps.
+#
+# Validity checks first (scripts/h7_checks.py; not trials). Any failure stops H-7 until fixed:
+#   identity  suspect price series < 5% of the stocks ever in the universe.
+#   coverage  median >= 1,200 eligible names per month.
+#   umd       our momentum long-short (top minus bottom quintile) correlates >= 0.5 monthly
+#             with Ken French UMD.
+#   control   the gbm model refitted on labels shuffled within each month shows no skill
+#             (|t| of mean monthly rank IC < 2).
+# Pre-registered outcomes (paired block-bootstrap Sharpe test on daily excess returns,
+# scripts/analyze_run.py):
+#   primary   each of momentum, low_vol and ml_gbm vs equal_weight_members (same universe,
+#             same costs, same window as the variant): Sharpe difference > 0 with Holm-
+#             adjusted bootstrap p < 0.05 across the three (smallest p < 0.0167, next
+#             < 0.025, last < 0.05).
+#   robust    a supported variant must still beat equal_weight_members in its 25 bps run.
+#   secondary vs IWM and SPY; drawdown; turnover and cost drag; calendar years; ml_gbm
+#             monthly rank IC (h7_checks.py); for a supported variant only, a confirmation
+#             run on the S&P 600 universe (membership_ijr), as a new logged trial.
+# Power: ~7 years for momentum and low_vol, ~5 years for ml_gbm; a Sharpe difference below
+# ~0.7 (0.8 for ml_gbm) is unlikely to reach significance. A variant that is not supported
+# is frozen as tested, as before; the data and code stay available.
+# Not in this test: short selling, event signals in small caps (EDGAR download for ~3,600
+# names), 1-month reversal, value or quality (no fundamentals yet), other horizons.
+base: configs/experiments/h7_base.yaml
+name: h7_small_cap
+variants:
+  momentum: &momentum
+    strategy: {name: cross_section_momentum, params: {lookback: 252, skip: 21, top: 0.2, keep: 0.3, rebalance: ME}}
+  low_vol: &low_vol
+    strategy: {name: cross_section_low_vol, params: {window: 252, min_obs: 200, top: 0.2, keep: 0.3, rebalance: ME}}
+  ml_gbm: &gbm
+    data: {first_decision: "2022-01-31"}
+    strategy:
+      name: ml_rank
+      params:
+        model: gbm
+        model_params: {max_iter: 200, learning_rate: 0.05, max_leaf_nodes: 15, min_samples_leaf: 200,
+                       l2_regularization: 1.0, early_stopping: false, random_state: 0}
+        features: [mom_12_1, mom_6_1, rev_1m, vol_252, vol_63, max_ret_21, high_52w, dollar_vol_63]
+        first_oos: "2022-01-01"
+        min_train_periods: 24
+        refit: Y
+        top: 0.2
+        keep: 0.3
+        rebalance: ME
+  momentum_cost25:
+    <<: *momentum
+    costs: {half_spread_bps: 25.0}
+  low_vol_cost25:
+    <<: *low_vol
+    costs: {half_spread_bps: 25.0}
+  ml_gbm_cost25:
+    <<: *gbm
+    costs: {half_spread_bps: 25.0}

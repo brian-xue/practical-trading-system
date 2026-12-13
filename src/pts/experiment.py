@@ -54,11 +54,17 @@ def _member_panel(datasets: dict, config: dict) -> MemberPanel:
     if name not in datasets:
         raise ValueError(f"membership_universe needs a snapshot with a {name} dataset")
     bars = datasets["bars"]
+    spells = datasets[name]
+    if rule.get("exclude_file"):  # price series that failed an identity audit (H-7)
+        path = Path(rule["exclude_file"])
+        path = path if path.is_absolute() else Path(__file__).resolve().parents[2] / path
+        drop = set(json.loads(path.read_text())["exclude"])
+        spells = spells[~spells["symbol"].isin(drop)]
     start = pd.Timestamp(config["data"].get("start", bars["session"].min()))
     end = pd.Timestamp(config["data"].get("end", bars["session"].max()))
     return build_member_panel(
         bars,
-        datasets[name],
+        spells,
         start=start,
         end=end,
         extra_symbols=list(rule.get("extra_symbols", [])),

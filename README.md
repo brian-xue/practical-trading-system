@@ -179,6 +179,23 @@ git pull origin main
 uv run python scripts/download_smallcap.py      # writes reports/h7/coverage__<snapshot>.json
 git add reports && git commit -m "H-7 coverage" && git push
 ```
+
+## H-7: momentum, low volatility and model ranking in small caps (about 10-20 minutes)
+
+Russell 2000 members from the H-7 snapshot above. The rules and pass mark are fixed in
+`configs/experiments/h7_small_cap.yaml` before any result. `h7_checks.py` runs first: its
+price-identity audit compares every one-day move over 50% with the unadjusted price SEC
+fails-to-deliver files give for that stock's CUSIP, and writes the stocks whose prices look
+joined from two companies to `reports/h7/excluded_keys__<snapshot>.json`, which the
+experiment leaves out. If any check fails, stop there.
+
+```bash
+git pull origin main
+uv run python scripts/h7_checks.py               # identity audit, coverage, UMD check, shuffled control
+uv run python scripts/run_experiment.py configs/experiments/h7_small_cap.yaml
+uv run python scripts/analyze_run.py --last 6
+git add ledger reports && git commit -m "H-7 runs" && git push
+```
 ## Cloud
 
 The same code runs in a container on GCP or any VPS. See `docs/CLOUD.md`. Every cloud script is a
@@ -198,6 +215,7 @@ src/pts/strategies/cross_section.py  H-2 momentum / low-vol tilts with a holding
 src/pts/data/edgar.py    SEC EDGAR: Form 4 purchases, 8-K earnings dates, ticker->CIK per spell (H-4)
 src/pts/strategies/events.py  H-4 earnings drift and insider purchase signals, event studies
 src/pts/data/fund_holdings.py  H-7 ETF holdings, CUSIP-to-ticker mapping, membership spells
+src/pts/data/splice_audit.py   H-7 check of big price moves against SEC fails-to-deliver prices
 src/pts/ml/              H-6 features, labels, purged walk-forward models, rank ICs
 src/pts/strategies/ml_rank.py  H-6 model-ranked and composite-ranked portfolios
 src/pts/forecast/        H-3 volatility forecasts (sample, EWMA, HAR) and forecast scoring
