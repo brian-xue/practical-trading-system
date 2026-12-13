@@ -1,0 +1,41 @@
+# Stage 1 audit (2026-12-13), corrected H-8 runs: trials H-8-0001 (filter_vol) and H-8-0002
+# (filter_gbm) rerun with the same data fixes as h7_corrected.yaml (filing-date membership,
+# primary delisting returns; *_lag60 = flat 60-day lag) and nothing else changed. Registered
+# before any corrected H-8 return was computed on real data. Tests as in h8_loser_filter.yaml.
+# The review's question for H-8 (P0-2): if missing delisting losses sat mostly in the excluded
+# fifth, Stage 1 understated the filter; these runs and the endings table in
+# scripts/stage1_audit.py answer it. Variants stay frozen whatever the result.
+base: configs/experiments/h8_base.yaml
+name: h8_corrected
+common:
+  idea_source: stage1_audit
+  purpose: audit_correction
+  data: {first_decision: "2019-11-29"}
+  membership_universe:
+    availability: filing_date
+    filing_dates_file: reports/audit/nport_filing_dates.json
+    delisting_scenario: primary
+variants:
+  filter_vol: &vol
+    strategy: {name: low_vol_filter, params: {window: 252, min_obs: 200, drop: 0.2, keep_out: 0.3, rebalance: ME}}
+  filter_gbm: &gbm
+    data: {first_decision: "2022-01-31"}
+    strategy:
+      name: ml_filter
+      params:
+        model: gbm
+        model_params: {max_iter: 200, learning_rate: 0.05, max_leaf_nodes: 15, min_samples_leaf: 200,
+                       l2_regularization: 1.0, early_stopping: false, random_state: 0}
+        features: [mom_12_1, mom_6_1, rev_1m, vol_252, vol_63, max_ret_21, high_52w, dollar_vol_63]
+        first_oos: "2022-01-01"
+        min_train_periods: 24
+        refit: Y
+        drop: 0.2
+        keep_out: 0.3
+        rebalance: ME
+  filter_vol_lag60:
+    <<: *vol
+    membership_universe: {availability: lag_days, availability_lag_days: 60}
+  filter_gbm_lag60:
+    <<: *gbm
+    membership_universe: {availability: lag_days, availability_lag_days: 60}

@@ -1,0 +1,69 @@
+# Stage 1 audit (2026-12-13), corrected H-7 runs. Registered before any corrected H-7 return
+# was computed on real data. These are corrections of trials H-7-0001..0003, not new ideas:
+# the same three strategies, settings, costs, benchmarks and tests as h7_small_cap.yaml, with
+# only the two data fixes the audit found necessary. Nothing is retuned.
+#
+# Fixes (issue numbers from the independent review):
+#   P0-1  membership changes count from the day their N-PORT-P report became public on EDGAR
+#         (filing_date, from reports/audit/nport_filing_dates.json written by
+#         scripts/fetch_nport_filing_dates.py), instead of the report's period end. The *_lag60
+#         variants use a flat 60-day lag (the filing deadline) as a cross-check that does not
+#         depend on the filing-date file.
+#   P0-2  a stock whose price series ends while it is a member gets a delisting return on the
+#         session after its last bar: -55% if its last month looked like distress (price < $1,
+#         drawdown <= -80% or 21-day return <= -30%), -30% if the cause is unclear, 0% if it
+#         looks like an acquisition, a ticker change or a data-provider gap
+#         (src/pts/data/delisting.py, scenario "primary"; Shumway 1997 and Shumway-Warther 1999
+#         for the magnitudes). Severity is tested more widely in scripts/stage1_audit.py,
+#         which is diagnostics only.
+#   P0-3  unverified extreme moves stay in (genuine extremes belong in the primary economic
+#         evaluation); the run without them is a diagnostic in stage1_audit.py.
+#
+# Window: decisions from 2019-11-29 (2022-01-31 for ml_gbm), the first month-end on which the
+# filing-date universe exists; scripts/stage1_audit.py reports the period-end baseline on the
+# same window so differences are not window effects.
+#
+# Tests: as pre-registered for H-7 (paired block-bootstrap Sharpe difference vs
+# equal_weight_members, Holm across the three primaries). A correction changes the Stage 1
+# conclusion only if it moves a variant across the pre-registered threshold; either way the
+# variants stay frozen, and a result that turns positive is a lead for a new pre-registered
+# test on data not yet used, not a supported strategy.
+base: configs/experiments/h7_base.yaml
+name: h7_corrected
+common:
+  idea_source: stage1_audit
+  purpose: audit_correction
+  data: {first_decision: "2019-11-29"}
+  membership_universe:
+    availability: filing_date
+    filing_dates_file: reports/audit/nport_filing_dates.json
+    delisting_scenario: primary
+variants:
+  momentum: &momentum
+    strategy: {name: cross_section_momentum, params: {lookback: 252, skip: 21, top: 0.2, keep: 0.3, rebalance: ME}}
+  low_vol: &low_vol
+    strategy: {name: cross_section_low_vol, params: {window: 252, min_obs: 200, top: 0.2, keep: 0.3, rebalance: ME}}
+  ml_gbm: &gbm
+    data: {first_decision: "2022-01-31"}
+    strategy:
+      name: ml_rank
+      params:
+        model: gbm
+        model_params: {max_iter: 200, learning_rate: 0.05, max_leaf_nodes: 15, min_samples_leaf: 200,
+                       l2_regularization: 1.0, early_stopping: false, random_state: 0}
+        features: [mom_12_1, mom_6_1, rev_1m, vol_252, vol_63, max_ret_21, high_52w, dollar_vol_63]
+        first_oos: "2022-01-01"
+        min_train_periods: 24
+        refit: Y
+        top: 0.2
+        keep: 0.3
+        rebalance: ME
+  momentum_lag60:
+    <<: *momentum
+    membership_universe: {availability: lag_days, availability_lag_days: 60}
+  low_vol_lag60:
+    <<: *low_vol
+    membership_universe: {availability: lag_days, availability_lag_days: 60}
+  ml_gbm_lag60:
+    <<: *gbm
+    membership_universe: {availability: lag_days, availability_lag_days: 60}

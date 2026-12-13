@@ -50,7 +50,10 @@ UMD_MIN_CORRELATION = 0.5
 SHUFFLE_MAX_ABS_T = 2.0
 
 
-def audit(ds: dict, start: pd.Timestamp, ftd_dir: Path = FTD_DIR) -> tuple[dict, list[str]]:
+def classify_universe_jumps(
+    ds: dict, start: pd.Timestamp, ftd_dir: Path = FTD_DIR
+) -> tuple[pd.DataFrame, list]:
+    """Every one-day move over 50% in a universe stock, with its identity-audit status."""
     universe = sorted(set().union(*(set(v["symbol"]) for k, v in ds.items() if k.startswith("membership_"))))
     bars = ds["bars"][ds["bars"]["symbol"].isin(universe)]
     close = bars.pivot(index="session", columns="symbol", values="close").sort_index()
@@ -61,13 +64,17 @@ def audit(ds: dict, start: pd.Timestamp, ftd_dir: Path = FTD_DIR) -> tuple[dict,
     ftd = pd.concat([parse_ftd(f.read_bytes()) for f in files], ignore_index=True)
     ck = ds["holdings"][["cusip", "key"]].dropna().drop_duplicates()
     jumps = find_jumps(close, 0.5)
-    cls = classify_jumps(jumps, close, ftd, ck)
+    return classify_jumps(jumps, close, ftd, ck), universe
+
+
+def audit(ds: dict, start: pd.Timestamp, ftd_dir: Path = FTD_DIR) -> tuple[dict, list[str]]:
+    cls, universe = classify_universe_jumps(ds, start, ftd_dir)
     suspect = cls[cls["status"] == "suspect"]
     exclude = sorted(set(suspect["key"]))
     big_unverified = cls[(cls["status"] == "unverified") & (cls["logret"].abs() > 1.0)]
     rep = {
         "universe_stocks": len(universe),
-        "ftd_files": len(files),
+        "ftd_files": len(list(Path(ftd_dir).glob("cnsfails*.zip"))),
         "jumps_over_50pct": len(cls),
         "by_status": {k: int(v) for k, v in cls["status"].value_counts().items()},
         "unverified_over_100pct_log": len(big_unverified),

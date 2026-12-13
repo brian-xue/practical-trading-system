@@ -14,6 +14,8 @@ from pts import ledger
 from pts.backtest.costs import CostModel
 from pts.backtest.metrics import summarize
 from pts.backtest.simulator import simulate
+from pts.data.availability import load_filing_dates, shift_spells
+from pts.data.delisting import apply_delisting_returns, classify_endings, scenario_returns
 from pts.data.panel import MemberPanel, build_member_panel
 from pts.data.store import DEFAULT_ROOT, load_snapshot, pivot_field, resolve_snapshot
 from pts.strategies import cross_section, events, ml_rank, trend
@@ -51,20 +53,41 @@ def _fixed_universe_frames(bars: pd.DataFrame, config: dict):
 
 def _member_panel(datasets: dict, config: dict) -> MemberPanel:
     """A point-in-time stock universe from the snapshot's membership spells."""
-    rule = config["membership_universe"]
+    bars = datasets["bars"]
+    start = pd.Timestamp(config["data"].get("start", bars["session"].min()))
+    end = pd.Timestamp(config["data"].get("end", bars["session"].max()))
+    return rule_panel(datasets, config["membership_universe"], start, end)
+
+
+def rule_panel(datasets: dict, rule: dict, start: pd.Timestamp, end: pd.Timestamp) -> MemberPanel:
+    """Build the member panel a ``membership_universe`` rule describes. Optional keys (Stage 1
+    audit; absent = the Stage 1 behaviour):
+
+    availability            period_end | filing_date | lag_days (src/pts/data/availability.py)
+    availability_lag_days   days, for lag_days
+    filing_dates_file       for filing_date: the file scripts/fetch_nport_filing_dates.py writes
+    fund                    fund ticker for the filing dates (default: from the dataset name)
+    delisting_scenario      none | primary | severe | uniform_minus30 (src/pts/data/delisting.py)
+    exclude_keys_file       a second exclusion list (audit sensitivity runs)
+    """
     name = rule.get("dataset", "membership")  # e.g. membership_iwm in the small-cap snapshot
     if name not in datasets:
         raise ValueError(f"membership_universe needs a snapshot with a {name} dataset")
     bars = datasets["bars"]
     spells = datasets[name]
-    if rule.get("exclude_file"):  # price series that failed an identity audit (H-7)
-        path = Path(rule["exclude_file"])
-        path = path if path.is_absolute() else Path(__file__).resolve().parents[2] / path
-        drop = set(json.loads(path.read_text())["exclude"])
+    drop: set = set()
+    for key in ("exclude_file", "exclude_keys_file"):  # price series that failed an identity audit (H-7)
+        if rule.get(key):
+            drop |= set(json.loads(_repo_path(rule[key]).read_text())["exclude"])
+    if drop:
         spells = spells[~spells["symbol"].isin(drop)]
-    start = pd.Timestamp(config["data"].get("start", bars["session"].min()))
-    end = pd.Timestamp(config["data"].get("end", bars["session"].max()))
-    return build_member_panel(
+    avail = rule.get("availability", "period_end")
+    filing = None
+    if avail == "filing_date":
+        fund = rule.get("fund") or name.split("_", 1)[-1]
+        filing = load_filing_dates(_repo_path(rule["filing_dates_file"]), fund)
+    spells = shift_spells(spells, avail, lag_days=rule.get("availability_lag_days"), filing_dates=filing)
+    panel = build_member_panel(
         bars,
         spells,
         start=start,
@@ -75,6 +98,23 @@ def _member_panel(datasets: dict, config: dict) -> MemberPanel:
         history_slack=int(rule.get("history_slack", 21)),
         gap_sessions=int(rule.get("gap_sessions", 20)),
     )
+    panel.info["availability"] = {"mode": avail, "lag_days": rule.get("availability_lag_days")}
+    scenario = rule.get("delisting_scenario", "none")
+    if scenario != "none":
+        endings = classify_endings(panel.close_raw, spells, datasets.get("holdings"))
+        rets = scenario_returns(endings, scenario)
+        panel.close = apply_delisting_returns(panel.close, panel.close_raw, rets)
+        panel.info["delisting"] = {
+            "scenario": scenario,
+            "endings_by_class": {k: int(v) for k, v in endings["cls"].value_counts().items()},
+            "adjusted": len(rets),
+        }
+    return panel
+
+
+def _repo_path(p: str | Path) -> Path:
+    p = Path(p)
+    return p if p.is_absolute() else Path(__file__).resolve().parents[2] / p
 
 
 def _benchmark_weights(close: pd.DataFrame, spec: dict, eligible: pd.DataFrame | None = None) -> pd.DataFrame:
@@ -97,9 +137,17 @@ def run(
     ledger_path: Path = ledger.DEFAULT_LEDGER,
     runs_root: Path = Path("runs"),
     log: bool = True,
+    keep_curves: bool = False,
+    datasets: dict | None = None,
 ) -> dict:
-    snap_path = resolve_snapshot(config["data"]["snapshot"], data_root)
-    manifest, datasets = load_snapshot(snap_path)
+    """``keep_curves`` adds the equity curves and decision weights under ``_curves`` and
+    ``_weights`` (not logged). ``datasets`` reuses an already loaded snapshot (its manifest
+    must be ``datasets['_manifest']``)."""
+    if datasets is None:
+        snap_path = resolve_snapshot(config["data"]["snapshot"], data_root)
+        manifest, datasets = load_snapshot(snap_path)
+    else:
+        manifest = datasets["_manifest"]
     bars = datasets["bars"]
     universe_info = None
     panel_extra: dict = {}
@@ -217,6 +265,9 @@ def run(
         sim.trades.to_parquet(out / "trades.parquet")
         weights.to_parquet(out / "decisions.parquet")
         (out / "record.json").write_text(json.dumps(record, indent=2, default=str))
+    if keep_curves:
+        record["_curves"] = curves
+        record["_weights"] = weights
     return record
 
 

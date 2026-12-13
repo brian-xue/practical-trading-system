@@ -1,0 +1,844 @@
+{
+ "roles": {
+  "H-1-0001": {
+   "role": "discovery",
+   "note": "v0 trend + vol target, 2017+",
+   "experiment": "h1_trend_vol_target_v0",
+   "idea_source": "literature"
+  },
+  "H-1-0002": {
+   "role": "reproduction",
+   "note": "H-1-0001 rerun on a clean commit, identical result",
+   "experiment": "h1_trend_vol_target_v0",
+   "idea_source": "literature"
+  },
+  "H-1-0003": {
+   "role": "robustness",
+   "note": "single 3-month lookback",
+   "experiment": "h1_trend_vol_target_v0__single_3m",
+   "idea_source": "literature"
+  },
+  "H-1-0004": {
+   "role": "robustness",
+   "note": "single 6-month lookback",
+   "experiment": "h1_trend_vol_target_v0__single_6m",
+   "idea_source": "literature"
+  },
+  "H-1-0005": {
+   "role": "robustness",
+   "note": "single 12-month lookback",
+   "experiment": "h1_trend_vol_target_v0__single_12m",
+   "idea_source": "literature"
+  },
+  "H-1-0006": {
+   "role": "robustness",
+   "note": "no trading band",
+   "experiment": "h1_trend_vol_target_v0__no_band",
+   "idea_source": "literature"
+  },
+  "H-1-0007": {
+   "role": "robustness",
+   "note": "costs x3",
+   "experiment": "h1_trend_vol_target_v0__costs_x3",
+   "idea_source": "literature"
+  },
+  "H-1-0008": {
+   "role": "robustness",
+   "note": "20% target vol",
+   "experiment": "h1_trend_vol_target_v0__target_vol_20",
+   "idea_source": "literature"
+  },
+  "H-1-0009": {
+   "role": "robustness",
+   "note": "portfolio-level vol target, a sensitivity run that became the v1 design",
+   "experiment": "h1_trend_vol_target_v0__portfolio_vol_10",
+   "idea_source": "literature"
+  },
+  "H-1-0010": {
+   "role": "confirmatory",
+   "note": "v0 on 2007-2016, data the 2017+ runs did not use",
+   "experiment": "h1_trend_vol_target_v0__v0_pre2017",
+   "idea_source": "literature"
+  },
+  "H-1-0011": {
+   "role": "confirmatory",
+   "note": "v1 on 2007-2016",
+   "experiment": "h1_trend_vol_target_v0__v1_pre2017",
+   "idea_source": "literature"
+  },
+  "H-1-0012": {
+   "role": "robustness",
+   "note": "v0 2007-2026 (overlaps 0001 and 0010)",
+   "experiment": "h1_trend_vol_target_v0__v0_full",
+   "idea_source": "literature"
+  },
+  "H-1-0013": {
+   "role": "robustness",
+   "note": "v1 2007-2026 (overlaps 0009 and 0011)",
+   "experiment": "h1_trend_vol_target_v0__v1_full",
+   "idea_source": "literature"
+  },
+  "H-1-0014": {
+   "role": "reproduction",
+   "note": "H-1-0010 on the cloud worker",
+   "experiment": "h1_trend_vol_target_v0__v0_pre2017",
+   "idea_source": "literature"
+  },
+  "H-1-0015": {
+   "role": "reproduction",
+   "note": "H-1-0011 on the cloud worker",
+   "experiment": "h1_trend_vol_target_v0__v1_pre2017",
+   "idea_source": "literature"
+  },
+  "H-1-0016": {
+   "role": "reproduction",
+   "note": "H-1-0012 on the cloud worker",
+   "experiment": "h1_trend_vol_target_v0__v0_full",
+   "idea_source": "literature"
+  },
+  "H-1-0017": {
+   "role": "reproduction",
+   "note": "H-1-0013 on the cloud worker",
+   "experiment": "h1_trend_vol_target_v0__v1_full",
+   "idea_source": "literature"
+  },
+  "H-3-0001": {
+   "role": "discovery",
+   "note": "HAR sizing of v0, 2007-2016",
+   "experiment": "h3_trend_har__v0_pre2017",
+   "idea_source": "literature"
+  },
+  "H-3-0002": {
+   "role": "discovery",
+   "note": "HAR sizing of v1, 2007-2016",
+   "experiment": "h3_trend_har__v1_pre2017",
+   "idea_source": "literature"
+  },
+  "H-3-0003": {
+   "role": "robustness",
+   "note": "HAR v0, 2007-2026",
+   "experiment": "h3_trend_har__v0_full",
+   "idea_source": "literature"
+  },
+  "H-3-0004": {
+   "role": "robustness",
+   "note": "HAR v1, 2007-2026",
+   "experiment": "h3_trend_har__v1_full",
+   "idea_source": "literature"
+  },
+  "H-2-0001": {
+   "role": "discovery",
+   "note": "S&P 500 PIT momentum",
+   "experiment": "h2_large_cap__momentum",
+   "idea_source": "literature"
+  },
+  "H-2-0002": {
+   "role": "discovery",
+   "note": "S&P 500 PIT low vol",
+   "experiment": "h2_large_cap__low_vol",
+   "idea_source": "literature"
+  },
+  "H-2-0003": {
+   "role": "robustness",
+   "note": "momentum, 10 bps",
+   "experiment": "h2_large_cap__momentum_cost10",
+   "idea_source": "literature"
+  },
+  "H-2-0004": {
+   "role": "robustness",
+   "note": "low vol, 10 bps",
+   "experiment": "h2_large_cap__low_vol_cost10",
+   "idea_source": "literature"
+  },
+  "H-2-0005": {
+   "role": "diagnostic",
+   "note": "momentum on today's members: measures survivorship bias",
+   "experiment": "h2_large_cap__momentum_current",
+   "idea_source": "literature"
+  },
+  "H-4-0001": {
+   "role": "discovery",
+   "note": "earnings drift",
+   "experiment": "h4_events__earnings_drift",
+   "idea_source": "literature"
+  },
+  "H-4-0002": {
+   "role": "discovery",
+   "note": "insider purchases",
+   "experiment": "h4_events__insider_purchases",
+   "idea_source": "literature"
+  },
+  "H-4-0003": {
+   "role": "robustness",
+   "note": "earnings drift, 10 bps",
+   "experiment": "h4_events__earnings_drift_cost10",
+   "idea_source": "literature"
+  },
+  "H-4-0004": {
+   "role": "robustness",
+   "note": "insider purchases, 10 bps",
+   "experiment": "h4_events__insider_purchases_cost10",
+   "idea_source": "literature"
+  },
+  "H-6-0001": {
+   "role": "discovery",
+   "note": "S&P 500 gbm ranking",
+   "experiment": "h6_ml__ml_gbm",
+   "idea_source": "literature"
+  },
+  "H-6-0002": {
+   "role": "discovery",
+   "note": "S&P 500 ridge ranking",
+   "experiment": "h6_ml__ml_ridge",
+   "idea_source": "literature"
+  },
+  "H-6-0003": {
+   "role": "robustness",
+   "note": "gbm, 10 bps",
+   "experiment": "h6_ml__ml_gbm_cost10",
+   "idea_source": "literature"
+  },
+  "H-6-0004": {
+   "role": "robustness",
+   "note": "ridge, 10 bps",
+   "experiment": "h6_ml__ml_ridge_cost10",
+   "idea_source": "literature"
+  },
+  "H-6-0005": {
+   "role": "control",
+   "note": "equal-weight composite of the same features, no learning",
+   "experiment": "h6_ml__composite_rank",
+   "idea_source": "literature"
+  },
+  "H-7-0001": {
+   "role": "discovery",
+   "note": "Russell 2000 momentum",
+   "experiment": "h7_small_cap__momentum",
+   "idea_source": "literature"
+  },
+  "H-7-0002": {
+   "role": "discovery",
+   "note": "Russell 2000 low vol",
+   "experiment": "h7_small_cap__low_vol",
+   "idea_source": "literature"
+  },
+  "H-7-0003": {
+   "role": "discovery",
+   "note": "Russell 2000 gbm ranking",
+   "experiment": "h7_small_cap__ml_gbm",
+   "idea_source": "literature"
+  },
+  "H-7-0004": {
+   "role": "robustness",
+   "note": "momentum, 25 bps",
+   "experiment": "h7_small_cap__momentum_cost25",
+   "idea_source": "literature"
+  },
+  "H-7-0005": {
+   "role": "robustness",
+   "note": "low vol, 25 bps",
+   "experiment": "h7_small_cap__low_vol_cost25",
+   "idea_source": "literature"
+  },
+  "H-7-0006": {
+   "role": "robustness",
+   "note": "gbm, 25 bps",
+   "experiment": "h7_small_cap__ml_gbm_cost25",
+   "idea_source": "literature"
+  },
+  "H-8-0001": {
+   "role": "discovery",
+   "note": "loser filter on volatility; idea suggested by H-7 on the same data",
+   "experiment": "h8_loser_filter__filter_vol",
+   "idea_source": "data"
+  },
+  "H-8-0002": {
+   "role": "discovery",
+   "note": "loser filter on gbm; same data as H-7-0003",
+   "experiment": "h8_loser_filter__filter_gbm",
+   "idea_source": "data"
+  },
+  "H-8-0003": {
+   "role": "robustness",
+   "note": "filter_vol, 25 bps",
+   "experiment": "h8_loser_filter__filter_vol_cost25",
+   "idea_source": "data"
+  },
+  "H-8-0004": {
+   "role": "robustness",
+   "note": "filter_gbm, 25 bps",
+   "experiment": "h8_loser_filter__filter_gbm_cost25",
+   "idea_source": "data"
+  },
+  "H-8-0005": {
+   "role": "robustness",
+   "note": "filter_vol drops 10%",
+   "experiment": "h8_loser_filter__filter_vol_drop10",
+   "idea_source": "data"
+  },
+  "H-8-0006": {
+   "role": "robustness",
+   "note": "filter_vol drops 30%",
+   "experiment": "h8_loser_filter__filter_vol_drop30",
+   "idea_source": "data"
+  }
+ },
+ "role_counts": {
+  "discovery": 14,
+  "reproduction": 5,
+  "robustness": 24,
+  "confirmatory": 2,
+  "diagnostic": 1,
+  "control": 1
+ },
+ "mde": {
+  "H-1-0010": {
+   "role": "confirmatory",
+   "benchmark": "equal_weight_monthly",
+   "difference": 0.265,
+   "ci95": [
+    -0.26,
+    0.767
+   ],
+   "se": 0.262,
+   "return_correlation": 0.614,
+   "mde80": 0.734,
+   "upper95_one_sided": 0.696,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": false
+   }
+  },
+  "H-1-0011": {
+   "role": "confirmatory",
+   "benchmark": "equal_weight_monthly",
+   "difference": 0.319,
+   "ci95": [
+    -0.162,
+    0.793
+   ],
+   "se": 0.244,
+   "return_correlation": 0.56,
+   "mde80": 0.683,
+   "upper95_one_sided": 0.72,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": false
+   }
+  },
+  "H-1-0013": {
+   "role": "robustness",
+   "benchmark": "equal_weight_monthly",
+   "difference": 0.103,
+   "ci95": [
+    -0.206,
+    0.421
+   ],
+   "se": 0.16,
+   "return_correlation": 0.693,
+   "mde80": 0.448,
+   "upper95_one_sided": 0.366,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": false
+   }
+  },
+  "H-1-0012": {
+   "role": "robustness",
+   "benchmark": "equal_weight_monthly",
+   "difference": 0.095,
+   "ci95": [
+    -0.24,
+    0.423
+   ],
+   "se": 0.169,
+   "return_correlation": 0.694,
+   "mde80": 0.474,
+   "upper95_one_sided": 0.373,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": false
+   }
+  },
+  "H-2-0001": {
+   "role": "discovery",
+   "benchmark": "equal_weight_members",
+   "difference": 0.07,
+   "ci95": [
+    -0.237,
+    0.342
+   ],
+   "se": 0.148,
+   "return_correlation": 0.853,
+   "mde80": 0.413,
+   "upper95_one_sided": 0.313,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": false
+   }
+  },
+  "H-2-0002": {
+   "role": "discovery",
+   "benchmark": "equal_weight_members",
+   "difference": -0.072,
+   "ci95": [
+    -0.411,
+    0.289
+   ],
+   "se": 0.179,
+   "return_correlation": 0.832,
+   "mde80": 0.5,
+   "upper95_one_sided": 0.222,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": true
+   }
+  },
+  "H-2-0003": {
+   "role": "robustness",
+   "benchmark": "equal_weight_members",
+   "difference": 0.061,
+   "ci95": [
+    -0.247,
+    0.331
+   ],
+   "se": 0.148,
+   "return_correlation": 0.853,
+   "mde80": 0.413,
+   "upper95_one_sided": 0.303,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": false
+   }
+  },
+  "H-2-0004": {
+   "role": "robustness",
+   "benchmark": "equal_weight_members",
+   "difference": -0.074,
+   "ci95": [
+    -0.415,
+    0.286
+   ],
+   "se": 0.179,
+   "return_correlation": 0.832,
+   "mde80": 0.501,
+   "upper95_one_sided": 0.22,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": true
+   }
+  },
+  "H-2-0005": {
+   "role": "diagnostic",
+   "benchmark": "equal_weight_members",
+   "difference": 0.143,
+   "ci95": [
+    -0.171,
+    0.415
+   ],
+   "se": 0.149,
+   "return_correlation": 0.865,
+   "mde80": 0.419,
+   "upper95_one_sided": 0.388,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": false
+   }
+  },
+  "H-4-0001": {
+   "role": "discovery",
+   "benchmark": "equal_weight_members",
+   "difference": 0.004,
+   "ci95": [
+    -0.119,
+    0.134
+   ],
+   "se": 0.065,
+   "return_correlation": 0.98,
+   "mde80": 0.181,
+   "upper95_one_sided": 0.111,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-4-0002": {
+   "role": "discovery",
+   "benchmark": "equal_weight_members",
+   "difference": -0.03,
+   "ci95": [
+    -0.151,
+    0.078
+   ],
+   "se": 0.059,
+   "return_correlation": 0.978,
+   "mde80": 0.164,
+   "upper95_one_sided": 0.066,
+   "rules_out_improvement_of": {
+    "0.1": true,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-4-0003": {
+   "role": "robustness",
+   "benchmark": "equal_weight_members",
+   "difference": -0.028,
+   "ci95": [
+    -0.154,
+    0.1
+   ],
+   "se": 0.065,
+   "return_correlation": 0.98,
+   "mde80": 0.181,
+   "upper95_one_sided": 0.079,
+   "rules_out_improvement_of": {
+    "0.1": true,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-4-0004": {
+   "role": "robustness",
+   "benchmark": "equal_weight_members",
+   "difference": -0.044,
+   "ci95": [
+    -0.163,
+    0.065
+   ],
+   "se": 0.058,
+   "return_correlation": 0.978,
+   "mde80": 0.163,
+   "upper95_one_sided": 0.052,
+   "rules_out_improvement_of": {
+    "0.1": true,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-6-0001": {
+   "role": "discovery",
+   "benchmark": "equal_weight_members",
+   "difference": -0.039,
+   "ci95": [
+    -0.233,
+    0.135
+   ],
+   "se": 0.094,
+   "return_correlation": 0.955,
+   "mde80": 0.263,
+   "upper95_one_sided": 0.115,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-6-0002": {
+   "role": "discovery",
+   "benchmark": "equal_weight_members",
+   "difference": -0.084,
+   "ci95": [
+    -0.314,
+    0.106
+   ],
+   "se": 0.107,
+   "return_correlation": 0.952,
+   "mde80": 0.3,
+   "upper95_one_sided": 0.092,
+   "rules_out_improvement_of": {
+    "0.1": true,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-6-0003": {
+   "role": "robustness",
+   "benchmark": "equal_weight_members",
+   "difference": -0.08,
+   "ci95": [
+    -0.274,
+    0.095
+   ],
+   "se": 0.094,
+   "return_correlation": 0.955,
+   "mde80": 0.263,
+   "upper95_one_sided": 0.075,
+   "rules_out_improvement_of": {
+    "0.1": true,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-6-0004": {
+   "role": "robustness",
+   "benchmark": "equal_weight_members",
+   "difference": -0.117,
+   "ci95": [
+    -0.351,
+    0.069
+   ],
+   "se": 0.107,
+   "return_correlation": 0.952,
+   "mde80": 0.3,
+   "upper95_one_sided": 0.059,
+   "rules_out_improvement_of": {
+    "0.1": true,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-6-0005": {
+   "role": "control",
+   "benchmark": "equal_weight_members",
+   "difference": -0.053,
+   "ci95": [
+    -0.367,
+    0.305
+   ],
+   "se": 0.171,
+   "return_correlation": 0.873,
+   "mde80": 0.48,
+   "upper95_one_sided": 0.229,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": true
+   }
+  },
+  "H-7-0001": {
+   "role": "discovery",
+   "benchmark": "equal_weight_members",
+   "difference": 0.086,
+   "ci95": [
+    -0.2,
+    0.366
+   ],
+   "se": 0.144,
+   "return_correlation": 0.901,
+   "mde80": 0.404,
+   "upper95_one_sided": 0.324,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": false
+   }
+  },
+  "H-7-0002": {
+   "role": "discovery",
+   "benchmark": "equal_weight_members",
+   "difference": -0.148,
+   "ci95": [
+    -0.455,
+    0.186
+   ],
+   "se": 0.164,
+   "return_correlation": 0.899,
+   "mde80": 0.458,
+   "upper95_one_sided": 0.121,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-7-0003": {
+   "role": "discovery",
+   "benchmark": "equal_weight_members",
+   "difference": 0.072,
+   "ci95": [
+    -0.194,
+    0.317
+   ],
+   "se": 0.13,
+   "return_correlation": 0.952,
+   "mde80": 0.365,
+   "upper95_one_sided": 0.286,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": true
+   }
+  },
+  "H-7-0004": {
+   "role": "robustness",
+   "benchmark": "equal_weight_members",
+   "difference": 0.071,
+   "ci95": [
+    -0.214,
+    0.349
+   ],
+   "se": 0.144,
+   "return_correlation": 0.901,
+   "mde80": 0.403,
+   "upper95_one_sided": 0.308,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": false
+   }
+  },
+  "H-7-0005": {
+   "role": "robustness",
+   "benchmark": "equal_weight_members",
+   "difference": -0.148,
+   "ci95": [
+    -0.455,
+    0.186
+   ],
+   "se": 0.163,
+   "return_correlation": 0.899,
+   "mde80": 0.458,
+   "upper95_one_sided": 0.12,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-7-0006": {
+   "role": "robustness",
+   "benchmark": "equal_weight_members",
+   "difference": 0.02,
+   "ci95": [
+    -0.244,
+    0.264
+   ],
+   "se": 0.13,
+   "return_correlation": 0.952,
+   "mde80": 0.363,
+   "upper95_one_sided": 0.233,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": false,
+    "0.3": true
+   }
+  },
+  "H-8-0001": {
+   "role": "discovery",
+   "benchmark": "equal_weight_members",
+   "difference": 0.016,
+   "ci95": [
+    -0.104,
+    0.152
+   ],
+   "se": 0.065,
+   "return_correlation": 0.987,
+   "mde80": 0.183,
+   "upper95_one_sided": 0.123,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-8-0002": {
+   "role": "discovery",
+   "benchmark": "equal_weight_members",
+   "difference": 0.052,
+   "ci95": [
+    -0.097,
+    0.194
+   ],
+   "se": 0.074,
+   "return_correlation": 0.988,
+   "mde80": 0.208,
+   "upper95_one_sided": 0.174,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-8-0003": {
+   "role": "robustness",
+   "benchmark": "equal_weight_members",
+   "difference": 0.016,
+   "ci95": [
+    -0.104,
+    0.153
+   ],
+   "se": 0.065,
+   "return_correlation": 0.987,
+   "mde80": 0.183,
+   "upper95_one_sided": 0.124,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-8-0004": {
+   "role": "robustness",
+   "benchmark": "equal_weight_members",
+   "difference": 0.048,
+   "ci95": [
+    -0.1,
+    0.19
+   ],
+   "se": 0.074,
+   "return_correlation": 0.988,
+   "mde80": 0.207,
+   "upper95_one_sided": 0.17,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-8-0005": {
+   "role": "robustness",
+   "benchmark": "equal_weight_members",
+   "difference": 0.013,
+   "ci95": [
+    -0.061,
+    0.098
+   ],
+   "se": 0.041,
+   "return_correlation": 0.995,
+   "mde80": 0.114,
+   "upper95_one_sided": 0.08,
+   "rules_out_improvement_of": {
+    "0.1": true,
+    "0.2": true,
+    "0.3": true
+   }
+  },
+  "H-8-0006": {
+   "role": "robustness",
+   "benchmark": "equal_weight_members",
+   "difference": 0.009,
+   "ci95": [
+    -0.149,
+    0.193
+   ],
+   "se": 0.087,
+   "return_correlation": 0.976,
+   "mde80": 0.244,
+   "upper95_one_sided": 0.152,
+   "rules_out_improvement_of": {
+    "0.1": false,
+    "0.2": true,
+    "0.3": true
+   }
+  }
+ },
+ "h2_survivorship": {
+  "pit_cagr": 0.1190138484841532,
+  "current_cagr": 0.1730141181917475,
+  "cagr_gap": 0.054000269707594306,
+  "mean_monthly_gap_x12": 0.04703158932726225,
+  "months": 115,
+  "note": "the 4.7% figure is 12 x the mean monthly difference (arithmetic); the CAGRs differ by 5.4 points because compounding widens the gap. Same 115 months, both gross."
+ }
+}
