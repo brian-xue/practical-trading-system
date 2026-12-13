@@ -11,7 +11,7 @@ its report date, filing date and accession number to
 That file holds public SEC metadata only (no holdings, no prices) and is committed, so
 corrected runs (availability: filing_date) are reproducible.
 
-Usage:  python scripts/fetch_nport_filing_dates.py [--funds IWM IJH IJR]
+Usage:  uv run python scripts/fetch_nport_filing_dates.py [--funds IWM IJH IJR]
 Needs SEC_USER_AGENT in .env. Read-only; nothing is ordered or bought.
 """
 

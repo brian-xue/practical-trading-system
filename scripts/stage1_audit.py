@@ -22,8 +22,8 @@ Sections (all by default; pick with --sections):
   overlap      P1-8  Russell 2000 (IWM) vs S&P 600 (IJR) member overlap by month
 
 Usage (on the machine that holds the snapshot and the cached SEC files):
-  python scripts/fetch_nport_filing_dates.py          # once: public filing dates
-  python scripts/stage1_audit.py [--snapshot ID] [--permutations 30] [--sections ...]
+  uv run python scripts/fetch_nport_filing_dates.py   # once: public filing dates
+  uv run python scripts/stage1_audit.py [--snapshot ID] [--permutations 30] [--sections ...]
 Writes reports/audit/stage1_audit__<snapshot>.json and
 reports/audit/unresolved_keys__<snapshot>.json (tickers and statistics only, no prices).
 """
