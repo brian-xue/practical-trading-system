@@ -1,0 +1,1292 @@
+{
+  "window": {
+    "start": "2018-06-01",
+    "end": "2026-12-11"
+  },
+  "report_dates": [
+    "2019-09-30",
+    "2019-12-31",
+    "2020-03-31",
+    "2020-06-30",
+    "2020-09-30",
+    "2020-12-31",
+    "2021-03-31",
+    "2021-06-30",
+    "2021-09-30",
+    "2021-12-31",
+    "2022-03-31",
+    "2022-06-30",
+    "2022-09-30",
+    "2022-12-30",
+    "2022-12-31",
+    "2023-03-31",
+    "2023-06-30",
+    "2023-09-30",
+    "2023-12-31",
+    "2024-03-31",
+    "2024-06-30",
+    "2024-09-30",
+    "2024-12-31",
+    "2025-03-31",
+    "2025-06-30",
+    "2025-09-30",
+    "2025-12-31",
+    "2026-03-31",
+    "2026-06-30",
+    "2026-09-30"
+  ],
+  "tickers": {
+    "cusips": 4107,
+    "mapped_by_ftd": 4077,
+    "mapped_by_openfigi": 10,
+    "unmapped": [
+      "000000000",
+      "02215L100",
+      "05491N302",
+      "14875P206",
+      "232CNT014",
+      "23725P209",
+      "252ESC025",
+      "292CNT029",
+      "292CNT037",
+      "292ESC035",
+      "30607B109",
+      "358ESC010",
+      "532CNT011",
+      "532CNT029",
+      "71645N994",
+      "720795103",
+      "808CNT018",
+      "808CVR104",
+      "89366M300",
+      "89703P107"
+    ],
+    "unmapped_count": 20,
+    "openfigi_vs_ftd_agreement": 0.9038,
+    "openfigi_vs_ftd_sample": 260,
+    "ftd_files_missing": [
+      "201910a: HTTPError",
+      "202002a: HTTPError",
+      "202002b: HTTPError",
+      "202003a: HTTPError",
+      "202003b: HTTPError",
+      "202004a: HTTPError",
+      "202004b: HTTPError",
+      "202605a: HTTPError",
+      "202605b: HTTPError"
+    ],
+    "price_keys": 3955,
+    "reused_ticker_keys": 90
+  },
+  "funds": {
+    "IWM": {
+      "index": "Russell 2000",
+      "series_id": "S000004344",
+      "filings": 29,
+      "report_dates": 29,
+      "first_report": "2019-09-30",
+      "last_report": "2026-09-30",
+      "holdings_rows": 56013,
+      "median_names_per_report": 1893,
+      "weight_mapped_to_ticker": 0.985,
+      "weight_by_source": {
+        "ftd": 0.9822,
+        "ftd_other_date": 0.0023,
+        "openfigi": 0.0005
+      },
+      "spells": 4074,
+      "stocks": 3586,
+      "member_day_coverage": 0.9879,
+      "member_day_coverage_by_year": {
+        "2019": 0.986,
+        "2020": 0.9898,
+        "2021": 0.9873,
+        "2022": 0.9871,
+        "2023": 0.9877,
+        "2024": 0.9889,
+        "2025": 0.9872,
+        "2026": 0.9874
+      },
+      "left_index_spells": 2210,
+      "left_index_member_day_coverage": 0.9762,
+      "spells_with_no_bars": 23,
+      "no_bar_examples": [
+        "1722562D",
+        "2200963D",
+        "2200964D",
+        "9876345D",
+        "ATROB",
+        "BHA",
+        "BHA",
+        "CRDA",
+        "CWENA",
+        "DMTKQ",
+        "DOFSQ",
+        "FTRCQ",
+        "GEFB",
+        "GORV",
+        "K100DIVDYMNT",
+        "LGFA",
+        "LGFB",
+        "MOGA",
+        "STRXXXX",
+        "TIOG",
+        "TTSH",
+        "VUECF",
+        "Y104L"
+      ],
+      "replication": {
+        "quarters": 28,
+        "mean_gap": -0.0003,
+        "mean_abs_gap": 0.0035,
+        "max_abs_gap": 0.0101,
+        "corr": 0.9995,
+        "min_weight_priced": 0.9499,
+        "by_quarter": [
+          {
+            "start": "2019-09-30",
+            "end": "2019-12-31",
+            "weight_mapped": 0.9555,
+            "weight_priced": 0.9546,
+            "replica": 0.0962,
+            "fund": 0.0988
+          },
+          {
+            "start": "2019-12-31",
+            "end": "2020-03-31",
+            "weight_mapped": 0.9508,
+            "weight_priced": 0.9499,
+            "replica": -0.2995,
+            "fund": -0.3081
+          },
+          {
+            "start": "2020-03-31",
+            "end": "2020-06-30",
+            "weight_mapped": 0.9556,
+            "weight_priced": 0.9552,
+            "replica": 0.2575,
+            "fund": 0.2585
+          },
+          {
+            "start": "2020-06-30",
+            "end": "2020-09-30",
+            "weight_mapped": 0.9597,
+            "weight_priced": 0.9591,
+            "replica": 0.0513,
+            "fund": 0.0488
+          },
+          {
+            "start": "2020-09-30",
+            "end": "2020-12-31",
+            "weight_mapped": 0.9621,
+            "weight_priced": 0.9614,
+            "replica": 0.309,
+            "fund": 0.3163
+          },
+          {
+            "start": "2020-12-31",
+            "end": "2021-03-31",
+            "weight_mapped": 0.9642,
+            "weight_priced": 0.9636,
+            "replica": 0.1273,
+            "fund": 0.127
+          },
+          {
+            "start": "2021-03-31",
+            "end": "2021-06-30",
+            "weight_mapped": 0.9628,
+            "weight_priced": 0.9622,
+            "replica": 0.0439,
+            "fund": 0.0397
+          },
+          {
+            "start": "2021-06-30",
+            "end": "2021-09-30",
+            "weight_mapped": 0.9593,
+            "weight_priced": 0.9571,
+            "replica": -0.0442,
+            "fund": -0.0434
+          },
+          {
+            "start": "2021-09-30",
+            "end": "2021-12-31",
+            "weight_mapped": 0.9576,
+            "weight_priced": 0.9553,
+            "replica": 0.0194,
+            "fund": 0.02
+          },
+          {
+            "start": "2021-12-31",
+            "end": "2022-03-31",
+            "weight_mapped": 0.9567,
+            "weight_priced": 0.9544,
+            "replica": -0.0748,
+            "fund": -0.0754
+          },
+          {
+            "start": "2022-03-31",
+            "end": "2022-06-30",
+            "weight_mapped": 0.9589,
+            "weight_priced": 0.9567,
+            "replica": -0.1696,
+            "fund": -0.1727
+          },
+          {
+            "start": "2022-06-30",
+            "end": "2022-09-30",
+            "weight_mapped": 0.9532,
+            "weight_priced": 0.9522,
+            "replica": -0.0179,
+            "fund": -0.0212
+          },
+          {
+            "start": "2022-09-30",
+            "end": "2022-12-31",
+            "weight_mapped": 0.9976,
+            "weight_priced": 0.9966,
+            "replica": 0.0574,
+            "fund": 0.0621
+          },
+          {
+            "start": "2022-12-31",
+            "end": "2023-03-31",
+            "weight_mapped": 0.9977,
+            "weight_priced": 0.9965,
+            "replica": 0.0261,
+            "fund": 0.027
+          },
+          {
+            "start": "2023-03-31",
+            "end": "2023-06-30",
+            "weight_mapped": 0.9971,
+            "weight_priced": 0.9959,
+            "replica": 0.0498,
+            "fund": 0.0526
+          },
+          {
+            "start": "2023-06-30",
+            "end": "2023-09-30",
+            "weight_mapped": 0.9977,
+            "weight_priced": 0.9972,
+            "replica": -0.0551,
+            "fund": -0.0518
+          },
+          {
+            "start": "2023-09-30",
+            "end": "2023-12-31",
+            "weight_mapped": 0.9975,
+            "weight_priced": 0.9972,
+            "replica": 0.1406,
+            "fund": 0.1398
+          },
+          {
+            "start": "2023-12-31",
+            "end": "2024-03-31",
+            "weight_mapped": 0.9972,
+            "weight_priced": 0.9967,
+            "replica": 0.0529,
+            "fund": 0.0504
+          },
+          {
+            "start": "2024-03-31",
+            "end": "2024-06-30",
+            "weight_mapped": 0.9973,
+            "weight_priced": 0.9968,
+            "replica": -0.036,
+            "fund": -0.0325
+          },
+          {
+            "start": "2024-06-30",
+            "end": "2024-09-30",
+            "weight_mapped": 0.9972,
+            "weight_priced": 0.9972,
+            "replica": 0.0839,
+            "fund": 0.0924
+          },
+          {
+            "start": "2024-09-30",
+            "end": "2024-12-31",
+            "weight_mapped": 0.9969,
+            "weight_priced": 0.9969,
+            "replica": 0.0051,
+            "fund": 0.0033
+          },
+          {
+            "start": "2024-12-31",
+            "end": "2025-03-31",
+            "weight_mapped": 0.997,
+            "weight_priced": 0.997,
+            "replica": -0.0907,
+            "fund": -0.0951
+          },
+          {
+            "start": "2025-03-31",
+            "end": "2025-06-30",
+            "weight_mapped": 0.997,
+            "weight_priced": 0.997,
+            "replica": 0.0796,
+            "fund": 0.0847
+          },
+          {
+            "start": "2025-06-30",
+            "end": "2025-09-30",
+            "weight_mapped": 0.9976,
+            "weight_priced": 0.9976,
+            "replica": 0.1182,
+            "fund": 0.1245
+          },
+          {
+            "start": "2025-09-30",
+            "end": "2025-12-31",
+            "weight_mapped": 0.9976,
+            "weight_priced": 0.9976,
+            "replica": 0.0226,
+            "fund": 0.0207
+          },
+          {
+            "start": "2025-12-31",
+            "end": "2026-03-31",
+            "weight_mapped": 0.9973,
+            "weight_priced": 0.9973,
+            "replica": 0.0055,
+            "fund": 0.0093
+          },
+          {
+            "start": "2026-03-31",
+            "end": "2026-06-30",
+            "weight_mapped": 0.9968,
+            "weight_priced": 0.9968,
+            "replica": 0.2244,
+            "fund": 0.2144
+          },
+          {
+            "start": "2026-06-30",
+            "end": "2026-09-30",
+            "weight_mapped": 0.9956,
+            "weight_priced": 0.9956,
+            "replica": -0.0741,
+            "fund": -0.0727
+          }
+        ]
+      }
+    },
+    "IJH": {
+      "index": "S&P MidCap 400",
+      "series_id": "S000004307",
+      "filings": 29,
+      "report_dates": 29,
+      "first_report": "2019-09-30",
+      "last_report": "2026-09-30",
+      "holdings_rows": 11614,
+      "median_names_per_report": 401,
+      "weight_mapped_to_ticker": 0.963,
+      "weight_by_source": {
+        "ftd": 0.9625,
+        "ftd_other_date": 0.0005
+      },
+      "spells": 707,
+      "stocks": 691,
+      "member_day_coverage": 0.9949,
+      "member_day_coverage_by_year": {
+        "2019": 0.989,
+        "2020": 0.9951,
+        "2021": 0.9939,
+        "2022": 0.9935,
+        "2023": 0.9964,
+        "2024": 0.9972,
+        "2025": 0.9976,
+        "2026": 0.9918
+      },
+      "left_index_spells": 322,
+      "left_index_member_day_coverage": 0.9857,
+      "spells_with_no_bars": 1,
+      "no_bar_examples": [
+        "MOGA"
+      ],
+      "replication": {
+        "quarters": 28,
+        "mean_gap": -0.0008,
+        "mean_abs_gap": 0.0025,
+        "max_abs_gap": 0.0107,
+        "corr": 0.9996,
+        "min_weight_priced": 0.9396,
+        "by_quarter": [
+          {
+            "start": "2019-09-30",
+            "end": "2019-12-31",
+            "weight_mapped": 0.9751,
+            "weight_priced": 0.9739,
+            "replica": 0.0705,
+            "fund": 0.0699
+          },
+          {
+            "start": "2019-12-31",
+            "end": "2020-03-31",
+            "weight_mapped": 0.9818,
+            "weight_priced": 0.9806,
+            "replica": -0.2933,
+            "fund": -0.297
+          },
+          {
+            "start": "2020-03-31",
+            "end": "2020-06-30",
+            "weight_mapped": 0.9844,
+            "weight_priced": 0.9831,
+            "replica": 0.2406,
+            "fund": 0.2408
+          },
+          {
+            "start": "2020-06-30",
+            "end": "2020-09-30",
+            "weight_mapped": 0.982,
+            "weight_priced": 0.9776,
+            "replica": 0.0462,
+            "fund": 0.0464
+          },
+          {
+            "start": "2020-09-30",
+            "end": "2020-12-31",
+            "weight_mapped": 0.9775,
+            "weight_priced": 0.9766,
+            "replica": 0.241,
+            "fund": 0.2462
+          },
+          {
+            "start": "2020-12-31",
+            "end": "2021-03-31",
+            "weight_mapped": 0.9788,
+            "weight_priced": 0.9779,
+            "replica": 0.1293,
+            "fund": 0.134
+          },
+          {
+            "start": "2021-03-31",
+            "end": "2021-06-30",
+            "weight_mapped": 0.9764,
+            "weight_priced": 0.9754,
+            "replica": 0.0352,
+            "fund": 0.0353
+          },
+          {
+            "start": "2021-06-30",
+            "end": "2021-09-30",
+            "weight_mapped": 0.9721,
+            "weight_priced": 0.9709,
+            "replica": -0.02,
+            "fund": -0.0174
+          },
+          {
+            "start": "2021-09-30",
+            "end": "2021-12-31",
+            "weight_mapped": 0.9691,
+            "weight_priced": 0.9681,
+            "replica": 0.0781,
+            "fund": 0.0798
+          },
+          {
+            "start": "2021-12-31",
+            "end": "2022-03-31",
+            "weight_mapped": 0.9681,
+            "weight_priced": 0.9671,
+            "replica": -0.046,
+            "fund": -0.049
+          },
+          {
+            "start": "2022-03-31",
+            "end": "2022-06-30",
+            "weight_mapped": 0.9694,
+            "weight_priced": 0.9684,
+            "replica": -0.1581,
+            "fund": -0.1542
+          },
+          {
+            "start": "2022-06-30",
+            "end": "2022-09-30",
+            "weight_mapped": 0.9696,
+            "weight_priced": 0.9675,
+            "replica": -0.0187,
+            "fund": -0.0251
+          },
+          {
+            "start": "2022-09-30",
+            "end": "2022-12-30",
+            "weight_mapped": 0.9728,
+            "weight_priced": 0.9706,
+            "replica": 0.1042,
+            "fund": 0.1082
+          },
+          {
+            "start": "2022-12-30",
+            "end": "2023-03-31",
+            "weight_mapped": 0.9705,
+            "weight_priced": 0.9681,
+            "replica": 0.0403,
+            "fund": 0.0383
+          },
+          {
+            "start": "2023-03-31",
+            "end": "2023-06-30",
+            "weight_mapped": 0.967,
+            "weight_priced": 0.9645,
+            "replica": 0.0497,
+            "fund": 0.0484
+          },
+          {
+            "start": "2023-06-30",
+            "end": "2023-09-30",
+            "weight_mapped": 0.9693,
+            "weight_priced": 0.9693,
+            "replica": -0.0436,
+            "fund": -0.0422
+          },
+          {
+            "start": "2023-09-30",
+            "end": "2023-12-31",
+            "weight_mapped": 0.9626,
+            "weight_priced": 0.9626,
+            "replica": 0.1161,
+            "fund": 0.1164
+          },
+          {
+            "start": "2023-12-31",
+            "end": "2024-03-31",
+            "weight_mapped": 0.9652,
+            "weight_priced": 0.9652,
+            "replica": 0.097,
+            "fund": 0.0987
+          },
+          {
+            "start": "2024-03-31",
+            "end": "2024-06-30",
+            "weight_mapped": 0.9639,
+            "weight_priced": 0.9639,
+            "replica": -0.0334,
+            "fund": -0.0338
+          },
+          {
+            "start": "2024-06-30",
+            "end": "2024-09-30",
+            "weight_mapped": 0.964,
+            "weight_priced": 0.964,
+            "replica": 0.0717,
+            "fund": 0.069
+          },
+          {
+            "start": "2024-09-30",
+            "end": "2024-12-31",
+            "weight_mapped": 0.9614,
+            "weight_priced": 0.9614,
+            "replica": 0.0006,
+            "fund": 0.004
+          },
+          {
+            "start": "2024-12-31",
+            "end": "2025-03-31",
+            "weight_mapped": 0.9582,
+            "weight_priced": 0.9582,
+            "replica": -0.0603,
+            "fund": -0.061
+          },
+          {
+            "start": "2025-03-31",
+            "end": "2025-06-30",
+            "weight_mapped": 0.9607,
+            "weight_priced": 0.9607,
+            "replica": 0.0658,
+            "fund": 0.0662
+          },
+          {
+            "start": "2025-06-30",
+            "end": "2025-09-30",
+            "weight_mapped": 0.9587,
+            "weight_priced": 0.9587,
+            "replica": 0.0539,
+            "fund": 0.0557
+          },
+          {
+            "start": "2025-09-30",
+            "end": "2025-12-31",
+            "weight_mapped": 0.9523,
+            "weight_priced": 0.9523,
+            "replica": 0.0139,
+            "fund": 0.0163
+          },
+          {
+            "start": "2025-12-31",
+            "end": "2026-03-31",
+            "weight_mapped": 0.9496,
+            "weight_priced": 0.9496,
+            "replica": 0.0242,
+            "fund": 0.0257
+          },
+          {
+            "start": "2026-03-31",
+            "end": "2026-06-30",
+            "weight_mapped": 0.9396,
+            "weight_priced": 0.9396,
+            "replica": 0.1339,
+            "fund": 0.1446
+          },
+          {
+            "start": "2026-06-30",
+            "end": "2026-09-30",
+            "weight_mapped": 0.9449,
+            "weight_priced": 0.9449,
+            "replica": -0.0608,
+            "fund": -0.064
+          }
+        ]
+      }
+    },
+    "IJR": {
+      "index": "S&P SmallCap 600",
+      "series_id": "S000004313",
+      "filings": 29,
+      "report_dates": 29,
+      "first_report": "2019-09-30",
+      "last_report": "2026-09-30",
+      "holdings_rows": 17491,
+      "median_names_per_report": 603,
+      "weight_mapped_to_ticker": 0.975,
+      "weight_by_source": {
+        "ftd": 0.9736,
+        "ftd_other_date": 0.0006,
+        "openfigi": 0.0008
+      },
+      "spells": 1122,
+      "stocks": 1105,
+      "member_day_coverage": 0.9881,
+      "member_day_coverage_by_year": {
+        "2019": 0.9782,
+        "2020": 0.9871,
+        "2021": 0.9879,
+        "2022": 0.9909,
+        "2023": 0.9905,
+        "2024": 0.9874,
+        "2025": 0.9883,
+        "2026": 0.9873
+      },
+      "left_index_spells": 535,
+      "left_index_member_day_coverage": 0.9746,
+      "spells_with_no_bars": 9,
+      "no_bar_examples": [
+        "2200963D",
+        "2200964D",
+        "9876345D",
+        "CWENA",
+        "DOFSQ",
+        "FTRCQ",
+        "GTX",
+        "MOGA",
+        "TTSH"
+      ],
+      "replication": {
+        "quarters": 28,
+        "mean_gap": 0.0015,
+        "mean_abs_gap": 0.003,
+        "max_abs_gap": 0.0131,
+        "corr": 0.9996,
+        "min_weight_priced": 0.9612,
+        "by_quarter": [
+          {
+            "start": "2019-09-30",
+            "end": "2019-12-31",
+            "weight_mapped": 0.9758,
+            "weight_priced": 0.9725,
+            "replica": 0.0772,
+            "fund": 0.0826
+          },
+          {
+            "start": "2019-12-31",
+            "end": "2020-03-31",
+            "weight_mapped": 0.9654,
+            "weight_priced": 0.9621,
+            "replica": -0.3146,
+            "fund": -0.3277
+          },
+          {
+            "start": "2020-03-31",
+            "end": "2020-06-30",
+            "weight_mapped": 0.9687,
+            "weight_priced": 0.9672,
+            "replica": 0.2239,
+            "fund": 0.2214
+          },
+          {
+            "start": "2020-06-30",
+            "end": "2020-09-30",
+            "weight_mapped": 0.9694,
+            "weight_priced": 0.9671,
+            "replica": 0.0403,
+            "fund": 0.0328
+          },
+          {
+            "start": "2020-09-30",
+            "end": "2020-12-31",
+            "weight_mapped": 0.9697,
+            "weight_priced": 0.968,
+            "replica": 0.3166,
+            "fund": 0.3121
+          },
+          {
+            "start": "2020-12-31",
+            "end": "2021-03-31",
+            "weight_mapped": 0.9629,
+            "weight_priced": 0.9612,
+            "replica": 0.1849,
+            "fund": 0.1839
+          },
+          {
+            "start": "2021-03-31",
+            "end": "2021-06-30",
+            "weight_mapped": 0.9692,
+            "weight_priced": 0.9678,
+            "replica": 0.0449,
+            "fund": 0.0434
+          },
+          {
+            "start": "2021-06-30",
+            "end": "2021-09-30",
+            "weight_mapped": 0.9695,
+            "weight_priced": 0.968,
+            "replica": -0.0264,
+            "fund": -0.0292
+          },
+          {
+            "start": "2021-09-30",
+            "end": "2021-12-31",
+            "weight_mapped": 0.9694,
+            "weight_priced": 0.9681,
+            "replica": 0.0582,
+            "fund": 0.0556
+          },
+          {
+            "start": "2021-12-31",
+            "end": "2022-03-31",
+            "weight_mapped": 0.9689,
+            "weight_priced": 0.9676,
+            "replica": -0.0556,
+            "fund": -0.0564
+          },
+          {
+            "start": "2022-03-31",
+            "end": "2022-06-30",
+            "weight_mapped": 0.9743,
+            "weight_priced": 0.9733,
+            "replica": -0.1377,
+            "fund": -0.1409
+          },
+          {
+            "start": "2022-06-30",
+            "end": "2022-09-30",
+            "weight_mapped": 0.9757,
+            "weight_priced": 0.975,
+            "replica": -0.0478,
+            "fund": -0.0516
+          },
+          {
+            "start": "2022-09-30",
+            "end": "2022-12-30",
+            "weight_mapped": 0.9764,
+            "weight_priced": 0.976,
+            "replica": 0.0851,
+            "fund": 0.0901
+          },
+          {
+            "start": "2022-12-30",
+            "end": "2023-03-31",
+            "weight_mapped": 0.9715,
+            "weight_priced": 0.9709,
+            "replica": 0.0286,
+            "fund": 0.0253
+          },
+          {
+            "start": "2023-03-31",
+            "end": "2023-06-30",
+            "weight_mapped": 0.9731,
+            "weight_priced": 0.9725,
+            "replica": 0.0356,
+            "fund": 0.0342
+          },
+          {
+            "start": "2023-06-30",
+            "end": "2023-09-30",
+            "weight_mapped": 0.9758,
+            "weight_priced": 0.9758,
+            "replica": -0.0489,
+            "fund": -0.0487
+          },
+          {
+            "start": "2023-09-30",
+            "end": "2023-12-31",
+            "weight_mapped": 0.9748,
+            "weight_priced": 0.9748,
+            "replica": 0.1497,
+            "fund": 0.1505
+          },
+          {
+            "start": "2023-12-31",
+            "end": "2024-03-31",
+            "weight_mapped": 0.97,
+            "weight_priced": 0.97,
+            "replica": 0.0271,
+            "fund": 0.024
+          },
+          {
+            "start": "2024-03-31",
+            "end": "2024-06-30",
+            "weight_mapped": 0.9702,
+            "weight_priced": 0.9702,
+            "replica": -0.0323,
+            "fund": -0.0314
+          },
+          {
+            "start": "2024-06-30",
+            "end": "2024-09-30",
+            "weight_mapped": 0.9698,
+            "weight_priced": 0.9698,
+            "replica": 0.099,
+            "fund": 0.1014
+          },
+          {
+            "start": "2024-09-30",
+            "end": "2024-12-31",
+            "weight_mapped": 0.9724,
+            "weight_priced": 0.9724,
+            "replica": -0.0057,
+            "fund": -0.0057
+          },
+          {
+            "start": "2024-12-31",
+            "end": "2025-03-31",
+            "weight_mapped": 0.9723,
+            "weight_priced": 0.9723,
+            "replica": -0.0872,
+            "fund": -0.0897
+          },
+          {
+            "start": "2025-03-31",
+            "end": "2025-06-30",
+            "weight_mapped": 0.9737,
+            "weight_priced": 0.9737,
+            "replica": 0.0458,
+            "fund": 0.049
+          },
+          {
+            "start": "2025-06-30",
+            "end": "2025-09-30",
+            "weight_mapped": 0.9731,
+            "weight_priced": 0.9731,
+            "replica": 0.0944,
+            "fund": 0.0914
+          },
+          {
+            "start": "2025-09-30",
+            "end": "2025-12-31",
+            "weight_mapped": 0.9721,
+            "weight_priced": 0.9721,
+            "replica": 0.0177,
+            "fund": 0.0161
+          },
+          {
+            "start": "2025-12-31",
+            "end": "2026-03-31",
+            "weight_mapped": 0.968,
+            "weight_priced": 0.968,
+            "replica": 0.0333,
+            "fund": 0.036
+          },
+          {
+            "start": "2026-03-31",
+            "end": "2026-06-30",
+            "weight_mapped": 0.9724,
+            "weight_priced": 0.9724,
+            "replica": 0.2012,
+            "fund": 0.1967
+          },
+          {
+            "start": "2026-06-30",
+            "end": "2026-09-30",
+            "weight_mapped": 0.9725,
+            "weight_priced": 0.9725,
+            "replica": -0.0795,
+            "fund": -0.0794
+          }
+        ]
+      }
+    }
+  },
+  "splice_suspects": 3334,
+  "splice_examples": [
+    {
+      "symbol": "AAIC",
+      "session": "2020-03-18",
+      "kind": "jump",
+      "value": -0.687
+    },
+    {
+      "symbol": "AAN",
+      "session": "2020-12-01",
+      "kind": "jump",
+      "value": -2.616
+    },
+    {
+      "symbol": "AAOI",
+      "session": "2023-08-04",
+      "kind": "jump",
+      "value": 0.513
+    },
+    {
+      "symbol": "AARD",
+      "session": "2026-03-02",
+      "kind": "jump",
+      "value": -0.826
+    },
+    {
+      "symbol": "AARD",
+      "session": "2026-10-23",
+      "kind": "jump",
+      "value": -1.044
+    },
+    {
+      "symbol": "ABEO",
+      "session": "2019-09-03",
+      "kind": "jump",
+      "value": 0.647
+    },
+    {
+      "symbol": "ABEO",
+      "session": "2020-09-28",
+      "kind": "jump",
+      "value": -0.534
+    },
+    {
+      "symbol": "ABEO",
+      "session": "2021-12-17",
+      "kind": "jump",
+      "value": -0.51
+    },
+    {
+      "symbol": "ABEO",
+      "session": "2024-04-23",
+      "kind": "jump",
+      "value": -0.769
+    },
+    {
+      "symbol": "ABEO~202609",
+      "session": "2019-09-03",
+      "kind": "jump",
+      "value": 0.647
+    },
+    {
+      "symbol": "ABEO~202609",
+      "session": "2020-09-28",
+      "kind": "jump",
+      "value": -0.534
+    },
+    {
+      "symbol": "ABEO~202609",
+      "session": "2021-12-17",
+      "kind": "jump",
+      "value": -0.51
+    },
+    {
+      "symbol": "ABEO~202609",
+      "session": "2024-04-23",
+      "kind": "jump",
+      "value": -0.769
+    },
+    {
+      "symbol": "ABOS",
+      "session": "2022-09-28",
+      "kind": "jump",
+      "value": 0.712
+    },
+    {
+      "symbol": "ABOS",
+      "session": "2026-10-30",
+      "kind": "jump",
+      "value": -2.389
+    },
+    {
+      "symbol": "ABUS",
+      "session": "2020-03-27",
+      "kind": "jump",
+      "value": -0.625
+    },
+    {
+      "symbol": "ABUS",
+      "session": "2020-07-23",
+      "kind": "jump",
+      "value": 0.788
+    },
+    {
+      "symbol": "ACAD",
+      "session": "2021-03-09",
+      "kind": "jump",
+      "value": -0.604
+    },
+    {
+      "symbol": "ACCD",
+      "session": "2022-04-29",
+      "kind": "jump",
+      "value": -0.688
+    },
+    {
+      "symbol": "ACCD",
+      "session": "2024-06-28",
+      "kind": "jump",
+      "value": -0.579
+    },
+    {
+      "symbol": "ACCD",
+      "session": "2025-01-08",
+      "kind": "jump",
+      "value": 0.717
+    },
+    {
+      "symbol": "ACDC",
+      "session": "2025-08-13",
+      "kind": "jump",
+      "value": -0.554
+    },
+    {
+      "symbol": "ACER",
+      "session": "2019-06-25",
+      "kind": "jump",
+      "value": -1.543
+    },
+    {
+      "symbol": "ACER",
+      "session": "2023-03-17",
+      "kind": "jump",
+      "value": -0.839
+    },
+    {
+      "symbol": "ACER",
+      "session": "2023-08-31",
+      "kind": "jump",
+      "value": 0.741
+    },
+    {
+      "symbol": "ACET",
+      "session": "2019-11-15",
+      "kind": "jump",
+      "value": -1.987
+    },
+    {
+      "symbol": "ACET",
+      "session": "2022-12-12",
+      "kind": "jump",
+      "value": -0.505
+    },
+    {
+      "symbol": "ACET",
+      "session": "2023-06-27",
+      "kind": "jump",
+      "value": -0.783
+    },
+    {
+      "symbol": "ACH",
+      "session": "2018-10-31",
+      "kind": "jump",
+      "value": -0.586
+    },
+    {
+      "symbol": "ACH",
+      "session": "2020-07-21",
+      "kind": "jump",
+      "value": 0.595
+    },
+    {
+      "symbol": "ACH",
+      "session": "2026-08-10",
+      "kind": "jump",
+      "value": -0.693
+    },
+    {
+      "symbol": "ACHN",
+      "session": "2019-10-16",
+      "kind": "jump",
+      "value": 0.543
+    },
+    {
+      "symbol": "ACHV",
+      "session": "2019-02-22",
+      "kind": "jump",
+      "value": 0.612
+    },
+    {
+      "symbol": "ACHV",
+      "session": "2023-12-12",
+      "kind": "jump",
+      "value": -0.548
+    },
+    {
+      "symbol": "ACIC",
+      "session": "2023-02-13",
+      "kind": "jump",
+      "value": -0.623
+    },
+    {
+      "symbol": "ACIC",
+      "session": "2023-04-18",
+      "kind": "jump",
+      "value": -0.659
+    },
+    {
+      "symbol": "ACLX",
+      "session": "2026-02-23",
+      "kind": "jump",
+      "value": 0.573
+    },
+    {
+      "symbol": "ACOR",
+      "session": "2019-08-02",
+      "kind": "jump",
+      "value": -0.672
+    },
+    {
+      "symbol": "ACOR",
+      "session": "2022-10-17",
+      "kind": "jump",
+      "value": 0.984
+    },
+    {
+      "symbol": "ACOR",
+      "session": "2023-05-08",
+      "kind": "jump",
+      "value": 0.575
+    },
+    {
+      "symbol": "ACOR",
+      "session": "2024-04-02",
+      "kind": "jump",
+      "value": -1.684
+    },
+    {
+      "symbol": "ACOR",
+      "session": "2026-12-10",
+      "kind": "jump",
+      "value": 3.602
+    },
+    {
+      "symbol": "ACOR",
+      "session": "2026-12-10",
+      "kind": "gap",
+      "value": 669.0
+    },
+    {
+      "symbol": "ACR",
+      "session": "2020-03-17",
+      "kind": "jump",
+      "value": -0.561
+    },
+    {
+      "symbol": "ACR",
+      "session": "2020-03-18",
+      "kind": "jump",
+      "value": -0.633
+    },
+    {
+      "symbol": "ACRE",
+      "session": "2020-03-16",
+      "kind": "jump",
+      "value": -0.569
+    },
+    {
+      "symbol": "ACRS",
+      "session": "2019-06-27",
+      "kind": "jump",
+      "value": -0.737
+    },
+    {
+      "symbol": "ACRS",
+      "session": "2021-01-19",
+      "kind": "jump",
+      "value": 1.164
+    },
+    {
+      "symbol": "ACRS",
+      "session": "2023-03-06",
+      "kind": "jump",
+      "value": -0.592
+    },
+    {
+      "symbol": "ACRS",
+      "session": "2023-11-13",
+      "kind": "jump",
+      "value": -1.998
+    },
+    {
+      "symbol": "ACRS",
+      "session": "2026-01-20",
+      "kind": "jump",
+      "value": 0.525
+    },
+    {
+      "symbol": "ACRV",
+      "session": "2023-03-20",
+      "kind": "jump",
+      "value": -0.544
+    },
+    {
+      "symbol": "ACRV",
+      "session": "2025-03-26",
+      "kind": "jump",
+      "value": -0.725
+    },
+    {
+      "symbol": "ACRV",
+      "session": "2026-12-10",
+      "kind": "jump",
+      "value": -0.817
+    },
+    {
+      "symbol": "ADAM",
+      "session": "2020-03-24",
+      "kind": "jump",
+      "value": -0.617
+    },
+    {
+      "symbol": "ADEA",
+      "session": "2022-10-03",
+      "kind": "jump",
+      "value": -0.676
+    },
+    {
+      "symbol": "ADIG",
+      "session": "2026-11-12",
+      "kind": "jump",
+      "value": -0.69
+    },
+    {
+      "symbol": "ADMA",
+      "session": "2018-12-20",
+      "kind": "jump",
+      "value": -0.609
+    },
+    {
+      "symbol": "ADMS",
+      "session": "2019-12-17",
+      "kind": "jump",
+      "value": -0.567
+    },
+    {
+      "symbol": "ADMS",
+      "session": "2021-10-11",
+      "kind": "jump",
+      "value": 0.56
+    }
+  ],
+  "fetch_failures": [
+    "1722562D@2020-06-30: APIError: {\"message\":\"invalid symbol: 1722562D\"}\n",
+    "K100DIVDYMNT@2020-12-31: APIError: {\"message\":\"invalid symbol: K100DIVDYMNT\"}\n",
+    "9876345D@2021-06-30: APIError: {\"message\":\"invalid symbol: 9876345D\"}\n",
+    "Y104L@2025-12-31: APIError: {\"message\":\"invalid symbol: Y104L\"}\n",
+    "2200963D@2026-09-30: APIError: {\"message\":\"invalid symbol: 2200963D\"}\n",
+    "2200964D@2026-09-30: APIError: {\"message\":\"invalid symbol: 2200964D\"}\n"
+  ],
+  "fetch_failure_count": 6,
+  "terms": "SEC filings and fails data: public. OpenFIGI identifiers: public domain. Alpaca market data: personal use, no redistribution. Bars and holdings stay in data/ (gitignored)."
+}
