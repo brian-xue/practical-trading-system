@@ -1,3 +1,14 @@
+# RESULT (2026-12-13): run on snapshot 20261213-352eb2bc9910 (trials H-7-0001..0006, ledger
+# 5aa4417), not supported, and these six variants are FROZEN as tested. All checks passed
+# (29 of 3,949 stocks excluded by the identity audit; median 1,798 names per month; momentum
+# vs UMD corr 0.71; shuffled control t 1.77). Sharpe vs equal-weight members: momentum +0.09
+# (p 0.54), low_vol -0.15 (p 0.35), ml_gbm +0.07 (p 0.59); none survives Holm. The model's
+# out-of-sample rank IC was +0.070 (t 4.30), carried by volatility and 52-week-high features,
+# but its top quintile earned only +0.15% a month gross (t 0.58): the ranking sorts out the
+# losers rather than picking winners. Any construction that uses this (for example excluding
+# the lowest-ranked names) is a new pre-registered trial. Report: H7_SMALL_CAP_RESULTS.md in
+# the Stage 1 Drive folder.
+#
 # H-7: do the ideas that failed in the S&P 500 (H-2 momentum and low volatility, H-6 model
 # ranking) work in small caps, where the literature finds anomalies stronger? Russell 2000
 # stocks, long only, monthly, net of small-cap costs, on a survivorship-free universe. Fixed
