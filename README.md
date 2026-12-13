@@ -116,6 +116,28 @@ git add ledger reports && git commit -m "H-2 runs" && git push
 `h2_checks.py` is not a trial: it checks our momentum spread against Ken French's UMD
 factor and measures the survivorship gap, writing `reports/h2/checks__<snapshot>.json`.
 
+## H-4: earnings drift and insider buying from SEC filings (about 15-25 minutes)
+
+Adds two free SEC EDGAR datasets to the H-2 snapshot: earnings releases (8-K item 2.02, with
+the time the SEC accepted them) and open-market purchases by officers and directors (Form 4).
+Needs `SEC_USER_AGENT` in `.env` ("Your Name you@example.com"); the SEC asks every client to
+identify itself and to stay under 10 requests a second (the script uses 5). Raw files are
+cached in `data/raw/edgar/`, so a rerun downloads nothing twice. The rules and the pass mark
+are fixed in `configs/experiments/h4_event_signals.yaml` before any result.
+
+```bash
+uv run python scripts/download_edgar.py          # ~10-20 min the first time
+uv run python scripts/h4_checks.py               # timing, coverage, event studies
+uv run python scripts/run_experiment.py configs/experiments/h4_event_signals.yaml
+uv run python scripts/analyze_run.py --last 4
+git add ledger reports && git commit -m "H-4 runs" && git push
+```
+
+`h4_checks.py` is not a trial. It checks that the event dates are right (price moves should
+peak on the event day, not the day before or after), that most member-quarters have an
+earnings release, and how many names each portfolio holds, and it runs the event studies.
+If the timing check fails, stop there: the portfolio runs would not mean anything.
+
 ## Cloud
 
 The same code runs in a container on GCP or any VPS. See `docs/CLOUD.md`. Every cloud script is a
@@ -132,6 +154,8 @@ src/pts/strategies/      H-1 trend / vol-target rule and benchmark weights
 src/pts/data/membership.py  point-in-time S&P 500 membership (H-2)
 src/pts/data/panel.py    point-in-time stock panel: eligibility, ticker-reuse guard (H-2)
 src/pts/strategies/cross_section.py  H-2 momentum / low-vol tilts with a holding buffer
+src/pts/data/edgar.py    SEC EDGAR: Form 4 purchases, 8-K earnings dates, ticker->CIK per spell (H-4)
+src/pts/strategies/events.py  H-4 earnings drift and insider purchase signals, event studies
 src/pts/forecast/        H-3 volatility forecasts (sample, EWMA, HAR) and forecast scoring
 src/pts/causality.py     look-ahead canary used in tests
 src/pts/ledger.py        append-only trial ledger (commit, config hash, data snapshot)

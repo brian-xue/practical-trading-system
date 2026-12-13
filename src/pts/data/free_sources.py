@@ -4,7 +4,7 @@ Only what a current experiment or check needs is implemented:
 - Kenneth French daily 3 factors (market return and risk-free rate for the cash leg and
   the market replication check).
 - FRED single series as CSV (probe only for now).
-- SEC EDGAR company tickers (probe only; event research starts in Stage 2).
+- SEC EDGAR company tickers (probe; H-4 filings are loaded by pts.data.edgar).
 """
 
 from __future__ import annotations

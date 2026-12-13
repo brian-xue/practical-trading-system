@@ -16,12 +16,14 @@ from pts.backtest.metrics import summarize
 from pts.backtest.simulator import simulate
 from pts.data.panel import MemberPanel, build_member_panel
 from pts.data.store import DEFAULT_ROOT, load_snapshot, pivot_field, resolve_snapshot
-from pts.strategies import cross_section, trend
+from pts.strategies import cross_section, events, trend
 
 STRATEGIES = {
     "trend_vol_target": trend.trend_vol_target_weights,
     "cross_section_momentum": cross_section.momentum_weights,
     "cross_section_low_vol": cross_section.low_vol_weights,
+    "earnings_drift": events.earnings_drift_weights,
+    "insider_purchases": events.insider_purchase_weights,
 }
 
 
@@ -96,7 +98,7 @@ def run(
         panel = _member_panel(datasets, config)
         close, open_, volume = panel.close, panel.open_, panel.volume
         high = low = None
-        panel_extra = {"eligible": panel.eligible, "close_raw": panel.close_raw}
+        panel_extra = {"eligible": panel.eligible, "close_raw": panel.close_raw, "member": panel.member}
         universe_info = panel.info
     rf = None
     rf_info: dict = {"source": None}
@@ -129,6 +131,8 @@ def run(
     if "ohlc" in accepted:
         extra["ohlc"] = {"open": open_, "high": high, "low": low}
     extra.update({k: v for k, v in panel_extra.items() if k in accepted})
+    # event datasets (H-4) go to strategies whose keyword names them
+    extra.update({k: v for k, v in datasets.items() if k in accepted and k not in ("bars", "factors")})
     weights = strategy_fn(close, **strat_cfg.get("params", {}), **extra)
     if config["data"].get("first_decision"):
         # one shared first decision, so runs whose lookbacks differ cover the same window

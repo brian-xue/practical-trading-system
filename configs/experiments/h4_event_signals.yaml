@@ -1,0 +1,61 @@
+# H-4: event signals in S&P 500 stocks from free SEC EDGAR data, long only, weekly, net of
+# costs, on the same survivorship-free universe as H-2. Fixed on 2026-12-13, before the
+# EDGAR data was downloaded and before any H-4 return was computed.
+#
+# Data (scripts/download_edgar.py, src/pts/data/edgar.py): 8-K filings with item 2.02
+#   (earnings releases) from the SEC submissions API, and open-market purchases (code P) on
+#   original Form 4s from the SEC Insider Transactions Data Sets, matched to member spells by
+#   company (CIK). An earnings release counts from the session the market first trades with
+#   it (accepted before 16:00 New York time on a trading day: that day; otherwise the next).
+#   A Form 4 counts from the first session after its filing date.
+# Signals (src/pts/strategies/events.py), literature defaults, nothing tuned:
+#   earnings_drift     announcement return (EAR) = stock minus equal-weight members, close
+#                      before the event day to close after it (known at that close). Hold a
+#                      name while its latest announcement is at most 63 sessions old and its
+#                      EAR is in the top 20% of all announcements in the trailing 252 sessions.
+#   insider_purchases  hold a name for 126 sessions after a Form 4 open-market purchase worth
+#                      >= $25,000 by an officer or director (10%-only owners excluded).
+#   Equal weight among qualifying eligible members, cash when none, decided each week's last
+#   session, filled at the next open. Costs 3 bps half-spread + square-root impact (coef 0.1);
+#   stress variants at 10 bps. Delisted holdings are sold at their last price (no CRSP
+#   delisting returns), as in H-2.
+#
+# Validity checks first (scripts/h4_checks.py; not trials):
+#   timing    mean |abnormal return| on days -3..+3 around the event session must peak on
+#             day 0 at >= 2x the all-days average; a peak on day -1 means lookahead, a peak
+#             on +1 means our event day is early. Either stops H-4 until fixed.
+#   coverage  >= 85% of member-quarters have an earnings event.
+#   holdings  insider_purchases needs a median of >= 10 names held; if it holds fewer, its
+#             portfolio run is reported but judged only as an event study.
+# Pre-registered outcomes (paired block-bootstrap Sharpe test on daily excess returns,
+# scripts/analyze_run.py):
+#   primary   each of earnings_drift and insider_purchases vs equal_weight_members (same
+#             universe, same costs): Sharpe difference > 0 with Holm-adjusted bootstrap
+#             p < 0.05 across the two (smaller p < 0.025, other < 0.05).
+#   robust    a supported signal must still beat equal_weight_members in its 10 bps run.
+#   secondary event study (h4_checks.py): top-minus-bottom EAR quintile cumulative abnormal
+#             return at +5, +21, +63 sessions; insider purchase CAR at +21, +63, +126;
+#             month-clustered t-stats; first half vs second half of the window (decay).
+#             Portfolio vs RSP and SPY; drawdown; turnover and cost drag; calendar years.
+# Power: ~9.5 years of weekly decisions; a Sharpe difference below ~0.6 is unlikely to reach
+# significance. A signal that is not supported is frozen, as H-1, H-2 and H-3 were, and its
+# event data stays available as an input (ML features, combined scores).
+# Not in this test: filing-text change ("Lazy Prices", needs full 10-K/10-Q text) and
+# standardised earnings surprise from XBRL; both are possible later trials.
+base: configs/experiments/h4_base.yaml
+name: h4_events
+variants:
+  earnings_drift: &drift
+    strategy:
+      name: earnings_drift
+      params: {hold: 63, quantile: 0.8, breakpoint_window: 252, min_events: 200, rebalance: W}
+  insider_purchases: &insider
+    strategy:
+      name: insider_purchases
+      params: {hold: 126, min_value: 25000, owners: [officer, director], rebalance: W, warmup: 126}
+  earnings_drift_cost10:
+    <<: *drift
+    costs: {half_spread_bps: 10.0}
+  insider_purchases_cost10:
+    <<: *insider
+    costs: {half_spread_bps: 10.0}

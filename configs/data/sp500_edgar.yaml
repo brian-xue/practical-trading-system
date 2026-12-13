@@ -1,0 +1,18 @@
+# H-4 data: the H-2 snapshot (S&P 500 point-in-time members, daily bars, Ken French
+# factors) plus two free SEC EDGAR datasets, written together as one new snapshot:
+#   earnings_events    8-K filings with item 2.02 (earnings releases), with acceptance time
+#                      and first tradable session, per member spell
+#   insider_purchases  open-market purchases (code P) on original Form 4s, one row per
+#                      filing, with officer / director / 10% owner flags
+# plus `issuers`, the ticker->company (CIK) match for every membership spell.
+name: sp500_edgar_v1
+base_snapshot: latest:sp500_daily_v1
+form345_start: "2015-10-01"   # a quarter before the bars start, for the ticker->CIK margin
+form345_end: null             # null = the base snapshot's last session
+requests_per_second: 5        # SEC limit is 10; stay well under it
+download_threads: 4
+# The acceptance time's time zone is checked against EDGAR's own filing dates (17:30 cut-off).
+# Rule fixed in advance: use the reading (eastern or utc) that matches >= 95% of filings;
+# if neither does, the download stops and nothing is written.
+acceptance_match_min: 0.95
+duplicate_event_sessions: 3   # a second 2.02 8-K for the same stock within 3 sessions is dropped
