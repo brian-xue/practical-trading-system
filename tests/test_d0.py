@@ -162,3 +162,59 @@ def test_d0_script_end_to_end_on_synthetic_data(tmp_path):
     assert diag["post_hoc"] is True
     assert len(diag["h3"]["vrp_har"]["non_overlapping"]) == 3
     assert len(diag["h1"]["vrp_har"]["non_overlapping"]) == 1
+
+
+def test_d0_locked_script_logs_one_look_and_refuses_a_second(tmp_path):
+    sessions = pd.bdate_range("1996-01-01", "2026-12-31")
+    bars, factors = make_synthetic(sessions, seed=12, trend_strength=1.0)
+    spy = bars[bars.symbol == "SPY"]
+    cb = _cboe_frame(sessions, spy.set_index("session")["close"])
+    snap = write_snapshot(
+        {"bars": bars, "factors": factors, "spy_history": spy, "cboe_indices": cb},
+        {"name": "etf_cboe_v1"},
+        root=tmp_path / "snaps",
+    )
+    mod = _load("d0_vrp_locked")
+    mod.CONFIG["data"]["snapshot"] = snap.name
+    args = [
+        "--data-root",
+        str(tmp_path / "snaps"),
+        "--ledger",
+        str(tmp_path / "ledger" / "trials.jsonl"),
+        "--runs-dir",
+        str(tmp_path / "runs"),
+        "--report-dir",
+        str(tmp_path / "rep"),
+        "--skip-git-check",
+    ]
+    assert mod.main(args) == 0
+    rows = [yaml.safe_load(x) for x in (tmp_path / "ledger" / "trials.jsonl").read_text().splitlines()]
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["purpose"] == "locked_validation"
+    assert row["locked"]["signal_id"] == mod.SIGNAL_ID
+    assert row["locked"]["confirmatory"] is True
+    rep = yaml.safe_load((tmp_path / "rep" / f"d0_vrp_locked__{snap.name}.json").read_text())
+    assert rep["forecasts"]["first"] == "2022-01-31"
+    # every target used ends by the end of the locked window
+    assert rep["forecasts"]["last"] <= "2026-09-30"
+    assert rep["reading"] in ("confirmed", "not confirmed")
+    assert len(rep["secondary"]["non_overlapping_oos_r2"]) == 3
+    # a second look at the same signal is refused without a recorded reason
+    with pytest.raises(ValueError, match="already had 1 locked look"):
+        mod.main(args)
+
+
+def test_locked_forecasts_train_only_on_completed_targets():
+    mod = _load("d0_vrp_locked")
+    idx = pd.date_range("2009-09-30", "2023-12-31", freq="ME")
+    rng = np.random.default_rng(3)
+    x = pd.Series(rng.normal(size=len(idx)), index=idx)
+    y = pd.Series(0.5 * x.to_numpy() + rng.normal(scale=0.1, size=len(idx)), index=idx)
+    f = vrp.expanding_forecasts(
+        y, x, pd.Timestamp("2022-01-31"), pd.Timestamp("2022-03-31"), 3, mod.FIT_START
+    )
+    # forecast at 2022-01-31 may use targets indexed up to 2021-10-31 only
+    expected = len(idx[(idx >= mod.FIT_START) & (idx <= pd.Timestamp("2021-10-31"))])
+    assert f.loc["2022-01-31", "n_train"] == expected
+    assert f["n_train"].is_monotonic_increasing

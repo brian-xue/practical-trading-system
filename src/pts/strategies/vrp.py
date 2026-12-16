@@ -99,6 +99,59 @@ def exposure(sig: pd.Series, horizon_months: int, min_history_months: int = 36) 
     return e
 
 
+# Predictive regression used by the D-0 locked test and the forward record
+# (docs/prereg/D0_VRP_LOCKED.md).
+
+
+def monthly_excess(spy: pd.Series, rf_daily: pd.Series) -> pd.DataFrame:
+    """Monthly SPY return and risk-free return, month-end session to month-end session. The
+    risk-free return is NaN for any month whose last session the series doesn't reach."""
+    r = spy.resample("ME").last().pct_change()
+    last_session = pd.Series(spy.index, index=spy.index).resample("ME").last()
+    rf = (1 + rf_daily).resample("ME").prod() - 1
+    rf = rf.reindex(r.index)
+    rf[last_session.reindex(r.index) > rf_daily.index.max()] = np.nan
+    return pd.DataFrame({"spy": r, "rf": rf})
+
+
+def excess_targets(m: pd.DataFrame, h: int) -> pd.Series:
+    """Excess return over months t+1..t+h, indexed by month-end t; NaN unless complete."""
+    gross = (1 + m["spy"]).rolling(h).apply(np.prod, raw=True) / (1 + m["rf"]).rolling(h).apply(
+        np.prod, raw=True
+    )
+    return (gross - 1).shift(-h)
+
+
+def expanding_forecasts(
+    y: pd.Series,
+    x: pd.Series,
+    eval_start: pd.Timestamp,
+    eval_end: pd.Timestamp,
+    h: int,
+    fit_start: pd.Timestamp,
+) -> pd.DataFrame:
+    """One forecast per month-end in [eval_start, eval_end]: OLS on pairs whose target was
+    complete at the forecast date (forecast month at most t - h months), and the mean."""
+    df = pd.concat([y.rename("y"), x.rename("x")], axis=1).dropna(subset=["x"])
+    df = df[df.index >= fit_start]
+    rows = []
+    for t in df.index[(df.index >= eval_start) & (df.index <= eval_end)]:
+        cutoff = (t.to_period("M") - h).to_timestamp("M")
+        train = df[(df.index <= cutoff)].dropna(subset=["y"])
+        b = np.polyfit(train["x"], train["y"], 1)
+        rows.append(
+            {
+                "t": t,
+                "x": df.at[t, "x"],
+                "y": df.at[t, "y"],
+                "f_vrp": b[0] * df.at[t, "x"] + b[1],
+                "f_mean": train["y"].mean(),
+                "n_train": len(train),
+            }
+        )
+    return pd.DataFrame(rows).set_index("t")
+
+
 def _base_weights(close: pd.DataFrame, base: dict, ohlc: dict | None) -> pd.DataFrame:
     name = base.get("name", "fixed")
     if name == "fixed":

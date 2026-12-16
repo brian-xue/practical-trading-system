@@ -55,10 +55,12 @@ def write_record(
     public_log: Path = PUBLIC_LOG,
     allow_before_start: bool = False,
     now: datetime | None = None,
+    extra: dict | None = None,
 ) -> dict:
     """Write one record privately and append its hash publicly. ``predictions`` has
     symbol, score; ``weights`` has symbol, weight. ``data_through`` is the last session the
-    model saw, which may not be after the decision date. Records are write-once."""
+    model saw, which may not be after the decision date. ``extra`` holds any other values
+    the signal's pre-registration asks the record to keep. Records are write-once."""
     d = pd.Timestamp(decision_date).normalize()
     through = pd.Timestamp(data_through).normalize()
     if d < FORWARD_START and not allow_before_start:
@@ -80,6 +82,8 @@ def write_record(
         "predictions": _frame_rows(predictions, ["symbol", "score"]),
         "weights": _frame_rows(weights, ["symbol", "weight"]),
     }
+    if extra:
+        record["extra"] = json.loads(json.dumps(extra, default=str))
     blob = _canonical(record)
     digest = hashlib.sha256(blob).hexdigest()
     root = Path(private_root) if private_root else private_dir()
