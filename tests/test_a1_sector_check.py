@@ -76,4 +76,8 @@ def test_missing_revenue_explained(tmp_path):
     out = sc.summarise(res.reset_index(), survey)["by_universe_date"]["u"]["2021-12-31"]
     assert out["missing"] == 2 and out["bank_formula_possible"] == 1 and out["never_any_revenue_tag"] == 1
     ex = sc.coverage_ex_financials(res.reset_index(), d)["u"]
-    assert ex["missing_financial"] == 1 and ex["missing_non_financial_never_any_revenue_tag"] == 1
+    assert (
+        ex["members_with_cik"] == 3
+        and ex["missing_financial"] == 1
+        and ex["missing_non_financial_never_any_revenue_tag"] == 1
+    )

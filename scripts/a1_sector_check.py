@@ -126,7 +126,9 @@ def missing_revenue(facts: pd.DataFrame, cmap: pd.DataFrame, dates) -> pd.DataFr
         have = set(xbrl.canonical(recent(facts, d), "revenue")["cik"].astype(int))
         live = members_on(cmap, d).dropna(subset=["cik"])
         miss = live[~live["cik"].astype(int).isin(have)]
-        rows.append(miss[["universe", "symbol", "cik"]].assign(date=d, members=len(live)))
+        # members with a CIK in the same universe (fixed 2026-12-16: was counted over all universes)
+        n = live.groupby("universe").size()
+        rows.append(miss[["universe", "symbol", "cik"]].assign(date=d, members=miss["universe"].map(n)))
     out = pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
     if len(out):
         out["cik"] = out["cik"].astype(int)
