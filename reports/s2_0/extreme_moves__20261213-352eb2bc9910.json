@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-16T20:08:03.787679+00:00",
+ "generated_at": "2026-12-16T20:30:32.395410+00:00",
  "data_snapshot": "20261213-352eb2bc9910",
  "notes": [],
  "moves": [
@@ -109,7 +109,13 @@
      "primary_document": "d35388d8k.htm"
     }
    ],
-   "hints": []
+   "hints": [
+    "Form 25-NSE (delisting) filed 2025-09-29: old security delisted",
+    "bankruptcy (8-K 1.03) filed 2025-09-30",
+    "change in shareholder rights (8-K 3.03) filed 2025-09-30",
+    "charter change, often a reverse split (8-K 5.03) filed 2025-09-30",
+    "volume below its 20-day average on a move over 65%: likely a price-series artifact"
+   ]
   },
   {
    "rank": 2,
@@ -180,7 +186,9 @@
      "primary_document": "d196750d8k.htm"
     }
    ],
-   "hints": []
+   "hints": [
+    "no fresh Alpaca bars: ticker may have changed"
+   ]
   },
   {
    "rank": 3,
@@ -1428,7 +1436,9 @@
      "primary_document": "form8-k.htm"
     }
    ],
-   "hints": []
+   "hints": [
+    "no fresh Alpaca bars: ticker may have changed"
+   ]
   },
   {
    "rank": 17,
@@ -1811,7 +1821,9 @@
      "primary_document": "tm2021445d5_8k.htm"
     }
    ],
-   "hints": []
+   "hints": [
+    "charter change, often a reverse split (8-K 5.03) filed 2020-05-04"
+   ]
   }
  ]
 }

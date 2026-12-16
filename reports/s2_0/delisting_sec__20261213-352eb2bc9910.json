@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-16T20:07:13.139862+00:00",
+ "generated_at": "2026-12-16T20:29:45.642889+00:00",
  "data_snapshot": "20261213-352eb2bc9910",
  "rules": {
   "module": "src/pts/data/sec_events.py",
@@ -23,23 +23,24 @@
   "unmapped": 31
  },
  "sec_class": {
-  "sec_merger": 907,
+  "sec_merger": 896,
   "sec_listing_failure": 92,
   "unmapped": 31,
-  "sec_bankruptcy": 126,
+  "sec_bankruptcy": 137,
   "sec_no_evidence": 17
  },
  "heuristic_by_sec_class": {
   "acquisition_like": {
+   "sec_bankruptcy": 2,
    "sec_listing_failure": 19,
-   "sec_merger": 636,
+   "sec_merger": 634,
    "sec_no_evidence": 5,
    "unmapped": 20
   },
   "distress_like": {
-   "sec_bankruptcy": 126,
+   "sec_bankruptcy": 134,
    "sec_listing_failure": 66,
-   "sec_merger": 50,
+   "sec_merger": 42,
    "sec_no_evidence": 11,
    "unmapped": 4
   },
@@ -48,8 +49,9 @@
    "sec_merger": 1
   },
   "unclassified": {
+   "sec_bankruptcy": 1,
    "sec_listing_failure": 6,
-   "sec_merger": 220,
+   "sec_merger": 219,
    "sec_no_evidence": 1,
    "unmapped": 7
   }
@@ -64,22 +66,20 @@
    "mean_return": 0.0
   },
   "sec_cash": {
-   "count": 432,
-   "mean_return": -0.0077
+   "count": 430,
+   "mean_return": -0.0068
   },
   "sec_distress": {
-   "count": 217,
+   "count": 228,
    "mean_return": -0.55
   },
   "sec_merger_close": {
-   "count": 474,
+   "count": 465,
    "mean_return": 0.0
   }
  },
- "imputed_share": 0.6310845431255337,
- "failures": [
-  "CNST: closing 8-K HTTPError: 502 Server Error: Bad Gateway for url: https://www.sec.gov/Archives/edgar/data/1434418/000119312521216024/index.json"
- ],
+ "imputed_share": 0.6327924850555081,
+ "failures": [],
  "rows": [
   {
    "symbol": "AAIC",
@@ -7649,19 +7649,19 @@
    "cls": "distress_like",
    "cik": 1333835,
    "cik_method": "form345",
-   "sec_class": "sec_merger",
+   "sec_class": "sec_bankruptcy",
    "evidence": [
+    {
+     "form": "8-K",
+     "filing_date": "2024-04-03",
+     "items": "1.01,1.03,2.04,7.01,9.01",
+     "accession": "0001193125-24-085992"
+    },
     {
      "form": "8-K",
      "filing_date": "2024-05-03",
      "items": "1.01,2.01,9.01",
      "accession": "0001193125-24-130686"
-    },
-    {
-     "form": "25-NSE",
-     "filing_date": "2024-04-25",
-     "items": "",
-     "accession": "0001354457-24-000303"
     }
    ],
    "cash_per_share": null,
@@ -14966,19 +14966,19 @@
    "cls": "distress_like",
    "cik": 1305253,
    "cik_method": "form345",
-   "sec_class": "sec_merger",
+   "sec_class": "sec_bankruptcy",
    "evidence": [
+    {
+     "form": "8-K",
+     "filing_date": "2024-04-01",
+     "items": "1.01,1.03,2.04,8.01,9.01",
+     "accession": "0001193125-24-083403"
+    },
     {
      "form": "8-K",
      "filing_date": "2024-05-08",
      "items": "2.01,8.01",
      "accession": "0001193125-24-134319"
-    },
-    {
-     "form": "25-NSE",
-     "filing_date": "2024-04-25",
-     "items": "",
-     "accession": "0001354457-24-000305"
     }
    ],
    "cash_per_share": null,
@@ -19740,14 +19740,8 @@
    "cls": "distress_like",
    "cik": 1721741,
    "cik_method": "form345",
-   "sec_class": "sec_merger",
+   "sec_class": "sec_bankruptcy",
    "evidence": [
-    {
-     "form": "8-K",
-     "filing_date": "2025-11-25",
-     "items": "2.01,8.01,9.01",
-     "accession": "0001493152-25-025016"
-    },
     {
      "form": "8-K",
      "filing_date": "2025-12-01",
@@ -19755,22 +19749,10 @@
      "accession": "0001493152-25-025447"
     },
     {
-     "form": "25",
-     "filing_date": "2025-11-18",
-     "items": "",
-     "accession": "0001493152-25-024060"
-    },
-    {
-     "form": "PREM14C",
-     "filing_date": "2025-10-15",
-     "items": "",
-     "accession": "0001140361-25-038119"
-    },
-    {
-     "form": "DEFM14C",
-     "filing_date": "2025-10-27",
-     "items": "",
-     "accession": "0001140361-25-039361"
+     "form": "8-K",
+     "filing_date": "2025-11-25",
+     "items": "2.01,8.01,9.01",
+     "accession": "0001493152-25-025016"
     }
    ],
    "cash_per_share": null,
@@ -21577,43 +21559,19 @@
    "cls": "distress_like",
    "cik": 1725526,
    "cik_method": "form345",
-   "sec_class": "sec_merger",
+   "sec_class": "sec_bankruptcy",
    "evidence": [
+    {
+     "form": "8-K",
+     "filing_date": "2021-03-24",
+     "items": "1.03,8.01,9.01",
+     "accession": "0001193125-21-091807"
+    },
     {
      "form": "8-K",
      "filing_date": "2021-04-01",
      "items": "1.02,1.03,2.01,3.01,3.03,5.01,5.02,5.03,9.01",
      "accession": "0001104659-21-045683"
-    },
-    {
-     "form": "25-NSE",
-     "filing_date": "2021-04-05",
-     "items": "",
-     "accession": "0000876661-21-000508"
-    },
-    {
-     "form": "15-12B",
-     "filing_date": "2021-04-19",
-     "items": "",
-     "accession": "0001104659-21-052036"
-    },
-    {
-     "form": "425",
-     "filing_date": "2021-03-15",
-     "items": "",
-     "accession": "0001104659-21-035869"
-    },
-    {
-     "form": "425",
-     "filing_date": "2021-03-22",
-     "items": "",
-     "accession": "0001104659-21-039345"
-    },
-    {
-     "form": "425",
-     "filing_date": "2021-03-30",
-     "items": "",
-     "accession": "0001509589-21-000028"
     }
    ],
    "cash_per_share": null,
@@ -23952,7 +23910,7 @@
    "cls": "distress_like",
    "cik": 742112,
    "cik_method": "form345",
-   "sec_class": "sec_merger",
+   "sec_class": "sec_bankruptcy",
    "evidence": [
     {
      "form": "8-K",
@@ -23961,10 +23919,10 @@
      "accession": "0000742112-23-000008"
     },
     {
-     "form": "25-NSE",
-     "filing_date": "2023-02-16",
-     "items": "",
-     "accession": "0000876661-23-000121"
+     "form": "8-K",
+     "filing_date": "2023-02-03",
+     "items": "1.03,2.03,3.01,8.01,9.01",
+     "accession": "0000742112-23-000014"
     }
    ],
    "cash_per_share": null,
@@ -30866,19 +30824,19 @@
    "cls": "distress_like",
    "cik": 1772695,
    "cik_method": "form345",
-   "sec_class": "sec_merger",
+   "sec_class": "sec_bankruptcy",
    "evidence": [
+    {
+     "form": "8-K",
+     "filing_date": "2025-06-09",
+     "items": "1.03,2.04,7.01,9.01",
+     "accession": "0001772695-25-000105"
+    },
     {
      "form": "8-K",
      "filing_date": "2025-06-17",
      "items": "1.01,2.01,9.01",
      "accession": "0001772695-25-000114"
-    },
-    {
-     "form": "25-NSE",
-     "filing_date": "2025-06-10",
-     "items": "",
-     "accession": "0000876661-25-000435"
     }
    ],
    "cash_per_share": null,
@@ -33974,44 +33932,24 @@
    "cls": "acquisition_like",
    "cik": 1679826,
    "cik_method": "form345",
-   "sec_class": "sec_merger",
+   "sec_class": "sec_bankruptcy",
    "evidence": [
+    {
+     "form": "8-K",
+     "filing_date": "2022-07-19",
+     "items": "1.03,5.02",
+     "accession": "0001104659-22-080846"
+    },
     {
      "form": "8-K",
      "filing_date": "2022-10-18",
      "items": "1.02,2.01,3.01,3.03,5.01,5.02,5.03,8.01,9.01",
      "accession": "0001104659-22-109533"
-    },
-    {
-     "form": "25-NSE",
-     "filing_date": "2022-10-18",
-     "items": "",
-     "accession": "0000876661-22-000855"
-    },
-    {
-     "form": "15-12G",
-     "filing_date": "2022-10-28",
-     "items": "",
-     "accession": "0001104659-22-112480"
-    },
-    {
-     "form": "PREM14A",
-     "filing_date": "2022-09-06",
-     "items": "",
-     "accession": "0001104659-22-097612"
-    },
-    {
-     "form": "DEFM14A",
-     "filing_date": "2022-09-16",
-     "items": "",
-     "accession": "0001104659-22-100544"
     }
    ],
-   "cash_per_share": 28.5,
-   "cash_candidates": {
-    "28.5": 2
-   },
-   "cash_unique": true,
+   "cash_per_share": null,
+   "cash_candidates": {},
+   "cash_unique": false,
    "stock_component": false
   },
   {
@@ -44714,8 +44652,14 @@
    "cls": "distress_like",
    "cik": 1455684,
    "cik_method": "form345",
-   "sec_class": "sec_merger",
+   "sec_class": "sec_bankruptcy",
    "evidence": [
+    {
+     "form": "8-K",
+     "filing_date": "2025-08-15",
+     "items": "1.01,1.03,2.03,2.04,3.01,9.01",
+     "accession": "0001171843-25-005450"
+    },
     {
      "form": "8-K",
      "filing_date": "2025-09-16",
@@ -47891,50 +47835,18 @@
    "cls": "acquisition_like",
    "cik": 1616318,
    "cik_method": "form345",
-   "sec_class": "sec_merger",
+   "sec_class": "sec_bankruptcy",
    "evidence": [
     {
      "form": "8-K",
      "filing_date": "2024-11-27",
      "items": "1.01,1.03,2.01,3.01,3.03,5.01,5.02,5.03,8.01,9.01",
      "accession": "0001616318-24-000122"
-    },
-    {
-     "form": "25-NSE",
-     "filing_date": "2024-11-27",
-     "items": "",
-     "accession": "0000876661-24-001115"
-    },
-    {
-     "form": "15-12G",
-     "filing_date": "2024-12-09",
-     "items": "",
-     "accession": "0000950157-24-001657"
-    },
-    {
-     "form": "425",
-     "filing_date": "2024-10-25",
-     "items": "",
-     "accession": "0000950157-24-001442"
-    },
-    {
-     "form": "425",
-     "filing_date": "2024-11-07",
-     "items": "",
-     "accession": "0000950157-24-001486"
-    },
-    {
-     "form": "425",
-     "filing_date": "2024-11-14",
-     "items": "",
-     "accession": "0000950157-24-001527"
     }
    ],
-   "cash_per_share": 25.75,
-   "cash_candidates": {
-    "25.75": 1
-   },
-   "cash_unique": true,
+   "cash_per_share": null,
+   "cash_candidates": {},
+   "cash_unique": false,
    "stock_component": false
   },
   {
@@ -49062,19 +48974,25 @@
    "cls": "distress_like",
    "cik": 105319,
    "cik_method": "form345",
-   "sec_class": "sec_merger",
+   "sec_class": "sec_bankruptcy",
    "evidence": [
+    {
+     "form": "8-K",
+     "filing_date": "2025-06-12",
+     "items": "1.03,5.07,9.01",
+     "accession": "0001193125-25-139955"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2025-06-18",
+     "items": "1.03,7.01,9.01",
+     "accession": "0001193125-25-142383"
+    },
     {
      "form": "8-K",
      "filing_date": "2025-06-25",
      "items": "1.01,1.02,2.03,3.02,3.03,5.01,5.02,5.03,9.01",
      "accession": "0001193125-25-146171"
-    },
-    {
-     "form": "25-NSE",
-     "filing_date": "2025-07-03",
-     "items": "",
-     "accession": "0001354457-25-000613"
     }
    ],
    "cash_per_share": null,
@@ -49294,43 +49212,19 @@
    "cls": "unclassified",
    "cik": 1655020,
    "cik_method": "form345",
-   "sec_class": "sec_merger",
+   "sec_class": "sec_bankruptcy",
    "evidence": [
+    {
+     "form": "8-K",
+     "filing_date": "2020-12-30",
+     "items": "1.03,9.01",
+     "accession": "0001655020-20-000172"
+    },
     {
      "form": "8-K",
      "filing_date": "2021-11-02",
      "items": "1.01,1.02,2.01,3.01,3.03,5.01,5.02,7.01,9.01",
      "accession": "0001104659-21-132999"
-    },
-    {
-     "form": "25-NSE",
-     "filing_date": "2021-11-01",
-     "items": "",
-     "accession": "0001354457-21-001255"
-    },
-    {
-     "form": "15-12B",
-     "filing_date": "2021-11-12",
-     "items": "",
-     "accession": "0001193125-21-327155"
-    },
-    {
-     "form": "425",
-     "filing_date": "2021-10-29",
-     "items": "",
-     "accession": "0001193125-21-313376"
-    },
-    {
-     "form": "425",
-     "filing_date": "2021-10-29",
-     "items": "",
-     "accession": "0001509589-21-000151"
-    },
-    {
-     "form": "425",
-     "filing_date": "2021-10-29",
-     "items": "",
-     "accession": "0001104659-21-131897"
     }
    ],
    "cash_per_share": null,
