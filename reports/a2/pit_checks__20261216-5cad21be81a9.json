@@ -1,0 +1,753 @@
+{
+ "facts_snapshot": "20261216-5cad21be81a9",
+ "created_at": "2026-12-16T23:28:33+00:00",
+ "fsds_quarters_used": [
+  "2011q1",
+  "2012q1",
+  "2013q1",
+  "2014q1",
+  "2015q1",
+  "2016q1",
+  "2017q1",
+  "2018q1",
+  "2019q1",
+  "2020q1",
+  "2021q1",
+  "2022q1",
+  "2023q1",
+  "2024q1",
+  "2025q1",
+  "2026q1"
+ ],
+ "fsds_quarters_skipped": {},
+ "rule": {
+  "pit_sic": "SIC on the company's latest FSDS filing filed strictly before the date (one quarter a year sampled); today's code is the flagged fallback when none",
+  "pre_revenue": "XBRL filed before the date, but no positive revenue-like value filed before the date (canonical revenue tags plus xbrl.ALT_REVENUE_TAGS)"
+ },
+ "sic": {
+  "companies": {
+   "companies_with_filings": 4200,
+   "changed_code": 450,
+   "changed_share": 0.10714285714285714,
+   "crossed_financial_boundary": 217,
+   "changed_division": 325,
+   "changed_revenue_rule_bucket": 278
+  },
+  "today_vs_newest_fsds_agree_share": 0.9923773225345403,
+  "member_months": {
+   "r2000_iwm": {
+    "discovery_2012_2021": {
+     "member_months": 53746,
+     "pit_known_share": 0.9590667212443716,
+     "today_missing_share": 0.0006512112529304506,
+     "compared": 51546,
+     "code_differs_share": 0.028983820277034104,
+     "major_group_differs_share": 0.02489038916695767,
+     "division_differs_share": 0.016082722228688937,
+     "bucket_differs_share": 0.01088348271446863,
+     "financial_flag_differs": 310,
+     "financial_flag_differs_share": 0.0060140457067473715,
+     "non_financial_then_but_financial_today": 215,
+     "financial_then_but_non_financial_today": 95
+    },
+    "all_2012_latest": {
+     "member_months": 160037,
+     "pit_known_share": 0.976242993807682,
+     "today_missing_share": 0.0008935433680961278,
+     "compared": 156184,
+     "code_differs_share": 0.022556727961891104,
+     "major_group_differs_share": 0.019387389233212107,
+     "division_differs_share": 0.012645341392204067,
+     "bucket_differs_share": 0.008048199559493931,
+     "financial_flag_differs": 781,
+     "financial_flag_differs_share": 0.0050005122163601905,
+     "non_financial_then_but_financial_today": 592,
+     "financial_then_but_non_financial_today": 189
+    },
+    "by_year_code_differs_share": {
+     "2019": 0.03444922905959161,
+     "2020": 0.030009943053421313,
+     "2021": 0.02619144052922911,
+     "2022": 0.028759976813662103,
+     "2023": 0.023689197725837018,
+     "2024": 0.01760095338497502,
+     "2025": 0.015293156652750045,
+     "2026": 0.008520622375895282
+    }
+   },
+   "sp400_ijh": {
+    "discovery_2012_2021": {
+     "member_months": 10839,
+     "pit_known_share": 0.9889288679767506,
+     "today_missing_share": 0.002583264138758188,
+     "compared": 10719,
+     "code_differs_share": 0.02117734863326803,
+     "major_group_differs_share": 0.020617594924899712,
+     "division_differs_share": 0.014460304132848214,
+     "bucket_differs_share": 0.00625058307677955,
+     "financial_flag_differs": 39,
+     "financial_flag_differs_share": 0.003638399104394067,
+     "non_financial_then_but_financial_today": 23,
+     "financial_then_but_non_financial_today": 16
+    },
+    "all_2012_latest": {
+     "member_months": 32890,
+     "pit_known_share": 0.9909698996655518,
+     "today_missing_share": 0.002584372149589541,
+     "compared": 32593,
+     "code_differs_share": 0.013714601294756542,
+     "major_group_differs_share": 0.013530512686773234,
+     "division_differs_share": 0.00905102322584604,
+     "bucket_differs_share": 0.0034976835516828766,
+     "financial_flag_differs": 50,
+     "financial_flag_differs_share": 0.0015340717331942442,
+     "non_financial_then_but_financial_today": 34,
+     "financial_then_but_non_financial_today": 16
+    },
+    "by_year_code_differs_share": {
+     "2019": 0.026246719160104987,
+     "2020": 0.022328202904834164,
+     "2021": 0.018332605848974247,
+     "2022": 0.01832460732984293,
+     "2023": 0.011469378922311188,
+     "2024": 0.010619852622453402,
+     "2025": 0.005437146585471945,
+     "2026": 0.0026034133641886026
+    }
+   },
+   "sp500": {
+    "discovery_2012_2021": {
+     "member_months": 58107,
+     "pit_known_share": 0.9863527630061782,
+     "today_missing_share": 0.0011186259831001428,
+     "compared": 57249,
+     "code_differs_share": 0.0315289350032315,
+     "major_group_differs_share": 0.0226379500078604,
+     "division_differs_share": 0.015336512428164684,
+     "bucket_differs_share": 0.0034935108036821603,
+     "financial_flag_differs": 175,
+     "financial_flag_differs_share": 0.0030568219532218902,
+     "non_financial_then_but_financial_today": 175,
+     "financial_then_but_non_financial_today": 0
+    },
+    "all_2012_latest": {
+     "member_months": 86726,
+     "pit_known_share": 0.9898415700020755,
+     "today_missing_share": 0.0007494868897447132,
+     "compared": 85780,
+     "code_differs_share": 0.023012357192818838,
+     "major_group_differs_share": 0.016635579389134996,
+     "division_differs_share": 0.011214735369550012,
+     "bucket_differs_share": 0.0023315458148752623,
+     "financial_flag_differs": 175,
+     "financial_flag_differs_share": 0.0020401025880158546,
+     "non_financial_then_but_financial_today": 175,
+     "financial_then_but_non_financial_today": 0
+    },
+    "by_year_code_differs_share": {
+     "2012": 0.05045045045045045,
+     "2013": 0.04752741966519146,
+     "2014": 0.04643906020558003,
+     "2015": 0.038407576289021396,
+     "2016": 0.02875399361022364,
+     "2017": 0.026972692243256827,
+     "2018": 0.024231283422459893,
+     "2019": 0.024024024024024024,
+     "2020": 0.02032655781406198,
+     "2021": 0.015138911994676426,
+     "2022": 0.010491257285595338,
+     "2023": 0.008183032732130929,
+     "2024": 0.005836251459062865,
+     "2025": 0.002158392827494604,
+     "2026": 0.00199203187250996
+    }
+   },
+   "sp600_ijr": {
+    "discovery_2012_2021": {
+     "member_months": 16179,
+     "pit_known_share": 0.9934482971753508,
+     "today_missing_share": 0.0017306384819828172,
+     "compared": 16073,
+     "code_differs_share": 0.025633049212965844,
+     "major_group_differs_share": 0.02389099732470603,
+     "division_differs_share": 0.014185279661544205,
+     "bucket_differs_share": 0.004541778137248802,
+     "financial_flag_differs": 73,
+     "financial_flag_differs_share": 0.004541778137248802,
+     "non_financial_then_but_financial_today": 60,
+     "financial_then_but_non_financial_today": 13
+    },
+    "all_2012_latest": {
+     "member_months": 49655,
+     "pit_known_share": 0.9938777565199879,
+     "today_missing_share": 0.0017118114993454837,
+     "compared": 49351,
+     "code_differs_share": 0.0165346193592835,
+     "major_group_differs_share": 0.015379627565804138,
+     "division_differs_share": 0.010455715183076331,
+     "bucket_differs_share": 0.003809446617089826,
+     "financial_flag_differs": 137,
+     "financial_flag_differs_share": 0.0027760329071346073,
+     "non_financial_then_but_financial_today": 111,
+     "financial_then_but_non_financial_today": 26
+    },
+    "by_year_code_differs_share": {
+     "2019": 0.03297180043383948,
+     "2020": 0.02787507297139521,
+     "2021": 0.020965876229034123,
+     "2022": 0.017864860971041636,
+     "2023": 0.013011152416356878,
+     "2024": 0.011204084527017445,
+     "2025": 0.01129862700228833,
+     "2026": 0.005849056603773585
+    }
+   }
+  },
+  "financial_boundary_examples": [
+   {
+    "cik": 38264,
+    "codes": [
+     [
+      "2012-02-09",
+      3089
+     ],
+     [
+      "2026-02-12",
+      6199
+     ]
+    ]
+   },
+   {
+    "cik": 49754,
+    "codes": [
+     [
+      "2012-03-01",
+      6794
+     ],
+     [
+      "2013-02-27",
+      5812
+     ],
+     [
+      "2014-02-26",
+      6794
+     ],
+     [
+      "2015-02-25",
+      5812
+     ]
+    ]
+   },
+   {
+    "cik": 64463,
+    "codes": [
+     [
+      "2012-03-27",
+      3829
+     ],
+     [
+      "2022-03-31",
+      7374
+     ],
+     [
+      "2023-03-31",
+      6199
+     ]
+    ]
+   },
+   {
+    "cik": 96223,
+    "codes": [
+     [
+      "2011-02-25",
+      2400
+     ],
+     [
+      "2013-02-25",
+      2011
+     ],
+     [
+      "2014-02-28",
+      2400
+     ],
+     [
+      "2015-02-27",
+      2011
+     ],
+     [
+      "2020-01-29",
+      6211
+     ]
+    ]
+   },
+   {
+    "cik": 314203,
+    "codes": [
+     [
+      "2012-03-12",
+      6795
+     ],
+     [
+      "2013-03-11",
+      1040
+     ]
+    ]
+   },
+   {
+    "cik": 748268,
+    "codes": [
+     [
+      "2013-03-28",
+      6153
+     ],
+     [
+      "2014-03-17",
+      2844
+     ],
+     [
+      "2015-03-31",
+      1311
+     ],
+     [
+      "2020-03-23",
+      7372
+     ]
+    ]
+   },
+   {
+    "cik": 827876,
+    "codes": [
+     [
+      "2012-01-06",
+      6770
+     ],
+     [
+      "2017-02-14",
+      4991
+     ],
+     [
+      "2021-02-12",
+      7373
+     ],
+     [
+      "2023-02-09",
+      6199
+     ]
+    ]
+   },
+   {
+    "cik": 844059,
+    "codes": [
+     [
+      "2012-02-01",
+      4210
+     ],
+     [
+      "2016-02-05",
+      6500
+     ]
+    ]
+   },
+   {
+    "cik": 876378,
+    "codes": [
+     [
+      "2012-03-30",
+      6770
+     ],
+     [
+      "2014-03-05",
+      3841
+     ]
+    ]
+   },
+   {
+    "cik": 923796,
+    "codes": [
+     [
+      "2011-03-02",
+      8744
+     ],
+     [
+      "2013-03-01",
+      6798
+     ],
+     [
+      "2014-03-03",
+      8744
+     ],
+     [
+      "2015-02-26",
+      6798
+     ],
+     [
+      "2023-02-27",
+      1520
+     ]
+    ]
+   },
+   {
+    "cik": 1020569,
+    "codes": [
+     [
+      "2011-03-01",
+      4220
+     ],
+     [
+      "2016-02-26",
+      6798
+     ]
+    ]
+   },
+   {
+    "cik": 1034054,
+    "codes": [
+     [
+      "2011-02-25",
+      4899
+     ],
+     [
+      "2017-03-01",
+      6798
+     ]
+    ]
+   },
+   {
+    "cik": 1037390,
+    "codes": [
+     [
+      "2012-02-16",
+      100
+     ],
+     [
+      "2013-02-14",
+      6500
+     ]
+    ]
+   },
+   {
+    "cik": 1040829,
+    "codes": [
+     [
+      "2012-02-24",
+      7011
+     ],
+     [
+      "2013-02-27",
+      6798
+     ],
+     [
+      "2014-02-28",
+      7011
+     ],
+     [
+      "2015-02-26",
+      6798
+     ]
+    ]
+   },
+   {
+    "cik": 1050446,
+    "codes": [
+     [
+      "2012-02-17",
+      7372
+     ],
+     [
+      "2025-02-18",
+      6199
+     ]
+    ]
+   },
+   {
+    "cik": 1051470,
+    "codes": [
+     [
+      "2011-02-17",
+      4899
+     ],
+     [
+      "2015-02-19",
+      6798
+     ]
+    ]
+   },
+   {
+    "cik": 1053507,
+    "codes": [
+     [
+      "2011-02-28",
+      4899
+     ],
+     [
+      "2012-02-29",
+      6798
+     ]
+    ]
+   },
+   {
+    "cik": 1068875,
+    "codes": [
+     [
+      "2012-03-09",
+      7374
+     ],
+     [
+      "2018-03-01",
+      6199
+     ]
+    ]
+   },
+   {
+    "cik": 1070985,
+    "codes": [
+     [
+      "2011-02-25",
+      8744
+     ],
+     [
+      "2015-02-25",
+      6798
+     ]
+    ]
+   },
+   {
+    "cik": 1083301,
+    "codes": [
+     [
+      "2012-03-06",
+      3861
+     ],
+     [
+      "2022-03-31",
+      7374
+     ],
+     [
+      "2024-03-20",
+      6199
+     ]
+    ]
+   },
+   {
+    "cik": 1089907,
+    "codes": [
+     [
+      "2012-03-30",
+      7372
+     ],
+     [
+      "2014-03-31",
+      6159
+     ]
+    ]
+   },
+   {
+    "cik": 1090425,
+    "codes": [
+     [
+      "2011-02-25",
+      7311
+     ],
+     [
+      "2015-02-26",
+      6798
+     ]
+    ]
+   },
+   {
+    "cik": 1101215,
+    "codes": [
+     [
+      "2011-02-28",
+      7389
+     ],
+     [
+      "2024-02-20",
+      6141
+     ]
+    ]
+   },
+   {
+    "cik": 1101239,
+    "codes": [
+     [
+      "2011-02-25",
+      4813
+     ],
+     [
+      "2016-02-26",
+      6798
+     ]
+    ]
+   },
+   {
+    "cik": 1162896,
+    "codes": [
+     [
+      "2013-03-08",
+      1382
+     ],
+     [
+      "2015-03-17",
+      7900
+     ],
+     [
+      "2023-03-31",
+      6199
+     ],
+     [
+      "2024-03-19",
+      1311
+     ]
+    ]
+   }
+  ]
+ },
+ "pre_revenue": {
+  "r2000_iwm": {
+   "non_financial_discovery_2012_2021": {
+    "member_months": 40041,
+    "no_xbrl_yet_share": 0.004845033840313678,
+    "asof_pre_revenue": 2290,
+    "v1_pre_revenue": 1099,
+    "asof_pre_but_v1_not": 1210,
+    "v1_pre_but_asof_not": 19,
+    "companies_asof_pre_revenue": 174,
+    "companies_v1_pre_revenue": 73
+   },
+   "non_financial_all": {
+    "member_months": 120280,
+    "no_xbrl_yet_share": 0.00398237445959428,
+    "asof_pre_revenue": 6051,
+    "v1_pre_revenue": 3762,
+    "asof_pre_but_v1_not": 2314,
+    "v1_pre_but_asof_not": 25,
+    "companies_asof_pre_revenue": 266,
+    "companies_v1_pre_revenue": 127
+   },
+   "first_revenue_tags": {
+    "Revenues": 796,
+    "RevenueFromContractWithCustomerExcludingAssessedTax": 624,
+    "SalesRevenueNet": 469,
+    "InterestAndDividendIncomeOperating": 334,
+    "SalesRevenueGoodsNet": 255,
+    "InterestIncomeExpenseNet": 149,
+    "RevenueFromContractWithCustomerIncludingAssessedTax": 80,
+    "OperatingLeasesIncomeStatementLeaseRevenue": 75,
+    "SalesRevenueServicesNet": 69,
+    "LicensesRevenue": 60,
+    "ContractsRevenue": 58,
+    "PremiumsEarnedNet": 45
+   }
+  },
+  "sp400_ijh": {
+   "non_financial_discovery_2012_2021": {
+    "member_months": 8099,
+    "no_xbrl_yet_share": 0.008025682182985553,
+    "asof_pre_revenue": 0,
+    "v1_pre_revenue": 0,
+    "asof_pre_but_v1_not": 0,
+    "v1_pre_but_asof_not": 0,
+    "companies_asof_pre_revenue": 0,
+    "companies_v1_pre_revenue": 0
+   },
+   "non_financial_all": {
+    "member_months": 24935,
+    "no_xbrl_yet_share": 0.004892721074794466,
+    "asof_pre_revenue": 3,
+    "v1_pre_revenue": 0,
+    "asof_pre_but_v1_not": 3,
+    "v1_pre_but_asof_not": 0,
+    "companies_asof_pre_revenue": 1,
+    "companies_v1_pre_revenue": 0
+   },
+   "first_revenue_tags": {
+    "Revenues": 171,
+    "SalesRevenueNet": 156,
+    "SalesRevenueGoodsNet": 81,
+    "RevenueFromContractWithCustomerExcludingAssessedTax": 56,
+    "InterestAndDividendIncomeOperating": 39,
+    "SalesRevenueServicesNet": 23,
+    "OperatingLeasesIncomeStatementLeaseRevenue": 21,
+    "RealEstateRevenueNet": 18,
+    "PremiumsEarnedNet": 17,
+    "LicensesRevenue": 14,
+    "InterestIncomeExpenseNet": 11,
+    "ContractsRevenue": 9
+   }
+  },
+  "sp500": {
+   "non_financial_discovery_2012_2021": {
+    "member_months": 47093,
+    "no_xbrl_yet_share": 0.010341239674686259,
+    "asof_pre_revenue": 354,
+    "v1_pre_revenue": 81,
+    "asof_pre_but_v1_not": 273,
+    "v1_pre_but_asof_not": 0,
+    "companies_asof_pre_revenue": 17,
+    "companies_v1_pre_revenue": 1
+   },
+   "non_financial_all": {
+    "member_months": 70176,
+    "no_xbrl_yet_share": 0.007253191974464205,
+    "asof_pre_revenue": 366,
+    "v1_pre_revenue": 81,
+    "asof_pre_but_v1_not": 285,
+    "v1_pre_but_asof_not": 0,
+    "companies_asof_pre_revenue": 21,
+    "companies_v1_pre_revenue": 1
+   },
+   "first_revenue_tags": {
+    "Revenues": 241,
+    "SalesRevenueNet": 180,
+    "SalesRevenueGoodsNet": 83,
+    "RevenueFromContractWithCustomerExcludingAssessedTax": 28,
+    "PremiumsEarnedNet": 24,
+    "InterestAndDividendIncomeOperating": 24,
+    "OperatingLeasesIncomeStatementLeaseRevenue": 18,
+    "SalesRevenueServicesNet": 15,
+    "FinancialServicesRevenue": 13,
+    "InterestIncomeExpenseNet": 11,
+    "LicensesRevenue": 11,
+    "OilAndGasRevenue": 10
+   }
+  },
+  "sp600_ijr": {
+   "non_financial_discovery_2012_2021": {
+    "member_months": 12288,
+    "no_xbrl_yet_share": 0.001220703125,
+    "asof_pre_revenue": 0,
+    "v1_pre_revenue": 0,
+    "asof_pre_but_v1_not": 0,
+    "v1_pre_but_asof_not": 0,
+    "companies_asof_pre_revenue": 0,
+    "companies_v1_pre_revenue": 0
+   },
+   "non_financial_all": {
+    "member_months": 36775,
+    "no_xbrl_yet_share": 0.0006798096532970768,
+    "asof_pre_revenue": 4,
+    "v1_pre_revenue": 4,
+    "asof_pre_but_v1_not": 0,
+    "v1_pre_but_asof_not": 0,
+    "companies_asof_pre_revenue": 1,
+    "companies_v1_pre_revenue": 1
+   },
+   "first_revenue_tags": {
+    "Revenues": 284,
+    "SalesRevenueNet": 255,
+    "SalesRevenueGoodsNet": 136,
+    "RevenueFromContractWithCustomerExcludingAssessedTax": 94,
+    "InterestAndDividendIncomeOperating": 79,
+    "SalesRevenueServicesNet": 35,
+    "OperatingLeasesIncomeStatementLeaseRevenue": 34,
+    "InterestIncomeExpenseNet": 30,
+    "RealEstateRevenueNet": 19,
+    "PremiumsEarnedNet": 17,
+    "ContractsRevenue": 17,
+    "RevenueFromContractWithCustomerIncludingAssessedTax": 15
+   }
+  }
+ },
+ "aux_snapshot": "20261216-68454a05e4e7"
+}
