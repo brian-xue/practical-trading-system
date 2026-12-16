@@ -1,0 +1,93 @@
+# E-1, the controlled 2x2 (Stage 2 plan rev 4, Track E; Brian 2026-12-13 and 2026-12-16).
+# Pre-registration: docs/prereg/E1_2X2.md (written before any E-1 return was computed).
+# Run with scripts/e1_run.py, which also runs the sensitivities and diagnostics; do not run
+# this file on its own with run_experiment.py.
+#
+# EXPLORATORY. The 2022-2026 small-cap window was already seen in Stage 1 (H-7, H-8), so
+# every run here is an exploratory_reuse access (pts.locked): logged, counted, never a
+# confirmation. Confirmation of anything found here comes from mid caps (S&P 400), a
+# genuinely different historical sample or the forward record.
+#
+# Four trials (role: trial): {rank target, raw excess-return target} x {top fifth at equal
+# weight, continuous rank tilt}, gbm with the H-7 settings and features. Everything else is
+# identical across the four cells and the benchmarks: snapshot, universe, corrections,
+# features, training window, refit, horizon, execution and costs.
+# Mandatory benchmarks (role: benchmark, not trials): the vol + 52-week-high composite and a
+# ridge on the same eight features (rank target), each under both constructions; plus equal
+# weight of all eligible members inside every run.
+base: configs/experiments/h7_base.yaml
+name: e1_2x2
+common:
+  hypothesis: E-1
+  stage: 2
+  idea_source: stage2_plan_track_e
+  purpose: exploratory_reuse
+  role: trial
+  locked:
+    reason: "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1"
+    seen_in: [H-7-0003, H-7-0009]   # H-7 ml_gbm, original and audit-corrected
+  data:
+    snapshot: 20261213-352eb2bc9910   # frozen; the snapshot S2-0 checked
+    first_decision: "2022-01-31"      # first out-of-sample month for every cell and benchmark
+  membership_universe:
+    availability: filing_date
+    filing_dates_file: reports/audit/nport_filing_dates.json
+    delisting_scenario: primary
+    delisting_resolution_file: reports/s2_0/delisting_sec__20261213-352eb2bc9910.json
+    corporate_actions_file: configs/data/corporate_actions.yaml
+    price_corrections_file: configs/data/price_corrections.yaml
+common_params: &common_params      # shared by every model-based variant (not a runner key)
+  first_oos: "2022-01-01"
+  min_train_periods: 24
+  refit: Y
+  top: 0.2
+  keep: 0.3
+  rebalance: ME
+  include_endings: true
+gbm: &gbm
+  name: ml_rank
+  params: &gbm_params
+    <<: *common_params
+    model: gbm
+    model_params: {max_iter: 200, learning_rate: 0.05, max_leaf_nodes: 15, min_samples_leaf: 200,
+                   l2_regularization: 1.0, early_stopping: false, random_state: 0}
+    features: &features [mom_12_1, mom_6_1, rev_1m, vol_252, vol_63, max_ret_21, high_52w, dollar_vol_63]
+variants:
+  gbm_rank_top:
+    locked: {signal_id: E1-gbm-rank-top}
+    strategy: {<<: *gbm, params: {<<: *gbm_params, target: rank, construction: top}}
+  gbm_rank_tilt:
+    locked: {signal_id: E1-gbm-rank-tilt}
+    strategy: {<<: *gbm, params: {<<: *gbm_params, target: rank, construction: tilt}}
+  gbm_raw_top:
+    locked: {signal_id: E1-gbm-raw-top}
+    strategy: {<<: *gbm, params: {<<: *gbm_params, target: raw_excess, construction: top}}
+  gbm_raw_tilt:
+    locked: {signal_id: E1-gbm-raw-tilt}
+    strategy: {<<: *gbm, params: {<<: *gbm_params, target: raw_excess, construction: tilt}}
+  composite_top:
+    role: benchmark
+    locked: {signal_id: E1-bench-composite-top}
+    strategy: {name: composite_vol_high, params: {first_oos: "2022-01-01", top: 0.2, keep: 0.3, rebalance: ME, construction: top}}
+  composite_tilt:
+    role: benchmark
+    locked: {signal_id: E1-bench-composite-tilt}
+    strategy: {name: composite_vol_high, params: {first_oos: "2022-01-01", top: 0.2, keep: 0.3, rebalance: ME, construction: tilt}}
+  ridge_top:
+    role: benchmark
+    locked: {signal_id: E1-bench-ridge-top}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: ridge, model_params: {alpha: 1.0}, features: *features, target: rank, construction: top}}
+  ridge_tilt:
+    role: benchmark
+    locked: {signal_id: E1-bench-ridge-tilt}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: ridge, model_params: {alpha: 1.0}, features: *features, target: rank, construction: tilt}}
+# Sensitivities (role: sensitivity), every variant above, data otherwise unchanged:
+sensitivities:
+  delist_severe:
+    membership_universe: {delisting_scenario: severe}
+  no_unresolved:
+    # stocks with an unverified one-day move over 100% (log), minus those S2-0 verified or
+    # corrected; the list is written by e1_run.py from the two reports
+    membership_universe: {exclude_keys_file: reports/e1/unresolved_exclude__20261213-352eb2bc9910.json}
+  cost25:
+    costs: {half_spread_bps: 25.0}

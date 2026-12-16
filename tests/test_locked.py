@@ -70,3 +70,96 @@ def test_runner_enforces_discovery_end(tmp_path):
     cfg["data"]["end"] = "2021-12-31"
     rec = run(cfg, **kw)
     assert rec["window"]["end"] <= "2021-12-31" and "locked" not in rec
+
+
+def _row(tid, dataset, end, **kw):
+    return json.dumps(
+        {
+            "trial_id": tid,
+            "config": {"membership_universe": {"dataset": dataset}},
+            "window": {"end": end},
+            **kw,
+        }
+    )
+
+
+def test_exploratory_reuse_needs_a_window_already_seen(tmp_path):
+    led = tmp_path / "trials.jsonl"
+    led.write_text(
+        _row("H-7-0003", "membership_iwm", "2026-12-11", purpose="research")
+        + "\n"
+        + _row("H-2-0001", "membership", "2026-12-11", purpose="research")
+        + "\n"
+        + _row("H-9-0001", "membership_ijh", "2021-12-31", purpose="research")
+        + "\n"
+    )
+    base = _cfg(
+        purpose="exploratory_reuse",
+        membership_universe={"dataset": "membership_iwm"},
+        locked={"signal_id": "E1-gbm-rank", "reason": "E-1 on the H-7 window", "seen_in": ["H-7-0003"]},
+    )
+    info = locked.check(base, pd.Timestamp("2026-12-11"), [led], ROOT)
+    assert info["access"] == "exploratory_reuse" and info["confirmatory"] is False
+    assert info["access_number"] == 2 and info["signal_prior_accesses"] == 0
+    # a trial on another universe, or one that stopped at discovery, cannot vouch for the window
+    for tid in ("H-2-0001", "H-9-0001", "H-404"):
+        bad = {**base, "locked": {**base["locked"], "seen_in": [tid]}}
+        with pytest.raises(ValueError, match=r"did not see|not in the ledger"):
+            locked.check(bad, pd.Timestamp("2026-12-11"), [led], ROOT)
+    with pytest.raises(ValueError, match=r"needs locked\.signal_id"):
+        locked.check({**base, "locked": {"signal_id": "x"}}, pd.Timestamp("2026-12-11"), [led], ROOT)
+    with pytest.raises(ValueError, match="forward record"):
+        locked.check(base, pd.Timestamp("2027-01-05"), [led], ROOT)
+
+
+def test_validation_after_exploration_is_not_confirmatory(tmp_path):
+    pre = tmp_path / "prereg.md"
+    pre.write_text("E1 gbm rank: confirm on mid caps\n")
+    led = tmp_path / "trials.jsonl"
+    led.write_text(
+        _row(
+            "E-1-0001",
+            "membership_iwm",
+            "2026-12-11",
+            purpose="exploratory_reuse",
+            locked={"signal_id": "S", "confirmatory": False},
+        )
+        + "\n"
+    )
+
+    def cfg(dataset):
+        return _cfg(
+            purpose="locked_validation",
+            membership_universe={"dataset": dataset},
+            data={"first_decision": "2022-01-31"},
+            locked={"signal_id": "S", "prereg_file": str(pre)},
+        )
+
+    same = locked.check(cfg("membership_iwm"), pd.Timestamp("2026-12-11"), [led], ROOT)
+    assert same["confirmatory"] is False and "E-1-0001" in same["not_confirmatory_because"]
+    other = locked.check(cfg("membership_ijh"), pd.Timestamp("2026-12-11"), [led], ROOT)
+    assert other["confirmatory"] is True and other["universe_prior_accesses"] == 0
+
+
+def test_reuse_report_lists_every_access(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("rr", ROOT / "scripts" / "locked_reuse_report.py")
+    rr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rr)
+    led = tmp_path / "trials.jsonl"
+    led.write_text(
+        _row("H-7-0003", "membership_iwm", "2026-12-11", purpose="research")
+        + "\n"
+        + _row(
+            "E-1-0001",
+            "membership_iwm",
+            "2026-12-11",
+            purpose="exploratory_reuse",
+            locked={"signal_id": "S", "universe": "membership_iwm", "confirmatory": False},
+        )
+        + "\n"
+    )
+    rep = rr.build([led])
+    assert rep["signals"]["S"]["exploratory_accesses"] == 1 and rep["signals"]["S"]["confirmatory_runs"] == 0
+    assert rep["universe_window_accesses"]["membership_iwm"] == {"research": 1, "exploratory_reuse": 1}

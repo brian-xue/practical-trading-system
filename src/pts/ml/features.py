@@ -134,8 +134,14 @@ def build_dataset(
     earnings_events: pd.DataFrame | None = None,
     insider_purchases: pd.DataFrame | None = None,
     features: list[str] | None = None,
+    include_endings: bool = False,
 ) -> pd.DataFrame:
     """One row per (decision date, eligible name): ranked features, ranked label, raw label.
+
+    ``include_endings`` (Stage 2): a name whose price series ends inside the label period
+    keeps its last price (with any delisting return already applied to ``close``), so its
+    label is the return a holder got, as in the simulator, instead of a missing value. The
+    Stage 1 default drops such names from the labels.
 
     The label of date t ends at the next decision date, so it is NaN on the last date. A
     model may train on a row only once its label end is on or before the fit date
@@ -148,7 +154,8 @@ def build_dataset(
     for f in features:
         cols[f] = rank_normalize(raw[f].loc[dates], elig).fillna(0.0)
     px = close.loc[dates]
-    fwd = px.shift(-1) / px - 1.0
+    nxt = (close.ffill() if include_endings else close).loc[dates].shift(-1)
+    fwd = nxt / px - 1.0
     fwd = fwd.where(elig)
     excess = fwd.sub(fwd.mean(axis=1), axis=0)
     label = rank_normalize(fwd, elig & fwd.notna())

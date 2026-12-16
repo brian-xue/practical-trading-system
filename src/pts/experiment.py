@@ -31,6 +31,7 @@ STRATEGIES = {
     "insider_purchases": events.insider_purchase_weights,
     "ml_rank": ml_rank.ml_rank_weights,
     "composite_rank": ml_rank.composite_rank_weights,
+    "composite_vol_high": ml_rank.composite_vh_weights,
     "low_vol_filter": cross_section.low_vol_filter_weights,
     "ml_filter": ml_rank.ml_filter_weights,
 }
@@ -278,6 +279,7 @@ def run(
         "experiment": config["name"],
         "idea_source": config.get("idea_source", "unknown"),
         "purpose": config.get("purpose", "research"),
+        **({"role": config["role"]} if config.get("role") else {}),
         "run_id": run_id,
         "git": ledger.git_info(),
         "config_hash": ledger.config_hash(config),
@@ -301,7 +303,8 @@ def run(
             record = ledger.append_shard_record(record, worker, Path(ledger_path).parent / "shards")
         else:
             record = ledger.append_trial(record, ledger_path)
-        out = Path(runs_root) / ("locked" if locked_info else "") / run_id
+        sealed = bool(locked_info) and locked_info.get("access") == locked_period.PURPOSE
+        out = Path(runs_root) / ("locked" if sealed else "") / run_id
         out.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(curves).to_parquet(out / "equity.parquet")
         sim.trades.to_parquet(out / "trades.parquet")

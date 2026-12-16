@@ -111,6 +111,38 @@ def low_vol_filter_weights(
     )
 
 
+def tilt_weights(scores: pd.DataFrame, eligible: pd.DataFrame, dates: pd.DatetimeIndex) -> pd.DataFrame:
+    """Continuous long-only tilt (Stage 2, E-1): every eligible name with a score, weight
+    proportional to its score rank (1 = lowest, N = highest), so weights run from about 0 to
+    2/N and the active weight against equal weight is linear in rank. Depends on the order of
+    the scores only, like the top-fifth rule."""
+    out = pd.DataFrame(0.0, index=dates, columns=scores.columns)
+    for t in dates:
+        s = scores.loc[t].where(eligible.loc[t]).dropna()
+        if s.empty:
+            continue
+        r = s.rank(method="average")
+        out.loc[t, r.index] = (r / r.sum()).to_numpy()
+    return out.loc[out.sum(axis=1) > 0]
+
+
+def construct(
+    scores: pd.DataFrame,
+    eligible: pd.DataFrame,
+    construction: str = "top",
+    *,
+    top: float = 0.2,
+    keep: float = 0.3,
+) -> pd.DataFrame:
+    """Portfolio rule from scores: ``top`` (top fifth, equal weight, 30% holding buffer) or
+    ``tilt`` (continuous rank tilt over all eligible names)."""
+    if construction == "top":
+        return select_with_buffer(scores, eligible, scores.index, top=top, keep=keep)
+    if construction == "tilt":
+        return tilt_weights(scores, eligible, scores.index)
+    raise ValueError(f"unknown construction {construction}")
+
+
 def _decision_dates(eligible: pd.DataFrame, rebalance: str) -> pd.DatetimeIndex:
     dates = rebalance_dates(eligible.index, rebalance)
     return dates[eligible.loc[dates].any(axis=1).to_numpy()]

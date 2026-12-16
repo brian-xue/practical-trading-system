@@ -16,7 +16,7 @@ import pandas as pd
 
 from pts.ml.features import FEATURES, build_dataset
 from pts.ml.walkforward import walk_forward_predict
-from pts.strategies.cross_section import _decision_dates, exclude_with_buffer, select_with_buffer
+from pts.strategies.cross_section import _decision_dates, construct, exclude_with_buffer, select_with_buffer
 
 # literature signs: +1 = higher rank expected to earn more
 COMPOSITE_SIGNS = {
@@ -30,8 +30,20 @@ COMPOSITE_SIGNS = {
 }
 
 
+TARGETS = {"rank": "label", "raw_excess": "fwd_excess"}
+
+
 def _dataset(
-    close, eligible, close_raw, member, volume, earnings_events, insider_purchases, rebalance, features
+    close,
+    eligible,
+    close_raw,
+    member,
+    volume,
+    earnings_events,
+    insider_purchases,
+    rebalance,
+    features,
+    include_endings=False,
 ):
     dates = _decision_dates(eligible, rebalance)
     return build_dataset(
@@ -44,6 +56,7 @@ def _dataset(
         earnings_events=earnings_events,
         insider_purchases=insider_purchases,
         features=features,
+        include_endings=include_endings,
     )
 
 
@@ -65,7 +78,13 @@ def ml_rank_weights(
     top: float = 0.2,
     keep: float = 0.3,
     rebalance: str = "ME",
+    target: str = "rank",
+    construction: str = "top",
+    include_endings: bool = False,
 ) -> pd.DataFrame:
+    """``target`` (Stage 2, E-1): ``rank`` trains on the cross-sectional rank of next-month
+    return (Stage 1), ``raw_excess`` on the raw return minus the equal-weight mean, extremes
+    kept. ``construction``: ``top`` or ``tilt`` (pts.strategies.cross_section.construct)."""
     scores = ml_scores(
         close,
         eligible=eligible,
@@ -81,10 +100,12 @@ def ml_rank_weights(
         min_train_periods=min_train_periods,
         refit=refit,
         rebalance=rebalance,
+        target=target,
+        include_endings=include_endings,
     )
     if scores.empty:
         return pd.DataFrame(columns=close.columns, dtype=float)
-    return select_with_buffer(scores, eligible, scores.index, top=top, keep=keep)
+    return construct(scores, eligible, construction, top=top, keep=keep)
 
 
 def ml_scores(
@@ -103,11 +124,24 @@ def ml_scores(
     min_train_periods: int = 24,
     refit: str = "Y",
     rebalance: str = "ME",
+    target: str = "rank",
+    include_endings: bool = False,
 ) -> pd.DataFrame:
     """Walk-forward model scores, decision dates x symbols (empty before ``first_oos``)."""
     features = list(features or FEATURES)
+    if target not in TARGETS:
+        raise ValueError(f"unknown target {target}; one of {sorted(TARGETS)}")
     data = _dataset(
-        close, eligible, close_raw, member, volume, earnings_events, insider_purchases, rebalance, features
+        close,
+        eligible,
+        close_raw,
+        member,
+        volume,
+        earnings_events,
+        insider_purchases,
+        rebalance,
+        features,
+        include_endings,
     )
     pred = walk_forward_predict(
         data,
@@ -117,6 +151,7 @@ def ml_scores(
         first_oos=first_oos,
         min_train_periods=min_train_periods,
         refit=refit,
+        label=TARGETS[target],
     )
     if pred.empty:
         return pd.DataFrame(columns=close.columns, dtype=float)
@@ -190,3 +225,31 @@ def composite_rank_weights(
     score = score[score.index.get_level_values("date") >= pd.Timestamp(first_oos)]
     scores = score.unstack("symbol").reindex(columns=close.columns)
     return select_with_buffer(scores, eligible, scores.index, top=top, keep=keep)
+
+
+def vol_high_scores(data: pd.DataFrame) -> pd.Series:
+    """Stage 2 mandatory benchmark: equal-weight ranks of low 252-day volatility and closeness
+    to the 52-week high (features are already cross-sectional ranks in ``data``)."""
+    return (-data["vol_252"] + data["high_52w"]) / 2
+
+
+def composite_vh_weights(
+    close: pd.DataFrame,
+    *,
+    eligible: pd.DataFrame,
+    close_raw: pd.DataFrame,
+    member: pd.DataFrame | None = None,
+    volume: pd.DataFrame | None = None,
+    first_oos: str = "2019-01-01",
+    top: float = 0.2,
+    keep: float = 0.3,
+    rebalance: str = "ME",
+    construction: str = "top",
+) -> pd.DataFrame:
+    data = _dataset(
+        close, eligible, close_raw, member, volume, None, None, rebalance, ["vol_252", "high_52w"]
+    )
+    score = vol_high_scores(data)
+    score = score[score.index.get_level_values("date") >= pd.Timestamp(first_oos)]
+    scores = score.unstack("symbol").reindex(columns=close.columns)
+    return construct(scores, eligible, construction, top=top, keep=keep)
