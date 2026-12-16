@@ -1,0 +1,828 @@
+{
+ "generated_at": "2026-12-16T21:42:34.295576+00:00",
+ "data_snapshot": "20261216-f6b0de6b68c4",
+ "membership_snapshots": {
+  "20261212-8e232d919190": [
+   "membership"
+  ],
+  "20261213-352eb2bc9910": [
+   "membership_ijh",
+   "membership_ijr",
+   "membership_iwm"
+  ]
+ },
+ "companyfacts_downloaded_at": "2026-12-16T21:32:26.241482+00:00",
+ "module": "src/pts/data/xbrl.py",
+ "rows": 11544184,
+ "companies": 4262,
+ "cik_map": {
+  "r2000_iwm": {
+   "spells": 4074,
+   "method": {
+    "form345": 3896,
+    "unmapped": 151,
+    "sec_ticker_list": 27
+   },
+   "median_cik_share": 1.0
+  },
+  "sp400_ijh": {
+   "spells": 707,
+   "method": {
+    "form345": 685,
+    "unmapped": 16,
+    "sec_ticker_list": 6
+   },
+   "median_cik_share": 1.0
+  },
+  "sp500": {
+   "spells": 753,
+   "method": {
+    "form345": 744,
+    "unmapped": 7,
+    "sec_ticker_list": 2
+   },
+   "median_cik_share": 1.0
+  },
+  "sp600_ijr": {
+   "spells": 1122,
+   "method": {
+    "form345": 1093,
+    "unmapped": 23,
+    "sec_ticker_list": 6
+   },
+   "median_cik_share": 1.0
+  }
+ },
+ "point_in_time": {
+  "rule": "value usable from the end of its SEC filed date; first use the next session's open",
+  "rows_without_public_time": 0,
+  "violations_at_first_use": 0,
+  "filed_before_period_end": 606
+ },
+ "fsds_cross_check": {
+  "2015q1": {
+   "filing_timing": {
+    "filings": 2629,
+    "filed_date_agree_share": 0.99885888170407,
+    "filed_before_fsds_share": 0.0011411182959300114,
+    "accepted_after_1730_share": 0.09813617344998098,
+    "accepted_date_after_filed_share": 0.0003803727653100038
+   },
+   "companyfacts_rows_in_these_filings": 198742,
+   "matched": 137431,
+   "match_share": 0.6915045637057089,
+   "value_agree_share": 0.9999490653491571,
+   "value_disagree_examples": [
+    {
+     "cik_x": "1541401",
+     "tag": "ProfitLoss",
+     "end": "2013-12-31",
+     "qtrs": "1"
+    },
+    {
+     "cik_x": "1541401",
+     "tag": "Revenues",
+     "end": "2013-12-31",
+     "qtrs": "1"
+    },
+    {
+     "cik_x": "1561387",
+     "tag": "ProfitLoss",
+     "end": "2013-12-31",
+     "qtrs": "4"
+    },
+    {
+     "cik_x": "1571123",
+     "tag": "NetIncomeLoss",
+     "end": "2014-01-31",
+     "qtrs": "1"
+    },
+    {
+     "cik_x": "1580670",
+     "tag": "ProfitLoss",
+     "end": "2013-12-31",
+     "qtrs": "1"
+    }
+   ]
+  },
+  "2024q1": {
+   "filing_timing": {
+    "filings": 3297,
+    "filed_date_agree_share": 1.0,
+    "filed_before_fsds_share": 0.0,
+    "accepted_after_1730_share": 0.09220503488019412,
+    "accepted_date_after_filed_share": 0.0
+   },
+   "companyfacts_rows_in_these_filings": 195011,
+   "matched": 147730,
+   "match_share": 0.7575470101686571,
+   "value_agree_share": 0.9999796926825967,
+   "value_disagree_examples": [
+    {
+     "cik_x": "1831631",
+     "tag": "ProfitLoss",
+     "end": "2021-12-31",
+     "qtrs": "4"
+    },
+    {
+     "cik_x": "1831651",
+     "tag": "ProfitLoss",
+     "end": "2021-12-31",
+     "qtrs": "4"
+    },
+    {
+     "cik_x": "1868275",
+     "tag": "ProfitLoss",
+     "end": "2022-12-31",
+     "qtrs": "4"
+    }
+   ]
+  }
+ },
+ "restatements": {
+  "periods": 5390785,
+  "restated_periods": 333247,
+  "restated_share": 0.06181789850643274,
+  "via_amendment_share": 0.09705113624428727,
+  "relative_change": {
+   "median": 0.040078682075239735,
+   "p90": 1.1690839253627505,
+   "share_over_5pct": 0.4704324615491097
+  },
+  "top_tags": {
+   "OperatingIncomeLoss": 31215,
+   "IncomeTaxExpenseBenefit": 23739,
+   "NetIncomeLoss": 21810,
+   "EarningsPerShareDiluted": 19325,
+   "EarningsPerShareBasic": 19276,
+   "WeightedAverageNumberOfSharesOutstandingBasic": 17456,
+   "GrossProfit": 16431,
+   "NetCashProvidedByUsedInOperatingActivities": 15104,
+   "Revenues": 13838,
+   "InterestExpense": 11354
+  }
+ },
+ "consistency": {
+  "balance_identity": {
+   "periods": 196189,
+   "share_off_by_over_0_5pct": 0.00015801089765481245
+  },
+  "flow_additivity": {
+   "revenue": {
+    "fiscal_years_with_3_quarters": 19846,
+    "share_implied_q4_implausible": 0.0044341429003325605
+   },
+   "net_income": {
+    "fiscal_years_with_3_quarters": 24371,
+    "share_implied_q4_implausible": 0.03245660826392023
+   }
+  },
+  "filing_lag_days": {
+   "filed_before_period_end": 520,
+   "10-K": {
+    "median": 60.0,
+    "share_over_120": 0.16081212451383003
+   },
+   "10-Q": {
+    "median": 37.0,
+    "share_over_75": 0.09457965032703927
+   }
+  },
+  "signs": {
+   "assets": {
+    "rule": "> 0",
+    "rows": 196916,
+    "violations": 60
+   },
+   "revenue": {
+    "rule": ">= 0",
+    "rows": 277900,
+    "violations": 217
+   },
+   "shares_outstanding": {
+    "rule": "> 0",
+    "rows": 305555,
+    "violations": 696
+   }
+  },
+  "conflicting_values_in_one_filing": 0
+ },
+ "tag_fallbacks": {
+  "assets": {
+   "periods": 196912,
+   "companies": 4261,
+   "tag_share": {
+    "Assets": 1.0
+   },
+   "companies_switching_tag": 0
+  },
+  "assets_current": {
+   "periods": 152801,
+   "companies": 3453,
+   "tag_share": {
+    "AssetsCurrent": 1.0
+   },
+   "companies_switching_tag": 0
+  },
+  "liabilities": {
+   "periods": 158472,
+   "companies": 3779,
+   "tag_share": {
+    "Liabilities": 1.0
+   },
+   "companies_switching_tag": 0
+  },
+  "liabilities_current": {
+   "periods": 152676,
+   "companies": 3455,
+   "tag_share": {
+    "LiabilitiesCurrent": 1.0
+   },
+   "companies_switching_tag": 0
+  },
+  "liabilities_and_equity": {
+   "periods": 196293,
+   "companies": 4261,
+   "tag_share": {
+    "LiabilitiesAndStockholdersEquity": 1.0
+   },
+   "companies_switching_tag": 0
+  },
+  "equity": {
+   "periods": 209274,
+   "companies": 4260,
+   "tag_share": {
+    "StockholdersEquity": 0.9361268002714145,
+    "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest": 0.06387319972858549
+   },
+   "companies_switching_tag": 1689
+  },
+  "cash": {
+   "periods": 208817,
+   "companies": 4244,
+   "tag_share": {
+    "CashAndCashEquivalentsAtCarryingValue": 0.9324767619494582,
+    "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 0.06752323805054186
+   },
+   "companies_switching_tag": 1511
+  },
+  "long_term_debt": {
+   "periods": 101385,
+   "companies": 3340,
+   "tag_share": {
+    "LongTermDebtNoncurrent": 0.7258371553977413,
+    "LongTermDebt": 0.2741628446022587
+   },
+   "companies_switching_tag": 891
+  },
+  "shares_outstanding": {
+   "periods": 305555,
+   "companies": 4060,
+   "tag_share": {
+    "EntityCommonStockSharesOutstanding": 0.5646086629248417,
+    "CommonStockSharesOutstanding": 0.4353913370751583
+   },
+   "companies_switching_tag": 3537
+  },
+  "revenue": {
+   "periods": 277887,
+   "companies": 3904,
+   "tag_share": {
+    "Revenues": 0.4890908894622634,
+    "RevenueFromContractWithCustomerExcludingAssessedTax": 0.32211654377498766,
+    "SalesRevenueNet": 0.14360873304616625,
+    "RevenueFromContractWithCustomerIncludingAssessedTax": 0.04518383371658264
+   },
+   "companies_switching_tag": 1849
+  },
+  "cogs": {
+   "periods": 170199,
+   "companies": 2644,
+   "tag_share": {
+    "CostOfGoodsAndServicesSold": 0.5134283985217305,
+    "CostOfRevenue": 0.33263415178702577,
+    "CostOfGoodsSold": 0.1539374496912438
+   },
+   "companies_switching_tag": 867
+  },
+  "gross_profit": {
+   "periods": 142323,
+   "companies": 2054,
+   "tag_share": {
+    "GrossProfit": 1.0
+   },
+   "companies_switching_tag": 0
+  },
+  "operating_income": {
+   "periods": 263022,
+   "companies": 3599,
+   "tag_share": {
+    "OperatingIncomeLoss": 1.0
+   },
+   "companies_switching_tag": 0
+  },
+  "net_income": {
+   "periods": 343198,
+   "companies": 4260,
+   "tag_share": {
+    "NetIncomeLoss": 0.943563190927686,
+    "ProfitLoss": 0.056436809072313944
+   },
+   "companies_switching_tag": 503
+  },
+  "cfo": {
+   "periods": 215723,
+   "companies": 4260,
+   "tag_share": {
+    "NetCashProvidedByUsedInOperatingActivities": 0.9057077826657334,
+    "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations": 0.09429221733426663
+   },
+   "companies_switching_tag": 1373
+  },
+  "capex": {
+   "periods": 162361,
+   "companies": 3622,
+   "tag_share": {
+    "PaymentsToAcquirePropertyPlantAndEquipment": 1.0
+   },
+   "companies_switching_tag": 0
+  },
+  "depreciation": {
+   "periods": 193584,
+   "companies": 3624,
+   "tag_share": {
+    "DepreciationDepletionAndAmortization": 0.6965193404413588,
+    "DepreciationAndAmortization": 0.30348065955864123
+   },
+   "companies_switching_tag": 609
+  },
+  "rnd": {
+   "periods": 110354,
+   "companies": 2077,
+   "tag_share": {
+    "ResearchAndDevelopmentExpense": 1.0
+   },
+   "companies_switching_tag": 0
+  },
+  "interest_expense": {
+   "periods": 191678,
+   "companies": 3354,
+   "tag_share": {
+    "InterestExpense": 1.0
+   },
+   "companies_switching_tag": 0
+  },
+  "income_tax": {
+   "periods": 290423,
+   "companies": 4168,
+   "tag_share": {
+    "IncomeTaxExpenseBenefit": 1.0
+   },
+   "companies_switching_tag": 0
+  },
+  "eps_basic": {
+   "periods": 299097,
+   "companies": 4188,
+   "tag_share": {
+    "EarningsPerShareBasic": 1.0
+   },
+   "companies_switching_tag": 0
+  },
+  "eps_diluted": {
+   "periods": 296997,
+   "companies": 4182,
+   "tag_share": {
+    "EarningsPerShareDiluted": 1.0
+   },
+   "companies_switching_tag": 0
+  },
+  "shares_weighted_basic": {
+   "periods": 283963,
+   "companies": 4187,
+   "tag_share": {
+    "WeightedAverageNumberOfSharesOutstandingBasic": 1.0
+   },
+   "companies_switching_tag": 0
+  }
+ },
+ "coverage": {
+  "sp500": {
+   "2010-12-31": {
+    "members": 411,
+    "with_cik": 0.9951338199513382,
+    "assets": 0.9586374695863747,
+    "equity": 0.9537712895377128,
+    "revenue": 0.7883211678832117,
+    "net_income": 0.9537712895377128,
+    "cfo": 0.9586374695863747,
+    "shares_outstanding": 0.9464720194647201
+   },
+   "2011-12-31": {
+    "members": 424,
+    "with_cik": 0.9952830188679245,
+    "assets": 0.9669811320754716,
+    "equity": 0.9716981132075472,
+    "revenue": 0.8066037735849056,
+    "net_income": 0.964622641509434,
+    "cfo": 0.9669811320754716,
+    "shares_outstanding": 0.9245283018867925
+   },
+   "2012-12-31": {
+    "members": 439,
+    "with_cik": 0.9954441913439636,
+    "assets": 0.9703872437357631,
+    "equity": 0.9703872437357631,
+    "revenue": 0.806378132118451,
+    "net_income": 0.9521640091116174,
+    "cfo": 0.9703872437357631,
+    "shares_outstanding": 0.9225512528473804
+   },
+   "2013-12-31": {
+    "members": 458,
+    "with_cik": 0.9956331877729258,
+    "assets": 0.9759825327510917,
+    "equity": 0.9759825327510917,
+    "revenue": 0.8318777292576419,
+    "net_income": 0.9519650655021834,
+    "cfo": 0.9759825327510917,
+    "shares_outstanding": 0.9235807860262009
+   },
+   "2014-12-31": {
+    "members": 474,
+    "with_cik": 0.9957805907172996,
+    "assets": 0.9789029535864979,
+    "equity": 0.9767932489451476,
+    "revenue": 0.8312236286919831,
+    "net_income": 0.9556962025316456,
+    "cfo": 0.9767932489451476,
+    "shares_outstanding": 0.9219409282700421
+   },
+   "2015-12-31": {
+    "members": 502,
+    "with_cik": 0.9960159362549801,
+    "assets": 0.9820717131474104,
+    "equity": 0.9820717131474104,
+    "revenue": 0.8346613545816733,
+    "net_income": 0.9621513944223108,
+    "cfo": 0.9840637450199203,
+    "shares_outstanding": 0.9223107569721115
+   },
+   "2016-12-31": {
+    "members": 506,
+    "with_cik": 0.9960474308300395,
+    "assets": 0.9762845849802372,
+    "equity": 0.9762845849802372,
+    "revenue": 0.8280632411067194,
+    "net_income": 0.9565217391304348,
+    "cfo": 0.9762845849802372,
+    "shares_outstanding": 0.9209486166007905
+   },
+   "2017-12-31": {
+    "members": 505,
+    "with_cik": 0.996039603960396,
+    "assets": 0.9762376237623762,
+    "equity": 0.9762376237623762,
+    "revenue": 0.8257425742574257,
+    "net_income": 0.9524752475247524,
+    "cfo": 0.9762376237623762,
+    "shares_outstanding": 0.9188118811881189
+   },
+   "2018-12-31": {
+    "members": 505,
+    "with_cik": 0.996039603960396,
+    "assets": 0.9782178217821782,
+    "equity": 0.9801980198019802,
+    "revenue": 0.9544554455445544,
+    "net_income": 0.9643564356435643,
+    "cfo": 0.9782178217821782,
+    "shares_outstanding": 0.9188118811881189
+   },
+   "2019-12-31": {
+    "members": 505,
+    "with_cik": 0.996039603960396,
+    "assets": 0.9861386138613861,
+    "equity": 0.9861386138613861,
+    "revenue": 0.9683168316831683,
+    "net_income": 0.9722772277227723,
+    "cfo": 0.9861386138613861,
+    "shares_outstanding": 0.9247524752475248
+   },
+   "2020-12-31": {
+    "members": 505,
+    "with_cik": 0.994059405940594,
+    "assets": 0.9841584158415841,
+    "equity": 0.9841584158415841,
+    "revenue": 0.9663366336633663,
+    "net_income": 0.9722772277227723,
+    "cfo": 0.9821782178217822,
+    "shares_outstanding": 0.9168316831683169
+   },
+   "2021-12-31": {
+    "members": 505,
+    "with_cik": 0.9920792079207921,
+    "assets": 0.9861386138613861,
+    "equity": 0.9861386138613861,
+    "revenue": 0.9643564356435643,
+    "net_income": 0.9782178217821782,
+    "cfo": 0.9861386138613861,
+    "shares_outstanding": 0.9188118811881189
+   },
+   "2022-12-31": {
+    "members": 503,
+    "with_cik": 0.9940357852882704,
+    "assets": 0.9880715705765407,
+    "equity": 0.9880715705765407,
+    "revenue": 0.9662027833001988,
+    "net_income": 0.9821073558648111,
+    "cfo": 0.9880715705765407,
+    "shares_outstanding": 0.9264413518886679
+   },
+   "2023-12-31": {
+    "members": 503,
+    "with_cik": 0.9980119284294234,
+    "assets": 0.9900596421471173,
+    "equity": 0.9900596421471173,
+    "revenue": 0.9681908548707754,
+    "net_income": 0.9860834990059643,
+    "cfo": 0.9900596421471173,
+    "shares_outstanding": 0.9304174950298211
+   },
+   "2024-12-31": {
+    "members": 503,
+    "with_cik": 1.0,
+    "assets": 0.9940357852882704,
+    "equity": 0.9940357852882704,
+    "revenue": 0.974155069582505,
+    "net_income": 0.9920477137176938,
+    "cfo": 0.9940357852882704,
+    "shares_outstanding": 0.9284294234592445
+   },
+   "2025-12-31": {
+    "members": 503,
+    "with_cik": 1.0,
+    "assets": 0.9900596421471173,
+    "equity": 0.9900596421471173,
+    "revenue": 0.9701789264413518,
+    "net_income": 0.9880715705765407,
+    "cfo": 0.9900596421471173,
+    "shares_outstanding": 0.9165009940357853
+   },
+   "2026-12-31": {
+    "members": 503,
+    "with_cik": 1.0,
+    "assets": 0.9900596421471173,
+    "equity": 0.9900596421471173,
+    "revenue": 0.9701789264413518,
+    "net_income": 0.9880715705765407,
+    "cfo": 0.9900596421471173,
+    "shares_outstanding": 0.9065606361829026
+   }
+  },
+  "r2000_iwm": {
+   "2019-12-31": {
+    "members": 1940,
+    "with_cik": 0.9860824742268042,
+    "assets": 0.9798969072164948,
+    "equity": 0.9788659793814433,
+    "revenue": 0.831958762886598,
+    "net_income": 0.9721649484536082,
+    "cfo": 0.9804123711340206,
+    "shares_outstanding": 0.9015463917525773
+   },
+   "2020-12-31": {
+    "members": 1970,
+    "with_cik": 0.984263959390863,
+    "assets": 0.9786802030456853,
+    "equity": 0.9781725888324873,
+    "revenue": 0.8131979695431472,
+    "net_income": 0.9720812182741116,
+    "cfo": 0.9791878172588833,
+    "shares_outstanding": 0.9005076142131979
+   },
+   "2021-12-31": {
+    "members": 1989,
+    "with_cik": 0.983911513323278,
+    "assets": 0.9793866264454499,
+    "equity": 0.9778783308195073,
+    "revenue": 0.8335847159376572,
+    "net_income": 0.9733534439416792,
+    "cfo": 0.9783810960281548,
+    "shares_outstanding": 0.8974358974358975
+   },
+   "2022-12-31": {
+    "members": 1892,
+    "with_cik": 0.9857293868921776,
+    "assets": 0.9809725158562368,
+    "equity": 0.9804439746300211,
+    "revenue": 0.8477801268498943,
+    "net_income": 0.9788583509513742,
+    "cfo": 0.9815010570824524,
+    "shares_outstanding": 0.8752642706131079
+   },
+   "2023-12-31": {
+    "members": 1896,
+    "with_cik": 0.9825949367088608,
+    "assets": 0.9767932489451476,
+    "equity": 0.9762658227848101,
+    "revenue": 0.8322784810126582,
+    "net_income": 0.9741561181434599,
+    "cfo": 0.9773206751054853,
+    "shares_outstanding": 0.8707805907172996
+   },
+   "2024-12-31": {
+    "members": 1888,
+    "with_cik": 0.9751059322033898,
+    "assets": 0.9703389830508474,
+    "equity": 0.9698093220338984,
+    "revenue": 0.816207627118644,
+    "net_income": 0.9666313559322034,
+    "cfo": 0.9692796610169492,
+    "shares_outstanding": 0.8670550847457628
+   },
+   "2025-12-31": {
+    "members": 1878,
+    "with_cik": 0.9728434504792333,
+    "assets": 0.963258785942492,
+    "equity": 0.9627263045793397,
+    "revenue": 0.8173588924387647,
+    "net_income": 0.963258785942492,
+    "cfo": 0.9637912673056444,
+    "shares_outstanding": 0.8620873269435569
+   },
+   "2026-12-31": {
+    "members": 1864,
+    "with_cik": 0.9651287553648069,
+    "assets": 0.9549356223175965,
+    "equity": 0.9543991416309013,
+    "revenue": 0.8116952789699571,
+    "net_income": 0.9543991416309013,
+    "cfo": 0.9549356223175965,
+    "shares_outstanding": 0.8492489270386266
+   }
+  },
+  "sp400_ijh": {
+   "2019-12-31": {
+    "members": 407,
+    "with_cik": 0.972972972972973,
+    "assets": 0.9631449631449631,
+    "equity": 0.9631449631449631,
+    "revenue": 0.9213759213759214,
+    "net_income": 0.9434889434889435,
+    "cfo": 0.9631449631449631,
+    "shares_outstanding": 0.9164619164619164
+   },
+   "2020-12-31": {
+    "members": 400,
+    "with_cik": 0.985,
+    "assets": 0.9725,
+    "equity": 0.9725,
+    "revenue": 0.93,
+    "net_income": 0.9625,
+    "cfo": 0.9725,
+    "shares_outstanding": 0.9225
+   },
+   "2021-12-31": {
+    "members": 403,
+    "with_cik": 0.9851116625310173,
+    "assets": 0.9727047146401985,
+    "equity": 0.9727047146401985,
+    "revenue": 0.9305210918114144,
+    "net_income": 0.9627791563275434,
+    "cfo": 0.9727047146401985,
+    "shares_outstanding": 0.9280397022332506
+   },
+   "2022-12-31": {
+    "members": 390,
+    "with_cik": 0.9923076923076923,
+    "assets": 0.9846153846153847,
+    "equity": 0.9846153846153847,
+    "revenue": 0.941025641025641,
+    "net_income": 0.9743589743589743,
+    "cfo": 0.982051282051282,
+    "shares_outstanding": 0.9282051282051282
+   },
+   "2023-12-31": {
+    "members": 397,
+    "with_cik": 0.9899244332493703,
+    "assets": 0.9848866498740554,
+    "equity": 0.9848866498740554,
+    "revenue": 0.9395465994962217,
+    "net_income": 0.9748110831234257,
+    "cfo": 0.9848866498740554,
+    "shares_outstanding": 0.9143576826196473
+   },
+   "2024-12-31": {
+    "members": 392,
+    "with_cik": 0.9974489795918368,
+    "assets": 0.9897959183673469,
+    "equity": 0.9897959183673469,
+    "revenue": 0.9413265306122449,
+    "net_income": 0.9795918367346939,
+    "cfo": 0.9897959183673469,
+    "shares_outstanding": 0.9005102040816326
+   },
+   "2025-12-31": {
+    "members": 393,
+    "with_cik": 0.9974554707379135,
+    "assets": 0.9923664122137404,
+    "equity": 0.9923664122137404,
+    "revenue": 0.9363867684478372,
+    "net_income": 0.989821882951654,
+    "cfo": 0.9923664122137404,
+    "shares_outstanding": 0.8982188295165394
+   },
+   "2026-12-31": {
+    "members": 385,
+    "with_cik": 0.9974025974025974,
+    "assets": 0.9896103896103896,
+    "equity": 0.9922077922077922,
+    "revenue": 0.9376623376623376,
+    "net_income": 0.9922077922077922,
+    "cfo": 0.9922077922077922,
+    "shares_outstanding": 0.9012987012987013
+   }
+  },
+  "sp600_ijr": {
+   "2019-12-31": {
+    "members": 614,
+    "with_cik": 0.9755700325732899,
+    "assets": 0.9723127035830619,
+    "equity": 0.9723127035830619,
+    "revenue": 0.9022801302931596,
+    "net_income": 0.9641693811074918,
+    "cfo": 0.9723127035830619,
+    "shares_outstanding": 0.9185667752442996
+   },
+   "2020-12-31": {
+    "members": 595,
+    "with_cik": 0.9781512605042016,
+    "assets": 0.9714285714285714,
+    "equity": 0.9714285714285714,
+    "revenue": 0.8941176470588236,
+    "net_income": 0.9596638655462185,
+    "cfo": 0.9714285714285714,
+    "shares_outstanding": 0.9193277310924369
+   },
+   "2021-12-31": {
+    "members": 604,
+    "with_cik": 0.9867549668874173,
+    "assets": 0.9817880794701986,
+    "equity": 0.9784768211920529,
+    "revenue": 0.8874172185430463,
+    "net_income": 0.9735099337748344,
+    "cfo": 0.9817880794701986,
+    "shares_outstanding": 0.9304635761589404
+   },
+   "2022-12-31": {
+    "members": 588,
+    "with_cik": 0.9846938775510204,
+    "assets": 0.9812925170068028,
+    "equity": 0.9795918367346939,
+    "revenue": 0.8979591836734694,
+    "net_income": 0.9778911564625851,
+    "cfo": 0.9812925170068028,
+    "shares_outstanding": 0.9404761904761905
+   },
+   "2023-12-31": {
+    "members": 613,
+    "with_cik": 0.9853181076672104,
+    "assets": 0.9771615008156607,
+    "equity": 0.9771615008156607,
+    "revenue": 0.8955954323001631,
+    "net_income": 0.9771615008156607,
+    "cfo": 0.9771615008156607,
+    "shares_outstanding": 0.933115823817292
+   },
+   "2024-12-31": {
+    "members": 611,
+    "with_cik": 0.9852700490998363,
+    "assets": 0.9803600654664485,
+    "equity": 0.9803600654664485,
+    "revenue": 0.8985270049099836,
+    "net_income": 0.9770867430441899,
+    "cfo": 0.9787234042553191,
+    "shares_outstanding": 0.9181669394435352
+   },
+   "2025-12-31": {
+    "members": 612,
+    "with_cik": 0.9852941176470589,
+    "assets": 0.9803921568627451,
+    "equity": 0.9787581699346405,
+    "revenue": 0.9084967320261438,
+    "net_income": 0.9787581699346405,
+    "cfo": 0.9803921568627451,
+    "shares_outstanding": 0.9133986928104575
+   },
+   "2026-12-31": {
+    "members": 587,
+    "with_cik": 0.989778534923339,
+    "assets": 0.9812606473594548,
+    "equity": 0.979557069846678,
+    "revenue": 0.909710391822828,
+    "net_income": 0.9812606473594548,
+    "cfo": 0.9812606473594548,
+    "shares_outstanding": 0.8926746166950597
+   }
+  }
+ }
+}
