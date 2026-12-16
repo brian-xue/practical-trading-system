@@ -395,6 +395,27 @@ class SecClient:
         path.write_bytes(content)
         return content
 
+    def cached_file(self, url: str, name: str, *, refresh: bool = False, chunk: int = 1 << 20) -> Path:
+        """Stream a large file (a bulk zip) to the cache without holding it in memory. The file
+        is written under a temporary name and renamed only when complete."""
+        path = self.cache_dir / name
+        if path.exists() and not refresh:
+            return path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".part")
+
+        def op() -> None:
+            self._wait()
+            with self.session.get(url, timeout=self.timeout, stream=True) as r:
+                r.raise_for_status()
+                with open(tmp, "wb") as f:
+                    for block in r.iter_content(chunk_size=chunk):
+                        f.write(block)
+
+        call_with_retry(op)
+        tmp.replace(path)
+        return path
+
     def form345(self, year: int, quarter: int) -> bytes:
         name = f"form345/{year}q{quarter}_form345.zip"
         path = self.cache_dir / name

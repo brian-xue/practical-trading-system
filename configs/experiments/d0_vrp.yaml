@@ -1,0 +1,44 @@
+# D-0: refined variance risk premium overlays (plan rev 4, Track D-0). Pre-registration:
+# docs/prereg/D0_VRP.md (written before any run). Discovery window only: decisions from
+# 2008-01-31, data to 2021-12-31; the locked check refuses anything later.
+#
+# Two sleeves x two horizons x three signals, plus each sleeve unmodified: 14 trials of D-0.
+#   equity sleeve: SPY, monthly rebalance
+#   crisis sleeve: H-1 v1 (trend, portfolio vol target 10%), exactly as in Stage 1
+# Overlay: sleeve weights x exposure, exposure = expanding percentile rank of the signal
+# (src/pts/strategies/vrp.py). Same costs, fills and cash rate in every arm.
+base: configs/experiments/h1_trend_v0.yaml
+name: d0_vrp
+common:
+  hypothesis: D-0
+  stage: 2
+  idea_source: stage2_plan_track_d0   # Bekaert-Hoerova 2014; Bollerslev-Tauchen-Zhou 2009; Corsi 2009
+  purpose: research
+  data:
+    snapshot: latest:etf_cboe_v1
+    end: "2021-12-31"
+    first_decision: "2008-01-31"
+  benchmarks: {}
+
+sleeves:
+  equity:
+    universe: [SPY]
+    strategy:
+      name: vrp_overlay
+      band: 0.02
+      params:
+        base: {name: fixed, weights: {SPY: 1.0}, rebalance: ME}
+  crisis:
+    universe: [SPY, EFA, IEF, TLT, GLD, DBC]
+    strategy:
+      name: vrp_overlay
+      band: 0.02
+      params:
+        base:
+          name: trend_vol_target
+          params: {lookbacks: [21, 63, 126, 252], vol_window: 63, target_vol: 0.10, max_gross: 1.0,
+                   rebalance: ME, sizing: portfolio}
+
+signals: [vrp_har, vrp_trailing, har_vol]
+horizons: [1, 3]
+fixed_params: {min_history_months: 36, har_min_obs: 504}

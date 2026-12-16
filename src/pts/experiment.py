@@ -21,7 +21,7 @@ from pts.data.delisting import SCENARIOS, apply_delisting_returns, classify_endi
 from pts.data.panel import MemberPanel, build_member_panel
 from pts.data.sec_events import resolve_returns
 from pts.data.store import DEFAULT_ROOT, load_snapshot, pivot_field, resolve_snapshot
-from pts.strategies import cross_section, events, ml_rank, trend
+from pts.strategies import cross_section, events, ml_rank, trend, vrp
 
 STRATEGIES = {
     "trend_vol_target": trend.trend_vol_target_weights,
@@ -34,6 +34,7 @@ STRATEGIES = {
     "composite_vol_high": ml_rank.composite_vh_weights,
     "low_vol_filter": cross_section.low_vol_filter_weights,
     "ml_filter": ml_rank.ml_filter_weights,
+    "vrp_overlay": vrp.vrp_overlay_weights,
 }
 
 

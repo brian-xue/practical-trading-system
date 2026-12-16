@@ -1,4 +1,4 @@
-# Data sources and their limits (Stage 1)
+# Data sources and their limits (Stage 1, with Stage 2 additions)
 
 Checked 2026-12-12. Run `scripts/probe_sources.py` on your own machine to refresh.
 
@@ -9,7 +9,8 @@ Checked 2026-12-12. Run `scripts/probe_sources.py` on your own machine to refres
 | FRED (St. Louis Fed) | Probe only (T-bill rates etc.) | Keyless CSV | Series-dependent | Most U.S. government series public domain; check each series | Values can be revised; ALFRED has vintages if needed later. |
 | SEC EDGAR | H-4: 8-K item 2.02 earnings dates (submissions API) and Form 4 purchases (Insider Transactions Data Sets) | Keyless; User-Agent "Name email" required (SEC_USER_AGENT in .env) | Form 3/4/5 sets 2006 onward; filings 1994 onward | Public; fair access <= 10 requests/second (we use 5) | 8-K acceptance time gives the first tradable session; Form 4 sets give a filing date only, so a purchase counts from the next session. Tickers are matched to companies (CIK) per membership spell. |
 | Tiingo EOD | Six-ETF history from 2006 (`configs/data/etf_daily_tiingo.yaml`) | Free account token in `.env` as `TIINGO_API_KEY`, sent in a header | 1993+ for SPY; common window from 2006-03 (DBC inception) | Personal and internal use only; no redistribution, so data stays in `data/` | Adjusted fields (adjOpen..adjClose, adjVolume, CRSP-style). Cross-checked against Alpaca on 2016+ with `scripts/compare_snapshots.py`. |
-| Cboe VIX history | Probe only | Keyless CSV | 1990 onward | Cboe site terms | Index values, not tradable prices. |
+| Cboe daily index files (VIX, VIX9D, VIX3M, VVIX, SKEW) and put/call archives | Stage 2 D-0 (`scripts/d0_vrp.py download`) | Keyless CSV | VIX 1990 onward; VIX3M from Dec 2007; put/call archives stop in 2019 | Cboe site terms (personal, non-commercial); data stays in `data/` | Index values, not tradable prices. The VIX close can be set after the 16:00 stock close, so it is treated as public at 16:15 and signals trade on the next session. |
+| SEC XBRL companyfacts bulk file and Financial Statement Data Sets | Stage 2 Track A (`scripts/a1_xbrl_panel.py`) | Keyless; SEC_USER_AGENT required | XBRL 2009 onward (smaller filers 2011) | Public; fair access | Each value carries its filing's SEC filed date (no time), so a value is used from the next session. Restated values appear again with their own filing date. The Data Sets give acceptance times and a second copy of the values for a cross-check. |
 
 Not used, and why:
 - **Stooq**: has required an API key for downloads since about March 2026.

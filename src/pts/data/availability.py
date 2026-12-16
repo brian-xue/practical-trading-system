@@ -128,6 +128,25 @@ AVAILABILITY_RULES: dict[str, dict] = {
         "rule": "ticker -> CIK match from Forms 3/4/5 filed within the spell +-90 days: metadata used to "
         "join SEC data, not a signal; the 90-day margin can use filings up to 90 days after a spell starts",
     },
+    "xbrl_facts": {
+        "status": "date_only",
+        "rule": "SEC XBRL companyfacts: each value public from the end of its filing's SEC filed date (the "
+        "data carry no acceptance time); a restated value is a new record public from its own filing",
+    },
+    "xbrl_cik_map": {"status": "assumed", "rule": "as issuers"},
+    "cboe_indices": {
+        "status": "assumed",
+        "rule": "Cboe daily index closes (VIX family, SKEW): public at 16:15 New York on the session date, "
+        "after the 16:00 stock close; a signal from them trades on the next session",
+    },
+    "spy_history": {
+        "status": "exact",
+        "rule": "as bars: the full SPY daily history used only for the D-0 realised-variance burn-in",
+    },
+    "cboe_put_call": {
+        "status": "assumed",
+        "rule": "Cboe daily put/call ratios: public at 18:00 New York on the session date",
+    },
 }
 
 
@@ -155,7 +174,7 @@ def public_from(
     table this is the start boundary's time (see ``spell_public_from`` for both ends).
     ``filing_dates`` maps fund -> {report_date: filing_date} for N-PORT datasets."""
     availability_rule(name)
-    if name == "bars":
+    if name in ("bars", "spy_history"):
         return pd.to_datetime(frame["knowledge_time"], utc=True)
     if name in ("factors", "momentum_factor"):
         s = pd.to_datetime(frame["session"])
@@ -178,8 +197,16 @@ def public_from(
         return pd.to_datetime(frame["acceptance_local"]).dt.tz_localize(NY).dt.tz_convert("UTC")
     if name == "insider_purchases":
         return _eod(frame["filing_date"])
-    if name == "issuers":
+    if name in ("issuers", "xbrl_cik_map"):
         return _eod(pd.to_datetime(frame["start"]) + pd.Timedelta(days=90))
+    if name == "xbrl_facts":
+        return _eod(frame["filed"])
+    if name == "cboe_indices":
+        d = pd.to_datetime(frame["session"]).dt.normalize() + pd.Timedelta(hours=16, minutes=15)
+        return d.dt.tz_localize(NY).dt.tz_convert("UTC")
+    if name == "cboe_put_call":
+        d = pd.to_datetime(frame["session"]).dt.normalize() + pd.Timedelta(hours=18)
+        return d.dt.tz_localize(NY).dt.tz_convert("UTC")
     raise KeyError(name)  # pragma: no cover
 
 
