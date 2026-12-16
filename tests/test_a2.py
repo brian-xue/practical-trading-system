@@ -280,3 +280,19 @@ def test_deflated_sharpe_falls_with_more_trials():
 def test_runner_refuses_without_committed_prereg(monkeypatch):
     monkeypatch.setattr(run, "prereg_committed", lambda path=run.PREREG: False)
     assert run.main([]) == 2
+
+
+def test_pit_sic_mixed_date_resolutions():
+    hist = pd.DataFrame(
+        {
+            "cik": [1, 1],
+            "filed": pd.to_datetime(["2019-02-01", "2020-02-01"]).astype("datetime64[ms]"),
+            "sic": [2834, 6022],
+            "form": ["10-K", "10-K"],
+            "adsh": ["a", "b"],
+        }
+    )
+    pairs = pd.DataFrame(
+        {"cik": [1, 1], "date": pd.to_datetime(["2019-06-30", "2020-06-30"]).astype("datetime64[us]")}
+    )
+    assert list(sic.pit_sic(hist, pairs)) == [2834, 6022]

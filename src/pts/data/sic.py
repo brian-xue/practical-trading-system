@@ -104,10 +104,13 @@ def pit_sic(hist: pd.DataFrame, pairs: pd.DataFrame) -> pd.Series:
     left = pairs[["cik", "date"]].copy()
     left["_row"] = range(len(left))
     left["cik"] = left["cik"].astype(int)
-    left["date"] = pd.to_datetime(left["date"])
+    # Snapshots can store dates at different resolutions (ms vs us); merge_asof needs one.
+    left["date"] = pd.to_datetime(left["date"]).astype("datetime64[ns]")
     left = left.sort_values("date")
     right = hist[["cik", "filed", "sic"]].sort_values("filed")
-    right = right.assign(cik=right["cik"].astype(int))
+    right = right.assign(
+        cik=right["cik"].astype(int), filed=pd.to_datetime(right["filed"]).astype("datetime64[ns]")
+    )
     m = pd.merge_asof(
         left,
         right,

@@ -83,7 +83,8 @@ def scores_on_day(
     # AR(1) of X_{n+1} on X_n, one regression per stock
     x0, x1 = cum[:-1], cum[1:]
     mx0, mx1 = x0.mean(axis=0), x1.mean(axis=0)
-    b = ((x0 - mx0) * (x1 - mx1)).sum(axis=0) / ((x0 - mx0) ** 2).sum(axis=0)
+    with np.errstate(invalid="ignore", divide="ignore"):  # flat series: NaN, scored as missing
+        b = ((x0 - mx0) * (x1 - mx1)).sum(axis=0) / ((x0 - mx0) ** 2).sum(axis=0)
     a = mx1 - b * mx0
     e = x1 - (a + b * x0)
     var_e = e.var(axis=0, ddof=1)
