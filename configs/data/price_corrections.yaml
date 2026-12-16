@@ -13,12 +13,16 @@ corrections:
     source: "Wolfspeed 10-Q for the quarter ended 2025-09-28, Note 1 (SEC accession 0000895419-25-000132)"
     status: verified
   - symbol: FULC
-    before: null
-    factor: null
-    source: ""
-    status: pending
-    # 1-for-30 reverse split effective 2026-12-14 4:01 PM ET, split-adjusted trading from
-    # 2026-12-15 (company release, 8-K 2026-12-11; first planned for 2026-12-11). The
-    # snapshot ends 2026-12-12, so its +1,105% on 2026-12-10 comes before the real split:
-    # a provider error. Fix waits on the snapshot closes around 2026-12-10.
-    note: "provider error before the real split; awaiting closes from Brian's Mac"
+    before: 2026-12-10
+    # Fulcrum paid a special cash dividend of about $3.61 per share (record date
+    # 2026-12-07, paid to the transfer agent 2026-12-10) before its 1-for-30 reverse split
+    # (effective 2026-12-14 after the close). The dividend was over 90% of the share price.
+    # The snapshot's dividend-adjusted closes shrink every close before 2026-12-10 by about
+    # 12x, but the price itself stayed near the dividend-inclusive level on 2026-12-10 and
+    # 12-11, so the series shows +1,105% that a holder never earned. This factor sets the
+    # 2026-12-09 -> 12-10 holder return to zero (ratio of the two snapshot closes); the true
+    # return that day is unknown but small next to the artifact.
+    factor: 12.0572
+    source: "Fulcrum Therapeutics special dividend release (8-K exhibit 99.1, accession 0001193125-26-479975) and 1-for-30 split release (8-K 2026-12-11); snapshot closes 2026-12-09 and 12-10"
+    assumption: "zero holder return on 2026-12-10"
+    status: verified
