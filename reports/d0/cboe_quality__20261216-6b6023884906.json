@@ -1,0 +1,75 @@
+{
+ "generated_at": "2026-12-16T21:34:52.072587+00:00",
+ "data_snapshot": "20261216-6b6023884906",
+ "etf_snapshot": "20261212-1796bade5d17",
+ "failures": [],
+ "indices": {
+  "SKEW": {
+   "first": "1990-01-02",
+   "last": "2026-12-15",
+   "rows": 9291,
+   "missing_sessions": 16,
+   "non_session_rows": 3
+  },
+  "VIX": {
+   "first": "1990-01-02",
+   "last": "2026-12-15",
+   "rows": 9338,
+   "missing_sessions": 4,
+   "non_session_rows": 38
+  },
+  "VIX3M": {
+   "first": "2009-09-18",
+   "last": "2026-12-15",
+   "rows": 4337,
+   "missing_sessions": 0,
+   "non_session_rows": 3
+  },
+  "VIX9D": {
+   "first": "2011-01-04",
+   "last": "2026-12-15",
+   "rows": 4011,
+   "missing_sessions": 0,
+   "non_session_rows": 3
+  },
+  "VVIX": {
+   "first": "2006-03-06",
+   "last": "2026-12-15",
+   "rows": 5168,
+   "missing_sessions": 61,
+   "non_session_rows": 3
+  }
+ },
+ "put_call": {
+  "equity": {
+   "first": "2006-11-01",
+   "last": "2019-10-04",
+   "rows": 3253,
+   "missing_sessions": 0,
+   "non_session_rows": 0
+  },
+  "index": {
+   "first": "2006-11-01",
+   "last": "2019-10-04",
+   "rows": 3253,
+   "missing_sessions": 0,
+   "non_session_rows": 0
+  },
+  "total": {
+   "first": "2006-11-01",
+   "last": "2019-10-04",
+   "rows": 3253,
+   "missing_sessions": 0,
+   "non_session_rows": 0
+  }
+ },
+ "spy_history": {
+  "first": "1993-01-29",
+  "last": "2026-12-10",
+  "rows": 8525
+ },
+ "vix_close_range": [
+  9.14,
+  82.69
+ ]
+}

@@ -1,0 +1,523 @@
+{
+ "generated_at": "2026-12-16T21:34:52+00:00",
+ "signals": {
+  "E1-bench-composite-tilt": {
+   "locked_looks": 0,
+   "exploratory_accesses": 4,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-1-0006",
+     "run_id": "20261216T212135Z-41053457",
+     "access": "exploratory_reuse",
+     "role": "benchmark",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0014",
+     "run_id": "20261216T212341Z-32581096",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0022",
+     "run_id": "20261216T212543Z-b77131e3",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0030",
+     "run_id": "20261216T212749Z-09c139df",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    }
+   ]
+  },
+  "E1-bench-composite-top": {
+   "locked_looks": 0,
+   "exploratory_accesses": 4,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-1-0005",
+     "run_id": "20261216T212120Z-fcbf1046",
+     "access": "exploratory_reuse",
+     "role": "benchmark",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0013",
+     "run_id": "20261216T212326Z-9c8794d3",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0021",
+     "run_id": "20261216T212529Z-504e71d2",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0029",
+     "run_id": "20261216T212735Z-7f0f69f4",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    }
+   ]
+  },
+  "E1-bench-ridge-tilt": {
+   "locked_looks": 0,
+   "exploratory_accesses": 4,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-1-0008",
+     "run_id": "20261216T212204Z-b28cd728",
+     "access": "exploratory_reuse",
+     "role": "benchmark",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0016",
+     "run_id": "20261216T212411Z-d543a150",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0024",
+     "run_id": "20261216T212613Z-20c5c401",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0032",
+     "run_id": "20261216T212819Z-12018455",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    }
+   ]
+  },
+  "E1-bench-ridge-top": {
+   "locked_looks": 0,
+   "exploratory_accesses": 4,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-1-0007",
+     "run_id": "20261216T212149Z-e8286e1e",
+     "access": "exploratory_reuse",
+     "role": "benchmark",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0015",
+     "run_id": "20261216T212355Z-9d0d46c8",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0023",
+     "run_id": "20261216T212558Z-61ac526f",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0031",
+     "run_id": "20261216T212804Z-b114ab94",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    }
+   ]
+  },
+  "E1-gbm-rank-tilt": {
+   "locked_looks": 0,
+   "exploratory_accesses": 4,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-1-0002",
+     "run_id": "20261216T212032Z-5780fb66",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0010",
+     "run_id": "20261216T212239Z-c781b37b",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0018",
+     "run_id": "20261216T212443Z-8b8ccc65",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0026",
+     "run_id": "20261216T212647Z-292e9298",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    }
+   ]
+  },
+  "E1-gbm-rank-top": {
+   "locked_looks": 0,
+   "exploratory_accesses": 4,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-1-0001",
+     "run_id": "20261216T212015Z-373f4f61",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0009",
+     "run_id": "20261216T212221Z-5ed679e9",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0017",
+     "run_id": "20261216T212427Z-657c77e3",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0025",
+     "run_id": "20261216T212630Z-b246c401",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    }
+   ]
+  },
+  "E1-gbm-raw-tilt": {
+   "locked_looks": 0,
+   "exploratory_accesses": 4,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-1-0004",
+     "run_id": "20261216T212106Z-faa703be",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0012",
+     "run_id": "20261216T212311Z-5b696f43",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0020",
+     "run_id": "20261216T212516Z-79574c78",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0028",
+     "run_id": "20261216T212720Z-50f2cc4f",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    }
+   ]
+  },
+  "E1-gbm-raw-top": {
+   "locked_looks": 0,
+   "exploratory_accesses": 4,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-1-0003",
+     "run_id": "20261216T212049Z-043f69f6",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0011",
+     "run_id": "20261216T212255Z-ff0b3fe9",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0019",
+     "run_id": "20261216T212459Z-b9a24c29",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    },
+    {
+     "trial_id": "E-1-0027",
+     "run_id": "20261216T212703Z-2bf9bf5c",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-1 is exploratory research on the H-7 small-cap window, already seen in Stage 1",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009"
+     ]
+    }
+   ]
+  }
+ },
+ "signals_with_reuse": [],
+ "universe_window_accesses": {
+  "fixed:DBC,EFA,GLD,IEF,SPY,TLT": {
+   "research": 17
+  },
+  "membership": {
+   "research": 14
+  },
+  "membership_iwm": {
+   "research": 12,
+   "audit_correction": 10,
+   "exploratory_reuse": 32
+  }
+ }
+}
