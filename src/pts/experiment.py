@@ -14,9 +14,11 @@ from pts import ledger
 from pts.backtest.costs import CostModel
 from pts.backtest.metrics import summarize
 from pts.backtest.simulator import simulate
+from pts.data import corrections
 from pts.data.availability import load_filing_dates, shift_spells
-from pts.data.delisting import apply_delisting_returns, classify_endings, scenario_returns
+from pts.data.delisting import SCENARIOS, apply_delisting_returns, classify_endings, scenario_returns
 from pts.data.panel import MemberPanel, build_member_panel
+from pts.data.sec_events import resolve_returns
 from pts.data.store import DEFAULT_ROOT, load_snapshot, pivot_field, resolve_snapshot
 from pts.strategies import cross_section, events, ml_rank, trend
 
@@ -69,6 +71,11 @@ def rule_panel(datasets: dict, rule: dict, start: pd.Timestamp, end: pd.Timestam
     fund                    fund ticker for the filing dates (default: from the dataset name)
     delisting_scenario      none | primary | severe | uniform_minus30 (src/pts/data/delisting.py)
     exclude_keys_file       a second exclusion list (audit sensitivity runs)
+    delisting_resolution_file   S2-0: reports/s2_0/delisting_sec__<snapshot>.json; with a
+                            delisting_scenario, returns follow verified > SEC cash > flagged
+                            heuristics (pts.data.sec_events.resolve_returns)
+    corporate_actions_file  verified proceeds (configs/data/corporate_actions.yaml)
+    price_corrections_file  verified price fixes (configs/data/price_corrections.yaml)
     """
     name = rule.get("dataset", "membership")  # e.g. membership_iwm in the small-cap snapshot
     if name not in datasets:
@@ -99,16 +106,42 @@ def rule_panel(datasets: dict, rule: dict, start: pd.Timestamp, end: pd.Timestam
         gap_sessions=int(rule.get("gap_sessions", 20)),
     )
     panel.info["availability"] = {"mode": avail, "lag_days": rule.get("availability_lag_days")}
+    if rule.get("price_corrections_file"):
+        fixes = corrections.load_price_corrections(_repo_path(rule["price_corrections_file"]))
+        panel.close, applied = corrections.apply_price_corrections(panel.close, fixes)
+        panel.info["price_corrections"] = applied
     scenario = rule.get("delisting_scenario", "none")
     if scenario != "none":
         endings = classify_endings(panel.close_raw, spells, datasets.get("holdings"))
-        rets = scenario_returns(endings, scenario)
-        panel.close = apply_delisting_returns(panel.close, panel.close_raw, rets)
-        panel.info["delisting"] = {
+        info = {
             "scenario": scenario,
             "endings_by_class": {k: int(v) for k, v in endings["cls"].value_counts().items()},
-            "adjusted": len(rets),
         }
+        if rule.get("delisting_resolution_file"):
+            rep = json.loads(_repo_path(rule["delisting_resolution_file"]).read_text())
+            snap_id = datasets.get("_manifest", {}).get("snapshot_id")
+            if snap_id and rep.get("snapshot") and rep["snapshot"] != snap_id:
+                raise ValueError(f"delisting resolution is for {rep['snapshot']}, not {snap_id}")
+            verified = (
+                corrections.load_corporate_actions(_repo_path(rule["corporate_actions_file"]))
+                if rule.get("corporate_actions_file")
+                else {}
+            )
+            table = SCENARIOS[scenario] if isinstance(scenario, str) else dict(scenario)
+            res = resolve_returns(endings, pd.DataFrame(rep["rows"]), table, panel.close_raw, verified)
+            rets = {
+                r["symbol"]: float(r["return"])
+                for _, r in res.iterrows()
+                if r["basis"] != "none" and r["return"] != 0.0
+            }
+            moved = res[res["basis"] != "none"]
+            info["by_basis"] = {k: int(v) for k, v in moved["basis"].value_counts().items()}
+            info["imputed_share"] = float(moved["imputed"].mean()) if len(moved) else 0.0
+        else:
+            rets = scenario_returns(endings, scenario)
+        panel.close = apply_delisting_returns(panel.close, panel.close_raw, rets)
+        info["adjusted"] = len(rets)
+        panel.info["delisting"] = info
     return panel
 
 
@@ -146,6 +179,7 @@ def run(
     if datasets is None:
         snap_path = resolve_snapshot(config["data"]["snapshot"], data_root)
         manifest, datasets = load_snapshot(snap_path)
+        datasets = {**datasets, "_manifest": manifest}
     else:
         manifest = datasets["_manifest"]
     bars = datasets["bars"]

@@ -1,0 +1,10 @@
+# Verified delisting proceeds (S2-0). One entry per index exit whose cash or share
+# consideration was checked by hand. return = proceeds / last close - 1. Only entries with
+# status: verified and a source are used (pts.data.corrections). No prices are kept here.
+#
+# - symbol: XYZ
+#   last_session: 2023-05-31
+#   return: 0.012
+#   source: "8-K 2023-06-01 item 2.01, $25.30 cash per share"
+#   status: verified        # or pending
+delistings: []

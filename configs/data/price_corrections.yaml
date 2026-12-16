@@ -1,0 +1,17 @@
+# Price-series fixes (S2-0). factor multiplies the adjusted closes on sessions before
+# `before`. Only status: verified entries with a source are applied. The two below come
+# from the Stage 1 desk check (public sources only) and stay pending until the extreme-move
+# script's output confirms them on Brian's Mac.
+corrections:
+  - symbol: WOLF
+    before: 2025-09-29
+    factor: null            # old/new share splice; set from scripts/s2_0_extreme_moves.py output
+    source: ""
+    status: pending
+    note: "desk check: unadjusted exchange of old for new shares, holder return about -85%"
+  - symbol: FULC
+    before: null
+    factor: null            # 1-for-30 reverse split, partly adjusted
+    source: ""
+    status: pending
+    note: "desk check: partly adjusted 1-for-30 reverse split, Dec 2026"
