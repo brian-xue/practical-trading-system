@@ -11,6 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 from pts import ledger
+from pts import locked as locked_period
 from pts.backtest.costs import CostModel
 from pts.backtest.metrics import summarize
 from pts.backtest.simulator import simulate
@@ -198,6 +199,12 @@ def run(
             "volume": panel.volume,
         }
         universe_info = panel.info
+    locked_info = locked_period.check(
+        config,
+        close.index[-1],
+        [Path(ledger_path), Path(ledger_path).parent / "shards"],
+        Path(__file__).resolve().parents[2],
+    )
     rf = None
     rf_info: dict = {"source": None}
     if config.get("cash_rate") == "ff_rf":
@@ -283,6 +290,7 @@ def run(
         "synthetic_data": bool((bars["source"] == "synthetic").any()),
         "window": {"start": str(eval_index[0].date()), "end": str(eval_index[-1].date())},
         **({"universe": universe_info} if universe_info is not None else {}),
+        **({"locked": locked_info} if locked_info is not None else {}),
         "results": results,
     }
     if log:
@@ -293,7 +301,7 @@ def run(
             record = ledger.append_shard_record(record, worker, Path(ledger_path).parent / "shards")
         else:
             record = ledger.append_trial(record, ledger_path)
-        out = Path(runs_root) / run_id
+        out = Path(runs_root) / ("locked" if locked_info else "") / run_id
         out.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(curves).to_parquet(out / "equity.parquet")
         sim.trades.to_parquet(out / "trades.parquet")
