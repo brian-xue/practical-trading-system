@@ -27,6 +27,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from pts.features import residual
 from pts.strategies import events as ev
 
 FEATURES = [
@@ -150,6 +151,9 @@ def build_dataset(
     raw = daily_features(close, close_raw, volume, member, earnings_events, insider_purchases)
     dates = pd.DatetimeIndex(dates)
     elig = eligible.loc[dates].astype(bool)
+    res_names = [f for f in features if f in residual.DECISION_FEATURES]
+    if res_names:  # E-2: residual features, computed on the decision dates only
+        raw = {**raw, **residual.decision_features(close_raw, eligible, dates)}
     cols = {}
     for f in features:
         cols[f] = rank_normalize(raw[f].loc[dates], elig).fillna(0.0)

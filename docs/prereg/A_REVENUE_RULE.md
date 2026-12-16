@@ -34,3 +34,24 @@ small (10, 22 and 43 companies) and mostly banks. The pattern is the same in 201
 
 Any change to this rule is a new dated version of this file, made before the affected signal is
 run, and noted in the ledger rows that use it.
+
+## Version 2 (2026-12-16, before any A-2 return was computed)
+
+Brian asked for two point-in-time checks before A-2 (2026-12-16 22:57Z). Version 2 changes two
+definitions. It was fixed before the checks were run (`scripts/a2_pit_checks.py`) and it holds
+whatever they show; the checks report how much the change matters, they do not choose the rule.
+
+1. **Sector, point in time.** A company's SIC on a decision date d is the code on its latest
+   filing filed strictly before d in the SEC Financial Statement Data Sets (`sub.txt`, one SIC
+   per filing, 2009 onwards). Financial means that code is 6000-6799. Where the company has no
+   such filing before d, today's code from the SEC submissions file is used and the member-month
+   is flagged; the A-2 report gives the flagged share. Companies with no code either way are
+   excluded from the non-financial cross-sections and counted.
+2. **Pre-revenue, as of d.** A non-financial company is `pre_revenue` on d if it had filed XBRL
+   before d and no positive value of any revenue-like tag (the canonical revenue tags plus the
+   alternative tags of the A-1 sector check, `xbrl.REVENUE_LIKE_TAGS`) had been filed before d.
+   Version 1 looked at whether the company had ever reported revenue up to today, which used
+   later information. A company with no XBRL filed before d is not flagged; its signals are
+   simply missing.
+
+Rules 2 to 6 of version 1 are unchanged.

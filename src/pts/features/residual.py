@@ -143,3 +143,50 @@ def avellaneda_lee_positions(
         state = new
         out[t] = state
     return pd.DataFrame(out, index=s.index, columns=s.columns)
+
+
+# ----------------------------------------------------------------------------- E-2 features
+
+# feature name in the monthly models -> column of scores_on_day
+DECISION_FEATURES = {"res_s": "s", "res_1d": "res_1", "res_5d": "res_5", "res_21d": "res_21"}
+_CACHE: dict = {}
+
+
+def decision_features(
+    close_raw: pd.DataFrame, eligible: pd.DataFrame, dates: pd.DatetimeIndex
+) -> dict[str, pd.DataFrame]:
+    """E-2: residual features on the decision dates only (dates x stocks, NaN where not scored).
+
+    Daily returns are ``close_raw`` changes (real bars only, as in the E-RR pilot). On each
+    date the factors and residuals use the stocks eligible that day, so a stock's features
+    depend only on prices up to that close. The paper's parameters (module constants) are
+    used unchanged. Results are cached by content, since every E-2 variant uses one panel."""
+    dates = pd.DatetimeIndex(dates)
+    elig = eligible.reindex(index=close_raw.index, columns=close_raw.columns).fillna(False).astype(bool)
+    key = (
+        tuple(close_raw.columns),
+        close_raw.index[0],
+        close_raw.index[-1],
+        len(close_raw.index),
+        float(np.nansum(close_raw.to_numpy(dtype=float))),
+        int(elig.to_numpy().sum()),
+        tuple(dates),
+    )
+    if key in _CACHE:
+        return _CACHE[key]
+    ret = close_raw.pct_change(fill_method=None)
+    pos = pd.Series(np.arange(len(ret.index)), index=ret.index)
+    out = {f: {} for f in DECISION_FEATURES}
+    for d in dates:
+        if d not in pos.index:
+            continue
+        cols = elig.columns[elig.loc[d].to_numpy()]
+        if len(cols) <= N_FACTORS + 1:
+            continue
+        sc = scores_on_day(ret[cols], int(pos[d]))
+        for f, c in DECISION_FEATURES.items():
+            out[f][d] = sc[c]
+    res = {f: pd.DataFrame(v).T.reindex(index=dates, columns=close_raw.columns) for f, v in out.items()}
+    _CACHE.clear()
+    _CACHE[key] = res
+    return res

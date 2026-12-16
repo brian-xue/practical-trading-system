@@ -1,0 +1,98 @@
+# E-2, residual features as a bounded feature ablation (Stage 2 plan rev 4, Track E; Brian
+# 2026-12-16 22:57Z). Pre-registration: docs/prereg/E2_RESIDUAL_ABLATION.md (written before
+# any E-2 return was computed). Run with scripts/e2_run.py.
+#
+# EXPLORATORY. Same frozen snapshot, universe, corrections, training window, refit, horizon,
+# execution, costs and portfolio rules as E-1; the 2022-2026 small-cap window was already seen
+# (H-7, H-8, E-1), so every run is an exploratory_reuse access (pts.locked), never a
+# confirmation.
+#
+# The only difference inside each pair is the feature list: the eight E-1 price features, or
+# those eight plus four residual features (pts.features.residual.DECISION_FEATURES: the
+# Avellaneda-Lee s-score and the 1-, 5- and 21-day residual returns, paper parameters, computed
+# on the decision dates only). Six pairs: {gbm rank target, gbm raw excess-return target,
+# ridge rank target} x {top fifth, tilt}. The composite benchmark runs under both
+# constructions. The daily reversal strategy stays frozen and is not part of E-2.
+base: configs/experiments/h7_base.yaml
+name: e2_residual
+common:
+  hypothesis: E-2
+  stage: 2
+  idea_source: stage2_plan_track_e
+  purpose: exploratory_reuse
+  role: trial
+  locked:
+    reason: "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen"
+    seen_in: [H-7-0003, H-7-0009, E-1-0001, E-1-0002, E-1-0003, E-1-0004, E-1-0007, E-1-0008]
+  data:
+    snapshot: 20261213-352eb2bc9910
+    first_decision: "2022-01-31"
+  membership_universe:
+    availability: filing_date
+    filing_dates_file: reports/audit/nport_filing_dates.json
+    delisting_scenario: primary
+    delisting_resolution_file: reports/s2_0/delisting_sec__20261213-352eb2bc9910.json
+    corporate_actions_file: configs/data/corporate_actions.yaml
+    price_corrections_file: configs/data/price_corrections.yaml
+common_params: &common_params
+  first_oos: "2022-01-01"
+  min_train_periods: 24
+  refit: Y
+  top: 0.2
+  keep: 0.3
+  rebalance: ME
+  include_endings: true
+gbm_model: &gbm_model {max_iter: 200, learning_rate: 0.05, max_leaf_nodes: 15, min_samples_leaf: 200,
+                       l2_regularization: 1.0, early_stopping: false, random_state: 0}
+base_features: &base [mom_12_1, mom_6_1, rev_1m, vol_252, vol_63, max_ret_21, high_52w, dollar_vol_63]
+res_features: &res [mom_12_1, mom_6_1, rev_1m, vol_252, vol_63, max_ret_21, high_52w, dollar_vol_63,
+                    res_s, res_1d, res_5d, res_21d]
+variants:
+  gbm_rank_top__base:
+    locked: {signal_id: E2-gbm-rank-top-base}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: gbm, model_params: *gbm_model, features: *base, target: rank, construction: top}}
+  gbm_rank_top__res:
+    locked: {signal_id: E2-gbm-rank-top-res}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: gbm, model_params: *gbm_model, features: *res, target: rank, construction: top}}
+  gbm_rank_tilt__base:
+    locked: {signal_id: E2-gbm-rank-tilt-base}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: gbm, model_params: *gbm_model, features: *base, target: rank, construction: tilt}}
+  gbm_rank_tilt__res:
+    locked: {signal_id: E2-gbm-rank-tilt-res}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: gbm, model_params: *gbm_model, features: *res, target: rank, construction: tilt}}
+  gbm_raw_top__base:
+    locked: {signal_id: E2-gbm-raw-top-base}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: gbm, model_params: *gbm_model, features: *base, target: raw_excess, construction: top}}
+  gbm_raw_top__res:
+    locked: {signal_id: E2-gbm-raw-top-res}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: gbm, model_params: *gbm_model, features: *res, target: raw_excess, construction: top}}
+  gbm_raw_tilt__base:
+    locked: {signal_id: E2-gbm-raw-tilt-base}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: gbm, model_params: *gbm_model, features: *base, target: raw_excess, construction: tilt}}
+  gbm_raw_tilt__res:
+    locked: {signal_id: E2-gbm-raw-tilt-res}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: gbm, model_params: *gbm_model, features: *res, target: raw_excess, construction: tilt}}
+  ridge_top__base:
+    locked: {signal_id: E2-ridge-top-base}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: ridge, model_params: {alpha: 1.0}, features: *base, target: rank, construction: top}}
+  ridge_top__res:
+    locked: {signal_id: E2-ridge-top-res}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: ridge, model_params: {alpha: 1.0}, features: *res, target: rank, construction: top}}
+  ridge_tilt__base:
+    locked: {signal_id: E2-ridge-tilt-base}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: ridge, model_params: {alpha: 1.0}, features: *base, target: rank, construction: tilt}}
+  ridge_tilt__res:
+    locked: {signal_id: E2-ridge-tilt-res}
+    strategy: {name: ml_rank, params: {<<: *common_params, model: ridge, model_params: {alpha: 1.0}, features: *res, target: rank, construction: tilt}}
+  composite_top:
+    role: benchmark
+    locked: {signal_id: E2-bench-composite-top}
+    strategy: {name: composite_vol_high, params: {first_oos: "2022-01-01", top: 0.2, keep: 0.3, rebalance: ME, construction: top}}
+  composite_tilt:
+    role: benchmark
+    locked: {signal_id: E2-bench-composite-tilt}
+    strategy: {name: composite_vol_high, params: {first_oos: "2022-01-01", top: 0.2, keep: 0.3, rebalance: ME, construction: tilt}}
+# One sensitivity, every variant: residual features may raise turnover, so costs matter most.
+sensitivities:
+  cost25:
+    costs: {half_spread_bps: 25.0}

@@ -110,6 +110,37 @@ CANONICAL: dict[str, dict] = {
 }
 TAGS: set[tuple[str, str]] = {t for spec in CANONICAL.values() for t in spec["tags"]}
 
+# Revenue-like tags outside the canonical revenue list (us-gaap). Used only for the A-2
+# pre_revenue flag, never as revenue values (docs/prereg/A_REVENUE_RULE.md, rule 5). Same list
+# as the A-1 sector check (scripts/a1_sector_check.py).
+ALT_REVENUE_TAGS = [
+    "InterestAndDividendIncomeOperating",
+    "NoninterestIncome",
+    "InterestIncomeExpenseNet",
+    "InterestAndFeeIncomeLoansAndLeases",
+    "InterestIncomeExpenseAfterProvisionForLoanLoss",
+    "PremiumsEarnedNet",
+    "OperatingLeasesIncomeStatementLeaseRevenue",
+    "OperatingLeaseLeaseIncome",
+    "LeaseIncome",
+    "RealEstateRevenueNet",
+    "OilAndGasRevenue",
+    "RevenueMineralSales",
+    "HealthCareOrganizationRevenue",
+    "ElectricUtilityRevenue",
+    "FinancialServicesRevenue",
+    "ContractsRevenue",
+    "BrokerageCommissionsRevenue",
+    "InvestmentBankingRevenue",
+    "LicensesRevenue",
+    "RevenueFromCollaborativeArrangementExcludingRevenueFromContractWithCustomer",
+    "TechnologyServicesRevenue",
+    "FranchisorRevenue",
+]
+REVENUE_LIKE_TAGS: set[tuple[str, str]] = set(CANONICAL["revenue"]["tags"]) | {
+    ("us-gaap", t) for t in ALT_REVENUE_TAGS
+}
+
 COLUMNS = [
     "cik",
     "taxonomy",
