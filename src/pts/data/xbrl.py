@@ -64,6 +64,12 @@ CANONICAL: dict[str, dict] = {
             ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"),
             ("us-gaap", "SalesRevenueNet"),
             ("us-gaap", "RevenueFromContractWithCustomerIncludingAssessedTax"),
+            # added 2026-12-16 after the first A-1 coverage report (pre-2018 product/service
+            # sales, banks, utilities); listed last so earlier choices don't change
+            ("us-gaap", "SalesRevenueGoodsNet"),
+            ("us-gaap", "SalesRevenueServicesNet"),
+            ("us-gaap", "RevenuesNetOfInterestExpense"),
+            ("us-gaap", "RegulatedAndUnregulatedOperatingRevenue"),
         ],
     },
     "cogs": {

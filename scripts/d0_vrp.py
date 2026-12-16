@@ -385,7 +385,74 @@ def run_all(args) -> int:
             f"{p['vrp_trailing']['in_sample']['t']['vrp_trailing']:.2f}, "
             f"har t {p['har_vol']['in_sample']['t']['har_vol']:.2f}"
         )
-    print(f"wrote {path}")
+    print(f"wrote reports/d0/{path.name}")
+    return 0
+
+
+def _quarter_samples(f: pd.Series, z: pd.DataFrame, h: int) -> list[tuple[pd.Series, pd.DataFrame]]:
+    """The h non-overlapping samples of an h-month regression, one per starting month."""
+    idx = f.dropna().index.intersection(z.dropna().index)
+    return [(f.loc[idx[k::h]], z.loc[idx[k::h]]) for k in range(h)]
+
+
+def diagnose(args) -> int:
+    """Post-hoc robustness of the 3-month predictive regression (not pre-registered, no trials):
+    non-overlapping samples, forecasts made in 2020 left out, and each year left out in turn.
+    The pre-registered D-0 reading is unchanged by anything here."""
+    cfg = expand(Path(args.config))[0]
+    data_root = Path(args.data_root)
+    manifest, ds = load_snapshot(resolve_snapshot(args.snapshot or cfg["data"]["snapshot"], data_root))
+    snap = manifest["snapshot_id"]
+    first = pd.Timestamp(cfg["data"]["first_decision"])
+    end = pd.Timestamp(cfg["data"]["end"])
+    rf_d = ds["factors"].set_index("session")["rf"]
+    rf = (1 + rf_d).resample("ME").prod() - 1
+    spy = vrp.spy_close(ds["spy_history"])
+    spy = spy[spy.index <= end]
+    spy_m = spy.resample("ME").last().pct_change().dropna()
+    spy_ex = spy_m - rf.reindex(spy_m.index).fillna(0.0)
+    month_ends = trend.rebalance_dates(spy.index, "ME")
+    out: dict = {"post_hoc": True, "data_snapshot": snap, "prereg_reading_unchanged": True}
+    for h in (1, 3):
+        sig = vrp.signals(spy, ds["cboe_indices"], month_ends, h)
+        sig.index = sig.index.to_period("M").to_timestamp("M")
+        fwd = (1 + spy_ex).rolling(h).apply(np.prod, raw=True).shift(-h) - 1
+        fwd.index = fwd.index.to_period("M").to_timestamp("M")
+        fwd = fwd[fwd.index >= first]
+        zs = (sig - sig.mean()) / sig.std()
+        res: dict = {}
+        for label, cols in (("vrp_har", ["vrp_har"]), ("vrp_har_with_har_var", ["vrp_har", "har_var"])):
+            X = zs[cols][zs.index >= first]
+            res[label] = {
+                "overlapping": ols_nw(fwd, X, lag=h),
+                "non_overlapping": [ols_nw(y, x, lag=1) for y, x in _quarter_samples(fwd, X, h)],
+                "without_2020_forecasts": ols_nw(fwd[fwd.index.year != 2020], X[X.index.year != 2020], lag=h),
+            }
+            years = sorted(set(X.dropna().index.year))
+            loo = {
+                str(y): ols_nw(fwd[fwd.index.year != y], X[X.index.year != y], lag=h)["t"]["vrp_har"]
+                for y in years
+            }
+            res[label]["leave_one_year_out_t"] = {
+                "min": float(min(loo.values())),
+                "min_year": min(loo, key=loo.get),
+                "max": float(max(loo.values())),
+            }
+        out[f"h{h}"] = res
+        for label, r in res.items():
+            no = ", ".join(f"{x['t']['vrp_har']:.2f}" for x in r["non_overlapping"])
+            print(
+                f"h{h} {label:<22} overlapping t {r['overlapping']['t']['vrp_har']:.2f} | "
+                f"non-overlapping t [{no}] | without 2020 t "
+                f"{r['without_2020_forecasts']['t']['vrp_har']:.2f} | leave-one-year-out t "
+                f"{r['leave_one_year_out_t']['min']:.2f} ({r['leave_one_year_out_t']['min_year']}) "
+                f"to {r['leave_one_year_out_t']['max']:.2f}"
+            )
+    out_dir = Path(args.report_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"vrp_diagnostic__{snap}.json"
+    path.write_text(json.dumps(out, indent=1, default=str))
+    print(f"wrote reports/d0/{path.name}")
     return 0
 
 
@@ -400,8 +467,13 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--data-root", default=str(DEFAULT_ROOT))
     r.add_argument("--no-log", action="store_true")
     r.add_argument("--report-dir", default=str(OUT))
+    g = sub.add_parser("diagnose", help="post-hoc robustness of the predictive regressions")
+    g.add_argument("--config", default=str(CONFIG))
+    g.add_argument("--snapshot", default=None)
+    g.add_argument("--data-root", default=str(DEFAULT_ROOT))
+    g.add_argument("--report-dir", default=str(OUT))
     a = ap.parse_args(argv)
-    return download(a) if a.cmd == "download" else run_all(a)
+    return {"download": download, "run": run_all, "diagnose": diagnose}[a.cmd](a)
 
 
 if __name__ == "__main__":

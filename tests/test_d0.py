@@ -146,3 +146,19 @@ def test_d0_script_end_to_end_on_synthetic_data(tmp_path):
     assert eq["h3"]["window_start"] >= "2010-11-30"
     assert set(eq["h1"]["vs_controls"]) == {"vrp_trailing", "har_vol"}
     assert rep["predictive"]["h1"]["vrp_har"]["out_of_sample"]["n"] > 0
+    rc = mod.main(
+        [
+            "diagnose",
+            "--snapshot",
+            snap.name,
+            "--data-root",
+            str(tmp_path / "snaps"),
+            "--report-dir",
+            str(tmp_path / "rep"),
+        ]
+    )
+    assert rc == 0
+    diag = yaml.safe_load((tmp_path / "rep" / f"vrp_diagnostic__{snap.name}.json").read_text())
+    assert diag["post_hoc"] is True
+    assert len(diag["h3"]["vrp_har"]["non_overlapping"]) == 3
+    assert len(diag["h1"]["vrp_har"]["non_overlapping"]) == 1
