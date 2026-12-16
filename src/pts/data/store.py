@@ -60,7 +60,8 @@ def write_snapshot(
 
 
 def _snapshot_name(manifest: dict) -> str | None:
-    return (manifest.get("config") or {}).get("name")
+    # data-config snapshots keep the name under config; Stage 2 builders write it at the top
+    return (manifest.get("config") or {}).get("name") or manifest.get("name")
 
 
 def resolve_snapshot(snapshot: str, root: Path = DEFAULT_ROOT) -> Path:

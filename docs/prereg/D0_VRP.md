@@ -98,3 +98,12 @@ compared over the same months. Out-of-sample R² counts only forecasts made in 2
 ## Out of scope
 
 Selling options or holding short-volatility products. No paid data. No paper or live trading.
+
+## Addendum, 2026-12-16 (data fact found at download, before any D-0 run)
+
+Cboe's VIX3M history file starts on 2009-09-18, not in December 2007 as written under
+Measures. Nothing else changes: the common-window rule above still applies, so the 3-month
+comparisons start at the first month-end on which every 3-month arm has a defined exposure
+(about the end of 2012, after 36 months of VIX3M history). Signals, mappings, trials,
+margins and reading rules are unchanged. The Cboe quality report for snapshot
+20261216-6b6023884906 records the start date.

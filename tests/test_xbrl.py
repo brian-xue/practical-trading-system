@@ -185,3 +185,67 @@ def test_availability_rules_for_new_datasets(facts):
     vix = pd.DataFrame({"session": pd.to_datetime(["2021-03-01"])})
     t = public_from("cboe_indices", vix).iloc[0].tz_convert("America/New_York")
     assert (t.hour, t.minute) == (16, 15)
+
+
+def _row(cik, tag, val, end, filed, accn, unit="USD", start=None, form="10-Q", qtrs=None):
+    return {
+        "cik": cik,
+        "taxonomy": "us-gaap",
+        "tag": tag,
+        "unit": unit,
+        "start": pd.Timestamp(start) if start else pd.NaT,
+        "end": pd.Timestamp(end),
+        "qtrs": qtrs,
+        "val": val,
+        "accn": accn,
+        "fy": 2021,
+        "fp": "Q1",
+        "form": form,
+        "filed": pd.Timestamp(filed),
+    }
+
+
+def test_one_per_period_keeps_latest_usd_row():
+    c = pd.DataFrame(
+        [
+            _row(1, "Assets", 100.0, "2021-03-31", "2021-05-01", "a1"),
+            _row(1, "Assets", 101.0, "2021-03-31", "2021-06-01", "a2"),
+            _row(1, "Assets", 90.0, "2021-03-31", "2021-07-01", "a3", unit="EUR"),
+        ]
+    )
+    out = xbrl.one_per_period(c)
+    assert len(out) == 1
+    assert out["val"].iloc[0] == 101.0
+    assert out["start"].isna().all()
+
+
+def test_consistency_checks_tolerate_duplicate_units_and_find_q4():
+    rows = [
+        # balance sheet reported in two units: used to break the identity join
+        _row(1, "Assets", 100.0, "2021-12-31", "2022-02-20", "k1", form="10-K"),
+        _row(1, "Assets", 85.0, "2021-12-31", "2022-02-20", "k1", unit="EUR", form="10-K"),
+        _row(1, "LiabilitiesAndStockholdersEquity", 100.0, "2021-12-31", "2022-02-20", "k1", form="10-K"),
+        _row(1, "Revenues", 400.0, "2021-12-31", "2022-02-20", "k1", start="2021-01-01", form="10-K", qtrs=4),
+    ]
+    for i, (s, e) in enumerate(
+        (("2021-01-01", "2021-03-31"), ("2021-04-01", "2021-06-30"), ("2021-07-01", "2021-09-30"))
+    ):
+        rows.append(
+            _row(1, "Revenues", 100.0, e, pd.Timestamp(e) + pd.Timedelta(days=40), f"q{i}", start=s, qtrs=1)
+        )
+    out = xbrl.consistency_checks(pd.DataFrame(rows))
+    assert out["balance_identity"] == {"periods": 1, "share_off_by_over_0_5pct": 0.0}
+    assert out["flow_additivity"]["revenue"]["fiscal_years_with_3_quarters"] == 1
+    assert out["flow_additivity"]["revenue"]["share_implied_q4_implausible"] == 0.0
+
+
+def test_restatement_via_amendment_flagged():
+    f = pd.DataFrame(
+        [
+            _row(1, "Assets", 100.0, "2021-03-31", "2021-05-01", "a1"),
+            _row(1, "Assets", 110.0, "2021-03-31", "2021-08-01", "a2", form="10-Q/A"),
+            _row(2, "Assets", 50.0, "2021-03-31", "2021-05-01", "b1"),
+        ]
+    )
+    r = xbrl.restatements(f)
+    assert r["restated_periods"] == 1 and r["via_amendment_share"] == 1.0

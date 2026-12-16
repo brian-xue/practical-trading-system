@@ -231,13 +231,15 @@ def restatements(facts: pd.DataFrame, rel_tol: float = 1e-6) -> dict:
     first, last = g["val"].transform("first"), g["val"].transform("last")
     n_vals = g["val"].transform("nunique")
     changed = (n_vals > 1) & ((last - first).abs() > rel_tol * first.abs().clip(lower=1.0))
-    keys = f[changed].groupby(KEY, sort=False)
-    per_key = keys.agg(first=("val", "first"), last=("val", "last"), forms=("form", lambda s: tuple(s)))
+    ch = f[changed]
+    later_amend = ch["form"].astype(str).str.endswith("/A") & (ch.groupby(KEY, sort=False).cumcount() > 0)
+    keys = ch.assign(_amend=later_amend).groupby(KEY, sort=False)
+    per_key = keys.agg(first=("val", "first"), last=("val", "last"), amended=("_amend", "any"))
     n_keys = g.ngroups
     if per_key.empty:
         return {"periods": int(n_keys), "restated_periods": 0, "restated_share": 0.0}
     rel = ((per_key["last"] - per_key["first"]).abs() / per_key["first"].abs().replace(0, np.nan)).dropna()
-    by_amend = per_key["forms"].map(lambda fs: any(str(x).endswith("/A") for x in fs[1:]))
+    by_amend = per_key["amended"]
     by_tag = per_key.reset_index().groupby("tag").size().sort_values(ascending=False)
     return {
         "periods": int(n_keys),
@@ -255,16 +257,27 @@ def restatements(facts: pd.DataFrame, rel_tol: float = 1e-6) -> dict:
 
 def canonical(facts: pd.DataFrame, field: str) -> pd.DataFrame:
     """Rows for one canonical field: per (company, period), the value of the first tag in the
-    fallback list that the company reported for that period, with the tag used."""
+    fallback list that the company reported for that period, with the tag used. Where the
+    chosen tag has more than one row for the period (units, filings), all are kept; callers
+    that need one value per period pick it."""
     spec = CANONICAL[field]
-    order = {t: i for i, t in enumerate(spec["tags"])}
-    f = facts[[(a, b) in order for a, b in zip(facts["taxonomy"], facts["tag"], strict=True)]]
+    order = pd.DataFrame(
+        [(a, b, i) for i, (a, b) in enumerate(spec["tags"])], columns=["taxonomy", "tag", "priority"]
+    )
+    f = facts.merge(order, on=["taxonomy", "tag"], how="inner")
     if f.empty:
-        return f.assign(field=field, priority=pd.Series(dtype=int))
-    f = f.assign(priority=[order[(a, b)] for a, b in zip(f["taxonomy"], f["tag"], strict=True)], field=field)
+        return f.assign(field=field)
     k = _key_frame(f)
     best = k.groupby(["cik", "start", "end"])["priority"].transform("min")
-    out = k[k["priority"] == best]
+    out = k[k["priority"] == best].assign(field=field)
+    return out.assign(start=out["start"].where(out["start"] > pd.Timestamp("1900-01-01")))
+
+
+def one_per_period(c: pd.DataFrame) -> pd.DataFrame:
+    """One value per (company, start, end): the latest-filed row (USD before other units)."""
+    k = _key_frame(c).assign(_usd=(c["unit"] != "USD").astype(int))
+    k = k.sort_values(["_usd", "filed", "accn"], ascending=[True, False, False])
+    out = k.drop_duplicates(["cik", "start", "end"]).drop(columns="_usd")
     return out.assign(start=out["start"].where(out["start"] > pd.Timestamp("1900-01-01")))
 
 
@@ -272,8 +285,9 @@ def fallback_usage(facts: pd.DataFrame) -> dict:
     """Per canonical field: share of company-periods served by each tag, and companies whose
     tag changes between consecutive fiscal years (a break a signal must bridge)."""
     out = {}
+    fr = first_reported(facts)
     for field in CANONICAL:
-        c = canonical(first_reported(facts), field)
+        c = canonical(fr, field)
         if c.empty:
             out[field] = {"periods": 0}
             continue
@@ -295,10 +309,9 @@ def consistency_checks(facts: pd.DataFrame) -> dict:
     fr = first_reported(facts)
     out: dict = {}
     inst = fr[fr["start"].isna()]
-    a = canonical(inst, "assets").set_index(["cik", "end"])["val"]
-    le = canonical(inst, "liabilities_and_equity").set_index(["cik", "end"])["val"]
+    a = one_per_period(canonical(inst, "assets")).set_index(["cik", "end"])["val"]
+    le = one_per_period(canonical(inst, "liabilities_and_equity")).set_index(["cik", "end"])["val"]
     j = pd.concat([a.rename("a"), le.rename("le")], axis=1, join="inner").dropna()
-    j = j[~j.index.duplicated()]
     rel = (j["a"] - j["le"]).abs() / j["a"].abs().replace(0, np.nan)
     out["balance_identity"] = {
         "periods": len(j),
@@ -306,18 +319,20 @@ def consistency_checks(facts: pd.DataFrame) -> dict:
     }
     flows = {}
     for field in ("revenue", "net_income"):
-        c = canonical(fr, field).drop_duplicates(["cik", "start", "end"])
+        c = one_per_period(canonical(fr, field))
         fy = c[c["qtrs"] == 4][["cik", "start", "end", "val"]]
         q = c[c["qtrs"] == 1][["cik", "start", "end", "val"]]
-        diffs = []
-        for r in fy.itertuples(index=False):
-            qs = q[(q["cik"] == r.cik) & (q["start"] >= r.start - pd.Timedelta(days=7)) & (q["end"] <= r.end)]
-            if len(qs) == 3:  # Q4 is usually not tagged on its own
-                q4 = r.val - qs["val"].sum()
-                diffs.append(abs(q4) > 2 * abs(r.val) and abs(r.val) > 0)
+        m = fy.merge(q, on="cik", suffixes=("", "_q"))
+        m = m[(m["start_q"] >= m["start"] - pd.Timedelta(days=7)) & (m["end_q"] <= m["end"])]
+        g = m.groupby(["cik", "start", "end"]).agg(
+            n=("val_q", "size"), qsum=("val_q", "sum"), fy=("val", "first")
+        )
+        g = g[g["n"] == 3]  # Q4 is usually not tagged on its own
+        q4 = g["fy"] - g["qsum"]
+        bad = (q4.abs() > 2 * g["fy"].abs()) & (g["fy"].abs() > 0)
         flows[field] = {
-            "fiscal_years_with_3_quarters": len(diffs),
-            "share_implied_q4_implausible": float(np.mean(diffs)) if diffs else None,
+            "fiscal_years_with_3_quarters": len(g),
+            "share_implied_q4_implausible": float(bad.mean()) if len(g) else None,
         }
     out["flow_additivity"] = flows
     orig = fr[~fr["form"].str.endswith("/A")]

@@ -133,39 +133,52 @@ def main() -> int:
     ap.add_argument("--sp500", default="latest:sp500_daily_v1")
     ap.add_argument("--smallcap", default=None, help="default: the E-1/H-7 small-cap snapshot")
     ap.add_argument("--limit", type=int, default=None, help="only the first N CIKs (a quick test)")
+    ap.add_argument(
+        "--facts-snapshot",
+        default=None,
+        help="reuse an xbrl_fundamentals_v1 snapshot id or latest:xbrl_fundamentals_v1 (skips download)",
+    )
     a = ap.parse_args()
     load_env()
     sec = edgar.SecClient(os.getenv("SEC_USER_AGENT", ""), RAW, per_second=5.0)
     smallcap = a.smallcap or read_yaml(ROOT / "configs/experiments/h7_base.yaml")["data"]["snapshot"]
 
-    print("membership spells ...", flush=True)
-    spells, used = universe_spells(a.sp500, smallcap)
-    print("ticker -> CIK from Forms 3/4/5 (cached zips) ...", flush=True)
-    cmap = cik_map(sec, spells)
-    ciks = set(cmap["cik"].dropna().astype(int))
-    if a.limit:
-        ciks = set(sorted(ciks)[: a.limit])
-    print(f"  {len(cmap)} spells, {len(ciks)} companies with a CIK", flush=True)
+    if a.facts_snapshot:
+        fman, fds = load_snapshot(resolve_snapshot(a.facts_snapshot))
+        facts, cmap, snap = fds["xbrl_facts"], fds["xbrl_cik_map"], fman["snapshot_id"]
+        used = fman.get("membership_snapshots", {})
+        downloaded = datetime.fromisoformat(fman["companyfacts_downloaded_at"])
+        ciks = set(facts["cik"].astype(int))
+        print(f"reusing snapshot {snap}: {len(facts):,} fact rows", flush=True)
+    else:
+        print("membership spells ...", flush=True)
+        spells, used = universe_spells(a.sp500, smallcap)
+        print("ticker -> CIK from Forms 3/4/5 (cached zips) ...", flush=True)
+        cmap = cik_map(sec, spells)
+        ciks = set(cmap["cik"].dropna().astype(int))
+        if a.limit:
+            ciks = set(sorted(ciks)[: a.limit])
+        print(f"  {len(cmap)} spells, {len(ciks)} companies with a CIK", flush=True)
 
-    print("companyfacts.zip ...", flush=True)
-    zpath = sec.cached_file(COMPANYFACTS, "bulk/companyfacts.zip", refresh=a.refresh)
-    downloaded = datetime.fromtimestamp(zpath.stat().st_mtime, UTC)
-    facts = load_facts(zpath, ciks)
-    print(f"  {len(facts):,} fact rows for {facts['cik'].nunique()} companies", flush=True)
+        print("companyfacts.zip ...", flush=True)
+        zpath = sec.cached_file(COMPANYFACTS, "bulk/companyfacts.zip", refresh=a.refresh)
+        downloaded = datetime.fromtimestamp(zpath.stat().st_mtime, UTC)
+        facts = load_facts(zpath, ciks)
+        print(f"  {len(facts):,} fact rows for {facts['cik'].nunique()} companies", flush=True)
 
-    snap_path = write_snapshot(
-        {"xbrl_facts": facts, "xbrl_cik_map": cmap},
-        {
-            "name": "xbrl_fundamentals_v1",
-            "source": "SEC companyfacts bulk file (free); ticker -> CIK from SEC Forms 3/4/5",
-            "companyfacts_downloaded_at": downloaded.isoformat(),
-            "membership_snapshots": used,
-            "tags": sorted(f"{t[0]}:{t[1]}" for t in xbrl.TAGS),
-            "forms": list(xbrl.FORMS),
-        },
-    )
-    snap = snap_path.name
-    print(f"snapshot {snap}", flush=True)
+        snap_path = write_snapshot(
+            {"xbrl_facts": facts, "xbrl_cik_map": cmap},
+            {
+                "name": "xbrl_fundamentals_v1",
+                "source": "SEC companyfacts bulk file (free); ticker -> CIK from SEC Forms 3/4/5",
+                "companyfacts_downloaded_at": downloaded.isoformat(),
+                "membership_snapshots": used,
+                "tags": sorted(f"{t[0]}:{t[1]}" for t in xbrl.TAGS),
+                "forms": list(xbrl.FORMS),
+            },
+        )
+        snap = snap_path.name
+        print(f"snapshot {snap}", flush=True)
 
     pub = public_from("xbrl_facts", facts)
     # a decision on day d may use only values filed before d (end of filed day < next session)
