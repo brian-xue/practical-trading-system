@@ -1,17 +1,24 @@
 # Price-series fixes (S2-0). factor multiplies the adjusted closes on sessions before
-# `before`. Only status: verified entries with a source are applied. The two below come
-# from the Stage 1 desk check (public sources only) and stay pending until the extreme-move
-# script's output confirms them on Brian's Mac.
+# `before`. Only status: verified entries with a source are applied (pts.data.corrections).
+# No prices are kept here, only ratios and their sources.
 corrections:
   - symbol: WOLF
     before: 2025-09-29
-    factor: null            # old/new share splice; set from scripts/s2_0_extreme_moves.py output
-    source: ""
-    status: pending
-    note: "desk check: unadjusted exchange of old for new shares, holder return about -85%"
+    # Old shares were cancelled at the Chapter 11 emergence; their holders received about
+    # 1,306,896 new shares for 156,479,390 old (1 new for about 119.7 old). Both Alpaca
+    # (raw and adjusted) and the snapshot splice old and new shares with no adjustment,
+    # which shows +1,726% on 2025-09-29; the holder's return that day was about -85%.
+    # Up to 871,287 more new shares go to old holders if CFIUS approval comes (not modelled).
+    factor: 119.7329
+    source: "Wolfspeed 10-Q for the quarter ended 2025-09-28, Note 1 (SEC accession 0000895419-25-000132)"
+    status: verified
   - symbol: FULC
     before: null
-    factor: null            # 1-for-30 reverse split, partly adjusted
+    factor: null
     source: ""
     status: pending
-    note: "desk check: partly adjusted 1-for-30 reverse split, Dec 2026"
+    # 1-for-30 reverse split effective 2026-12-14 4:01 PM ET, split-adjusted trading from
+    # 2026-12-15 (company release, 8-K 2026-12-11; first planned for 2026-12-11). The
+    # snapshot ends 2026-12-12, so its +1,105% on 2026-12-10 comes before the real split:
+    # a provider error. Fix waits on the snapshot closes around 2026-12-10.
+    note: "provider error before the real split; awaiting closes from Brian's Mac"

@@ -145,3 +145,27 @@ def test_resolve_returns_follows_source_order():
     assert r.at["E", "basis"] == "verified" and r.at["E", "return"] == -0.9
     assert r.at["F", "basis"] == "none"
     assert r.at["G", "basis"] == "sec_merger_close"
+
+
+def test_sale_out_of_bankruptcy_is_bankruptcy():
+    f = sec_events.submissions_frame(
+        _subs(
+            [
+                ("8-K", "2021-04-03", "1.03,7.01", "b1", "ch11.htm"),
+                ("8-K", "2021-06-16", "2.01,3.01,5.01", "b2", "close.htm"),
+                ("25-NSE", "2021-06-16", "", "b3", "x.xml"),
+            ]
+        )
+    )
+    r = sec_events.classify_sec_ending(f, LAST)
+    assert r["sec_class"] == "sec_bankruptcy" and r["closing_8k"] is None
+    # a bankruptcy filed only after the closing filing does not override the merger
+    g = sec_events.submissions_frame(
+        _subs(
+            [
+                ("8-K", "2021-06-16", "2.01,5.01", "c1", "close.htm"),
+                ("8-K", "2021-07-20", "1.03", "c2", "x.htm"),
+            ]
+        )
+    )
+    assert sec_events.classify_sec_ending(g, LAST)["sec_class"] == "sec_merger"

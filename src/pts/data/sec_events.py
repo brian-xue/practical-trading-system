@@ -102,9 +102,12 @@ def _evidence(rows: pd.DataFrame) -> list[dict]:
 def classify_sec_ending(filings: pd.DataFrame | None, last_session: pd.Timestamp) -> dict:
     """SEC class of one ending, with the filings that decided it.
 
-    Order: merger (a closing 8-K with item 2.01 or 5.01, or a Form 25/15 near the end with a
-    merger proxy or tender offer in the year before), then bankruptcy (8-K 1.03), then
-    listing failure (8-K 3.01), then deregistration (Form 25/15 alone), else no evidence."""
+    Order: bankruptcy first when an 8-K item 1.03 was filed in the distress window up to the
+    closing filing (a sale or plan out of Chapter 11 also files items 2.01 and 5.01, but old
+    shares are usually cancelled; S2-0 run, e.g. Casa Systems 2024), then merger (a closing
+    8-K with item 2.01 or 5.01, or a Form 25/15 near the end with a merger proxy or tender
+    offer in the year before), then listing failure (8-K 3.01), then deregistration (Form
+    25/15 alone), else no evidence."""
     if filings is None:
         return {"sec_class": "unmapped", "evidence": [], "closing_8k": None}
     last = pd.Timestamp(last_session)
@@ -117,6 +120,11 @@ def classify_sec_ending(filings: pd.DataFrame | None, last_session: pd.Timestamp
     bankrupt = _has_item(distress, "1.03")
     notice = _has_item(distress, "3.01")
 
+    if len(bankrupt) and len(closing):
+        last_close_filing = closing["filing_date"].max()
+        if (bankrupt["filing_date"] <= last_close_filing).any():
+            ev = pd.concat([bankrupt.tail(2), closing]).drop_duplicates("accessionNumber")
+            return {"sec_class": "sec_bankruptcy", "evidence": _evidence(ev), "closing_8k": None}
     if len(closing) or (len(delist) and len(deal_docs)):
         ev = pd.concat([closing, delist, deal_docs.tail(3)]).drop_duplicates("accessionNumber")
         first_close = closing.sort_values("filing_date").iloc[0] if len(closing) else None

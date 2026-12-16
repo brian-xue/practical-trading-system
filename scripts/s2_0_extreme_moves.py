@@ -277,7 +277,26 @@ def main() -> int:
             hints.append(
                 "Alpaca date ranges differ as of before and after: the ticker maps to another security"
             )
-        rec["hints"] = hints
+        vr = rec.get("volume_ratio_vs_20d")
+        if vr is not None and np.isfinite(vr) and vr < 1.0 and snapr is not None and abs(snapr) > 0.5:
+            hints.append("volume below its 20-day average on a move over 65%: likely a price-series artifact")
+        sec_flags = {
+            "1.03": "bankruptcy (8-K 1.03)",
+            "3.03": "change in shareholder rights (8-K 3.03)",
+            "5.03": "charter change, often a reverse split (8-K 5.03)",
+        }
+        day = pd.Timestamp(rec["session"])
+        for f in rec.get("filings", []):
+            fd = pd.Timestamp(f["filing_date"])
+            near_day = abs((fd - day).days) <= 5
+            if near_day and f["form"].startswith("25"):
+                hints.append(f"Form {f['form']} (delisting) filed {f['filing_date']}: old security delisted")
+            for it, label in sec_flags.items():
+                if near_day and it in str(f.get("items", "")).split(","):
+                    hints.append(f"{label} filed {f['filing_date']}")
+        if raw is None and adj is None:
+            hints.append("no fresh Alpaca bars: ticker may have changed")
+        rec["hints"] = sorted(set(hints))
         out.append(rec)
         local[f"{rank:02d}_{key}"] = {
             k: {str(i.date()): float(x) for i, x in s.items()} for k, s in lw.items()
