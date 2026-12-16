@@ -72,3 +72,137 @@ def shift_spells(
         out["end"] = out["end"].map(lambda d: fd[d] if pd.notna(d) else pd.NaT)
     keep = out["end"].isna() | (out["end"] > out["start"])
     return out[keep].sort_values(["start", "symbol"], ignore_index=True)
+
+
+# ----------------------------------------------------------------------------- Stage 2 (S2-0)
+# "Public from" for every dataset (plan rev 4, sections 5.3 and 6.2): the time each record
+# became publicly available, in UTC. Snapshots are not rewritten; the timestamp is derived
+# at load time by a fixed rule per dataset, and each rule says how exact it is:
+#
+#   exact        the source gives the time (bar close, SEC acceptance time)
+#   date_only    the source gives the date only; public from the end of that day (23:59 New
+#                York), so a decision can use it at the next session's close at the earliest
+#   assumed      no record-level date exists; a conservative rule [P], documented below
+#   effective    an index change dated by its effective date; the announcement comes before it
+#
+# Rules were written before any Stage 2 result was seen. A dataset without a rule raises,
+# so a new dataset cannot enter a backtest without one.
+
+NY = "America/New_York"
+
+AVAILABILITY_RULES: dict[str, dict] = {
+    "bars": {
+        "status": "exact",
+        "rule": "knowledge_time: 16:00 New York on the session date (early closes not modelled)",
+    },
+    "factors": {
+        "status": "assumed",
+        "rule": "Ken French daily factors: public from the last day of the following month, 16:00 New York "
+        "(the library updates monthly with a lag of several weeks; Stage 1 saw 6 weeks)",
+    },
+    "momentum_factor": {"status": "assumed", "rule": "as factors"},
+    "membership": {
+        "status": "effective",
+        "rule": "S&P 500 list (fja05680): spell start = effective date; S&P announces changes before they "
+        "take effect, so the effective date is a conservative public time",
+    },
+    "membership_fund": {
+        "status": "date_only",
+        "rule": "N-PORT-P holdings: each spell boundary public from the SEC filing date of the report that "
+        "set it (reports/audit/nport_filing_dates.json), end of day",
+    },
+    "holdings": {
+        "status": "date_only",
+        "rule": "N-PORT-P holdings: public from the report's SEC filing date, end of day",
+    },
+    "earnings_events": {
+        "status": "exact",
+        "rule": "SEC acceptance time of the 8-K (acceptance_local, New York)",
+    },
+    "insider_purchases": {
+        "status": "date_only",
+        "rule": "Form 4 filing date, end of day (the data sets carry no time)",
+    },
+    "issuers": {
+        "status": "assumed",
+        "rule": "ticker -> CIK match from Forms 3/4/5 filed within the spell +-90 days: metadata used to "
+        "join SEC data, not a signal; the 90-day margin can use filings up to 90 days after a spell starts",
+    },
+}
+
+
+def availability_rule(name: str) -> dict:
+    key = "membership_fund" if name.startswith("membership_") else name
+    if key not in AVAILABILITY_RULES:
+        raise KeyError(f"no availability rule for dataset {name!r}: add one to AVAILABILITY_RULES first")
+    return AVAILABILITY_RULES[key]
+
+
+def _eod(dates: pd.Series) -> pd.Series:
+    d = pd.to_datetime(dates).dt.normalize() + pd.Timedelta(hours=23, minutes=59)
+    return d.dt.tz_localize(NY).dt.tz_convert("UTC")
+
+
+def _at_16(dates: pd.Series) -> pd.Series:
+    d = pd.to_datetime(dates).dt.normalize() + pd.Timedelta(hours=16)
+    return d.dt.tz_localize(NY).dt.tz_convert("UTC")
+
+
+def public_from(
+    name: str, frame: pd.DataFrame, filing_dates: dict[str, dict[pd.Timestamp, pd.Timestamp]] | None = None
+) -> pd.Series:
+    """Per-record UTC time when the record became public, by the dataset's rule. For a spell
+    table this is the start boundary's time (see ``spell_public_from`` for both ends).
+    ``filing_dates`` maps fund -> {report_date: filing_date} for N-PORT datasets."""
+    availability_rule(name)
+    if name == "bars":
+        return pd.to_datetime(frame["knowledge_time"], utc=True)
+    if name in ("factors", "momentum_factor"):
+        s = pd.to_datetime(frame["session"])
+        return _at_16((s + pd.offsets.MonthEnd(0)) + pd.offsets.MonthEnd(1))
+    if name == "membership":
+        return _at_16(frame["start"])
+    if name.startswith("membership_"):
+        return spell_public_from(frame, (filing_dates or {}).get(name.split("_", 1)[1].upper()))[
+            "start_public"
+        ]
+    if name == "holdings":
+        if not filing_dates:
+            raise ValueError("holdings need the N-PORT filing dates")
+        out = pd.Series(pd.NaT, index=frame.index, dtype="datetime64[ns]")
+        for fund, fd in filing_dates.items():
+            m = frame["fund"].str.upper() == fund
+            out[m] = pd.to_datetime(frame.loc[m, "report_date"]).map(fd)
+        return _eod(out)
+    if name == "earnings_events":
+        return pd.to_datetime(frame["acceptance_local"]).dt.tz_localize(NY).dt.tz_convert("UTC")
+    if name == "insider_purchases":
+        return _eod(frame["filing_date"])
+    if name == "issuers":
+        return _eod(pd.to_datetime(frame["start"]) + pd.Timedelta(days=90))
+    raise KeyError(name)  # pragma: no cover
+
+
+def spell_public_from(
+    spells: pd.DataFrame, filing_dates: dict[pd.Timestamp, pd.Timestamp] | None
+) -> pd.DataFrame:
+    """For N-PORT spells: start_public and end_public, each the end of the filing day of the
+    report that set the boundary. Missing filing dates stay NaT (and are reported)."""
+    if not filing_dates:
+        raise ValueError(
+            "fund membership needs the N-PORT filing dates (scripts/fetch_nport_filing_dates.py)"
+        )
+    fd = {pd.Timestamp(k): pd.Timestamp(v) for k, v in filing_dates.items()}
+    start = pd.to_datetime(spells["start"]).map(fd)
+    end = pd.to_datetime(spells["end"]).map(lambda d: fd.get(d, pd.NaT) if pd.notna(d) else pd.NaT)
+    return pd.DataFrame(
+        {"start_public": _eod(start), "end_public": _eod(pd.to_datetime(end))}, index=spells.index
+    )
+
+
+def lookahead_violations(public: pd.Series, used_at: pd.Series) -> pd.Series:
+    """Boolean per record: True where a record was used (``used_at``, UTC) before it was public.
+    Records with no public time count as violations, so missing timestamps cannot pass."""
+    p = pd.to_datetime(public, utc=True)
+    u = pd.to_datetime(used_at, utc=True)
+    return p.isna() | (u < p)
