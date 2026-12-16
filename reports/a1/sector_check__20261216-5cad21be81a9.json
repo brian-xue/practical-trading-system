@@ -1,0 +1,1165 @@
+{
+ "generated_at": "2026-12-16T22:49:29.248391+00:00",
+ "data_snapshot": "20261216-5cad21be81a9",
+ "rule": "member with a CIK and no canonical revenue known before the date for a period ending within 456 days (A-1 coverage rule)",
+ "sic_note": "SIC is today's code from the SEC submissions file, not point in time",
+ "sic_lookup_failures": 0,
+ "alt_revenue_tags": [
+  "InterestAndDividendIncomeOperating",
+  "NoninterestIncome",
+  "InterestIncomeExpenseNet",
+  "InterestAndFeeIncomeLoansAndLeases",
+  "InterestIncomeExpenseAfterProvisionForLoanLoss",
+  "PremiumsEarnedNet",
+  "OperatingLeasesIncomeStatementLeaseRevenue",
+  "OperatingLeaseLeaseIncome",
+  "LeaseIncome",
+  "RealEstateRevenueNet",
+  "OilAndGasRevenue",
+  "RevenueMineralSales",
+  "HealthCareOrganizationRevenue",
+  "ElectricUtilityRevenue",
+  "FinancialServicesRevenue",
+  "ContractsRevenue",
+  "BrokerageCommissionsRevenue",
+  "InvestmentBankingRevenue",
+  "LicensesRevenue",
+  "RevenueFromCollaborativeArrangementExcludingRevenueFromContractWithCustomer",
+  "TechnologyServicesRevenue",
+  "FranchisorRevenue"
+ ],
+ "latest_date": "2026-12-16",
+ "latest_ex_financials": {
+  "r2000_iwm": {
+   "members_with_cik": 3267,
+   "missing": 275,
+   "missing_financial": 177,
+   "missing_non_financial": 98,
+   "missing_non_financial_never_any_revenue_tag": 50
+  },
+  "sp400_ijh": {
+   "members_with_cik": 3267,
+   "missing": 22,
+   "missing_financial": 20,
+   "missing_non_financial": 2,
+   "missing_non_financial_never_any_revenue_tag": 1
+  },
+  "sp500": {
+   "members_with_cik": 3267,
+   "missing": 10,
+   "missing_financial": 8,
+   "missing_non_financial": 2,
+   "missing_non_financial_never_any_revenue_tag": 0
+  },
+  "sp600_ijr": {
+   "members_with_cik": 3267,
+   "missing": 43,
+   "missing_financial": 41,
+   "missing_non_financial": 2,
+   "missing_non_financial_never_any_revenue_tag": 1
+  }
+ },
+ "by_universe_date": {
+  "r2000_iwm": {
+   "2019-12-31": {
+    "missing": 294,
+    "by_bucket": {
+     "bank": 178,
+     "biotech_pharma": 72,
+     "reit": 21,
+     "other": 13,
+     "other_finance": 6,
+     "real_estate": 1,
+     "utility": 1,
+     "unknown": 1,
+     "insurance": 1
+    },
+    "filled_by_alt_tag": 210,
+    "bank_formula_possible": 175,
+    "never_any_revenue_tag": 18,
+    "reported_revenue_before_but_not_recently": 107,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 207,
+     "NoninterestIncome": 184,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 180,
+     "InterestAndDividendIncomeOperating": 179,
+     "InterestAndFeeIncomeLoansAndLeases": 160,
+     "BrokerageCommissionsRevenue": 16,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 13,
+     "OperatingLeaseLeaseIncome": 10,
+     "InvestmentBankingRevenue": 7,
+     "LeaseIncome": 6,
+     "RealEstateRevenueNet": 2,
+     "PremiumsEarnedNet": 1
+    },
+    "members_with_cik": 3411
+   },
+   "2020-12-31": {
+    "missing": 333,
+    "by_bucket": {
+     "bank": 180,
+     "biotech_pharma": 103,
+     "reit": 26,
+     "other": 13,
+     "other_finance": 6,
+     "real_estate": 2,
+     "utility": 1,
+     "unknown": 1,
+     "insurance": 1
+    },
+    "filled_by_alt_tag": 222,
+    "bank_formula_possible": 177,
+    "never_any_revenue_tag": 28,
+    "reported_revenue_before_but_not_recently": 132,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 215,
+     "NoninterestIncome": 188,
+     "InterestAndDividendIncomeOperating": 183,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 183,
+     "InterestAndFeeIncomeLoansAndLeases": 155,
+     "OperatingLeaseLeaseIncome": 16,
+     "BrokerageCommissionsRevenue": 15,
+     "InvestmentBankingRevenue": 9,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 5,
+     "LeaseIncome": 5,
+     "PremiumsEarnedNet": 3,
+     "RevenueFromCollaborativeArrangementExcludingRevenueFromContractWithCustomer": 2
+    },
+    "members_with_cik": 3417
+   },
+   "2021-12-31": {
+    "missing": 296,
+    "by_bucket": {
+     "bank": 133,
+     "biotech_pharma": 109,
+     "reit": 22,
+     "other": 19,
+     "other_finance": 5,
+     "real_estate": 5,
+     "utility": 1,
+     "unknown": 1,
+     "insurance": 1
+    },
+    "filled_by_alt_tag": 173,
+    "bank_formula_possible": 131,
+    "never_any_revenue_tag": 39,
+    "reported_revenue_before_but_not_recently": 117,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 162,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 140,
+     "NoninterestIncome": 140,
+     "InterestAndDividendIncomeOperating": 139,
+     "InterestAndFeeIncomeLoansAndLeases": 116,
+     "BrokerageCommissionsRevenue": 12,
+     "OperatingLeaseLeaseIncome": 12,
+     "LeaseIncome": 6,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 4,
+     "InvestmentBankingRevenue": 4,
+     "RevenueFromCollaborativeArrangementExcludingRevenueFromContractWithCustomer": 3
+    },
+    "members_with_cik": 3451
+   },
+   "2022-12-31": {
+    "missing": 254,
+    "by_bucket": {
+     "bank": 137,
+     "biotech_pharma": 64,
+     "other": 21,
+     "reit": 18,
+     "other_finance": 6,
+     "real_estate": 5,
+     "utility": 2,
+     "unknown": 1,
+     "insurance": 1
+    },
+    "filled_by_alt_tag": 174,
+    "bank_formula_possible": 134,
+    "never_any_revenue_tag": 25,
+    "reported_revenue_before_but_not_recently": 92,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 167,
+     "InterestAndDividendIncomeOperating": 143,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 143,
+     "NoninterestIncome": 143,
+     "InterestAndFeeIncomeLoansAndLeases": 117,
+     "OperatingLeaseLeaseIncome": 16,
+     "BrokerageCommissionsRevenue": 10,
+     "LeaseIncome": 6,
+     "InvestmentBankingRevenue": 4,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 1,
+     "RevenueFromCollaborativeArrangementExcludingRevenueFromContractWithCustomer": 1
+    },
+    "members_with_cik": 3331
+   },
+   "2023-12-31": {
+    "missing": 280,
+    "by_bucket": {
+     "bank": 150,
+     "biotech_pharma": 78,
+     "other": 23,
+     "reit": 18,
+     "other_finance": 4,
+     "real_estate": 4,
+     "unknown": 1,
+     "insurance": 1,
+     "utility": 1
+    },
+    "filled_by_alt_tag": 188,
+    "bank_formula_possible": 143,
+    "never_any_revenue_tag": 43,
+    "reported_revenue_before_but_not_recently": 89,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 181,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 156,
+     "NoninterestIncome": 154,
+     "InterestAndDividendIncomeOperating": 153,
+     "InterestAndFeeIncomeLoansAndLeases": 128,
+     "OperatingLeaseLeaseIncome": 19,
+     "BrokerageCommissionsRevenue": 12,
+     "LeaseIncome": 7,
+     "InvestmentBankingRevenue": 5,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 1,
+     "RevenueFromCollaborativeArrangementExcludingRevenueFromContractWithCustomer": 1
+    },
+    "members_with_cik": 3362
+   },
+   "2024-12-31": {
+    "missing": 294,
+    "by_bucket": {
+     "bank": 152,
+     "biotech_pharma": 87,
+     "reit": 21,
+     "other": 21,
+     "other_finance": 5,
+     "real_estate": 5,
+     "utility": 2,
+     "unknown": 1
+    },
+    "filled_by_alt_tag": 194,
+    "bank_formula_possible": 147,
+    "never_any_revenue_tag": 44,
+    "reported_revenue_before_but_not_recently": 102,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 185,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 158,
+     "NoninterestIncome": 158,
+     "InterestAndDividendIncomeOperating": 157,
+     "InterestAndFeeIncomeLoansAndLeases": 131,
+     "OperatingLeaseLeaseIncome": 21,
+     "BrokerageCommissionsRevenue": 12,
+     "InvestmentBankingRevenue": 6,
+     "LeaseIncome": 5,
+     "RevenueFromCollaborativeArrangementExcludingRevenueFromContractWithCustomer": 3,
+     "PremiumsEarnedNet": 1
+    },
+    "members_with_cik": 3337
+   },
+   "2025-12-31": {
+    "missing": 282,
+    "by_bucket": {
+     "bank": 161,
+     "biotech_pharma": 61,
+     "other": 25,
+     "reit": 21,
+     "other_finance": 6,
+     "real_estate": 4,
+     "utility": 3,
+     "unknown": 1
+    },
+    "filled_by_alt_tag": 195,
+    "bank_formula_possible": 150,
+    "never_any_revenue_tag": 40,
+    "reported_revenue_before_but_not_recently": 88,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 187,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 167,
+     "NoninterestIncome": 167,
+     "InterestAndDividendIncomeOperating": 160,
+     "InterestAndFeeIncomeLoansAndLeases": 135,
+     "OperatingLeaseLeaseIncome": 21,
+     "BrokerageCommissionsRevenue": 10,
+     "InvestmentBankingRevenue": 9,
+     "LeaseIncome": 7,
+     "PremiumsEarnedNet": 1
+    },
+    "members_with_cik": 3325
+   },
+   "2026-12-16": {
+    "missing": 275,
+    "by_bucket": {
+     "bank": 149,
+     "biotech_pharma": 73,
+     "other": 23,
+     "reit": 19,
+     "other_finance": 6,
+     "real_estate": 3,
+     "utility": 1,
+     "unknown": 1
+    },
+    "filled_by_alt_tag": 181,
+    "bank_formula_possible": 142,
+    "never_any_revenue_tag": 50,
+    "reported_revenue_before_but_not_recently": 77,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 174,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 156,
+     "NoninterestIncome": 155,
+     "InterestAndDividendIncomeOperating": 151,
+     "InterestAndFeeIncomeLoansAndLeases": 129,
+     "OperatingLeaseLeaseIncome": 21,
+     "BrokerageCommissionsRevenue": 10,
+     "InvestmentBankingRevenue": 8,
+     "LeaseIncome": 7,
+     "PremiumsEarnedNet": 1
+    },
+    "members_with_cik": 3267
+   }
+  },
+  "sp400_ijh": {
+   "2019-12-31": {
+    "missing": 20,
+    "by_bucket": {
+     "bank": 15,
+     "other": 1,
+     "utility": 1,
+     "unknown": 1,
+     "reit": 1,
+     "other_finance": 1
+    },
+    "filled_by_alt_tag": 17,
+    "bank_formula_possible": 16,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 9,
+    "alt_tags_used": {
+     "InterestAndDividendIncomeOperating": 16,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 16,
+     "InterestIncomeExpenseNet": 16,
+     "NoninterestIncome": 16,
+     "InterestAndFeeIncomeLoansAndLeases": 13,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 1,
+     "BrokerageCommissionsRevenue": 1,
+     "OperatingLeaseLeaseIncome": 1,
+     "LeaseIncome": 1
+    },
+    "members_with_cik": 3411
+   },
+   "2020-12-31": {
+    "missing": 21,
+    "by_bucket": {
+     "bank": 14,
+     "other": 2,
+     "utility": 1,
+     "unknown": 1,
+     "other_finance": 1,
+     "biotech_pharma": 1,
+     "reit": 1
+    },
+    "filled_by_alt_tag": 15,
+    "bank_formula_possible": 15,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 10,
+    "alt_tags_used": {
+     "InterestAndDividendIncomeOperating": 15,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 15,
+     "InterestIncomeExpenseNet": 15,
+     "NoninterestIncome": 15,
+     "InterestAndFeeIncomeLoansAndLeases": 12,
+     "OperatingLeaseLeaseIncome": 1,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 1,
+     "BrokerageCommissionsRevenue": 1,
+     "LeaseIncome": 1
+    },
+    "members_with_cik": 3417
+   },
+   "2021-12-31": {
+    "missing": 22,
+    "by_bucket": {
+     "bank": 15,
+     "other": 3,
+     "utility": 1,
+     "unknown": 1,
+     "other_finance": 1,
+     "biotech_pharma": 1
+    },
+    "filled_by_alt_tag": 16,
+    "bank_formula_possible": 15,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 11,
+    "alt_tags_used": {
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 16,
+     "InterestIncomeExpenseNet": 16,
+     "NoninterestIncome": 16,
+     "InterestAndDividendIncomeOperating": 15,
+     "InterestAndFeeIncomeLoansAndLeases": 13,
+     "OperatingLeaseLeaseIncome": 1,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 1,
+     "BrokerageCommissionsRevenue": 1,
+     "LeaseIncome": 1
+    },
+    "members_with_cik": 3451
+   },
+   "2022-12-31": {
+    "missing": 20,
+    "by_bucket": {
+     "bank": 14,
+     "other": 2,
+     "utility": 1,
+     "unknown": 1,
+     "other_finance": 1,
+     "reit": 1
+    },
+    "filled_by_alt_tag": 15,
+    "bank_formula_possible": 13,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 8,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 15,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 14,
+     "NoninterestIncome": 14,
+     "InterestAndDividendIncomeOperating": 13,
+     "InterestAndFeeIncomeLoansAndLeases": 11,
+     "OperatingLeaseLeaseIncome": 1,
+     "BrokerageCommissionsRevenue": 1,
+     "LeaseIncome": 1
+    },
+    "members_with_cik": 3331
+   },
+   "2023-12-31": {
+    "missing": 20,
+    "by_bucket": {
+     "bank": 16,
+     "other": 1,
+     "unknown": 1,
+     "other_finance": 1,
+     "reit": 1
+    },
+    "filled_by_alt_tag": 17,
+    "bank_formula_possible": 15,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 7,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 17,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 16,
+     "NoninterestIncome": 16,
+     "InterestAndDividendIncomeOperating": 15,
+     "InterestAndFeeIncomeLoansAndLeases": 13,
+     "BrokerageCommissionsRevenue": 2,
+     "LeaseIncome": 1
+    },
+    "members_with_cik": 3362
+   },
+   "2024-12-31": {
+    "missing": 22,
+    "by_bucket": {
+     "bank": 16,
+     "reit": 2,
+     "utility": 1,
+     "unknown": 1,
+     "other_finance": 1,
+     "other": 1
+    },
+    "filled_by_alt_tag": 18,
+    "bank_formula_possible": 16,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 9,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 17,
+     "InterestAndDividendIncomeOperating": 16,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 16,
+     "NoninterestIncome": 16,
+     "InterestAndFeeIncomeLoansAndLeases": 14,
+     "BrokerageCommissionsRevenue": 1,
+     "LeaseIncome": 1,
+     "OperatingLeaseLeaseIncome": 1
+    },
+    "members_with_cik": 3337
+   },
+   "2025-12-31": {
+    "missing": 23,
+    "by_bucket": {
+     "bank": 18,
+     "reit": 2,
+     "utility": 1,
+     "unknown": 1,
+     "other_finance": 1
+    },
+    "filled_by_alt_tag": 20,
+    "bank_formula_possible": 18,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 10,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 19,
+     "InterestAndDividendIncomeOperating": 18,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 18,
+     "NoninterestIncome": 18,
+     "InterestAndFeeIncomeLoansAndLeases": 15,
+     "BrokerageCommissionsRevenue": 2,
+     "LeaseIncome": 1,
+     "OperatingLeaseLeaseIncome": 1
+    },
+    "members_with_cik": 3325
+   },
+   "2026-12-16": {
+    "missing": 22,
+    "by_bucket": {
+     "bank": 16,
+     "reit": 3,
+     "utility": 1,
+     "unknown": 1,
+     "other_finance": 1
+    },
+    "filled_by_alt_tag": 20,
+    "bank_formula_possible": 17,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 9,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 19,
+     "InterestAndDividendIncomeOperating": 17,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 17,
+     "NoninterestIncome": 17,
+     "InterestAndFeeIncomeLoansAndLeases": 15,
+     "BrokerageCommissionsRevenue": 1,
+     "LeaseIncome": 1,
+     "OperatingLeaseLeaseIncome": 1
+    },
+    "members_with_cik": 3267
+   }
+  },
+  "sp500": {
+   "2012-12-31": {
+    "missing": 44,
+    "by_bucket": {
+     "other": 19,
+     "bank": 13,
+     "other_finance": 6,
+     "reit": 3,
+     "utility": 2,
+     "biotech_pharma": 1
+    },
+    "filled_by_alt_tag": 25,
+    "bank_formula_possible": 14,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 40,
+    "alt_tags_used": {
+     "InterestAndDividendIncomeOperating": 14,
+     "InterestIncomeExpenseNet": 14,
+     "NoninterestIncome": 14,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 13,
+     "InterestAndFeeIncomeLoansAndLeases": 10,
+     "BrokerageCommissionsRevenue": 6,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 5,
+     "OilAndGasRevenue": 4,
+     "HealthCareOrganizationRevenue": 2,
+     "RevenueMineralSales": 2,
+     "RealEstateRevenueNet": 2,
+     "InvestmentBankingRevenue": 1
+    },
+    "members_with_cik": 437
+   },
+   "2013-12-31": {
+    "missing": 38,
+    "by_bucket": {
+     "other": 18,
+     "bank": 12,
+     "other_finance": 5,
+     "reit": 3
+    },
+    "filled_by_alt_tag": 23,
+    "bank_formula_possible": 13,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 34,
+    "alt_tags_used": {
+     "InterestAndDividendIncomeOperating": 13,
+     "InterestIncomeExpenseNet": 13,
+     "NoninterestIncome": 13,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 12,
+     "InterestAndFeeIncomeLoansAndLeases": 9,
+     "BrokerageCommissionsRevenue": 6,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 5,
+     "OilAndGasRevenue": 4,
+     "HealthCareOrganizationRevenue": 2,
+     "RealEstateRevenueNet": 2,
+     "RevenueMineralSales": 1,
+     "InvestmentBankingRevenue": 1
+    },
+    "members_with_cik": 456
+   },
+   "2014-12-31": {
+    "missing": 37,
+    "by_bucket": {
+     "other": 17,
+     "bank": 11,
+     "other_finance": 7,
+     "reit": 3
+    },
+    "filled_by_alt_tag": 22,
+    "bank_formula_possible": 13,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 34,
+    "alt_tags_used": {
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 13,
+     "InterestAndDividendIncomeOperating": 13,
+     "InterestIncomeExpenseNet": 13,
+     "NoninterestIncome": 13,
+     "InterestAndFeeIncomeLoansAndLeases": 8,
+     "BrokerageCommissionsRevenue": 6,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 5,
+     "OilAndGasRevenue": 2,
+     "HealthCareOrganizationRevenue": 2,
+     "RealEstateRevenueNet": 2,
+     "RevenueMineralSales": 1,
+     "InvestmentBankingRevenue": 1
+    },
+    "members_with_cik": 472
+   },
+   "2015-12-31": {
+    "missing": 34,
+    "by_bucket": {
+     "other": 15,
+     "bank": 10,
+     "other_finance": 6,
+     "reit": 4
+    },
+    "filled_by_alt_tag": 21,
+    "bank_formula_possible": 12,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 30,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 14,
+     "NoninterestIncome": 14,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 13,
+     "InterestAndDividendIncomeOperating": 12,
+     "InterestAndFeeIncomeLoansAndLeases": 8,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 7,
+     "BrokerageCommissionsRevenue": 4,
+     "RealEstateRevenueNet": 3,
+     "OilAndGasRevenue": 2,
+     "HealthCareOrganizationRevenue": 2,
+     "InvestmentBankingRevenue": 1
+    },
+    "members_with_cik": 500
+   },
+   "2016-12-31": {
+    "missing": 37,
+    "by_bucket": {
+     "other": 15,
+     "bank": 9,
+     "other_finance": 6,
+     "reit": 5,
+     "biotech_pharma": 2,
+     "insurance": 1
+    },
+    "filled_by_alt_tag": 22,
+    "bank_formula_possible": 11,
+    "never_any_revenue_tag": 0,
+    "reported_revenue_before_but_not_recently": 34,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 13,
+     "NoninterestIncome": 13,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 12,
+     "InterestAndDividendIncomeOperating": 11,
+     "InterestAndFeeIncomeLoansAndLeases": 8,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 8,
+     "OilAndGasRevenue": 4,
+     "BrokerageCommissionsRevenue": 4,
+     "RealEstateRevenueNet": 4,
+     "HealthCareOrganizationRevenue": 1,
+     "InvestmentBankingRevenue": 1
+    },
+    "members_with_cik": 504
+   },
+   "2017-12-31": {
+    "missing": 40,
+    "by_bucket": {
+     "other": 15,
+     "bank": 10,
+     "other_finance": 7,
+     "reit": 6,
+     "biotech_pharma": 2,
+     "insurance": 1
+    },
+    "filled_by_alt_tag": 24,
+    "bank_formula_possible": 12,
+    "never_any_revenue_tag": 0,
+    "reported_revenue_before_but_not_recently": 37,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 14,
+     "NoninterestIncome": 14,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 13,
+     "InterestAndDividendIncomeOperating": 12,
+     "InterestAndFeeIncomeLoansAndLeases": 10,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 9,
+     "RealEstateRevenueNet": 5,
+     "OilAndGasRevenue": 4,
+     "BrokerageCommissionsRevenue": 4,
+     "HealthCareOrganizationRevenue": 1,
+     "InvestmentBankingRevenue": 1
+    },
+    "members_with_cik": 503
+   },
+   "2018-12-31": {
+    "missing": 16,
+    "by_bucket": {
+     "other": 5,
+     "bank": 4,
+     "reit": 3,
+     "biotech_pharma": 2,
+     "other_finance": 2,
+     "insurance": 1
+    },
+    "filled_by_alt_tag": 8,
+    "bank_formula_possible": 5,
+    "never_any_revenue_tag": 0,
+    "reported_revenue_before_but_not_recently": 14,
+    "alt_tags_used": {
+     "InterestAndFeeIncomeLoansAndLeases": 6,
+     "InterestIncomeExpenseNet": 6,
+     "NoninterestIncome": 6,
+     "InterestAndDividendIncomeOperating": 5,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 5,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 4,
+     "RealEstateRevenueNet": 2,
+     "BrokerageCommissionsRevenue": 2
+    },
+    "members_with_cik": 503
+   },
+   "2019-12-31": {
+    "missing": 11,
+    "by_bucket": {
+     "bank": 4,
+     "biotech_pharma": 2,
+     "insurance": 2,
+     "other_finance": 2,
+     "other": 1
+    },
+    "filled_by_alt_tag": 6,
+    "bank_formula_possible": 5,
+    "never_any_revenue_tag": 0,
+    "reported_revenue_before_but_not_recently": 8,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 6,
+     "NoninterestIncome": 6,
+     "InterestAndDividendIncomeOperating": 5,
+     "InterestAndFeeIncomeLoansAndLeases": 5,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 5,
+     "BrokerageCommissionsRevenue": 2,
+     "OperatingLeaseLeaseIncome": 2,
+     "LeaseIncome": 1,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 1
+    },
+    "members_with_cik": 3411
+   },
+   "2020-12-31": {
+    "missing": 10,
+    "by_bucket": {
+     "other": 3,
+     "bank": 3,
+     "insurance": 2,
+     "other_finance": 2
+    },
+    "filled_by_alt_tag": 5,
+    "bank_formula_possible": 4,
+    "never_any_revenue_tag": 0,
+    "reported_revenue_before_but_not_recently": 7,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 5,
+     "NoninterestIncome": 5,
+     "InterestAndDividendIncomeOperating": 4,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 4,
+     "InterestAndFeeIncomeLoansAndLeases": 3,
+     "LeaseIncome": 2,
+     "OperatingLeaseLeaseIncome": 1
+    },
+    "members_with_cik": 3417
+   },
+   "2021-12-31": {
+    "missing": 9,
+    "by_bucket": {
+     "bank": 3,
+     "insurance": 2,
+     "other_finance": 2,
+     "other": 1,
+     "reit": 1
+    },
+    "filled_by_alt_tag": 6,
+    "bank_formula_possible": 4,
+    "never_any_revenue_tag": 0,
+    "reported_revenue_before_but_not_recently": 6,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 5,
+     "NoninterestIncome": 5,
+     "InterestAndDividendIncomeOperating": 4,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 4,
+     "InterestAndFeeIncomeLoansAndLeases": 3,
+     "LeaseIncome": 2,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 1,
+     "OperatingLeaseLeaseIncome": 1
+    },
+    "members_with_cik": 3451
+   },
+   "2022-12-31": {
+    "missing": 9,
+    "by_bucket": {
+     "other": 2,
+     "insurance": 2,
+     "other_finance": 2,
+     "bank": 2,
+     "reit": 1
+    },
+    "filled_by_alt_tag": 5,
+    "bank_formula_possible": 3,
+    "never_any_revenue_tag": 0,
+    "reported_revenue_before_but_not_recently": 7,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 4,
+     "NoninterestIncome": 4,
+     "InterestAndDividendIncomeOperating": 3,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 3,
+     "InterestAndFeeIncomeLoansAndLeases": 2,
+     "OperatingLeaseLeaseIncome": 1,
+     "LeaseIncome": 1
+    },
+    "members_with_cik": 3331
+   },
+   "2023-12-31": {
+    "missing": 10,
+    "by_bucket": {
+     "other": 3,
+     "insurance": 2,
+     "other_finance": 2,
+     "bank": 2,
+     "reit": 1
+    },
+    "filled_by_alt_tag": 5,
+    "bank_formula_possible": 3,
+    "never_any_revenue_tag": 0,
+    "reported_revenue_before_but_not_recently": 8,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 4,
+     "NoninterestIncome": 4,
+     "InterestAndDividendIncomeOperating": 3,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 3,
+     "InterestAndFeeIncomeLoansAndLeases": 3,
+     "OperatingLeaseLeaseIncome": 1,
+     "LeaseIncome": 1
+    },
+    "members_with_cik": 3362
+   },
+   "2024-12-31": {
+    "missing": 8,
+    "by_bucket": {
+     "other": 2,
+     "insurance": 2,
+     "bank": 2,
+     "reit": 1,
+     "other_finance": 1
+    },
+    "filled_by_alt_tag": 4,
+    "bank_formula_possible": 2,
+    "never_any_revenue_tag": 0,
+    "reported_revenue_before_but_not_recently": 6,
+    "alt_tags_used": {
+     "InterestAndFeeIncomeLoansAndLeases": 3,
+     "InterestIncomeExpenseNet": 3,
+     "NoninterestIncome": 3,
+     "InterestAndDividendIncomeOperating": 2,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 2,
+     "OperatingLeaseLeaseIncome": 1,
+     "LeaseIncome": 1
+    },
+    "members_with_cik": 3337
+   },
+   "2025-12-31": {
+    "missing": 10,
+    "by_bucket": {
+     "bank": 3,
+     "other": 2,
+     "other_finance": 2,
+     "insurance": 2,
+     "reit": 1
+    },
+    "filled_by_alt_tag": 5,
+    "bank_formula_possible": 3,
+    "never_any_revenue_tag": 0,
+    "reported_revenue_before_but_not_recently": 8,
+    "alt_tags_used": {
+     "InterestAndFeeIncomeLoansAndLeases": 4,
+     "InterestIncomeExpenseNet": 4,
+     "NoninterestIncome": 4,
+     "InterestAndDividendIncomeOperating": 3,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 3,
+     "OperatingLeaseLeaseIncome": 2,
+     "LeaseIncome": 1
+    },
+    "members_with_cik": 3325
+   },
+   "2026-12-16": {
+    "missing": 10,
+    "by_bucket": {
+     "bank": 3,
+     "other": 2,
+     "other_finance": 2,
+     "insurance": 2,
+     "reit": 1
+    },
+    "filled_by_alt_tag": 5,
+    "bank_formula_possible": 3,
+    "never_any_revenue_tag": 0,
+    "reported_revenue_before_but_not_recently": 8,
+    "alt_tags_used": {
+     "InterestAndFeeIncomeLoansAndLeases": 4,
+     "InterestIncomeExpenseNet": 4,
+     "NoninterestIncome": 4,
+     "InterestAndDividendIncomeOperating": 3,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 3,
+     "OperatingLeaseLeaseIncome": 2,
+     "LeaseIncome": 1
+    },
+    "members_with_cik": 3267
+   }
+  },
+  "sp600_ijr": {
+   "2019-12-31": {
+    "missing": 45,
+    "by_bucket": {
+     "bank": 31,
+     "reit": 10,
+     "other": 3,
+     "unknown": 1
+    },
+    "filled_by_alt_tag": 41,
+    "bank_formula_possible": 33,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 12,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 40,
+     "InterestAndDividendIncomeOperating": 34,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 33,
+     "NoninterestIncome": 33,
+     "InterestAndFeeIncomeLoansAndLeases": 30,
+     "BrokerageCommissionsRevenue": 3,
+     "OperatingLeaseLeaseIncome": 3,
+     "InvestmentBankingRevenue": 2,
+     "OperatingLeasesIncomeStatementLeaseRevenue": 2,
+     "RealEstateRevenueNet": 1
+    },
+    "members_with_cik": 3411
+   },
+   "2020-12-31": {
+    "missing": 50,
+    "by_bucket": {
+     "bank": 33,
+     "reit": 11,
+     "other": 4,
+     "unknown": 1,
+     "other_finance": 1
+    },
+    "filled_by_alt_tag": 44,
+    "bank_formula_possible": 35,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 15,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 42,
+     "InterestAndDividendIncomeOperating": 37,
+     "NoninterestIncome": 35,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 34,
+     "InterestAndFeeIncomeLoansAndLeases": 32,
+     "OperatingLeaseLeaseIncome": 5,
+     "BrokerageCommissionsRevenue": 3,
+     "InvestmentBankingRevenue": 2,
+     "LeaseIncome": 1
+    },
+    "members_with_cik": 3417
+   },
+   "2021-12-31": {
+    "missing": 59,
+    "by_bucket": {
+     "bank": 39,
+     "reit": 13,
+     "real_estate": 3,
+     "other": 2,
+     "unknown": 1,
+     "other_finance": 1
+    },
+    "filled_by_alt_tag": 53,
+    "bank_formula_possible": 40,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 21,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 49,
+     "InterestAndDividendIncomeOperating": 44,
+     "NoninterestIncome": 41,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 40,
+     "InterestAndFeeIncomeLoansAndLeases": 36,
+     "OperatingLeaseLeaseIncome": 6,
+     "BrokerageCommissionsRevenue": 3,
+     "LeaseIncome": 2,
+     "InvestmentBankingRevenue": 2
+    },
+    "members_with_cik": 3451
+   },
+   "2022-12-31": {
+    "missing": 49,
+    "by_bucket": {
+     "bank": 34,
+     "reit": 9,
+     "real_estate": 2,
+     "other": 2,
+     "unknown": 1,
+     "other_finance": 1
+    },
+    "filled_by_alt_tag": 45,
+    "bank_formula_possible": 36,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 15,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 43,
+     "InterestAndDividendIncomeOperating": 40,
+     "NoninterestIncome": 37,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 35,
+     "InterestAndFeeIncomeLoansAndLeases": 30,
+     "OperatingLeaseLeaseIncome": 7,
+     "BrokerageCommissionsRevenue": 3,
+     "LeaseIncome": 2,
+     "InvestmentBankingRevenue": 1
+    },
+    "members_with_cik": 3331
+   },
+   "2023-12-31": {
+    "missing": 53,
+    "by_bucket": {
+     "bank": 37,
+     "reit": 9,
+     "other": 4,
+     "unknown": 1,
+     "real_estate": 1,
+     "other_finance": 1
+    },
+    "filled_by_alt_tag": 48,
+    "bank_formula_possible": 38,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 18,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 47,
+     "InterestAndDividendIncomeOperating": 42,
+     "NoninterestIncome": 40,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 38,
+     "InterestAndFeeIncomeLoansAndLeases": 31,
+     "OperatingLeaseLeaseIncome": 8,
+     "BrokerageCommissionsRevenue": 3,
+     "InvestmentBankingRevenue": 2,
+     "LeaseIncome": 1
+    },
+    "members_with_cik": 3362
+   },
+   "2024-12-31": {
+    "missing": 50,
+    "by_bucket": {
+     "bank": 36,
+     "reit": 8,
+     "other": 2,
+     "real_estate": 2,
+     "unknown": 1,
+     "other_finance": 1
+    },
+    "filled_by_alt_tag": 46,
+    "bank_formula_possible": 38,
+    "never_any_revenue_tag": 2,
+    "reported_revenue_before_but_not_recently": 15,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 45,
+     "InterestAndDividendIncomeOperating": 41,
+     "NoninterestIncome": 40,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 37,
+     "InterestAndFeeIncomeLoansAndLeases": 30,
+     "OperatingLeaseLeaseIncome": 9,
+     "BrokerageCommissionsRevenue": 3,
+     "LeaseIncome": 1,
+     "InvestmentBankingRevenue": 1
+    },
+    "members_with_cik": 3337
+   },
+   "2025-12-31": {
+    "missing": 44,
+    "by_bucket": {
+     "bank": 30,
+     "reit": 9,
+     "real_estate": 2,
+     "other": 1,
+     "unknown": 1,
+     "other_finance": 1
+    },
+    "filled_by_alt_tag": 41,
+    "bank_formula_possible": 30,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 12,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 38,
+     "InterestAndDividendIncomeOperating": 34,
+     "NoninterestIncome": 33,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 31,
+     "InterestAndFeeIncomeLoansAndLeases": 25,
+     "OperatingLeaseLeaseIncome": 8,
+     "BrokerageCommissionsRevenue": 3,
+     "LeaseIncome": 1,
+     "InvestmentBankingRevenue": 1
+    },
+    "members_with_cik": 3325
+   },
+   "2026-12-16": {
+    "missing": 43,
+    "by_bucket": {
+     "bank": 32,
+     "reit": 5,
+     "real_estate": 2,
+     "other_finance": 2,
+     "other": 1,
+     "unknown": 1
+    },
+    "filled_by_alt_tag": 39,
+    "bank_formula_possible": 32,
+    "never_any_revenue_tag": 1,
+    "reported_revenue_before_but_not_recently": 13,
+    "alt_tags_used": {
+     "InterestIncomeExpenseNet": 37,
+     "NoninterestIncome": 35,
+     "InterestAndDividendIncomeOperating": 34,
+     "InterestIncomeExpenseAfterProvisionForLoanLoss": 33,
+     "InterestAndFeeIncomeLoansAndLeases": 25,
+     "OperatingLeaseLeaseIncome": 7,
+     "BrokerageCommissionsRevenue": 4,
+     "LeaseIncome": 1,
+     "InvestmentBankingRevenue": 1
+    },
+    "members_with_cik": 3267
+   }
+  }
+ },
+ "revenue_tag_survey_companies": {
+  "Revenues": 236,
+  "RevenueFromContractWithCustomerExcludingAssessedTax": 231,
+  "BusinessAcquisitionsProFormaRevenue": 134,
+  "IncreaseDecreaseInDeferredRevenue": 103,
+  "RevenueFromContractWithCustomerIncludingAssessedTax": 94,
+  "DeferredRevenueCurrent": 91,
+  "DeferredRevenue": 75,
+  "ContractWithCustomerLiabilityRevenueRecognized": 68,
+  "CostOfRevenue": 67,
+  "DeferredRevenueNoncurrent": 56,
+  "BrokerageCommissionsRevenue": 44,
+  "DisposalGroupIncludingDiscontinuedOperationRevenue": 43,
+  "OperatingLeasesIncomeStatementLeaseRevenue": 42,
+  "RevenueRemainingPerformanceObligation": 38,
+  "BusinessCombinationProFormaInformationRevenueOfAcquireeSinceAcquisitionDateActual": 37,
+  "RevenueFromRelatedParties": 31,
+  "RevenueNotFromContractWithCustomer": 31,
+  "SalesRevenueNet": 31,
+  "SalesRevenueGoodsNet": 28,
+  "EquityMethodInvestmentSummarizedFinancialInformationRevenue": 27,
+  "InvestmentBankingRevenue": 23,
+  "RealEstateRevenueNet": 21,
+  "OperatingLeasesIncomeStatementSubleaseRevenue": 20,
+  "DeferredRevenueRevenueRecognized1": 19,
+  "OtherRevenueExpenseFromRealEstateOperations": 19
+ }
+}
