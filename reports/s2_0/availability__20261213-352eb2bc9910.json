@@ -1,0 +1,124 @@
+{
+ "snapshot": "20261213-352eb2bc9910",
+ "config_name": "smallcap_nport_v1",
+ "generated_at": "2026-12-16T19:49:05+00:00",
+ "datasets": {
+  "bars": {
+   "rule_name": "bars",
+   "status": "exact",
+   "rule": "knowledge_time: 16:00 New York on the session date (early closes not modelled)",
+   "records": 6572634,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 0,
+    "median": 0.0,
+    "p95": 0.0,
+    "max": 0
+   },
+   "negative_lag_records": 0
+  },
+  "membership": {
+   "rule_name": "membership_iwm",
+   "status": "date_only",
+   "rule": "N-PORT-P holdings: each spell boundary public from the SEC filing date of the report that set it (reports/audit/nport_filing_dates.json), end of day",
+   "records": 4074,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 53,
+    "median": 56.0,
+    "p95": 59.0,
+    "max": 62
+   },
+   "negative_lag_records": 0,
+   "closed_spells": 2210
+  },
+  "membership_iwm": {
+   "rule_name": "membership_iwm",
+   "status": "date_only",
+   "rule": "N-PORT-P holdings: each spell boundary public from the SEC filing date of the report that set it (reports/audit/nport_filing_dates.json), end of day",
+   "records": 4074,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 53,
+    "median": 56.0,
+    "p95": 59.0,
+    "max": 62
+   },
+   "negative_lag_records": 0,
+   "closed_spells": 2210
+  },
+  "membership_ijh": {
+   "rule_name": "membership_ijh",
+   "status": "date_only",
+   "rule": "N-PORT-P holdings: each spell boundary public from the SEC filing date of the report that set it (reports/audit/nport_filing_dates.json), end of day",
+   "records": 707,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 53,
+    "median": 56.0,
+    "p95": 58.0,
+    "max": 62
+   },
+   "negative_lag_records": 0,
+   "closed_spells": 322
+  },
+  "membership_ijr": {
+   "rule_name": "membership_ijr",
+   "status": "date_only",
+   "rule": "N-PORT-P holdings: each spell boundary public from the SEC filing date of the report that set it (reports/audit/nport_filing_dates.json), end of day",
+   "records": 1122,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 53,
+    "median": 56.0,
+    "p95": 58.0,
+    "max": 62
+   },
+   "negative_lag_records": 0,
+   "closed_spells": 535
+  },
+  "holdings": {
+   "rule_name": "holdings",
+   "status": "date_only",
+   "rule": "N-PORT-P holdings: public from the report's SEC filing date, end of day",
+   "records": 85118,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 53,
+    "median": 57.0,
+    "p95": 59.0,
+    "max": 62
+   },
+   "negative_lag_records": 0
+  },
+  "factors": {
+   "rule_name": "factors",
+   "status": "assumed",
+   "rule": "Ken French daily factors: public from the last day of the following month, 16:00 New York (the library updates monthly with a lag of several weeks; Stage 1 saw 6 weeks)",
+   "records": 2116,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 28,
+    "median": 45.0,
+    "p95": 59.0,
+    "max": 61
+   },
+   "negative_lag_records": 0
+  },
+  "momentum_factor": {
+   "rule_name": "momentum_factor",
+   "status": "assumed",
+   "rule": "as factors",
+   "records": 2116,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 28,
+    "median": 45.0,
+    "p95": 59.0,
+    "max": 61
+   },
+   "negative_lag_records": 0
+  }
+ },
+ "missing_rule": []
+}

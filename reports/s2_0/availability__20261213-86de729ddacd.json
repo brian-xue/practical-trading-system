@@ -1,0 +1,107 @@
+{
+ "snapshot": "20261213-86de729ddacd",
+ "config_name": "sp500_edgar_v1",
+ "generated_at": "2026-12-16T19:49:15+00:00",
+ "datasets": {
+  "bars": {
+   "rule_name": "bars",
+   "status": "exact",
+   "rule": "knowledge_time: 16:00 New York on the session date (early closes not modelled)",
+   "records": 1782422,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 0,
+    "median": 0.0,
+    "p95": 0.0,
+    "max": 0
+   },
+   "negative_lag_records": 0
+  },
+  "membership": {
+   "rule_name": "membership",
+   "status": "effective",
+   "rule": "S&P 500 list (fja05680): spell start = effective date; S&P announces changes before they take effect, so the effective date is a conservative public time",
+   "records": 753,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 0,
+    "median": 0.0,
+    "p95": 0.0,
+    "max": 0
+   },
+   "negative_lag_records": 0,
+   "closed_spells": 250
+  },
+  "factors": {
+   "rule_name": "factors",
+   "status": "assumed",
+   "rule": "Ken French daily factors: public from the last day of the following month, 16:00 New York (the library updates monthly with a lag of several weeks; Stage 1 saw 6 weeks)",
+   "records": 2723,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 28,
+    "median": 45.0,
+    "p95": 59.0,
+    "max": 61
+   },
+   "negative_lag_records": 0
+  },
+  "momentum_factor": {
+   "rule_name": "momentum_factor",
+   "status": "assumed",
+   "rule": "as factors",
+   "records": 2723,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 28,
+    "median": 45.0,
+    "p95": 59.0,
+    "max": 61
+   },
+   "negative_lag_records": 0
+  },
+  "issuers": {
+   "rule_name": "issuers",
+   "status": "assumed",
+   "rule": "ticker -> CIK match from Forms 3/4/5 filed within the spell +-90 days: metadata used to join SEC data, not a signal; the 90-day margin can use filings up to 90 days after a spell starts",
+   "records": 753,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 90,
+    "median": 90.0,
+    "p95": 90.0,
+    "max": 90
+   },
+   "negative_lag_records": 0
+  },
+  "earnings_events": {
+   "rule_name": "earnings_events",
+   "status": "exact",
+   "rule": "SEC acceptance time of the 8-K (acceptance_local, New York)",
+   "records": 22977,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": -3,
+    "median": 0.0,
+    "p95": 0.0,
+    "max": 1
+   },
+   "negative_lag_records": 684
+  },
+  "insider_purchases": {
+   "rule_name": "insider_purchases",
+   "status": "date_only",
+   "rule": "Form 4 filing date, end of day (the data sets carry no time)",
+   "records": 7680,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 0,
+    "median": 0.0,
+    "p95": 0.0,
+    "max": 0
+   },
+   "negative_lag_records": 0
+  }
+ },
+ "missing_rule": []
+}

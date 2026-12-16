@@ -1,0 +1,1817 @@
+{
+ "generated_at": "2026-12-16T20:08:03.787679+00:00",
+ "data_snapshot": "20261213-352eb2bc9910",
+ "notes": [],
+ "moves": [
+  {
+   "rank": 1,
+   "key": "WOLF",
+   "session": "2025-09-29",
+   "audit_logret": 2.905,
+   "audit_month_return": 22.065,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 2.9049572489150575,
+   "snapshot_prev_session": "2025-09-26",
+   "volume_ratio_vs_20d": 0.4461187280515352,
+   "alpaca_raw_asof_before_logret": 2.9049572489150575,
+   "alpaca_raw_asof_before_sessions": 57,
+   "alpaca_raw_asof_before_first_last": [
+    "2025-08-20",
+    "2025-11-07"
+   ],
+   "alpaca_all_asof_before_logret": 2.9049572489150575,
+   "alpaca_all_asof_before_sessions": 57,
+   "alpaca_all_asof_before_first_last": [
+    "2025-08-20",
+    "2025-11-07"
+   ],
+   "alpaca_raw_asof_after_logret": 2.9049572489150575,
+   "alpaca_raw_asof_after_sessions": 57,
+   "alpaca_raw_asof_after_first_last": [
+    "2025-08-20",
+    "2025-11-07"
+   ],
+   "alpaca_all_asof_after_logret": 2.9049572489150575,
+   "alpaca_all_asof_after_sessions": 57,
+   "alpaca_all_asof_after_first_last": [
+    "2025-08-20",
+    "2025-11-07"
+   ],
+   "tiingo_raw_logret": NaN,
+   "tiingo_adj_logret": NaN,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {},
+   "cik_method": "form345",
+   "cik": 895419,
+   "issuer_name": "WOLFSPEED, INC.",
+   "filings": [
+    {
+     "form": "10-K",
+     "filing_date": "2025-08-26",
+     "items": "",
+     "accession": "0000895419-25-000110",
+     "primary_document": "wolf-20250629.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2025-09-10",
+     "items": "1.03,7.01,9.01",
+     "accession": "0001193125-25-199310",
+     "primary_document": "d36059d8k.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2025-09-24",
+     "items": "8.01",
+     "accession": "0001193125-25-215405",
+     "primary_document": "d928290d8k.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2025-09-29",
+     "items": "8.01",
+     "accession": "0001193125-25-223057",
+     "primary_document": "d69265d8k.htm"
+    },
+    {
+     "form": "25-NSE",
+     "filing_date": "2025-09-29",
+     "items": "",
+     "accession": "0000876661-25-000713",
+     "primary_document": "xslF25X02/primary_doc.xml"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2025-09-30",
+     "items": "1.01,1.02,1.03,2.03,3.02,3.03,5.01,5.02,5.03,7.01,9.01",
+     "accession": "0001193125-25-224251",
+     "primary_document": "d22768d8k.htm"
+    },
+    {
+     "form": "DEF 14A",
+     "filing_date": "2025-10-23",
+     "items": "",
+     "accession": "0000895419-25-000121",
+     "primary_document": "wolf-20251023.htm"
+    },
+    {
+     "form": "10-Q",
+     "filing_date": "2025-11-07",
+     "items": "",
+     "accession": "0000895419-25-000132",
+     "primary_document": "wolf-20250928.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2025-11-13",
+     "items": "8.01,9.01",
+     "accession": "0001193125-25-280307",
+     "primary_document": "d35388d8k.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 2,
+   "key": "FULC",
+   "session": "2026-12-10",
+   "audit_logret": 2.49,
+   "audit_month_return": 11.244,
+   "audit_cause": "unverified_split_ratio",
+   "snapshot_logret": 2.4896601980590365,
+   "snapshot_prev_session": "2026-12-09",
+   "volume_ratio_vs_20d": 3.3810968901597636,
+   "alpaca_raw_asof_before_error": "APIError: {\"message\":\"subscription does not permit querying recent SIP data\"}\n",
+   "alpaca_all_asof_before_error": "APIError: {\"message\":\"subscription does not permit querying recent SIP data\"}\n",
+   "alpaca_raw_asof_after_error": "APIError: {\"message\":\"subscription does not permit querying recent SIP data\"}\n",
+   "alpaca_all_asof_after_error": "APIError: {\"message\":\"subscription does not permit querying recent SIP data\"}\n",
+   "tiingo_note": "no rows",
+   "cik_method": "form345",
+   "cik": 1680581,
+   "issuer_name": "Fulcrum Therapeutics, Inc.",
+   "filings": [
+    {
+     "form": "424B3",
+     "filing_date": "2026-11-04",
+     "items": "",
+     "accession": "0001193125-26-447368",
+     "primary_document": "d127837d424b3.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2026-11-12",
+     "items": "8.01",
+     "accession": "0001193125-26-458387",
+     "primary_document": "d137296d8k.htm"
+    },
+    {
+     "form": "425",
+     "filing_date": "2026-11-12",
+     "items": "",
+     "accession": "0001193125-26-458402",
+     "primary_document": "d137296d425.htm"
+    },
+    {
+     "form": "10-Q",
+     "filing_date": "2026-11-12",
+     "items": "",
+     "accession": "0001193125-26-458453",
+     "primary_document": "fulc-20260930.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2026-11-27",
+     "items": "7.01,8.01,9.01",
+     "accession": "0001193125-26-479975",
+     "primary_document": "d150924d8k.htm"
+    },
+    {
+     "form": "425",
+     "filing_date": "2026-11-27",
+     "items": "",
+     "accession": "0001193125-26-479977",
+     "primary_document": "d150924d425.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2026-12-11",
+     "items": "7.01,8.01,9.01",
+     "accession": "0001193125-26-494639",
+     "primary_document": "d196750d8k.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 3,
+   "key": "ICD",
+   "session": "2020-04-09",
+   "audit_logret": 0.957,
+   "audit_month_return": 4.564,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 0.9571127263944104,
+   "snapshot_prev_session": "2020-04-08",
+   "volume_ratio_vs_20d": 150.47757851083398,
+   "alpaca_raw_asof_before_logret": 0.9571127263944104,
+   "alpaca_raw_asof_before_sessions": 56,
+   "alpaca_raw_asof_before_first_last": [
+    "2020-03-02",
+    "2020-05-19"
+   ],
+   "alpaca_all_asof_before_logret": 0.9571127263944104,
+   "alpaca_all_asof_before_sessions": 56,
+   "alpaca_all_asof_before_first_last": [
+    "2020-03-02",
+    "2020-05-19"
+   ],
+   "alpaca_raw_asof_after_logret": 0.9571127263944104,
+   "alpaca_raw_asof_after_sessions": 56,
+   "alpaca_raw_asof_after_first_last": [
+    "2020-03-02",
+    "2020-05-19"
+   ],
+   "alpaca_all_asof_after_logret": 0.9571127263944104,
+   "alpaca_all_asof_after_sessions": 56,
+   "alpaca_all_asof_after_first_last": [
+    "2020-03-02",
+    "2020-05-19"
+   ],
+   "tiingo_note": "no rows",
+   "cik_method": "form345",
+   "cik": 1537028,
+   "issuer_name": "Independence Contract Drilling, Inc.",
+   "filings": [
+    {
+     "form": "8-K",
+     "filing_date": "2020-02-28",
+     "items": "2.02,8.01,9.01",
+     "accession": "0001564590-20-007623",
+     "primary_document": "icd-8k_20200228.htm"
+    },
+    {
+     "form": "10-K",
+     "filing_date": "2020-03-02",
+     "items": "",
+     "accession": "0001537028-20-000057",
+     "primary_document": "icd-20191231x10k.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-03-11",
+     "items": "5.03,8.01,9.01",
+     "accession": "0001537028-20-000059",
+     "primary_document": "icd-20200311certofamendtoa.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-04-06",
+     "items": "5.02,7.01,9.01",
+     "accession": "0001537028-20-000065",
+     "primary_document": "icd-20200406costreductionm.htm"
+    },
+    {
+     "form": "DEF 14A",
+     "filing_date": "2020-04-27",
+     "items": "",
+     "accession": "0001537028-20-000071",
+     "primary_document": "icd-2020xproxy.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-05-01",
+     "items": "1.01,2.03",
+     "accession": "0001537028-20-000074",
+     "primary_document": "icd-20200501paycheckprotec.htm"
+    },
+    {
+     "form": "10-Q",
+     "filing_date": "2020-05-07",
+     "items": "",
+     "accession": "0001537028-20-000077",
+     "primary_document": "icd-20200331x10q.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 4,
+   "key": "ICD",
+   "session": "2020-04-13",
+   "audit_logret": 0.727,
+   "audit_month_return": 4.564,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 0.726968729035456,
+   "snapshot_prev_session": "2020-04-09",
+   "volume_ratio_vs_20d": 20.900969196766813,
+   "alpaca_raw_asof_before_logret": 0.726968729035456,
+   "alpaca_raw_asof_before_sessions": 57,
+   "alpaca_raw_asof_before_first_last": [
+    "2020-03-04",
+    "2020-05-22"
+   ],
+   "alpaca_all_asof_before_logret": 0.726968729035456,
+   "alpaca_all_asof_before_sessions": 57,
+   "alpaca_all_asof_before_first_last": [
+    "2020-03-04",
+    "2020-05-22"
+   ],
+   "alpaca_raw_asof_after_logret": 0.726968729035456,
+   "alpaca_raw_asof_after_sessions": 57,
+   "alpaca_raw_asof_after_first_last": [
+    "2020-03-04",
+    "2020-05-22"
+   ],
+   "alpaca_all_asof_after_logret": 0.726968729035456,
+   "alpaca_all_asof_after_sessions": 57,
+   "alpaca_all_asof_after_first_last": [
+    "2020-03-04",
+    "2020-05-22"
+   ],
+   "tiingo_note": "no rows",
+   "cik_method": "form345",
+   "cik": 1537028,
+   "issuer_name": "Independence Contract Drilling, Inc.",
+   "filings": [
+    {
+     "form": "8-K",
+     "filing_date": "2020-02-28",
+     "items": "2.02,8.01,9.01",
+     "accession": "0001564590-20-007623",
+     "primary_document": "icd-8k_20200228.htm"
+    },
+    {
+     "form": "10-K",
+     "filing_date": "2020-03-02",
+     "items": "",
+     "accession": "0001537028-20-000057",
+     "primary_document": "icd-20191231x10k.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-03-11",
+     "items": "5.03,8.01,9.01",
+     "accession": "0001537028-20-000059",
+     "primary_document": "icd-20200311certofamendtoa.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-04-06",
+     "items": "5.02,7.01,9.01",
+     "accession": "0001537028-20-000065",
+     "primary_document": "icd-20200406costreductionm.htm"
+    },
+    {
+     "form": "DEF 14A",
+     "filing_date": "2020-04-27",
+     "items": "",
+     "accession": "0001537028-20-000071",
+     "primary_document": "icd-2020xproxy.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-05-01",
+     "items": "1.01,2.03",
+     "accession": "0001537028-20-000074",
+     "primary_document": "icd-20200501paycheckprotec.htm"
+    },
+    {
+     "form": "10-Q",
+     "filing_date": "2020-05-07",
+     "items": "",
+     "accession": "0001537028-20-000077",
+     "primary_document": "icd-20200331x10q.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 5,
+   "key": "WTRH",
+   "session": "2020-03-18",
+   "audit_logret": 0.952,
+   "audit_month_return": 2.422,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 0.9524703884516574,
+   "snapshot_prev_session": "2020-03-17",
+   "volume_ratio_vs_20d": 16.85538099992205,
+   "alpaca_raw_asof_before_logret": 0.9524703884516574,
+   "alpaca_raw_asof_before_sessions": 55,
+   "alpaca_raw_asof_before_first_last": [
+    "2020-02-07",
+    "2020-04-27"
+   ],
+   "alpaca_all_asof_before_logret": 0.9524703884516574,
+   "alpaca_all_asof_before_sessions": 55,
+   "alpaca_all_asof_before_first_last": [
+    "2020-02-07",
+    "2020-04-27"
+   ],
+   "alpaca_raw_asof_after_logret": 0.9524703884516574,
+   "alpaca_raw_asof_after_sessions": 55,
+   "alpaca_raw_asof_after_first_last": [
+    "2020-02-07",
+    "2020-04-27"
+   ],
+   "alpaca_all_asof_after_logret": 0.9524703884516574,
+   "alpaca_all_asof_after_sessions": 55,
+   "alpaca_all_asof_after_first_last": [
+    "2020-02-07",
+    "2020-04-27"
+   ],
+   "tiingo_raw_logret": 0.9524703884516574,
+   "tiingo_adj_logret": 0.9524703884516574,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {},
+   "cik_method": "form345",
+   "cik": 1653247,
+   "issuer_name": "Waitr Holdings Inc.",
+   "filings": [
+    {
+     "form": "10-K",
+     "filing_date": "2020-03-16",
+     "items": "",
+     "accession": "0001564590-20-011143",
+     "primary_document": "wtrh-10k_20191231.htm"
+    },
+    {
+     "form": "424B5",
+     "filing_date": "2020-03-20",
+     "items": "",
+     "accession": "0001193125-20-080067",
+     "primary_document": "d886585d424b5.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-03-20",
+     "items": "1.01,9.01",
+     "accession": "0001193125-20-080638",
+     "primary_document": "d902974d8k.htm"
+    },
+    {
+     "form": "424B3",
+     "filing_date": "2020-04-07",
+     "items": "",
+     "accession": "0001193125-20-100398",
+     "primary_document": "d915631d424b3.htm"
+    },
+    {
+     "form": "424B3",
+     "filing_date": "2020-04-16",
+     "items": "",
+     "accession": "0001193125-20-108787",
+     "primary_document": "d917544d424b3.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-04-28",
+     "items": "5.02,8.01,9.01",
+     "accession": "0001564590-20-019012",
+     "primary_document": "wtrh-8k_20200423.htm"
+    },
+    {
+     "form": "DEF 14A",
+     "filing_date": "2020-04-29",
+     "items": "",
+     "accession": "0001193125-20-126552",
+     "primary_document": "d854232ddef14a.htm"
+    },
+    {
+     "form": "424B5",
+     "filing_date": "2020-05-01",
+     "items": "",
+     "accession": "0001193125-20-129882",
+     "primary_document": "d913529d424b5.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-05-01",
+     "items": "1.01,2.02,7.01,9.01",
+     "accession": "0001193125-20-129890",
+     "primary_document": "d925344d8k.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 6,
+   "key": "WTRH",
+   "session": "2020-03-20",
+   "audit_logret": -0.757,
+   "audit_month_return": 2.422,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": -0.7566605862822712,
+   "snapshot_prev_session": "2020-03-19",
+   "volume_ratio_vs_20d": 2.2135807117462645,
+   "alpaca_raw_asof_before_logret": -0.7566605862822712,
+   "alpaca_raw_asof_before_sessions": 56,
+   "alpaca_raw_asof_before_first_last": [
+    "2020-02-10",
+    "2020-04-29"
+   ],
+   "alpaca_all_asof_before_logret": -0.7566605862822712,
+   "alpaca_all_asof_before_sessions": 56,
+   "alpaca_all_asof_before_first_last": [
+    "2020-02-10",
+    "2020-04-29"
+   ],
+   "alpaca_raw_asof_after_logret": -0.7566605862822712,
+   "alpaca_raw_asof_after_sessions": 56,
+   "alpaca_raw_asof_after_first_last": [
+    "2020-02-10",
+    "2020-04-29"
+   ],
+   "alpaca_all_asof_after_logret": -0.7566605862822712,
+   "alpaca_all_asof_after_sessions": 56,
+   "alpaca_all_asof_after_first_last": [
+    "2020-02-10",
+    "2020-04-29"
+   ],
+   "tiingo_raw_logret": -0.7566605862822712,
+   "tiingo_adj_logret": -0.7566605862822712,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {},
+   "cik_method": "form345",
+   "cik": 1653247,
+   "issuer_name": "Waitr Holdings Inc.",
+   "filings": [
+    {
+     "form": "10-K",
+     "filing_date": "2020-03-16",
+     "items": "",
+     "accession": "0001564590-20-011143",
+     "primary_document": "wtrh-10k_20191231.htm"
+    },
+    {
+     "form": "424B5",
+     "filing_date": "2020-03-20",
+     "items": "",
+     "accession": "0001193125-20-080067",
+     "primary_document": "d886585d424b5.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-03-20",
+     "items": "1.01,9.01",
+     "accession": "0001193125-20-080638",
+     "primary_document": "d902974d8k.htm"
+    },
+    {
+     "form": "424B3",
+     "filing_date": "2020-04-07",
+     "items": "",
+     "accession": "0001193125-20-100398",
+     "primary_document": "d915631d424b3.htm"
+    },
+    {
+     "form": "424B3",
+     "filing_date": "2020-04-16",
+     "items": "",
+     "accession": "0001193125-20-108787",
+     "primary_document": "d917544d424b3.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-04-28",
+     "items": "5.02,8.01,9.01",
+     "accession": "0001564590-20-019012",
+     "primary_document": "wtrh-8k_20200423.htm"
+    },
+    {
+     "form": "DEF 14A",
+     "filing_date": "2020-04-29",
+     "items": "",
+     "accession": "0001193125-20-126552",
+     "primary_document": "d854232ddef14a.htm"
+    },
+    {
+     "form": "424B5",
+     "filing_date": "2020-05-01",
+     "items": "",
+     "accession": "0001193125-20-129882",
+     "primary_document": "d913529d424b5.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-05-01",
+     "items": "1.01,2.02,7.01,9.01",
+     "accession": "0001193125-20-129890",
+     "primary_document": "d925344d8k.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 7,
+   "key": "WTRH",
+   "session": "2020-03-16",
+   "audit_logret": 0.559,
+   "audit_month_return": 2.422,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 0.5591621703272814,
+   "snapshot_prev_session": "2020-03-13",
+   "volume_ratio_vs_20d": 13.440694507886349,
+   "alpaca_raw_asof_before_logret": 0.5595250808738158,
+   "alpaca_raw_asof_before_sessions": 56,
+   "alpaca_raw_asof_before_first_last": [
+    "2020-02-05",
+    "2020-04-24"
+   ],
+   "alpaca_all_asof_before_logret": 0.5591621703272814,
+   "alpaca_all_asof_before_sessions": 56,
+   "alpaca_all_asof_before_first_last": [
+    "2020-02-05",
+    "2020-04-24"
+   ],
+   "alpaca_raw_asof_after_logret": 0.5595250808738158,
+   "alpaca_raw_asof_after_sessions": 56,
+   "alpaca_raw_asof_after_first_last": [
+    "2020-02-05",
+    "2020-04-24"
+   ],
+   "alpaca_all_asof_after_logret": 0.5591621703272814,
+   "alpaca_all_asof_after_sessions": 56,
+   "alpaca_all_asof_after_first_last": [
+    "2020-02-05",
+    "2020-04-24"
+   ],
+   "tiingo_raw_logret": 0.5591621703272815,
+   "tiingo_adj_logret": 0.5591621703272814,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {},
+   "cik_method": "form345",
+   "cik": 1653247,
+   "issuer_name": "Waitr Holdings Inc.",
+   "filings": [
+    {
+     "form": "10-K",
+     "filing_date": "2020-03-16",
+     "items": "",
+     "accession": "0001564590-20-011143",
+     "primary_document": "wtrh-10k_20191231.htm"
+    },
+    {
+     "form": "424B5",
+     "filing_date": "2020-03-20",
+     "items": "",
+     "accession": "0001193125-20-080067",
+     "primary_document": "d886585d424b5.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-03-20",
+     "items": "1.01,9.01",
+     "accession": "0001193125-20-080638",
+     "primary_document": "d902974d8k.htm"
+    },
+    {
+     "form": "424B3",
+     "filing_date": "2020-04-07",
+     "items": "",
+     "accession": "0001193125-20-100398",
+     "primary_document": "d915631d424b3.htm"
+    },
+    {
+     "form": "424B3",
+     "filing_date": "2020-04-16",
+     "items": "",
+     "accession": "0001193125-20-108787",
+     "primary_document": "d917544d424b3.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-04-28",
+     "items": "5.02,8.01,9.01",
+     "accession": "0001564590-20-019012",
+     "primary_document": "wtrh-8k_20200423.htm"
+    },
+    {
+     "form": "DEF 14A",
+     "filing_date": "2020-04-29",
+     "items": "",
+     "accession": "0001193125-20-126552",
+     "primary_document": "d854232ddef14a.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 8,
+   "key": "REPL",
+   "session": "2026-05-29",
+   "audit_logret": 0.619,
+   "audit_month_return": 2.381,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 0.6188748293477453,
+   "snapshot_prev_session": "2026-05-28",
+   "volume_ratio_vs_20d": 8.10016680650773,
+   "alpaca_raw_asof_before_logret": 0.6188748293477453,
+   "alpaca_raw_asof_before_sessions": 55,
+   "alpaca_raw_asof_before_first_last": [
+    "2026-04-20",
+    "2026-07-08"
+   ],
+   "alpaca_all_asof_before_logret": 0.6188748293477453,
+   "alpaca_all_asof_before_sessions": 55,
+   "alpaca_all_asof_before_first_last": [
+    "2026-04-20",
+    "2026-07-08"
+   ],
+   "alpaca_raw_asof_after_logret": 0.6188748293477453,
+   "alpaca_raw_asof_after_sessions": 55,
+   "alpaca_raw_asof_after_first_last": [
+    "2026-04-20",
+    "2026-07-08"
+   ],
+   "alpaca_all_asof_after_logret": 0.6188748293477453,
+   "alpaca_all_asof_after_sessions": 55,
+   "alpaca_all_asof_after_first_last": [
+    "2026-04-20",
+    "2026-07-08"
+   ],
+   "tiingo_raw_logret": 0.6188748293477453,
+   "tiingo_adj_logret": 0.6188748293477453,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {},
+   "cik_method": "form345",
+   "cik": 1737953,
+   "issuer_name": "Replimune Group, Inc.",
+   "filings": [
+    {
+     "form": "8-K",
+     "filing_date": "2026-05-29",
+     "items": "7.01,9.01",
+     "accession": "0001104659-26-068002",
+     "primary_document": "tm2615980d1_8k.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2026-06-26",
+     "items": "7.01,9.01",
+     "accession": "0001104659-26-078009",
+     "primary_document": "tm2619037d1_8k.htm"
+    },
+    {
+     "form": "10-K",
+     "filing_date": "2026-06-29",
+     "items": "",
+     "accession": "0001628280-26-045886",
+     "primary_document": "repl-20260331.htm"
+    },
+    {
+     "form": "PRE 14A",
+     "filing_date": "2026-07-13",
+     "items": "",
+     "accession": "0001104659-26-083158",
+     "primary_document": "tm263608-1_pre14a.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 9,
+   "key": "SM",
+   "session": "2020-04-29",
+   "audit_logret": 0.558,
+   "audit_month_return": 2.339,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 0.5575065275035554,
+   "snapshot_prev_session": "2020-04-28",
+   "volume_ratio_vs_20d": 4.380118172003446,
+   "alpaca_raw_asof_before_logret": 0.5573456394008836,
+   "alpaca_raw_asof_before_sessions": 55,
+   "alpaca_raw_asof_before_first_last": [
+    "2020-03-20",
+    "2020-06-08"
+   ],
+   "alpaca_all_asof_before_logret": 0.5570645492015128,
+   "alpaca_all_asof_before_sessions": 55,
+   "alpaca_all_asof_before_first_last": [
+    "2020-03-20",
+    "2020-06-08"
+   ],
+   "alpaca_raw_asof_after_logret": 0.5573456394008836,
+   "alpaca_raw_asof_after_sessions": 55,
+   "alpaca_raw_asof_after_first_last": [
+    "2020-03-20",
+    "2020-06-08"
+   ],
+   "alpaca_all_asof_after_logret": 0.5570645492015128,
+   "alpaca_all_asof_after_sessions": 55,
+   "alpaca_all_asof_after_first_last": [
+    "2020-03-20",
+    "2020-06-08"
+   ],
+   "tiingo_raw_logret": 0.5573456394008836,
+   "tiingo_adj_logret": 0.5573456393960188,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {
+    "2020-04-23": 0.01
+   },
+   "cik_method": "form345",
+   "cik": 893538,
+   "issuer_name": "SM Energy Co",
+   "filings": [
+    {
+     "form": "PRE 14A",
+     "filing_date": "2020-04-07",
+     "items": "",
+     "accession": "0000893538-20-000032",
+     "primary_document": "preliminaryproxyforthe2020.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-04-09",
+     "items": "7.01,9.01",
+     "accession": "0000893538-20-000035",
+     "primary_document": "form8-k04092020.htm"
+    },
+    {
+     "form": "DEF 14A",
+     "filing_date": "2020-04-17",
+     "items": "",
+     "accession": "0000893538-20-000039",
+     "primary_document": "def14a-proxyforthe2020annu.htm"
+    },
+    {
+     "form": "10-Q",
+     "filing_date": "2020-04-29",
+     "items": "",
+     "accession": "0000893538-20-000051",
+     "primary_document": "sm-03312020x10q.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-04-29",
+     "items": "1.01,8.01,9.01",
+     "accession": "0000893538-20-000053",
+     "primary_document": "form8-k04292020.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-05-06",
+     "items": "1.01,8.01,9.01",
+     "accession": "0000893538-20-000056",
+     "primary_document": "form8-k05052020.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-05-13",
+     "items": "8.01,9.01",
+     "accession": "0000893538-20-000060",
+     "primary_document": "sm-20200513.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-05-28",
+     "items": "8.01,9.01",
+     "accession": "0000893538-20-000063",
+     "primary_document": "sm-20200528.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-06-01",
+     "items": "8.01,9.01",
+     "accession": "0000893538-20-000070",
+     "primary_document": "sm-20200601.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-06-08",
+     "items": "7.01",
+     "accession": "0000893538-20-000073",
+     "primary_document": "sm-20200608.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 10,
+   "key": "AGL",
+   "session": "2026-05-07",
+   "audit_logret": 0.778,
+   "audit_month_return": 2.302,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 0.778451535887142,
+   "snapshot_prev_session": "2026-05-06",
+   "volume_ratio_vs_20d": 10.035759942244145,
+   "alpaca_raw_asof_before_logret": 0.778451535887142,
+   "alpaca_raw_asof_before_sessions": 55,
+   "alpaca_raw_asof_before_first_last": [
+    "2026-03-30",
+    "2026-06-16"
+   ],
+   "alpaca_all_asof_before_logret": 0.778451535887142,
+   "alpaca_all_asof_before_sessions": 55,
+   "alpaca_all_asof_before_first_last": [
+    "2026-03-30",
+    "2026-06-16"
+   ],
+   "alpaca_raw_asof_after_logret": 0.778451535887142,
+   "alpaca_raw_asof_after_sessions": 55,
+   "alpaca_raw_asof_after_first_last": [
+    "2026-03-30",
+    "2026-06-16"
+   ],
+   "alpaca_all_asof_after_logret": 0.778451535887142,
+   "alpaca_all_asof_after_sessions": 55,
+   "alpaca_all_asof_after_first_last": [
+    "2026-03-30",
+    "2026-06-16"
+   ],
+   "tiingo_raw_logret": 0.778451535887142,
+   "tiingo_adj_logret": 0.778451535887142,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {},
+   "cik_method": "form345",
+   "cik": 1831097,
+   "issuer_name": "agilon health, inc.",
+   "filings": [
+    {
+     "form": "8-K",
+     "filing_date": "2026-03-30",
+     "items": "3.03,5.03,9.01",
+     "accession": "0001628280-26-022074",
+     "primary_document": "agl-20260330.htm"
+    },
+    {
+     "form": "DEF 14A",
+     "filing_date": "2026-04-22",
+     "items": "",
+     "accession": "0001628280-26-026544",
+     "primary_document": "agl-20260422.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2026-04-27",
+     "items": "5.02,7.01,9.01",
+     "accession": "0001628280-26-027512",
+     "primary_document": "agl-20260424.htm"
+    },
+    {
+     "form": "10-Q",
+     "filing_date": "2026-05-06",
+     "items": "",
+     "accession": "0001628280-26-031270",
+     "primary_document": "agl-20260331.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 11,
+   "key": "WATT",
+   "session": "2020-04-21",
+   "audit_logret": 0.94,
+   "audit_month_return": 2.001,
+   "audit_cause": "unverified_split_ratio",
+   "snapshot_logret": 0.9399324949311955,
+   "snapshot_prev_session": "2020-04-20",
+   "volume_ratio_vs_20d": 198.63062370960773,
+   "alpaca_raw_asof_before_logret": 0.9399324949311955,
+   "alpaca_raw_asof_before_sessions": 55,
+   "alpaca_raw_asof_before_first_last": [
+    "2020-03-12",
+    "2020-05-29"
+   ],
+   "alpaca_all_asof_before_logret": 0.9399324949311955,
+   "alpaca_all_asof_before_sessions": 55,
+   "alpaca_all_asof_before_first_last": [
+    "2020-03-12",
+    "2020-05-29"
+   ],
+   "alpaca_raw_asof_after_logret": 0.9399324949311955,
+   "alpaca_raw_asof_after_sessions": 55,
+   "alpaca_raw_asof_after_first_last": [
+    "2020-03-12",
+    "2020-05-29"
+   ],
+   "alpaca_all_asof_after_logret": 0.9399324949311955,
+   "alpaca_all_asof_after_sessions": 55,
+   "alpaca_all_asof_after_first_last": [
+    "2020-03-12",
+    "2020-05-29"
+   ],
+   "tiingo_raw_logret": 0.9399324949311955,
+   "tiingo_adj_logret": 0.9399324949311955,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {},
+   "cik_method": "form345",
+   "cik": 1575793,
+   "issuer_name": "Energous Corp",
+   "filings": [
+    {
+     "form": "10-K",
+     "filing_date": "2020-03-13",
+     "items": "",
+     "accession": "0001564590-20-010876",
+     "primary_document": "watt-10k_20191231.htm"
+    },
+    {
+     "form": "PRE 14A",
+     "filing_date": "2020-04-09",
+     "items": "",
+     "accession": "0001564590-20-016152",
+     "primary_document": "watt-pre14a_20200526.htm"
+    },
+    {
+     "form": "DEF 14A",
+     "filing_date": "2020-04-20",
+     "items": "",
+     "accession": "0001564590-20-017483",
+     "primary_document": "watt-def14a_20200526.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-04-21",
+     "items": "7.01,9.01",
+     "accession": "0001193125-20-112726",
+     "primary_document": "d921532d8k.htm"
+    },
+    {
+     "form": "10-Q",
+     "filing_date": "2020-05-11",
+     "items": "",
+     "accession": "0001564590-20-024347",
+     "primary_document": "watt-10q_20200331.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-05-28",
+     "items": "5.02,5.03,5.07,9.01",
+     "accession": "0001193125-20-154300",
+     "primary_document": "d863289d8k.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 12,
+   "key": "TOCA",
+   "session": "2020-02-20",
+   "audit_logret": 0.618,
+   "audit_month_return": 1.843,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 0.617613769800269,
+   "snapshot_prev_session": "2020-02-19",
+   "volume_ratio_vs_20d": 61.291046171101,
+   "alpaca_raw_asof_before_logret": 0.6176275069131403,
+   "alpaca_raw_asof_before_sessions": 55,
+   "alpaca_raw_asof_before_first_last": [
+    "2020-01-13",
+    "2020-03-31"
+   ],
+   "alpaca_all_asof_before_logret": 0.617613769800269,
+   "alpaca_all_asof_before_sessions": 55,
+   "alpaca_all_asof_before_first_last": [
+    "2020-01-13",
+    "2020-03-31"
+   ],
+   "alpaca_raw_asof_after_logret": 0.6176275069131403,
+   "alpaca_raw_asof_after_sessions": 55,
+   "alpaca_raw_asof_after_first_last": [
+    "2020-01-13",
+    "2020-03-31"
+   ],
+   "alpaca_all_asof_after_logret": 0.617613769800269,
+   "alpaca_all_asof_after_sessions": 55,
+   "alpaca_all_asof_after_first_last": [
+    "2020-01-13",
+    "2020-03-31"
+   ],
+   "tiingo_error": "HTTPError: 404 Client Error: Not Found for url: https://api.tiingo.com/tiingo/daily/TOCA/prices?startDate=2020-01-11&endDate=2020-0",
+   "cik_method": "form345",
+   "cik": 1419041,
+   "issuer_name": "Tocagen Inc",
+   "filings": [
+    {
+     "form": "8-K",
+     "filing_date": "2020-02-20",
+     "items": "8.01,9.01",
+     "accession": "0001193125-20-042372",
+     "primary_document": "d894728d8k.htm"
+    },
+    {
+     "form": "425",
+     "filing_date": "2020-02-20",
+     "items": "",
+     "accession": "0001193125-20-043710",
+     "primary_document": "d885042d8k.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-02-20",
+     "items": "1.01,7.01,8.01,9.01",
+     "accession": "0001193125-20-043709",
+     "primary_document": "d885042d8k.htm"
+    },
+    {
+     "form": "425",
+     "filing_date": "2020-02-20",
+     "items": "",
+     "accession": "0001193125-20-042373",
+     "primary_document": "d894728d8k.htm"
+    },
+    {
+     "form": "10-K",
+     "filing_date": "2020-02-27",
+     "items": "",
+     "accession": "0001564590-20-007402",
+     "primary_document": "toca-10k_20191231.htm"
+    },
+    {
+     "form": "S-4",
+     "filing_date": "2020-03-25",
+     "items": "",
+     "accession": "0001193125-20-084157",
+     "primary_document": "d872242ds4.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 13,
+   "key": "TOCA",
+   "session": "2020-02-21",
+   "audit_logret": 0.747,
+   "audit_month_return": 1.843,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 0.7472144018302211,
+   "snapshot_prev_session": "2020-02-20",
+   "volume_ratio_vs_20d": 43.02803679829776,
+   "alpaca_raw_asof_before_logret": 0.7472144018302211,
+   "alpaca_raw_asof_before_sessions": 56,
+   "alpaca_raw_asof_before_first_last": [
+    "2020-01-13",
+    "2020-04-01"
+   ],
+   "alpaca_all_asof_before_logret": 0.7472144018302211,
+   "alpaca_all_asof_before_sessions": 56,
+   "alpaca_all_asof_before_first_last": [
+    "2020-01-13",
+    "2020-04-01"
+   ],
+   "alpaca_raw_asof_after_logret": 0.7472144018302211,
+   "alpaca_raw_asof_after_sessions": 56,
+   "alpaca_raw_asof_after_first_last": [
+    "2020-01-13",
+    "2020-04-01"
+   ],
+   "alpaca_all_asof_after_logret": 0.7472144018302211,
+   "alpaca_all_asof_after_sessions": 56,
+   "alpaca_all_asof_after_first_last": [
+    "2020-01-13",
+    "2020-04-01"
+   ],
+   "tiingo_error": "HTTPError: 404 Client Error: Not Found for url: https://api.tiingo.com/tiingo/daily/TOCA/prices?startDate=2020-01-12&endDate=2020-0",
+   "cik_method": "form345",
+   "cik": 1419041,
+   "issuer_name": "Tocagen Inc",
+   "filings": [
+    {
+     "form": "8-K",
+     "filing_date": "2020-02-20",
+     "items": "8.01,9.01",
+     "accession": "0001193125-20-042372",
+     "primary_document": "d894728d8k.htm"
+    },
+    {
+     "form": "425",
+     "filing_date": "2020-02-20",
+     "items": "",
+     "accession": "0001193125-20-043710",
+     "primary_document": "d885042d8k.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-02-20",
+     "items": "1.01,7.01,8.01,9.01",
+     "accession": "0001193125-20-043709",
+     "primary_document": "d885042d8k.htm"
+    },
+    {
+     "form": "425",
+     "filing_date": "2020-02-20",
+     "items": "",
+     "accession": "0001193125-20-042373",
+     "primary_document": "d894728d8k.htm"
+    },
+    {
+     "form": "10-K",
+     "filing_date": "2020-02-27",
+     "items": "",
+     "accession": "0001564590-20-007402",
+     "primary_document": "toca-10k_20191231.htm"
+    },
+    {
+     "form": "S-4",
+     "filing_date": "2020-03-25",
+     "items": "",
+     "accession": "0001193125-20-084157",
+     "primary_document": "d872242ds4.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 14,
+   "key": "TRIL",
+   "session": "2021-08-23",
+   "audit_logret": 1.061,
+   "audit_month_return": 1.639,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 1.0606824770276613,
+   "snapshot_prev_session": "2021-08-20",
+   "volume_ratio_vs_20d": 83.68261400464012,
+   "alpaca_raw_asof_before_logret": 1.0606824770276613,
+   "alpaca_raw_asof_before_sessions": 57,
+   "alpaca_raw_asof_before_first_last": [
+    "2021-07-14",
+    "2021-10-01"
+   ],
+   "alpaca_all_asof_before_logret": 1.0606824770276613,
+   "alpaca_all_asof_before_sessions": 57,
+   "alpaca_all_asof_before_first_last": [
+    "2021-07-14",
+    "2021-10-01"
+   ],
+   "alpaca_raw_asof_after_logret": 1.0606824770276613,
+   "alpaca_raw_asof_after_sessions": 57,
+   "alpaca_raw_asof_after_first_last": [
+    "2021-07-14",
+    "2021-10-01"
+   ],
+   "alpaca_all_asof_after_logret": 1.0606824770276613,
+   "alpaca_all_asof_after_sessions": 57,
+   "alpaca_all_asof_after_first_last": [
+    "2021-07-14",
+    "2021-10-01"
+   ],
+   "tiingo_note": "no rows",
+   "cik_method": "form345",
+   "cik": 1616212,
+   "issuer_name": "Trillium Therapeutics Inc.",
+   "filings": [
+    {
+     "form": "10-Q",
+     "filing_date": "2021-08-13",
+     "items": "",
+     "accession": "0001558370-21-011562",
+     "primary_document": "tril-20210630x10q.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2021-08-23",
+     "items": "1.01,5.01,7.01,9.01",
+     "accession": "0001104659-21-108359",
+     "primary_document": "tm2125674d1_8k.htm"
+    },
+    {
+     "form": "PREM14A",
+     "filing_date": "2021-09-13",
+     "items": "",
+     "accession": "0001104659-21-115137",
+     "primary_document": "tm2127203-1_prem14a.htm"
+    },
+    {
+     "form": "DEFM14A",
+     "filing_date": "2021-09-27",
+     "items": "",
+     "accession": "0001104659-21-119525",
+     "primary_document": "tm2127203-2_defm14a.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 15,
+   "key": "AXAS",
+   "session": "2020-04-23",
+   "audit_logret": 0.802,
+   "audit_month_return": 1.601,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 0.8015775374620601,
+   "snapshot_prev_session": "2020-04-22",
+   "volume_ratio_vs_20d": 18.21781777934002,
+   "alpaca_raw_asof_before_logret": 0.8015775374620601,
+   "alpaca_raw_asof_before_sessions": 55,
+   "alpaca_raw_asof_before_first_last": [
+    "2020-03-16",
+    "2020-06-02"
+   ],
+   "alpaca_all_asof_before_logret": 0.8015775374620601,
+   "alpaca_all_asof_before_sessions": 55,
+   "alpaca_all_asof_before_first_last": [
+    "2020-03-16",
+    "2020-06-02"
+   ],
+   "alpaca_raw_asof_after_logret": 0.8015775374620601,
+   "alpaca_raw_asof_after_sessions": 55,
+   "alpaca_raw_asof_after_first_last": [
+    "2020-03-16",
+    "2020-06-02"
+   ],
+   "alpaca_all_asof_after_logret": 0.8015775374620601,
+   "alpaca_all_asof_after_sessions": 55,
+   "alpaca_all_asof_after_first_last": [
+    "2020-03-16",
+    "2020-06-02"
+   ],
+   "tiingo_raw_logret": 0.8015775374620601,
+   "tiingo_adj_logret": 0.8015775374620601,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {},
+   "cik_method": "form345",
+   "cik": 867665,
+   "issuer_name": "ABRAXAS PETROLEUM CORP",
+   "filings": [
+    {
+     "form": "NT 10-K",
+     "filing_date": "2020-03-16",
+     "items": "",
+     "accession": "0001437749-20-005346",
+     "primary_document": "axas20200316_nt10k.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-03-31",
+     "items": "8.01",
+     "accession": "0001437749-20-006604",
+     "primary_document": "axas20200331_8k.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-04-06",
+     "items": "3.01,9.01",
+     "accession": "0001437749-20-007209",
+     "primary_document": "axas20200406_8k.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-05-08",
+     "items": "8.01",
+     "accession": "0001437749-20-009879",
+     "primary_document": "axas20200507b_8k.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 16,
+   "key": "BNAI",
+   "session": "2026-11-23",
+   "audit_logret": 0.779,
+   "audit_month_return": 1.561,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 0.7786693539981074,
+   "snapshot_prev_session": "2026-11-20",
+   "volume_ratio_vs_20d": 177.20470717182394,
+   "alpaca_raw_asof_before_error": "APIError: {\"message\":\"subscription does not permit querying recent SIP data\"}\n",
+   "alpaca_all_asof_before_error": "APIError: {\"message\":\"subscription does not permit querying recent SIP data\"}\n",
+   "alpaca_raw_asof_after_error": "APIError: {\"message\":\"subscription does not permit querying recent SIP data\"}\n",
+   "alpaca_all_asof_after_error": "APIError: {\"message\":\"subscription does not permit querying recent SIP data\"}\n",
+   "tiingo_raw_logret": 0.7786693539981074,
+   "tiingo_adj_logret": 0.7786693539981074,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {},
+   "cik_method": "form345",
+   "cik": 1838163,
+   "issuer_name": "Brand Engagement Network Inc.",
+   "filings": [
+    {
+     "form": "8-K",
+     "filing_date": "2026-10-16",
+     "items": "1.01",
+     "accession": "0001493152-26-047314",
+     "primary_document": "form8-k.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2026-10-20",
+     "items": "8.01,9.01",
+     "accession": "0001493152-26-047680",
+     "primary_document": "form8-k.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2026-11-17",
+     "items": "3.01",
+     "accession": "0001493152-26-052679",
+     "primary_document": "form8-k.htm"
+    },
+    {
+     "form": "NT 10-Q",
+     "filing_date": "2026-11-17",
+     "items": "",
+     "accession": "0001493152-26-052683",
+     "primary_document": "formnt10-q.htm"
+    },
+    {
+     "form": "10-Q",
+     "filing_date": "2026-11-23",
+     "items": "",
+     "accession": "0001493152-26-053627",
+     "primary_document": "form10-q.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2026-11-24",
+     "items": "1.01,3.02,9.01",
+     "accession": "0001493152-26-053892",
+     "primary_document": "form8-k.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2026-12-01",
+     "items": "1.01,9.01",
+     "accession": "0001493152-26-054790",
+     "primary_document": "form8-k.htm"
+    },
+    {
+     "form": "DEF 14A",
+     "filing_date": "2026-12-11",
+     "items": "",
+     "accession": "0001493152-26-056474",
+     "primary_document": "formdef14a.htm"
+    },
+    {
+     "form": "8-K/A",
+     "filing_date": "2026-12-11",
+     "items": "3.01",
+     "accession": "0001493152-26-056487",
+     "primary_document": "form8-ka.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2026-12-11",
+     "items": "3.01,8.01",
+     "accession": "0001493152-26-056491",
+     "primary_document": "form8-k.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 17,
+   "key": "INOD",
+   "session": "2026-05-08",
+   "audit_logret": 0.621,
+   "audit_month_return": 1.486,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 0.6205717757560015,
+   "snapshot_prev_session": "2026-05-07",
+   "volume_ratio_vs_20d": 17.415315592829423,
+   "alpaca_raw_asof_before_logret": 0.6205717757560015,
+   "alpaca_raw_asof_before_sessions": 56,
+   "alpaca_raw_asof_before_first_last": [
+    "2026-03-30",
+    "2026-06-17"
+   ],
+   "alpaca_all_asof_before_logret": 0.6205717757560015,
+   "alpaca_all_asof_before_sessions": 56,
+   "alpaca_all_asof_before_first_last": [
+    "2026-03-30",
+    "2026-06-17"
+   ],
+   "alpaca_raw_asof_after_logret": 0.6205717757560015,
+   "alpaca_raw_asof_after_sessions": 56,
+   "alpaca_raw_asof_after_first_last": [
+    "2026-03-30",
+    "2026-06-17"
+   ],
+   "alpaca_all_asof_after_logret": 0.6205717757560015,
+   "alpaca_all_asof_after_sessions": 56,
+   "alpaca_all_asof_after_first_last": [
+    "2026-03-30",
+    "2026-06-17"
+   ],
+   "tiingo_raw_logret": 0.6205717757560015,
+   "tiingo_adj_logret": 0.6205717757560015,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {},
+   "cik_method": "form345",
+   "cik": 903651,
+   "issuer_name": "INNODATA INC",
+   "filings": [
+    {
+     "form": "8-K",
+     "filing_date": "2026-03-24",
+     "items": "1.01,2.03,9.01",
+     "accession": "0001104659-26-033893",
+     "primary_document": "tm269624d1_8k.htm"
+    },
+    {
+     "form": "DEF 14A",
+     "filing_date": "2026-04-24",
+     "items": "",
+     "accession": "0001104659-26-048201",
+     "primary_document": "tm261509d1_def14a.htm"
+    },
+    {
+     "form": "10-Q",
+     "filing_date": "2026-05-07",
+     "items": "",
+     "accession": "0001104659-26-057270",
+     "primary_document": "inod-20260331x10q.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 18,
+   "key": "EVC",
+   "session": "2026-05-06",
+   "audit_logret": 0.659,
+   "audit_month_return": 1.409,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 0.658623097617036,
+   "snapshot_prev_session": "2026-05-05",
+   "volume_ratio_vs_20d": 66.55913274016449,
+   "alpaca_raw_asof_before_logret": 0.6586389642212063,
+   "alpaca_raw_asof_before_sessions": 55,
+   "alpaca_raw_asof_before_first_last": [
+    "2026-03-27",
+    "2026-06-15"
+   ],
+   "alpaca_all_asof_before_logret": 0.658623097617036,
+   "alpaca_all_asof_before_sessions": 55,
+   "alpaca_all_asof_before_first_last": [
+    "2026-03-27",
+    "2026-06-15"
+   ],
+   "alpaca_raw_asof_after_logret": 0.6586389642212063,
+   "alpaca_raw_asof_after_sessions": 55,
+   "alpaca_raw_asof_after_first_last": [
+    "2026-03-27",
+    "2026-06-15"
+   ],
+   "alpaca_all_asof_after_logret": 0.658623097617036,
+   "alpaca_all_asof_after_sessions": 55,
+   "alpaca_all_asof_after_first_last": [
+    "2026-03-27",
+    "2026-06-15"
+   ],
+   "tiingo_raw_logret": 0.6586389642212063,
+   "tiingo_adj_logret": 0.6586389642255702,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {},
+   "cik_method": "form345",
+   "cik": 1109116,
+   "issuer_name": "ENTRAVISION COMMUNICATIONS CORP",
+   "filings": [
+    {
+     "form": "DEF 14A",
+     "filing_date": "2026-04-20",
+     "items": "",
+     "accession": "0001193125-26-164200",
+     "primary_document": "evc-20260420.htm"
+    },
+    {
+     "form": "10-Q",
+     "filing_date": "2026-05-05",
+     "items": "",
+     "accession": "0001193125-26-206399",
+     "primary_document": "evc-20260331.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 19,
+   "key": "YGYI",
+   "session": "2020-04-07",
+   "audit_logret": 1.322,
+   "audit_month_return": 1.357,
+   "audit_cause": "unverified_other",
+   "snapshot_logret": 1.3217558399823195,
+   "snapshot_prev_session": "2020-04-06",
+   "volume_ratio_vs_20d": 344.3286127463887,
+   "alpaca_raw_asof_before_logret": 1.3217558399823195,
+   "alpaca_raw_asof_before_sessions": 56,
+   "alpaca_raw_asof_before_first_last": [
+    "2020-02-27",
+    "2020-05-15"
+   ],
+   "alpaca_all_asof_before_logret": 1.3217558399823195,
+   "alpaca_all_asof_before_sessions": 56,
+   "alpaca_all_asof_before_first_last": [
+    "2020-02-27",
+    "2020-05-15"
+   ],
+   "alpaca_raw_asof_after_logret": 1.3217558399823195,
+   "alpaca_raw_asof_after_sessions": 56,
+   "alpaca_raw_asof_after_first_last": [
+    "2020-02-27",
+    "2020-05-15"
+   ],
+   "alpaca_all_asof_after_logret": 1.3217558399823195,
+   "alpaca_all_asof_after_sessions": 56,
+   "alpaca_all_asof_after_first_last": [
+    "2020-02-27",
+    "2020-05-15"
+   ],
+   "tiingo_raw_logret": 1.3217558399823195,
+   "tiingo_adj_logret": 1.3217558399823195,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {},
+   "cik_method": "form345",
+   "cik": 1569329,
+   "issuer_name": "Youngevity International, Inc.",
+   "filings": [
+    {
+     "form": "8-K",
+     "filing_date": "2020-03-10",
+     "items": "1.01,9.01",
+     "accession": "0001654954-20-002398",
+     "primary_document": "ygyi8k_03062020.htm"
+    },
+    {
+     "form": "NT 10-K",
+     "filing_date": "2020-03-17",
+     "items": "",
+     "accession": "0001654954-20-002720",
+     "primary_document": "ygyi12b25.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-03-26",
+     "items": "1.01,2.03,3.02,9.01",
+     "accession": "0001654954-20-003335",
+     "primary_document": "ygyi8k_mar202020.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-04-07",
+     "items": "3.01,9.01",
+     "accession": "0001654954-20-003824",
+     "primary_document": "ygyi8k_apr22020.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-04-14",
+     "items": "8.01,9.01",
+     "accession": "0001654954-20-004061",
+     "primary_document": "ygyi8k_apr142020.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-05-19",
+     "items": "3.01,9.01",
+     "accession": "0001654954-20-005734",
+     "primary_document": "ygyi8k_may182020.htm"
+    }
+   ],
+   "hints": []
+  },
+  {
+   "rank": 20,
+   "key": "STML",
+   "session": "2020-05-04",
+   "audit_logret": 0.937,
+   "audit_month_return": 1.272,
+   "audit_cause": "unverified_split_ratio",
+   "snapshot_logret": 0.9365271583281307,
+   "snapshot_prev_session": "2020-05-01",
+   "volume_ratio_vs_20d": 39.74839611188127,
+   "alpaca_raw_asof_before_logret": 0.9365271583281307,
+   "alpaca_raw_asof_before_sessions": 53,
+   "alpaca_raw_asof_before_first_last": [
+    "2020-03-25",
+    "2020-06-09"
+   ],
+   "alpaca_all_asof_before_logret": 0.9365271583281307,
+   "alpaca_all_asof_before_sessions": 53,
+   "alpaca_all_asof_before_first_last": [
+    "2020-03-25",
+    "2020-06-09"
+   ],
+   "alpaca_raw_asof_after_logret": 0.9365271583281307,
+   "alpaca_raw_asof_after_sessions": 53,
+   "alpaca_raw_asof_after_first_last": [
+    "2020-03-25",
+    "2020-06-09"
+   ],
+   "alpaca_all_asof_after_logret": 0.9365271583281307,
+   "alpaca_all_asof_after_sessions": 53,
+   "alpaca_all_asof_after_first_last": [
+    "2020-03-25",
+    "2020-06-09"
+   ],
+   "tiingo_raw_logret": 0.935473972343472,
+   "tiingo_adj_logret": 0.935473972343472,
+   "tiingo_split_factors": {},
+   "tiingo_dividends": {},
+   "cik_method": "form345",
+   "cik": 1264587,
+   "issuer_name": "STEMLINE THERAPEUTICS INC",
+   "filings": [
+    {
+     "form": "DEF 14A",
+     "filing_date": "2020-04-29",
+     "items": "",
+     "accession": "0001047469-20-002716",
+     "primary_document": "a2241507zdef14a.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-05-04",
+     "items": "1.01,5.02,5.03,8.01,9.01",
+     "accession": "0001104659-20-055854",
+     "primary_document": "tm2018457d1_8k.htm"
+    },
+    {
+     "form": "10-Q",
+     "filing_date": "2020-05-11",
+     "items": "",
+     "accession": "0001104659-20-059604",
+     "primary_document": "tm2014496-1_10q.htm"
+    },
+    {
+     "form": "SC TO-T",
+     "filing_date": "2020-05-12",
+     "items": "",
+     "accession": "0001104659-20-060108",
+     "primary_document": "tm2019199-1_scto.htm"
+    },
+    {
+     "form": "SC 14D9",
+     "filing_date": "2020-05-12",
+     "items": "",
+     "accession": "0001047469-20-003012",
+     "primary_document": "a2241568zsc14d9.htm"
+    },
+    {
+     "form": "SC TO-T/A",
+     "filing_date": "2020-05-15",
+     "items": "",
+     "accession": "0001104659-20-062461",
+     "primary_document": "tm2019872d1_sctota.htm"
+    },
+    {
+     "form": "SC 14D9/A",
+     "filing_date": "2020-05-15",
+     "items": "",
+     "accession": "0001104659-20-062442",
+     "primary_document": "a20-18772_3sc14d9a.htm"
+    },
+    {
+     "form": "SC 14D9/A",
+     "filing_date": "2020-05-19",
+     "items": "",
+     "accession": "0001104659-20-063623",
+     "primary_document": "a20-18772_4sc14d9a.htm"
+    },
+    {
+     "form": "SC 14D9/A",
+     "filing_date": "2020-05-21",
+     "items": "",
+     "accession": "0001104659-20-064639",
+     "primary_document": "a20-20608_1sc14d9a.htm"
+    },
+    {
+     "form": "SC 14D9/A",
+     "filing_date": "2020-05-27",
+     "items": "",
+     "accession": "0001104659-20-066497",
+     "primary_document": "a20-21091_1sc14d9a.htm"
+    },
+    {
+     "form": "SC 14D9/A",
+     "filing_date": "2020-06-01",
+     "items": "",
+     "accession": "0001104659-20-067976",
+     "primary_document": "tm2021445d1_sc14d9a.htm"
+    },
+    {
+     "form": "SC TO-T/A",
+     "filing_date": "2020-06-02",
+     "items": "",
+     "accession": "0001104659-20-068674",
+     "primary_document": "tm2021476d1_sctota.htm"
+    },
+    {
+     "form": "SC 14D9/A",
+     "filing_date": "2020-06-02",
+     "items": "",
+     "accession": "0001104659-20-068691",
+     "primary_document": "tm2021445-2_sc14d9a.htm"
+    },
+    {
+     "form": "SC 14D9/A",
+     "filing_date": "2020-06-04",
+     "items": "",
+     "accession": "0001104659-20-069868",
+     "primary_document": "tm2021445d3_sc14d9a.htm"
+    },
+    {
+     "form": "SC 14D9/A",
+     "filing_date": "2020-06-10",
+     "items": "",
+     "accession": "0001104659-20-071781",
+     "primary_document": "tm2021445d4_sc14d9a.htm"
+    },
+    {
+     "form": "25-NSE",
+     "filing_date": "2020-06-10",
+     "items": "",
+     "accession": "0001354457-20-000244",
+     "primary_document": "xslF25X02/primary_doc.xml"
+    },
+    {
+     "form": "SC TO-T/A",
+     "filing_date": "2020-06-10",
+     "items": "",
+     "accession": "0001104659-20-071780",
+     "primary_document": "tm2021445d10_sctota.htm"
+    },
+    {
+     "form": "8-K",
+     "filing_date": "2020-06-10",
+     "items": "2.01,3.01,3.03,5.01,5.02,5.03,8.01,9.01",
+     "accession": "0001104659-20-071766",
+     "primary_document": "tm2021445d5_8k.htm"
+    }
+   ],
+   "hints": []
+  }
+ ]
+}

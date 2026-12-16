@@ -1,0 +1,36 @@
+{
+ "snapshot": "20261212-3c0847612d82",
+ "config_name": "etf_daily_v1",
+ "generated_at": "2026-12-16T19:48:21+00:00",
+ "datasets": {
+  "bars": {
+   "rule_name": "bars",
+   "status": "exact",
+   "rule": "knowledge_time: 16:00 New York on the session date (early closes not modelled)",
+   "records": 16506,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 0,
+    "median": 0.0,
+    "p95": 0.0,
+    "max": 0
+   },
+   "negative_lag_records": 0
+  },
+  "factors": {
+   "rule_name": "factors",
+   "status": "assumed",
+   "rule": "Ken French daily factors: public from the last day of the following month, 16:00 New York (the library updates monthly with a lag of several weeks; Stage 1 saw 6 weeks)",
+   "records": 2723,
+   "missing_public_time": 0,
+   "lag_days": {
+    "min": 28,
+    "median": 45.0,
+    "p95": 59.0,
+    "max": 61
+   },
+   "negative_lag_records": 0
+  }
+ },
+ "missing_rule": []
+}
