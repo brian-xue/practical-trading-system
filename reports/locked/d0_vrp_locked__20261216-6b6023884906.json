@@ -1,0 +1,93 @@
+{
+ "trial_id": "D-0-0015",
+ "generated_at": "2026-12-16T22:20:32.956836+00:00",
+ "forecasts": {
+  "first": "2022-01-31",
+  "last": "2026-07-31",
+  "n": 55,
+  "dropped_incomplete_target": 5
+ },
+ "primary": {
+  "oos_r2": -0.09407958172385089,
+  "clark_west": {
+   "mean": -0.00028654295299420876,
+   "se": 0.000280955873005601,
+   "t": -1.0198859697390856,
+   "n": 55,
+   "lag": 3
+  },
+  "confirmed": false
+ },
+ "secondary": {
+  "oos_r2_frozen_2021": -0.10191639710262068,
+  "frozen_coefficients": {
+   "slope": 3.6298552490634397,
+   "intercept": 0.025297940776984256,
+   "n": 145
+  },
+  "slope_2022_2026": {
+   "beta": -3.093936337311686,
+   "t": -0.9957171975115343,
+   "n": 55
+  },
+  "non_overlapping_oos_r2": {
+   "sample_0": {
+    "n": 19,
+    "oos_r2": -0.10327779727275987
+   },
+   "sample_1": {
+    "n": 18,
+    "oos_r2": -0.20065908652282638
+   },
+   "sample_2": {
+    "n": 18,
+    "oos_r2": -0.040432451277087056
+   }
+  },
+  "by_year": {
+   "2022": {
+    "n": 12,
+    "mean_forecast_vrp": 0.04674714054352511,
+    "mean_forecast_mean": 0.03295856412428218,
+    "mean_realized": -0.02334171808798931
+   },
+   "2023": {
+    "n": 12,
+    "mean_forecast_vrp": 0.024703712254322968,
+    "mean_forecast_mean": 0.03085565445345058,
+    "mean_realized": 0.04995014980895692
+   },
+   "2024": {
+    "n": 12,
+    "mean_forecast_vrp": 0.02458458228794415,
+    "mean_forecast_mean": 0.032228486808930215,
+    "mean_realized": 0.02866296525362171
+   },
+   "2025": {
+    "n": 12,
+    "mean_forecast_vrp": 0.02970666703503563,
+    "mean_forecast_mean": 0.03201835395033845,
+    "mean_realized": 0.0292325108664513
+   },
+   "2026": {
+    "n": 7,
+    "mean_forecast_vrp": 0.032019750207449314,
+    "mean_forecast_mean": 0.032177713726643124,
+    "mean_realized": 0.04757778368871156
+   }
+  }
+ },
+ "reading": "not confirmed",
+ "locked": {
+  "access": "locked_validation",
+  "signal_id": "d0_vrp_har_h3_spy_forecast",
+  "universe": "fixed:SPY",
+  "prereg_file": "docs/prereg/D0_VRP_LOCKED.md",
+  "prereg_sha256": "d4cf7d1bb369f1ea27bc25718951600253c69b8d2f48bad2917de10609628aab",
+  "reuse_count": 0,
+  "reuse_reason": null,
+  "confirmatory": true,
+  "not_confirmatory_because": null,
+  "universe_prior_accesses": 0
+ }
+}
