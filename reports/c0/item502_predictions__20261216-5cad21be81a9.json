@@ -1,0 +1,185 @@
+{
+ "note": "rule labels for the blind sheet; open only after the hand labels are written",
+ "labels": [
+  {
+   "n": 1,
+   "accession": "0001193125-09-027293",
+   "rule": "compensation_or_other",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 2,
+   "accession": "0001193125-15-006481",
+   "rule": "compensation_or_other",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 3,
+   "accession": "0001193125-21-212422",
+   "rule": "compensation_or_other",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 4,
+   "accession": "0001299933-15-000314",
+   "rule": "other_departure",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 5,
+   "accession": "0001193125-17-065976",
+   "rule": "other_appointment",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 6,
+   "accession": "0001193125-12-251238",
+   "rule": "compensation_or_other",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 7,
+   "accession": "0000947871-20-000109",
+   "rule": "compensation_or_other",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 8,
+   "accession": "0000072333-20-000004",
+   "rule": "compensation_or_other",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 9,
+   "accession": "0001157523-17-002031",
+   "rule": "top_departure",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 10,
+   "accession": "0001193125-20-098162",
+   "rule": "compensation_or_other",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 11,
+   "accession": "0001104659-09-020036",
+   "rule": "other_departure",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 12,
+   "accession": "0000354908-14-000018",
+   "rule": "other_appointment",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 13,
+   "accession": "0000950103-21-007713",
+   "rule": "other_departure",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 14,
+   "accession": "0000732717-19-000034",
+   "rule": "other_departure",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 15,
+   "accession": "0000764478-20-000021",
+   "rule": "other_departure",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 16,
+   "accession": "0000764622-14-000013",
+   "rule": "compensation_or_other",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 17,
+   "accession": "0000930413-09-001459",
+   "rule": "other_departure",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 18,
+   "accession": "0000821189-13-000052",
+   "rule": "other_departure",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 19,
+   "accession": "0001193125-11-226599",
+   "rule": "other_departure",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 20,
+   "accession": "0001104659-18-005930",
+   "rule": "other_departure",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 21,
+   "accession": "0000875159-14-000079",
+   "rule": "other_departure",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 22,
+   "accession": "0000892712-11-000659",
+   "rule": "other_appointment",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 23,
+   "accession": "0001047122-18-000209",
+   "rule": "other_appointment",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 24,
+   "accession": "0001104659-10-013521",
+   "rule": "compensation_or_other",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 25,
+   "accession": "0001105705-09-000048",
+   "rule": "other_departure",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 26,
+   "accession": "0001141391-15-000038",
+   "rule": "no_item_body",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 27,
+   "accession": "0001299933-14-001911",
+   "rule": "top_departure",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 28,
+   "accession": "0001193125-15-246755",
+   "rule": "compensation_or_other",
+   "rule_v1": "other_departure"
+  },
+  {
+   "n": 29,
+   "accession": "0001383312-20-000045",
+   "rule": "top_appointment",
+   "rule_v1": "top_departure"
+  },
+  {
+   "n": 30,
+   "accession": "0001193125-17-300208",
+   "rule": "other_departure",
+   "rule_v1": "top_departure"
+  }
+ ]
+}

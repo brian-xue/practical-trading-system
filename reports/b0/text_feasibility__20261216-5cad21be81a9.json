@@ -43,14 +43,22 @@
   "fetch_failures": 0
  },
  "timing": {
+  "acceptance_time_reading": {
+   "used": "utc",
+   "filing_date_match": {
+    "eastern": 0.3514,
+    "utc": 0.9939
+   },
+   "min_match": 0.95
+  },
   "acceptance_missing_share": 0.0,
-  "after_close_share": 0.8091,
+  "after_close_share": 0.5135,
   "acceptance_date_after_filing_date_share": 0.0,
   "accepted_hour": {
    "n": 3116,
-   "p10": 14.066666666666666,
-   "median": 20.083333333333332,
-   "p90": 21.95
+   "p10": 10.308333333333334,
+   "median": 16.033333333333335,
+   "p90": 17.416666666666668
   },
   "filing_lag_days_10k": {
    "n": 756,
@@ -429,7 +437,7 @@
   }
  },
  "cost": {
-  "median_seconds_per_new_document": 0.2311591250472702,
+  "median_seconds_per_new_document": null,
   "bytes_total": 7591882051,
   "median_bytes": 1774424.0,
   "documents_per_firm_year": 3.61,
@@ -444,10 +452,10 @@
  },
  "corpus_window_comparison": {
   "seconds": {
-   "rolling": 82.16,
-   "expanding": 73.91,
-   "prior_year": 77.03,
-   "calendar_year_lookahead": 71.11
+   "rolling": 83.44,
+   "expanding": 74.38,
+   "prior_year": 77.31,
+   "calendar_year_lookahead": 71.15
   },
   "by_mode": {
    "rolling": {

@@ -1,0 +1,2944 @@
+{
+ "purpose": "audit of C-0 power and timing (no prices or returns read; not a trial)",
+ "prereg": "docs/prereg/C0_EVENT_FEASIBILITY.md (Amendment 3)",
+ "facts_snapshot": "20261216-5cad21be81a9",
+ "assumptions": {
+  "sigma_21d_abnormal": 0.08,
+  "window_sessions": 21,
+  "z": 2.8,
+  "effect_for_power": 0.01,
+  "assumed_rho_common_daily_component": [
+   0.0,
+   0.02,
+   0.05,
+   0.1
+  ],
+  "written_rule_allowance": 1.5,
+  "processing_minutes": 30
+ },
+ "measured_vs_assumed": {
+  "measured": "event counts, dates, sessions, issuers, overlaps, tail membership of SUE",
+  "assumed": "sigma, rho, EAR tails and signs (need returns), effect size for power"
+ },
+ "timestamps": {
+  "acceptance_time_reading": {
+   "used": "utc",
+   "filing_date_match": {
+    "eastern": 0.4533,
+    "utc": 0.9958
+   },
+   "min_match": 0.95
+  },
+  "hour_profile_new_york": {
+   "pre_open_before_0930": 0.3021,
+   "regular_0930_1600": 0.1802,
+   "after_close_1600_1730": 0.461,
+   "late_after_1730": 0.0567,
+   "median_hour": 16.05
+  },
+  "eastern_reading_effect": {
+   "share_first_session_later_under_eastern": 0.1178,
+   "share_first_session_earlier_under_eastern": 0.0,
+   "note": "later = the first run waited longer than needed (no look-ahead); earlier would be a leak"
+  },
+  "early_close_days": {
+   "filings_on_early_close_days": 151,
+   "first_session_moved_by_early_close": 54
+  },
+  "accepted_on_non_session_day_share": 0.002,
+  "daylight_saving_share": 0.663,
+  "amendments": {
+   "share": 0.021,
+   "rule": "8-K/A never starts an event; it can only follow an original already counted",
+   "amendments_without_original_same_issuer_within_30d": 258
+  },
+  "duplicates_collapsed_per_family": {
+   "material_agreement": {
+    "filings": 8567,
+    "same_issuer_same_first_session_extra": 61
+   },
+   "agreement_termination": {
+    "filings": 1103,
+    "same_issuer_same_first_session_extra": 6
+   },
+   "acquisition_disposition": {
+    "filings": 970,
+    "same_issuer_same_first_session_extra": 4
+   },
+   "new_obligation": {
+    "filings": 4863,
+    "same_issuer_same_first_session_extra": 17
+   },
+   "restructuring_impairment": {
+    "filings": 705,
+    "same_issuer_same_first_session_extra": 1
+   },
+   "listing_or_auditor": {
+    "filings": 191,
+    "same_issuer_same_first_session_extra": 1
+   },
+   "non_reliance": {
+    "filings": 23,
+    "same_issuer_same_first_session_extra": 0
+   },
+   "management_change": {
+    "filings": 15524,
+    "same_issuer_same_first_session_extra": 75
+   },
+   "bankruptcy": {
+    "filings": 6,
+    "same_issuer_same_first_session_extra": 0
+   },
+   "earnings": {
+    "filings": 25594,
+    "same_issuer_same_first_session_extra": 247
+   }
+  },
+  "executable_minus_first_tradable_sessions": {
+   "0.0": 0.7761,
+   "1.0": 0.2239
+  },
+  "rules": {
+   "first_tradable_session": "the session whose own close (13:00 on early-close days) is after acceptance",
+   "first_executable_session": "first 09:30 open at or after acceptance + 30 minutes",
+   "reaction_window": "close of day -2 to close of day +1 around the first tradable session (day 0); a reaction signal trades first at the open of day +2",
+   "date_only_inputs": "XBRL filed dates and Form 4 filing dates: the first session after that date",
+   "compound_signal": "the latest executable session of all its inputs"
+  }
+ },
+ "sue": {
+  "valid_sue": 19926,
+  "tail_rule": "top / bottom 10% against SUE values filed in the previous 365 days (at least 200)",
+  "no_breakpoint_share": 0.0111,
+  "periods": {
+   "pooled_2009_2021": {
+    "n_top": 2048,
+    "n_bottom": 2015,
+    "written_rule_two_sample_mde": 0.0105,
+    "written_rule_power_at_effect": 0.757,
+    "c0_run_one_sample_mde_for_reference": 0.0053,
+    "independent_no_allowance_mde": 0.007,
+    "by_assumed_rho": {
+     "rho_0": {
+      "deff_spread": 1.002,
+      "mde_spread": 0.007,
+      "power_at_effect": 0.978,
+      "deff_no_cross_covariance_bound": 1.012,
+      "mde_no_cross_covariance_bound": 0.0071,
+      "power_no_cross_covariance_bound": 0.977
+     },
+     "rho_0.02": {
+      "deff_spread": 1.096,
+      "mde_spread": 0.0074,
+      "power_at_effect": 0.968,
+      "deff_no_cross_covariance_bound": 1.684,
+      "mde_no_cross_covariance_bound": 0.0091,
+      "power_no_cross_covariance_bound": 0.867
+     },
+     "rho_0.05": {
+      "deff_spread": 1.236,
+      "mde_spread": 0.0078,
+      "power_at_effect": 0.948,
+      "deff_no_cross_covariance_bound": 2.691,
+      "mde_no_cross_covariance_bound": 0.0115,
+      "power_no_cross_covariance_bound": 0.68
+     },
+     "rho_0.1": {
+      "deff_spread": 1.469,
+      "mde_spread": 0.0085,
+      "power_at_effect": 0.908,
+      "deff_no_cross_covariance_bound": 4.37,
+      "mde_no_cross_covariance_bound": 0.0147,
+      "power_no_cross_covariance_bound": 0.478
+     }
+    },
+    "effect_for_power": 0.01,
+    "note": "the written gate's sample",
+    "valid_sue": 19926,
+    "gate_written_rule_passes": false,
+    "tail_sessions_shared": {
+     "top_weighted_events_per_session": 4.08,
+     "bottom_weighted_events_per_session": 4.09,
+     "sessions_with_both_tails": 538
+    }
+   },
+   "usable_2011_2021": {
+    "n_top": 2008,
+    "n_bottom": 1986,
+    "written_rule_two_sample_mde": 0.0106,
+    "written_rule_power_at_effect": 0.75,
+    "c0_run_one_sample_mde_for_reference": 0.0053,
+    "independent_no_allowance_mde": 0.0071,
+    "by_assumed_rho": {
+     "rho_0": {
+      "deff_spread": 1.002,
+      "mde_spread": 0.0071,
+      "power_at_effect": 0.977,
+      "deff_no_cross_covariance_bound": 1.012,
+      "mde_no_cross_covariance_bound": 0.0071,
+      "power_no_cross_covariance_bound": 0.975
+     },
+     "rho_0.02": {
+      "deff_spread": 1.096,
+      "mde_spread": 0.0074,
+      "power_at_effect": 0.965,
+      "deff_no_cross_covariance_bound": 1.689,
+      "mde_no_cross_covariance_bound": 0.0092,
+      "power_no_cross_covariance_bound": 0.86
+     },
+     "rho_0.05": {
+      "deff_spread": 1.238,
+      "mde_spread": 0.0079,
+      "power_at_effect": 0.944,
+      "deff_no_cross_covariance_bound": 2.706,
+      "mde_no_cross_covariance_bound": 0.0117,
+      "power_no_cross_covariance_bound": 0.671
+     },
+     "rho_0.1": {
+      "deff_spread": 1.475,
+      "mde_spread": 0.0086,
+      "power_at_effect": 0.902,
+      "deff_no_cross_covariance_bound": 4.399,
+      "mde_no_cross_covariance_bound": 0.0149,
+      "power_no_cross_covariance_bound": 0.469
+     }
+    },
+    "effect_for_power": 0.01,
+    "note": "years with SUE coverage of at least 70%",
+    "valid_sue": 19361,
+    "gate_written_rule_passes": false,
+    "tail_sessions_shared": {
+     "top_weighted_events_per_session": 4.11,
+     "bottom_weighted_events_per_session": 4.12,
+     "sessions_with_both_tails": 529
+    }
+   },
+   "replication_2012_2016": {
+    "n_top": 853,
+    "n_bottom": 904,
+    "written_rule_two_sample_mde": 0.016,
+    "written_rule_power_at_effect": 0.415,
+    "c0_run_one_sample_mde_for_reference": 0.008,
+    "independent_no_allowance_mde": 0.0107,
+    "by_assumed_rho": {
+     "rho_0": {
+      "deff_spread": 1.006,
+      "mde_spread": 0.0107,
+      "power_at_effect": 0.742,
+      "deff_no_cross_covariance_bound": 1.016,
+      "mde_no_cross_covariance_bound": 0.0108,
+      "power_no_cross_covariance_bound": 0.738
+     },
+     "rho_0.02": {
+      "deff_spread": 1.027,
+      "mde_spread": 0.0108,
+      "power_at_effect": 0.734,
+      "deff_no_cross_covariance_bound": 1.542,
+      "mde_no_cross_covariance_bound": 0.0133,
+      "power_no_cross_covariance_bound": 0.559
+     },
+     "rho_0.05": {
+      "deff_spread": 1.057,
+      "mde_spread": 0.011,
+      "power_at_effect": 0.721,
+      "deff_no_cross_covariance_bound": 2.331,
+      "mde_no_cross_covariance_bound": 0.0163,
+      "power_no_cross_covariance_bound": 0.403
+     },
+     "rho_0.1": {
+      "deff_spread": 1.109,
+      "mde_spread": 0.0113,
+      "power_at_effect": 0.701,
+      "deff_no_cross_covariance_bound": 3.645,
+      "mde_no_cross_covariance_bound": 0.0204,
+      "power_no_cross_covariance_bound": 0.279
+     }
+    },
+    "effect_for_power": 0.01,
+    "note": "not inspected by any project run; post-publication for PEAD",
+    "valid_sue": 8669,
+    "gate_written_rule_passes": false,
+    "tail_sessions_shared": {
+     "top_weighted_events_per_session": 3.3,
+     "bottom_weighted_events_per_session": 3.59,
+     "sessions_with_both_tails": 253
+    }
+   },
+   "discovery_2017_2021": {
+    "n_top": 1010,
+    "n_bottom": 930,
+    "written_rule_two_sample_mde": 0.0153,
+    "written_rule_power_at_effect": 0.45,
+    "c0_run_one_sample_mde_for_reference": 0.0076,
+    "independent_no_allowance_mde": 0.0102,
+    "by_assumed_rho": {
+     "rho_0": {
+      "deff_spread": 0.999,
+      "mde_spread": 0.0102,
+      "power_at_effect": 0.786,
+      "deff_no_cross_covariance_bound": 1.009,
+      "mde_no_cross_covariance_bound": 0.0102,
+      "power_no_cross_covariance_bound": 0.782
+     },
+     "rho_0.02": {
+      "deff_spread": 1.174,
+      "mde_spread": 0.011,
+      "power_at_effect": 0.718,
+      "deff_no_cross_covariance_bound": 1.86,
+      "mde_no_cross_covariance_bound": 0.0139,
+      "power_no_cross_covariance_bound": 0.523
+     },
+     "rho_0.05": {
+      "deff_spread": 1.438,
+      "mde_spread": 0.0122,
+      "power_at_effect": 0.631,
+      "deff_no_cross_covariance_bound": 3.136,
+      "mde_no_cross_covariance_bound": 0.018,
+      "power_no_cross_covariance_bound": 0.342
+     },
+     "rho_0.1": {
+      "deff_spread": 1.877,
+      "mde_spread": 0.0139,
+      "power_at_effect": 0.519,
+      "deff_no_cross_covariance_bound": 5.263,
+      "mde_no_cross_covariance_bound": 0.0234,
+      "power_no_cross_covariance_bound": 0.224
+     }
+    },
+    "effect_for_power": 0.01,
+    "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+    "valid_sue": 9340,
+    "gate_written_rule_passes": false,
+    "tail_sessions_shared": {
+     "top_weighted_events_per_session": 4.95,
+     "bottom_weighted_events_per_session": 4.76,
+     "sessions_with_both_tails": 228
+    }
+   }
+  }
+ },
+ "ear": {
+  "earnings_8k_events": 25347,
+  "tail_rule": "assumed: 10% top and 10% bottom drawn at random within each calendar quarter (20 draws, seed 20261218); real tails need returns and are left to C-1",
+  "periods": {
+   "pooled_2009_2021": {
+    "note": "the written gate's sample",
+    "events": 25347,
+    "n_top": 2561,
+    "n_bottom": 2512,
+    "written_rule_two_sample_mde": 0.0094,
+    "written_rule_power_at_effect": 0.843,
+    "factor_model": {
+     "rho_0": {
+      "mde_spread_median": 0.0063,
+      "mde_spread_max": 0.0063,
+      "power_at_effect_median": 0.994,
+      "mde_no_cross_covariance_bound_median": 0.0063
+     },
+     "rho_0.02": {
+      "mde_spread_median": 0.0063,
+      "mde_spread_max": 0.0063,
+      "power_at_effect_median": 0.994,
+      "mde_no_cross_covariance_bound_median": 0.0078
+     },
+     "rho_0.05": {
+      "mde_spread_median": 0.0062,
+      "mde_spread_max": 0.0062,
+      "power_at_effect_median": 0.995,
+      "mde_no_cross_covariance_bound_median": 0.0097
+     },
+     "rho_0.1": {
+      "mde_spread_median": 0.0061,
+      "mde_spread_max": 0.0061,
+      "power_at_effect_median": 0.996,
+      "mde_no_cross_covariance_bound_median": 0.0121
+     }
+    }
+   },
+   "usable_2011_2021": {
+    "note": "years with SUE coverage of at least 70%",
+    "events": 21962,
+    "n_top": 2217,
+    "n_bottom": 2176,
+    "written_rule_two_sample_mde": 0.0101,
+    "written_rule_power_at_effect": 0.789,
+    "factor_model": {
+     "rho_0": {
+      "mde_spread_median": 0.0068,
+      "mde_spread_max": 0.0068,
+      "power_at_effect_median": 0.985,
+      "mde_no_cross_covariance_bound_median": 0.0068
+     },
+     "rho_0.02": {
+      "mde_spread_median": 0.0067,
+      "mde_spread_max": 0.0067,
+      "power_at_effect_median": 0.987,
+      "mde_no_cross_covariance_bound_median": 0.0084
+     },
+     "rho_0.05": {
+      "mde_spread_median": 0.0067,
+      "mde_spread_max": 0.0067,
+      "power_at_effect_median": 0.987,
+      "mde_no_cross_covariance_bound_median": 0.0104
+     },
+     "rho_0.1": {
+      "mde_spread_median": 0.0066,
+      "mde_spread_max": 0.0066,
+      "power_at_effect_median": 0.989,
+      "mde_no_cross_covariance_bound_median": 0.0131
+     }
+    }
+   },
+   "replication_2012_2016": {
+    "note": "not inspected by any project run; post-publication for PEAD",
+    "events": 9861,
+    "n_top": 996,
+    "n_bottom": 977,
+    "written_rule_two_sample_mde": 0.0151,
+    "written_rule_power_at_effect": 0.457,
+    "factor_model": {
+     "rho_0": {
+      "mde_spread_median": 0.0101,
+      "mde_spread_max": 0.0101,
+      "power_at_effect_median": 0.792,
+      "mde_no_cross_covariance_bound_median": 0.0101
+     },
+     "rho_0.02": {
+      "mde_spread_median": 0.01,
+      "mde_spread_max": 0.01,
+      "power_at_effect_median": 0.8,
+      "mde_no_cross_covariance_bound_median": 0.0126
+     },
+     "rho_0.05": {
+      "mde_spread_median": 0.0099,
+      "mde_spread_max": 0.01,
+      "power_at_effect_median": 0.807,
+      "mde_no_cross_covariance_bound_median": 0.0155
+     },
+     "rho_0.1": {
+      "mde_spread_median": 0.0098,
+      "mde_spread_max": 0.0099,
+      "power_at_effect_median": 0.815,
+      "mde_no_cross_covariance_bound_median": 0.0195
+     }
+    }
+   },
+   "discovery_2017_2021": {
+    "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+    "events": 10346,
+    "n_top": 1044,
+    "n_bottom": 1025,
+    "written_rule_two_sample_mde": 0.0148,
+    "written_rule_power_at_effect": 0.474,
+    "factor_model": {
+     "rho_0": {
+      "mde_spread_median": 0.0099,
+      "mde_spread_max": 0.0099,
+      "power_at_effect_median": 0.807,
+      "mde_no_cross_covariance_bound_median": 0.0099
+     },
+     "rho_0.02": {
+      "mde_spread_median": 0.0098,
+      "mde_spread_max": 0.0098,
+      "power_at_effect_median": 0.815,
+      "mde_no_cross_covariance_bound_median": 0.0124
+     },
+     "rho_0.05": {
+      "mde_spread_median": 0.0097,
+      "mde_spread_max": 0.0098,
+      "power_at_effect_median": 0.823,
+      "mde_no_cross_covariance_bound_median": 0.0154
+     },
+     "rho_0.1": {
+      "mde_spread_median": 0.0096,
+      "mde_spread_max": 0.0097,
+      "power_at_effect_median": 0.831,
+      "mde_no_cross_covariance_bound_median": 0.0194
+     }
+    }
+   }
+  }
+ },
+ "sue_with_reaction": {
+  "restrictions": {
+   "earnings_8k_events": 25347,
+   "valid_sue_quarters": 19926,
+   "sue_matched_to_an_earnings_8k": 18736,
+   "earnings_8k_without_usable_sue_share": 0.2608
+  },
+  "delay_sessions_from_reaction_signal_to_compound_signal": {
+   "median": 3.0,
+   "p75": 9.0,
+   "p90": 14.0,
+   "same_session_share": 0.3909
+  },
+  "share_compound_after_10_sessions": 0.1956,
+  "leg_rule": "assumed: long when SUE > 0 and the reaction is positive, short when both negative; reaction signs drawn at random (independent of SUE), so each leg is about a quarter",
+  "periods": {
+   "pooled_2009_2021": {
+    "n_top": 5779,
+    "n_bottom": 3557,
+    "written_rule_two_sample_mde": 0.0072,
+    "written_rule_power_at_effect": 0.974,
+    "c0_run_one_sample_mde_for_reference": 0.0035,
+    "independent_no_allowance_mde": 0.0048,
+    "by_assumed_rho": {
+     "rho_0": {
+      "deff_spread": 1.008,
+      "mde_spread": 0.0048,
+      "power_at_effect": 1.0,
+      "deff_no_cross_covariance_bound": 1.024,
+      "mde_no_cross_covariance_bound": 0.0048,
+      "power_no_cross_covariance_bound": 1.0
+     },
+     "rho_0.02": {
+      "deff_spread": 1.103,
+      "mde_spread": 0.005,
+      "power_at_effect": 1.0,
+      "deff_no_cross_covariance_bound": 2.248,
+      "mde_no_cross_covariance_bound": 0.0072,
+      "power_no_cross_covariance_bound": 0.975
+     },
+     "rho_0.05": {
+      "deff_spread": 1.244,
+      "mde_spread": 0.0053,
+      "power_at_effect": 1.0,
+      "deff_no_cross_covariance_bound": 4.083,
+      "mde_no_cross_covariance_bound": 0.0096,
+      "power_no_cross_covariance_bound": 0.827
+     },
+     "rho_0.1": {
+      "deff_spread": 1.48,
+      "mde_spread": 0.0058,
+      "power_at_effect": 0.998,
+      "deff_no_cross_covariance_bound": 7.141,
+      "mde_no_cross_covariance_bound": 0.0128,
+      "power_no_cross_covariance_bound": 0.593
+     }
+    },
+    "effect_for_power": 0.01,
+    "note": "the written gate's sample",
+    "matched": 18736
+   },
+   "usable_2011_2021": {
+    "n_top": 5572,
+    "n_bottom": 3414,
+    "written_rule_two_sample_mde": 0.0073,
+    "written_rule_power_at_effect": 0.97,
+    "c0_run_one_sample_mde_for_reference": 0.0035,
+    "independent_no_allowance_mde": 0.0049,
+    "by_assumed_rho": {
+     "rho_0": {
+      "deff_spread": 1.007,
+      "mde_spread": 0.0049,
+      "power_at_effect": 1.0,
+      "deff_no_cross_covariance_bound": 1.025,
+      "mde_no_cross_covariance_bound": 0.0049,
+      "power_no_cross_covariance_bound": 1.0
+     },
+     "rho_0.02": {
+      "deff_spread": 1.099,
+      "mde_spread": 0.0051,
+      "power_at_effect": 1.0,
+      "deff_no_cross_covariance_bound": 2.23,
+      "mde_no_cross_covariance_bound": 0.0073,
+      "power_no_cross_covariance_bound": 0.971
+     },
+     "rho_0.05": {
+      "deff_spread": 1.238,
+      "mde_spread": 0.0054,
+      "power_at_effect": 0.999,
+      "deff_no_cross_covariance_bound": 4.037,
+      "mde_no_cross_covariance_bound": 0.0098,
+      "power_no_cross_covariance_bound": 0.817
+     },
+     "rho_0.1": {
+      "deff_spread": 1.469,
+      "mde_spread": 0.0059,
+      "power_at_effect": 0.997,
+      "deff_no_cross_covariance_bound": 7.05,
+      "mde_no_cross_covariance_bound": 0.0129,
+      "power_no_cross_covariance_bound": 0.582
+     }
+    },
+    "effect_for_power": 0.01,
+    "note": "years with SUE coverage of at least 70%",
+    "matched": 18201
+   },
+   "replication_2012_2016": {
+    "n_top": 2345,
+    "n_bottom": 1693,
+    "written_rule_two_sample_mde": 0.0107,
+    "written_rule_power_at_effect": 0.743,
+    "c0_run_one_sample_mde_for_reference": 0.0053,
+    "independent_no_allowance_mde": 0.0071,
+    "by_assumed_rho": {
+     "rho_0": {
+      "deff_spread": 1.006,
+      "mde_spread": 0.0072,
+      "power_at_effect": 0.974,
+      "deff_no_cross_covariance_bound": 1.023,
+      "mde_no_cross_covariance_bound": 0.0072,
+      "power_no_cross_covariance_bound": 0.972
+     },
+     "rho_0.02": {
+      "deff_spread": 1.02,
+      "mde_spread": 0.0072,
+      "power_at_effect": 0.973,
+      "deff_no_cross_covariance_bound": 2.204,
+      "mde_no_cross_covariance_bound": 0.0106,
+      "power_no_cross_covariance_bound": 0.752
+     },
+     "rho_0.05": {
+      "deff_spread": 1.04,
+      "mde_spread": 0.0073,
+      "power_at_effect": 0.97,
+      "deff_no_cross_covariance_bound": 3.975,
+      "mde_no_cross_covariance_bound": 0.0142,
+      "power_no_cross_covariance_bound": 0.502
+     },
+     "rho_0.1": {
+      "deff_spread": 1.074,
+      "mde_spread": 0.0074,
+      "power_at_effect": 0.966,
+      "deff_no_cross_covariance_bound": 6.928,
+      "mde_no_cross_covariance_bound": 0.0188,
+      "power_no_cross_covariance_bound": 0.319
+     }
+    },
+    "effect_for_power": 0.01,
+    "note": "not inspected by any project run; post-publication for PEAD",
+    "matched": 8200
+   },
+   "discovery_2017_2021": {
+    "n_top": 2737,
+    "n_bottom": 1619,
+    "written_rule_two_sample_mde": 0.0105,
+    "written_rule_power_at_effect": 0.757,
+    "c0_run_one_sample_mde_for_reference": 0.0051,
+    "independent_no_allowance_mde": 0.007,
+    "by_assumed_rho": {
+     "rho_0": {
+      "deff_spread": 1.003,
+      "mde_spread": 0.007,
+      "power_at_effect": 0.978,
+      "deff_no_cross_covariance_bound": 1.019,
+      "mde_no_cross_covariance_bound": 0.0071,
+      "power_no_cross_covariance_bound": 0.977
+     },
+     "rho_0.02": {
+      "deff_spread": 1.177,
+      "mde_spread": 0.0076,
+      "power_at_effect": 0.957,
+      "deff_no_cross_covariance_bound": 2.332,
+      "mde_no_cross_covariance_bound": 0.0107,
+      "power_no_cross_covariance_bound": 0.742
+     },
+     "rho_0.05": {
+      "deff_spread": 1.438,
+      "mde_spread": 0.0084,
+      "power_at_effect": 0.914,
+      "deff_no_cross_covariance_bound": 4.302,
+      "mde_no_cross_covariance_bound": 0.0146,
+      "power_no_cross_covariance_bound": 0.485
+     },
+     "rho_0.1": {
+      "deff_spread": 1.873,
+      "mde_spread": 0.0096,
+      "power_at_effect": 0.83,
+      "deff_no_cross_covariance_bound": 7.585,
+      "mde_no_cross_covariance_bound": 0.0193,
+      "power_no_cross_covariance_bound": 0.305
+     }
+    },
+    "effect_for_power": 0.01,
+    "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+    "matched": 8704
+   }
+  }
+ },
+ "restructuring": {
+  "events": 704,
+  "original_gate": {
+   "rule": "at least 300 events 2009-2021 and written-rule MDE <= 1.0%",
+   "first_run_events": 705,
+   "first_run_mde": 0.0127,
+   "result": "failed (recorded as written; Brian kept the family as limited-evidence exploratory)"
+  },
+  "confounders": {
+   "same_filing_earnings_share": 0.2841,
+   "earnings_within_1d_share": 0.3196,
+   "earnings_within_5d_share": 0.3537,
+   "other_family_same_filing_share": 0.1236,
+   "reg_fd_or_8_01_same_filing_share": 0.3551,
+   "co_filed_family_counts": {
+    "material_agreement": 36,
+    "agreement_termination": 1,
+    "acquisition_disposition": 8,
+    "new_obligation": 7,
+    "listing_or_auditor": 1,
+    "non_reliance": 1,
+    "management_change": 49
+   }
+  },
+  "after_exclusions": {
+   "A_all_events": {
+    "pooled_2009_2021": {
+     "events": 704,
+     "written_rule_mde": 0.0127,
+     "written_rule_power_at_effect": 0.599,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.021,
+       "effective_n": 689.8,
+       "mde": 0.0085,
+       "power_at_effect": 0.907
+      },
+      "rho_0.02": {
+       "deff": 1.136,
+       "effective_n": 620.0,
+       "mde": 0.009,
+       "power_at_effect": 0.875
+      },
+      "rho_0.05": {
+       "deff": 1.308,
+       "effective_n": 538.2,
+       "mde": 0.0097,
+       "power_at_effect": 0.826
+      },
+      "rho_0.1": {
+       "deff": 1.595,
+       "effective_n": 441.3,
+       "mde": 0.0107,
+       "power_at_effect": 0.747
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": false
+    },
+    "usable_2011_2021": {
+     "events": 551,
+     "written_rule_mde": 0.0143,
+     "written_rule_power_at_effect": 0.498,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.021,
+       "effective_n": 539.7,
+       "mde": 0.0096,
+       "power_at_effect": 0.827
+      },
+      "rho_0.02": {
+       "deff": 1.116,
+       "effective_n": 493.6,
+       "mde": 0.0101,
+       "power_at_effect": 0.793
+      },
+      "rho_0.05": {
+       "deff": 1.259,
+       "effective_n": 437.6,
+       "mde": 0.0107,
+       "power_at_effect": 0.744
+      },
+      "rho_0.1": {
+       "deff": 1.498,
+       "effective_n": 367.9,
+       "mde": 0.0117,
+       "power_at_effect": 0.669
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": false
+    },
+    "replication_2012_2016": {
+     "events": 293,
+     "written_rule_mde": 0.0196,
+     "written_rule_power_at_effect": 0.297,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.028,
+       "effective_n": 285.1,
+       "mde": 0.0133,
+       "power_at_effect": 0.56
+      },
+      "rho_0.02": {
+       "deff": 1.135,
+       "effective_n": 258.2,
+       "mde": 0.0139,
+       "power_at_effect": 0.519
+      },
+      "rho_0.05": {
+       "deff": 1.295,
+       "effective_n": 226.3,
+       "mde": 0.0149,
+       "power_at_effect": 0.468
+      },
+      "rho_0.1": {
+       "deff": 1.562,
+       "effective_n": 187.5,
+       "mde": 0.0164,
+       "power_at_effect": 0.402
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": false
+    },
+    "discovery_2017_2021": {
+     "events": 219,
+     "written_rule_mde": 0.0227,
+     "written_rule_power_at_effect": 0.234,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.015,
+       "effective_n": 215.7,
+       "mde": 0.0153,
+       "power_at_effect": 0.451
+      },
+      "rho_0.02": {
+       "deff": 1.099,
+       "effective_n": 199.3,
+       "mde": 0.0159,
+       "power_at_effect": 0.423
+      },
+      "rho_0.05": {
+       "deff": 1.224,
+       "effective_n": 179.0,
+       "mde": 0.0167,
+       "power_at_effect": 0.387
+      },
+      "rho_0.1": {
+       "deff": 1.432,
+       "effective_n": 152.9,
+       "mde": 0.0181,
+       "power_at_effect": 0.34
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": false
+    }
+   },
+   "B_no_earnings_within_1d": {
+    "pooled_2009_2021": {
+     "events": 479,
+     "written_rule_mde": 0.0154,
+     "written_rule_power_at_effect": 0.446,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.02,
+       "effective_n": 469.4,
+       "mde": 0.0103,
+       "power_at_effect": 0.773
+      },
+      "rho_0.02": {
+       "deff": 1.097,
+       "effective_n": 436.6,
+       "mde": 0.0107,
+       "power_at_effect": 0.743
+      },
+      "rho_0.05": {
+       "deff": 1.212,
+       "effective_n": 395.2,
+       "mde": 0.0113,
+       "power_at_effect": 0.7
+      },
+      "rho_0.1": {
+       "deff": 1.404,
+       "effective_n": 341.2,
+       "mde": 0.0121,
+       "power_at_effect": 0.636
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": false
+    },
+    "usable_2011_2021": {
+     "events": 373,
+     "written_rule_mde": 0.0174,
+     "written_rule_power_at_effect": 0.363,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.023,
+       "effective_n": 364.6,
+       "mde": 0.0117,
+       "power_at_effect": 0.665
+      },
+      "rho_0.02": {
+       "deff": 1.091,
+       "effective_n": 341.8,
+       "mde": 0.0121,
+       "power_at_effect": 0.637
+      },
+      "rho_0.05": {
+       "deff": 1.194,
+       "effective_n": 312.5,
+       "mde": 0.0127,
+       "power_at_effect": 0.599
+      },
+      "rho_0.1": {
+       "deff": 1.364,
+       "effective_n": 273.4,
+       "mde": 0.0135,
+       "power_at_effect": 0.543
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": false
+    },
+    "replication_2012_2016": {
+     "events": 190,
+     "written_rule_mde": 0.0244,
+     "written_rule_power_at_effect": 0.21,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.03,
+       "effective_n": 184.5,
+       "mde": 0.0165,
+       "power_at_effect": 0.397
+      },
+      "rho_0.02": {
+       "deff": 1.104,
+       "effective_n": 172.1,
+       "mde": 0.0171,
+       "power_at_effect": 0.375
+      },
+      "rho_0.05": {
+       "deff": 1.216,
+       "effective_n": 156.3,
+       "mde": 0.0179,
+       "power_at_effect": 0.346
+      },
+      "rho_0.1": {
+       "deff": 1.401,
+       "effective_n": 135.6,
+       "mde": 0.0192,
+       "power_at_effect": 0.307
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": false
+    },
+    "discovery_2017_2021": {
+     "events": 158,
+     "written_rule_mde": 0.0267,
+     "written_rule_power_at_effect": 0.182,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.018,
+       "effective_n": 155.2,
+       "mde": 0.018,
+       "power_at_effect": 0.344
+      },
+      "rho_0.02": {
+       "deff": 1.083,
+       "effective_n": 146.0,
+       "mde": 0.0185,
+       "power_at_effect": 0.327
+      },
+      "rho_0.05": {
+       "deff": 1.179,
+       "effective_n": 134.0,
+       "mde": 0.0194,
+       "power_at_effect": 0.304
+      },
+      "rho_0.1": {
+       "deff": 1.34,
+       "effective_n": 117.9,
+       "mde": 0.0206,
+       "power_at_effect": 0.274
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": false
+    }
+   },
+   "C_B_and_no_other_family_in_filing": {
+    "pooled_2009_2021": {
+     "events": 427,
+     "written_rule_mde": 0.0163,
+     "written_rule_power_at_effect": 0.406,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.018,
+       "effective_n": 419.4,
+       "mde": 0.0109,
+       "power_at_effect": 0.726
+      },
+      "rho_0.02": {
+       "deff": 1.085,
+       "effective_n": 393.4,
+       "mde": 0.0113,
+       "power_at_effect": 0.698
+      },
+      "rho_0.05": {
+       "deff": 1.186,
+       "effective_n": 360.0,
+       "mde": 0.0118,
+       "power_at_effect": 0.66
+      },
+      "rho_0.1": {
+       "deff": 1.354,
+       "effective_n": 315.3,
+       "mde": 0.0126,
+       "power_at_effect": 0.602
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": false
+    },
+    "usable_2011_2021": {
+     "events": 333,
+     "written_rule_mde": 0.0184,
+     "written_rule_power_at_effect": 0.33,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.019,
+       "effective_n": 326.6,
+       "mde": 0.0124,
+       "power_at_effect": 0.618
+      },
+      "rho_0.02": {
+       "deff": 1.079,
+       "effective_n": 308.7,
+       "mde": 0.0128,
+       "power_at_effect": 0.593
+      },
+      "rho_0.05": {
+       "deff": 1.168,
+       "effective_n": 285.1,
+       "mde": 0.0133,
+       "power_at_effect": 0.56
+      },
+      "rho_0.1": {
+       "deff": 1.317,
+       "effective_n": 252.9,
+       "mde": 0.0141,
+       "power_at_effect": 0.511
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": false
+    },
+    "replication_2012_2016": {
+     "events": 173,
+     "written_rule_mde": 0.0255,
+     "written_rule_power_at_effect": 0.195,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.021,
+       "effective_n": 169.5,
+       "mde": 0.0172,
+       "power_at_effect": 0.37
+      },
+      "rho_0.02": {
+       "deff": 1.089,
+       "effective_n": 158.9,
+       "mde": 0.0178,
+       "power_at_effect": 0.351
+      },
+      "rho_0.05": {
+       "deff": 1.191,
+       "effective_n": 145.3,
+       "mde": 0.0186,
+       "power_at_effect": 0.325
+      },
+      "rho_0.1": {
+       "deff": 1.361,
+       "effective_n": 127.1,
+       "mde": 0.0199,
+       "power_at_effect": 0.291
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": false
+    },
+    "discovery_2017_2021": {
+     "events": 137,
+     "written_rule_mde": 0.0287,
+     "written_rule_power_at_effect": 0.164,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.021,
+       "effective_n": 134.2,
+       "mde": 0.0193,
+       "power_at_effect": 0.305
+      },
+      "rho_0.02": {
+       "deff": 1.072,
+       "effective_n": 127.8,
+       "mde": 0.0198,
+       "power_at_effect": 0.293
+      },
+      "rho_0.05": {
+       "deff": 1.149,
+       "effective_n": 119.3,
+       "mde": 0.0205,
+       "power_at_effect": 0.276
+      },
+      "rho_0.1": {
+       "deff": 1.277,
+       "effective_n": 107.3,
+       "mde": 0.0216,
+       "power_at_effect": 0.254
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": false
+    }
+   },
+   "D_no_earnings_within_5d": {
+    "pooled_2009_2021": {
+     "events": 455,
+     "written_rule_mde": 0.0158,
+     "written_rule_power_at_effect": 0.428,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.022,
+       "effective_n": 445.4,
+       "mde": 0.0106,
+       "power_at_effect": 0.751
+      },
+      "rho_0.02": {
+       "deff": 1.094,
+       "effective_n": 416.0,
+       "mde": 0.011,
+       "power_at_effect": 0.722
+      },
+      "rho_0.05": {
+       "deff": 1.202,
+       "effective_n": 378.4,
+       "mde": 0.0115,
+       "power_at_effect": 0.681
+      },
+      "rho_0.1": {
+       "deff": 1.383,
+       "effective_n": 329.0,
+       "mde": 0.0123,
+       "power_at_effect": 0.621
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": false
+    },
+    "usable_2011_2021": {
+     "events": 355,
+     "written_rule_mde": 0.0178,
+     "written_rule_power_at_effect": 0.349,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.024,
+       "effective_n": 346.6,
+       "mde": 0.012,
+       "power_at_effect": 0.643
+      },
+      "rho_0.02": {
+       "deff": 1.089,
+       "effective_n": 326.1,
+       "mde": 0.0124,
+       "power_at_effect": 0.617
+      },
+      "rho_0.05": {
+       "deff": 1.185,
+       "effective_n": 299.5,
+       "mde": 0.0129,
+       "power_at_effect": 0.581
+      },
+      "rho_0.1": {
+       "deff": 1.347,
+       "effective_n": 263.6,
+       "mde": 0.0138,
+       "power_at_effect": 0.528
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": false
+    },
+    "replication_2012_2016": {
+     "events": 177,
+     "written_rule_mde": 0.0253,
+     "written_rule_power_at_effect": 0.198,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.032,
+       "effective_n": 171.5,
+       "mde": 0.0171,
+       "power_at_effect": 0.373
+      },
+      "rho_0.02": {
+       "deff": 1.1,
+       "effective_n": 160.8,
+       "mde": 0.0177,
+       "power_at_effect": 0.354
+      },
+      "rho_0.05": {
+       "deff": 1.203,
+       "effective_n": 147.2,
+       "mde": 0.0185,
+       "power_at_effect": 0.329
+      },
+      "rho_0.1": {
+       "deff": 1.373,
+       "effective_n": 128.9,
+       "mde": 0.0197,
+       "power_at_effect": 0.295
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": false
+    },
+    "discovery_2017_2021": {
+     "events": 153,
+     "written_rule_mde": 0.0272,
+     "written_rule_power_at_effect": 0.178,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.019,
+       "effective_n": 150.2,
+       "mde": 0.0183,
+       "power_at_effect": 0.335
+      },
+      "rho_0.02": {
+       "deff": 1.082,
+       "effective_n": 141.4,
+       "mde": 0.0188,
+       "power_at_effect": 0.318
+      },
+      "rho_0.05": {
+       "deff": 1.177,
+       "effective_n": 130.0,
+       "mde": 0.0196,
+       "power_at_effect": 0.297
+      },
+      "rho_0.1": {
+       "deff": 1.336,
+       "effective_n": 114.6,
+       "mde": 0.0209,
+       "power_at_effect": 0.267
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": false
+    }
+   }
+  }
+ },
+ "families": {
+  "material_agreement": {
+   "estimand": "one-sample mean 21-session abnormal return (one-sample formula is correct)",
+   "first_run_dependence_deff_rho_0.1": 1.57,
+   "periods": {
+    "pooled_2009_2021": {
+     "events": 8520,
+     "written_rule_mde": 0.0036,
+     "written_rule_power_at_effect": 1.0,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.277,
+       "effective_n": 6670.5,
+       "mde": 0.0027,
+       "power_at_effect": 1.0
+      },
+      "rho_0.02": {
+       "deff": 2.441,
+       "effective_n": 3490.6,
+       "mde": 0.0038,
+       "power_at_effect": 1.0
+      },
+      "rho_0.05": {
+       "deff": 4.186,
+       "effective_n": 2035.3,
+       "mde": 0.005,
+       "power_at_effect": 1.0
+      },
+      "rho_0.1": {
+       "deff": 7.095,
+       "effective_n": 1200.8,
+       "mde": 0.0065,
+       "power_at_effect": 0.991
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": true
+    },
+    "usable_2011_2021": {
+     "events": 7582,
+     "written_rule_mde": 0.0039,
+     "written_rule_power_at_effect": 1.0,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.279,
+       "effective_n": 5930.4,
+       "mde": 0.0029,
+       "power_at_effect": 1.0
+      },
+      "rho_0.02": {
+       "deff": 2.488,
+       "effective_n": 3047.1,
+       "mde": 0.0041,
+       "power_at_effect": 1.0
+      },
+      "rho_0.05": {
+       "deff": 4.303,
+       "effective_n": 1762.1,
+       "mde": 0.0053,
+       "power_at_effect": 0.999
+      },
+      "rho_0.1": {
+       "deff": 7.327,
+       "effective_n": 1034.8,
+       "mde": 0.007,
+       "power_at_effect": 0.98
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": true
+    },
+    "replication_2012_2016": {
+     "events": 3300,
+     "written_rule_mde": 0.0058,
+     "written_rule_power_at_effect": 0.998,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.262,
+       "effective_n": 2615.8,
+       "mde": 0.0044,
+       "power_at_effect": 1.0
+      },
+      "rho_0.02": {
+       "deff": 2.411,
+       "effective_n": 1368.9,
+       "mde": 0.0061,
+       "power_at_effect": 0.996
+      },
+      "rho_0.05": {
+       "deff": 4.135,
+       "effective_n": 798.2,
+       "mde": 0.0079,
+       "power_at_effect": 0.942
+      },
+      "rho_0.1": {
+       "deff": 7.008,
+       "effective_n": 470.9,
+       "mde": 0.0103,
+       "power_at_effect": 0.774
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": true
+    },
+    "discovery_2017_2021": {
+     "events": 3705,
+     "written_rule_mde": 0.0055,
+     "written_rule_power_at_effect": 0.999,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.296,
+       "effective_n": 2858.2,
+       "mde": 0.0042,
+       "power_at_effect": 1.0
+      },
+      "rho_0.02": {
+       "deff": 2.595,
+       "effective_n": 1428.0,
+       "mde": 0.0059,
+       "power_at_effect": 0.997
+      },
+      "rho_0.05": {
+       "deff": 4.542,
+       "effective_n": 815.7,
+       "mde": 0.0078,
+       "power_at_effect": 0.946
+      },
+      "rho_0.1": {
+       "deff": 7.788,
+       "effective_n": 475.7,
+       "mde": 0.0103,
+       "power_at_effect": 0.778
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": true
+    }
+   }
+  },
+  "agreement_termination": {
+   "estimand": "one-sample mean 21-session abnormal return (one-sample formula is correct)",
+   "first_run_dependence_deff_rho_0.1": 1.07,
+   "periods": {
+    "pooled_2009_2021": {
+     "events": 1097,
+     "written_rule_mde": 0.0101,
+     "written_rule_power_at_effect": 0.788,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.029,
+       "effective_n": 1065.6,
+       "mde": 0.0069,
+       "power_at_effect": 0.983
+      },
+      "rho_0.02": {
+       "deff": 1.183,
+       "effective_n": 927.0,
+       "mde": 0.0074,
+       "power_at_effect": 0.968
+      },
+      "rho_0.05": {
+       "deff": 1.414,
+       "effective_n": 775.6,
+       "mde": 0.008,
+       "power_at_effect": 0.936
+      },
+      "rho_0.1": {
+       "deff": 1.799,
+       "effective_n": 609.7,
+       "mde": 0.0091,
+       "power_at_effect": 0.87
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": false
+    },
+    "usable_2011_2021": {
+     "events": 987,
+     "written_rule_mde": 0.0107,
+     "written_rule_power_at_effect": 0.745,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.031,
+       "effective_n": 957.4,
+       "mde": 0.0072,
+       "power_at_effect": 0.972
+      },
+      "rho_0.02": {
+       "deff": 1.191,
+       "effective_n": 828.7,
+       "mde": 0.0078,
+       "power_at_effect": 0.949
+      },
+      "rho_0.05": {
+       "deff": 1.431,
+       "effective_n": 689.6,
+       "mde": 0.0085,
+       "power_at_effect": 0.907
+      },
+      "rho_0.1": {
+       "deff": 1.831,
+       "effective_n": 538.9,
+       "mde": 0.0096,
+       "power_at_effect": 0.827
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": false
+    },
+    "replication_2012_2016": {
+     "events": 414,
+     "written_rule_mde": 0.0165,
+     "written_rule_power_at_effect": 0.396,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.024,
+       "effective_n": 404.3,
+       "mde": 0.0111,
+       "power_at_effect": 0.71
+      },
+      "rho_0.02": {
+       "deff": 1.177,
+       "effective_n": 351.8,
+       "mde": 0.0119,
+       "power_at_effect": 0.65
+      },
+      "rho_0.05": {
+       "deff": 1.406,
+       "effective_n": 294.4,
+       "mde": 0.0131,
+       "power_at_effect": 0.573
+      },
+      "rho_0.1": {
+       "deff": 1.789,
+       "effective_n": 231.4,
+       "mde": 0.0147,
+       "power_at_effect": 0.477
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": false
+    },
+    "discovery_2017_2021": {
+     "events": 449,
+     "written_rule_mde": 0.0159,
+     "written_rule_power_at_effect": 0.423,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.042,
+       "effective_n": 430.8,
+       "mde": 0.0108,
+       "power_at_effect": 0.737
+      },
+      "rho_0.02": {
+       "deff": 1.191,
+       "effective_n": 377.1,
+       "mde": 0.0115,
+       "power_at_effect": 0.68
+      },
+      "rho_0.05": {
+       "deff": 1.413,
+       "effective_n": 317.7,
+       "mde": 0.0126,
+       "power_at_effect": 0.606
+      },
+      "rho_0.1": {
+       "deff": 1.784,
+       "effective_n": 251.6,
+       "mde": 0.0141,
+       "power_at_effect": 0.509
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": false
+    }
+   }
+  },
+  "acquisition_disposition": {
+   "estimand": "one-sample mean 21-session abnormal return (one-sample formula is correct)",
+   "first_run_dependence_deff_rho_0.1": 1.1,
+   "periods": {
+    "pooled_2009_2021": {
+     "events": 967,
+     "written_rule_mde": 0.0108,
+     "written_rule_power_at_effect": 0.736,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.04,
+       "effective_n": 929.6,
+       "mde": 0.0073,
+       "power_at_effect": 0.968
+      },
+      "rho_0.02": {
+       "deff": 1.177,
+       "effective_n": 821.8,
+       "mde": 0.0078,
+       "power_at_effect": 0.948
+      },
+      "rho_0.05": {
+       "deff": 1.382,
+       "effective_n": 699.9,
+       "mde": 0.0085,
+       "power_at_effect": 0.911
+      },
+      "rho_0.1": {
+       "deff": 1.723,
+       "effective_n": 561.3,
+       "mde": 0.0095,
+       "power_at_effect": 0.842
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": false
+    },
+    "usable_2011_2021": {
+     "events": 883,
+     "written_rule_mde": 0.0113,
+     "written_rule_power_at_effect": 0.697,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.039,
+       "effective_n": 849.7,
+       "mde": 0.0077,
+       "power_at_effect": 0.954
+      },
+      "rho_0.02": {
+       "deff": 1.182,
+       "effective_n": 747.3,
+       "mde": 0.0082,
+       "power_at_effect": 0.927
+      },
+      "rho_0.05": {
+       "deff": 1.395,
+       "effective_n": 632.9,
+       "mde": 0.0089,
+       "power_at_effect": 0.882
+      },
+      "rho_0.1": {
+       "deff": 1.751,
+       "effective_n": 504.2,
+       "mde": 0.01,
+       "power_at_effect": 0.801
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": false
+    },
+    "replication_2012_2016": {
+     "events": 414,
+     "written_rule_mde": 0.0165,
+     "written_rule_power_at_effect": 0.396,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.058,
+       "effective_n": 391.2,
+       "mde": 0.0113,
+       "power_at_effect": 0.696
+      },
+      "rho_0.02": {
+       "deff": 1.208,
+       "effective_n": 342.8,
+       "mde": 0.0121,
+       "power_at_effect": 0.638
+      },
+      "rho_0.05": {
+       "deff": 1.432,
+       "effective_n": 289.0,
+       "mde": 0.0132,
+       "power_at_effect": 0.566
+      },
+      "rho_0.1": {
+       "deff": 1.806,
+       "effective_n": 229.2,
+       "mde": 0.0148,
+       "power_at_effect": 0.473
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": false
+    },
+    "discovery_2017_2021": {
+     "events": 402,
+     "written_rule_mde": 0.0168,
+     "written_rule_power_at_effect": 0.386,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.025,
+       "effective_n": 392.3,
+       "mde": 0.0113,
+       "power_at_effect": 0.697
+      },
+      "rho_0.02": {
+       "deff": 1.163,
+       "effective_n": 345.8,
+       "mde": 0.012,
+       "power_at_effect": 0.642
+      },
+      "rho_0.05": {
+       "deff": 1.369,
+       "effective_n": 293.6,
+       "mde": 0.0131,
+       "power_at_effect": 0.572
+      },
+      "rho_0.1": {
+       "deff": 1.714,
+       "effective_n": 234.5,
+       "mde": 0.0146,
+       "power_at_effect": 0.482
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": false
+    }
+   }
+  },
+  "new_obligation": {
+   "estimand": "one-sample mean 21-session abnormal return (one-sample formula is correct)",
+   "first_run_dependence_deff_rho_0.1": 1.35,
+   "periods": {
+    "pooled_2009_2021": {
+     "events": 4849,
+     "written_rule_mde": 0.0048,
+     "written_rule_power_at_effect": 1.0,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.165,
+       "effective_n": 4160.5,
+       "mde": 0.0035,
+       "power_at_effect": 1.0
+      },
+      "rho_0.02": {
+       "deff": 1.887,
+       "effective_n": 2570.3,
+       "mde": 0.0044,
+       "power_at_effect": 1.0
+      },
+      "rho_0.05": {
+       "deff": 2.968,
+       "effective_n": 1633.7,
+       "mde": 0.0055,
+       "power_at_effect": 0.999
+      },
+      "rho_0.1": {
+       "deff": 4.771,
+       "effective_n": 1016.4,
+       "mde": 0.007,
+       "power_at_effect": 0.979
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": true
+    },
+    "usable_2011_2021": {
+     "events": 4421,
+     "written_rule_mde": 0.0051,
+     "written_rule_power_at_effect": 1.0,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.161,
+       "effective_n": 3807.7,
+       "mde": 0.0036,
+       "power_at_effect": 1.0
+      },
+      "rho_0.02": {
+       "deff": 1.917,
+       "effective_n": 2306.2,
+       "mde": 0.0047,
+       "power_at_effect": 1.0
+      },
+      "rho_0.05": {
+       "deff": 3.051,
+       "effective_n": 1449.1,
+       "mde": 0.0059,
+       "power_at_effect": 0.997
+      },
+      "rho_0.1": {
+       "deff": 4.941,
+       "effective_n": 894.8,
+       "mde": 0.0075,
+       "power_at_effect": 0.962
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": true
+    },
+    "replication_2012_2016": {
+     "events": 1782,
+     "written_rule_mde": 0.008,
+     "written_rule_power_at_effect": 0.94,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.145,
+       "effective_n": 1556.3,
+       "mde": 0.0057,
+       "power_at_effect": 0.999
+      },
+      "rho_0.02": {
+       "deff": 1.764,
+       "effective_n": 1010.0,
+       "mde": 0.007,
+       "power_at_effect": 0.978
+      },
+      "rho_0.05": {
+       "deff": 2.693,
+       "effective_n": 661.6,
+       "mde": 0.0087,
+       "power_at_effect": 0.895
+      },
+      "rho_0.1": {
+       "deff": 4.242,
+       "effective_n": 420.1,
+       "mde": 0.0109,
+       "power_at_effect": 0.726
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": true
+    },
+    "discovery_2017_2021": {
+     "events": 2320,
+     "written_rule_mde": 0.007,
+     "written_rule_power_at_effect": 0.98,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.176,
+       "effective_n": 1973.2,
+       "mde": 0.005,
+       "power_at_effect": 1.0
+      },
+      "rho_0.02": {
+       "deff": 2.064,
+       "effective_n": 1124.0,
+       "mde": 0.0067,
+       "power_at_effect": 0.987
+      },
+      "rho_0.05": {
+       "deff": 3.397,
+       "effective_n": 683.0,
+       "mde": 0.0086,
+       "power_at_effect": 0.904
+      },
+      "rho_0.1": {
+       "deff": 5.617,
+       "effective_n": 413.0,
+       "mde": 0.011,
+       "power_at_effect": 0.719
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": true
+    }
+   }
+  },
+  "restructuring_impairment": {
+   "estimand": "one-sample mean 21-session abnormal return (one-sample formula is correct)",
+   "first_run_dependence_deff_rho_0.1": 1.06,
+   "periods": {
+    "pooled_2009_2021": {
+     "events": 704,
+     "written_rule_mde": 0.0127,
+     "written_rule_power_at_effect": 0.599,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.021,
+       "effective_n": 689.8,
+       "mde": 0.0085,
+       "power_at_effect": 0.907
+      },
+      "rho_0.02": {
+       "deff": 1.136,
+       "effective_n": 620.0,
+       "mde": 0.009,
+       "power_at_effect": 0.875
+      },
+      "rho_0.05": {
+       "deff": 1.308,
+       "effective_n": 538.2,
+       "mde": 0.0097,
+       "power_at_effect": 0.826
+      },
+      "rho_0.1": {
+       "deff": 1.595,
+       "effective_n": 441.3,
+       "mde": 0.0107,
+       "power_at_effect": 0.747
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": false
+    },
+    "usable_2011_2021": {
+     "events": 551,
+     "written_rule_mde": 0.0143,
+     "written_rule_power_at_effect": 0.498,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.021,
+       "effective_n": 539.7,
+       "mde": 0.0096,
+       "power_at_effect": 0.827
+      },
+      "rho_0.02": {
+       "deff": 1.116,
+       "effective_n": 493.6,
+       "mde": 0.0101,
+       "power_at_effect": 0.793
+      },
+      "rho_0.05": {
+       "deff": 1.259,
+       "effective_n": 437.6,
+       "mde": 0.0107,
+       "power_at_effect": 0.744
+      },
+      "rho_0.1": {
+       "deff": 1.498,
+       "effective_n": 367.9,
+       "mde": 0.0117,
+       "power_at_effect": 0.669
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": false
+    },
+    "replication_2012_2016": {
+     "events": 293,
+     "written_rule_mde": 0.0196,
+     "written_rule_power_at_effect": 0.297,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.028,
+       "effective_n": 285.1,
+       "mde": 0.0133,
+       "power_at_effect": 0.56
+      },
+      "rho_0.02": {
+       "deff": 1.135,
+       "effective_n": 258.2,
+       "mde": 0.0139,
+       "power_at_effect": 0.519
+      },
+      "rho_0.05": {
+       "deff": 1.295,
+       "effective_n": 226.3,
+       "mde": 0.0149,
+       "power_at_effect": 0.468
+      },
+      "rho_0.1": {
+       "deff": 1.562,
+       "effective_n": 187.5,
+       "mde": 0.0164,
+       "power_at_effect": 0.402
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": false
+    },
+    "discovery_2017_2021": {
+     "events": 219,
+     "written_rule_mde": 0.0227,
+     "written_rule_power_at_effect": 0.234,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.015,
+       "effective_n": 215.7,
+       "mde": 0.0153,
+       "power_at_effect": 0.451
+      },
+      "rho_0.02": {
+       "deff": 1.099,
+       "effective_n": 199.3,
+       "mde": 0.0159,
+       "power_at_effect": 0.423
+      },
+      "rho_0.05": {
+       "deff": 1.224,
+       "effective_n": 179.0,
+       "mde": 0.0167,
+       "power_at_effect": 0.387
+      },
+      "rho_0.1": {
+       "deff": 1.432,
+       "effective_n": 152.9,
+       "mde": 0.0181,
+       "power_at_effect": 0.34
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": false
+    }
+   }
+  },
+  "listing_or_auditor": {
+   "estimand": "one-sample mean 21-session abnormal return (one-sample formula is correct)",
+   "first_run_dependence_deff_rho_0.1": 1.03,
+   "periods": {
+    "pooled_2009_2021": {
+     "events": 190,
+     "written_rule_mde": 0.0244,
+     "written_rule_power_at_effect": 0.21,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.018,
+       "effective_n": 186.7,
+       "mde": 0.0164,
+       "power_at_effect": 0.401
+      },
+      "rho_0.02": {
+       "deff": 1.047,
+       "effective_n": 181.5,
+       "mde": 0.0166,
+       "power_at_effect": 0.391
+      },
+      "rho_0.05": {
+       "deff": 1.09,
+       "effective_n": 174.3,
+       "mde": 0.017,
+       "power_at_effect": 0.378
+      },
+      "rho_0.1": {
+       "deff": 1.163,
+       "effective_n": 163.4,
+       "mde": 0.0175,
+       "power_at_effect": 0.359
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": false
+    },
+    "usable_2011_2021": {
+     "events": 174,
+     "written_rule_mde": 0.0255,
+     "written_rule_power_at_effect": 0.196,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.019,
+       "effective_n": 170.7,
+       "mde": 0.0171,
+       "power_at_effect": 0.372
+      },
+      "rho_0.02": {
+       "deff": 1.05,
+       "effective_n": 165.8,
+       "mde": 0.0174,
+       "power_at_effect": 0.363
+      },
+      "rho_0.05": {
+       "deff": 1.095,
+       "effective_n": 158.9,
+       "mde": 0.0178,
+       "power_at_effect": 0.351
+      },
+      "rho_0.1": {
+       "deff": 1.171,
+       "effective_n": 148.5,
+       "mde": 0.0184,
+       "power_at_effect": 0.331
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": false
+    },
+    "replication_2012_2016": {
+     "events": 71,
+     "written_rule_mde": 0.0399,
+     "written_rule_power_at_effect": 0.108,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.047,
+       "effective_n": 67.8,
+       "mde": 0.0272,
+       "power_at_effect": 0.177
+      },
+      "rho_0.02": {
+       "deff": 1.07,
+       "effective_n": 66.3,
+       "mde": 0.0275,
+       "power_at_effect": 0.175
+      },
+      "rho_0.05": {
+       "deff": 1.105,
+       "effective_n": 64.2,
+       "mde": 0.0279,
+       "power_at_effect": 0.171
+      },
+      "rho_0.1": {
+       "deff": 1.164,
+       "effective_n": 61.0,
+       "mde": 0.0287,
+       "power_at_effect": 0.164
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": false
+    },
+    "discovery_2017_2021": {
+     "events": 98,
+     "written_rule_mde": 0.0339,
+     "written_rule_power_at_effect": 0.131,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.0,
+       "effective_n": 98.0,
+       "mde": 0.0226,
+       "power_at_effect": 0.236
+      },
+      "rho_0.02": {
+       "deff": 1.036,
+       "effective_n": 94.6,
+       "mde": 0.023,
+       "power_at_effect": 0.229
+      },
+      "rho_0.05": {
+       "deff": 1.089,
+       "effective_n": 90.0,
+       "mde": 0.0236,
+       "power_at_effect": 0.22
+      },
+      "rho_0.1": {
+       "deff": 1.179,
+       "effective_n": 83.1,
+       "mde": 0.0246,
+       "power_at_effect": 0.207
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": false
+    }
+   }
+  },
+  "non_reliance": {
+   "estimand": "one-sample mean 21-session abnormal return (one-sample formula is correct)",
+   "first_run_dependence_deff_rho_0.1": 1.0,
+   "periods": {
+    "pooled_2009_2021": {
+     "events": 23,
+     "written_rule_mde": 0.0701,
+     "written_rule_power_at_effect": 0.068,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.0,
+       "effective_n": 23.0,
+       "mde": 0.0467,
+       "power_at_effect": 0.092
+      },
+      "rho_0.02": {
+       "deff": 1.004,
+       "effective_n": 22.9,
+       "mde": 0.0468,
+       "power_at_effect": 0.092
+      },
+      "rho_0.05": {
+       "deff": 1.009,
+       "effective_n": 22.8,
+       "mde": 0.0469,
+       "power_at_effect": 0.092
+      },
+      "rho_0.1": {
+       "deff": 1.019,
+       "effective_n": 22.6,
+       "mde": 0.0471,
+       "power_at_effect": 0.091
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": false
+    },
+    "usable_2011_2021": {
+     "events": 22,
+     "written_rule_mde": 0.0716,
+     "written_rule_power_at_effect": 0.068,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.0,
+       "effective_n": 22.0,
+       "mde": 0.0478,
+       "power_at_effect": 0.09
+      },
+      "rho_0.02": {
+       "deff": 1.004,
+       "effective_n": 21.9,
+       "mde": 0.0478,
+       "power_at_effect": 0.09
+      },
+      "rho_0.05": {
+       "deff": 1.01,
+       "effective_n": 21.8,
+       "mde": 0.048,
+       "power_at_effect": 0.09
+      },
+      "rho_0.1": {
+       "deff": 1.019,
+       "effective_n": 21.6,
+       "mde": 0.0482,
+       "power_at_effect": 0.089
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": false
+    },
+    "replication_2012_2016": {
+     "events": 9,
+     "written_rule_mde": 0.112,
+     "written_rule_power_at_effect": 0.057,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.0,
+       "effective_n": 9.0,
+       "mde": 0.0747,
+       "power_at_effect": 0.066
+      },
+      "rho_0.02": {
+       "deff": 1.003,
+       "effective_n": 9.0,
+       "mde": 0.0748,
+       "power_at_effect": 0.066
+      },
+      "rho_0.05": {
+       "deff": 1.007,
+       "effective_n": 8.9,
+       "mde": 0.0749,
+       "power_at_effect": 0.066
+      },
+      "rho_0.1": {
+       "deff": 1.014,
+       "effective_n": 8.9,
+       "mde": 0.0752,
+       "power_at_effect": 0.066
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": false
+    },
+    "discovery_2017_2021": {
+     "events": 10,
+     "written_rule_mde": 0.1063,
+     "written_rule_power_at_effect": 0.058,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.0,
+       "effective_n": 10.0,
+       "mde": 0.0708,
+       "power_at_effect": 0.068
+      },
+      "rho_0.02": {
+       "deff": 1.005,
+       "effective_n": 10.0,
+       "mde": 0.071,
+       "power_at_effect": 0.068
+      },
+      "rho_0.05": {
+       "deff": 1.012,
+       "effective_n": 9.9,
+       "mde": 0.0713,
+       "power_at_effect": 0.068
+      },
+      "rho_0.1": {
+       "deff": 1.024,
+       "effective_n": 9.8,
+       "mde": 0.0717,
+       "power_at_effect": 0.068
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": false
+    }
+   }
+  },
+  "management_change": {
+   "estimand": "one-sample mean 21-session abnormal return (one-sample formula is correct)",
+   "first_run_dependence_deff_rho_0.1": 1.73,
+   "periods": {
+    "pooled_2009_2021": {
+     "events": 15453,
+     "written_rule_mde": 0.0027,
+     "written_rule_power_at_effect": 1.0,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.209,
+       "effective_n": 12776.5,
+       "mde": 0.002,
+       "power_at_effect": 1.0
+      },
+      "rho_0.02": {
+       "deff": 3.301,
+       "effective_n": 4681.3,
+       "mde": 0.0033,
+       "power_at_effect": 1.0
+      },
+      "rho_0.05": {
+       "deff": 6.438,
+       "effective_n": 2400.1,
+       "mde": 0.0046,
+       "power_at_effect": 1.0
+      },
+      "rho_0.1": {
+       "deff": 11.667,
+       "effective_n": 1324.5,
+       "mde": 0.0062,
+       "power_at_effect": 0.995
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": true
+    },
+    "usable_2011_2021": {
+     "events": 13418,
+     "written_rule_mde": 0.0029,
+     "written_rule_power_at_effect": 1.0,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.208,
+       "effective_n": 11109.8,
+       "mde": 0.0021,
+       "power_at_effect": 1.0
+      },
+      "rho_0.02": {
+       "deff": 3.344,
+       "effective_n": 4012.8,
+       "mde": 0.0035,
+       "power_at_effect": 1.0
+      },
+      "rho_0.05": {
+       "deff": 6.548,
+       "effective_n": 2049.2,
+       "mde": 0.0049,
+       "power_at_effect": 1.0
+      },
+      "rho_0.1": {
+       "deff": 11.888,
+       "effective_n": 1128.7,
+       "mde": 0.0067,
+       "power_at_effect": 0.987
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": true
+    },
+    "replication_2012_2016": {
+     "events": 5948,
+     "written_rule_mde": 0.0044,
+     "written_rule_power_at_effect": 1.0,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.21,
+       "effective_n": 4913.8,
+       "mde": 0.0032,
+       "power_at_effect": 1.0
+      },
+      "rho_0.02": {
+       "deff": 3.28,
+       "effective_n": 1813.2,
+       "mde": 0.0053,
+       "power_at_effect": 1.0
+      },
+      "rho_0.05": {
+       "deff": 6.385,
+       "effective_n": 931.6,
+       "mde": 0.0073,
+       "power_at_effect": 0.968
+      },
+      "rho_0.1": {
+       "deff": 11.56,
+       "effective_n": 514.5,
+       "mde": 0.0099,
+       "power_at_effect": 0.809
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": true
+    },
+    "discovery_2017_2021": {
+     "events": 6444,
+     "written_rule_mde": 0.0042,
+     "written_rule_power_at_effect": 1.0,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.208,
+       "effective_n": 5332.5,
+       "mde": 0.0031,
+       "power_at_effect": 1.0
+      },
+      "rho_0.02": {
+       "deff": 3.451,
+       "effective_n": 1867.3,
+       "mde": 0.0052,
+       "power_at_effect": 1.0
+      },
+      "rho_0.05": {
+       "deff": 6.815,
+       "effective_n": 945.6,
+       "mde": 0.0073,
+       "power_at_effect": 0.97
+      },
+      "rho_0.1": {
+       "deff": 12.421,
+       "effective_n": 518.8,
+       "mde": 0.0098,
+       "power_at_effect": 0.812
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": true
+    }
+   }
+  },
+  "bankruptcy": {
+   "estimand": "one-sample mean 21-session abnormal return (one-sample formula is correct)",
+   "first_run_dependence_deff_rho_0.1": 1.0,
+   "periods": {
+    "pooled_2009_2021": {
+     "events": 6,
+     "written_rule_mde": 0.1372,
+     "written_rule_power_at_effect": 0.055,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.0,
+       "effective_n": 6.0,
+       "mde": 0.0914,
+       "power_at_effect": 0.061
+      },
+      "rho_0.02": {
+       "deff": 1.0,
+       "effective_n": 6.0,
+       "mde": 0.0914,
+       "power_at_effect": 0.061
+      },
+      "rho_0.05": {
+       "deff": 1.0,
+       "effective_n": 6.0,
+       "mde": 0.0914,
+       "power_at_effect": 0.061
+      },
+      "rho_0.1": {
+       "deff": 1.0,
+       "effective_n": 6.0,
+       "mde": 0.0914,
+       "power_at_effect": 0.061
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": false
+    },
+    "usable_2011_2021": {
+     "events": 6,
+     "written_rule_mde": 0.1372,
+     "written_rule_power_at_effect": 0.055,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.0,
+       "effective_n": 6.0,
+       "mde": 0.0914,
+       "power_at_effect": 0.061
+      },
+      "rho_0.02": {
+       "deff": 1.0,
+       "effective_n": 6.0,
+       "mde": 0.0914,
+       "power_at_effect": 0.061
+      },
+      "rho_0.05": {
+       "deff": 1.0,
+       "effective_n": 6.0,
+       "mde": 0.0914,
+       "power_at_effect": 0.061
+      },
+      "rho_0.1": {
+       "deff": 1.0,
+       "effective_n": 6.0,
+       "mde": 0.0914,
+       "power_at_effect": 0.061
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": false
+    },
+    "replication_2012_2016": {
+     "events": 1,
+     "written_rule_mde": 0.336,
+     "written_rule_power_at_effect": 0.051,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.0,
+       "effective_n": 1.0,
+       "mde": 0.224,
+       "power_at_effect": 0.052
+      },
+      "rho_0.02": {
+       "deff": 1.0,
+       "effective_n": 1.0,
+       "mde": 0.224,
+       "power_at_effect": 0.052
+      },
+      "rho_0.05": {
+       "deff": 1.0,
+       "effective_n": 1.0,
+       "mde": 0.224,
+       "power_at_effect": 0.052
+      },
+      "rho_0.1": {
+       "deff": 1.0,
+       "effective_n": 1.0,
+       "mde": 0.224,
+       "power_at_effect": 0.052
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": false
+    },
+    "discovery_2017_2021": {
+     "events": 4,
+     "written_rule_mde": 0.168,
+     "written_rule_power_at_effect": 0.053,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.0,
+       "effective_n": 4.0,
+       "mde": 0.112,
+       "power_at_effect": 0.057
+      },
+      "rho_0.02": {
+       "deff": 1.0,
+       "effective_n": 4.0,
+       "mde": 0.112,
+       "power_at_effect": 0.057
+      },
+      "rho_0.05": {
+       "deff": 1.0,
+       "effective_n": 4.0,
+       "mde": 0.112,
+       "power_at_effect": 0.057
+      },
+      "rho_0.1": {
+       "deff": 1.0,
+       "effective_n": 4.0,
+       "mde": 0.112,
+       "power_at_effect": 0.057
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": false
+    }
+   }
+  }
+ },
+ "top_officer_departures": {
+  "source": "item502_all_labels__20261216-5cad21be81a9.csv",
+  "events": 1614,
+  "periods": {
+   "pooled_2009_2021": {
+    "events": 1614,
+    "written_rule_mde": 0.0084,
+    "written_rule_power_at_effect": 0.917,
+    "by_assumed_rho": {
+     "rho_0": {
+      "deff": 1.033,
+      "effective_n": 1562.1,
+      "mde": 0.0057,
+      "power_at_effect": 0.999
+     },
+     "rho_0.02": {
+      "deff": 1.251,
+      "effective_n": 1290.6,
+      "mde": 0.0062,
+      "power_at_effect": 0.994
+     },
+     "rho_0.05": {
+      "deff": 1.577,
+      "effective_n": 1023.7,
+      "mde": 0.007,
+      "power_at_effect": 0.979
+     },
+     "rho_0.1": {
+      "deff": 2.12,
+      "effective_n": 761.3,
+      "mde": 0.0081,
+      "power_at_effect": 0.932
+     }
+    },
+    "effect_for_power": 0.01,
+    "note": "the written gate's sample",
+    "gate_written_rule_passes": true
+   },
+   "usable_2011_2021": {
+    "events": 1448,
+    "written_rule_mde": 0.0088,
+    "written_rule_power_at_effect": 0.887,
+    "by_assumed_rho": {
+     "rho_0": {
+      "deff": 1.035,
+      "effective_n": 1399.7,
+      "mde": 0.006,
+      "power_at_effect": 0.997
+     },
+     "rho_0.02": {
+      "deff": 1.26,
+      "effective_n": 1148.9,
+      "mde": 0.0066,
+      "power_at_effect": 0.989
+     },
+     "rho_0.05": {
+      "deff": 1.599,
+      "effective_n": 905.5,
+      "mde": 0.0074,
+      "power_at_effect": 0.964
+     },
+     "rho_0.1": {
+      "deff": 2.164,
+      "effective_n": 669.2,
+      "mde": 0.0087,
+      "power_at_effect": 0.899
+     }
+    },
+    "effect_for_power": 0.01,
+    "note": "years with SUE coverage of at least 70%",
+    "gate_written_rule_passes": true
+   },
+   "replication_2012_2016": {
+    "events": 656,
+    "written_rule_mde": 0.0131,
+    "written_rule_power_at_effect": 0.569,
+    "by_assumed_rho": {
+     "rho_0": {
+      "deff": 1.03,
+      "effective_n": 637.0,
+      "mde": 0.0089,
+      "power_at_effect": 0.884
+     },
+     "rho_0.02": {
+      "deff": 1.251,
+      "effective_n": 524.4,
+      "mde": 0.0098,
+      "power_at_effect": 0.817
+     },
+     "rho_0.05": {
+      "deff": 1.582,
+      "effective_n": 414.5,
+      "mde": 0.011,
+      "power_at_effect": 0.721
+     },
+     "rho_0.1": {
+      "deff": 2.135,
+      "effective_n": 307.3,
+      "mde": 0.0128,
+      "power_at_effect": 0.591
+     }
+    },
+    "effect_for_power": 0.01,
+    "note": "not inspected by any project run; post-publication for PEAD",
+    "gate_written_rule_passes": false
+   },
+   "discovery_2017_2021": {
+    "events": 707,
+    "written_rule_mde": 0.0126,
+    "written_rule_power_at_effect": 0.601,
+    "by_assumed_rho": {
+     "rho_0": {
+      "deff": 1.043,
+      "effective_n": 677.9,
+      "mde": 0.0086,
+      "power_at_effect": 0.902
+     },
+     "rho_0.02": {
+      "deff": 1.281,
+      "effective_n": 551.8,
+      "mde": 0.0095,
+      "power_at_effect": 0.836
+     },
+     "rho_0.05": {
+      "deff": 1.639,
+      "effective_n": 431.4,
+      "mde": 0.0108,
+      "power_at_effect": 0.738
+     },
+     "rho_0.1": {
+      "deff": 2.235,
+      "effective_n": 316.4,
+      "mde": 0.0126,
+      "power_at_effect": 0.604
+     }
+    },
+    "effect_for_power": 0.01,
+    "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+    "gate_written_rule_passes": false
+   }
+  },
+  "note": "rule labels; usable only if the blind hand read passes"
+ },
+ "insider": {
+  "opportunistic": {
+   "periods": {
+    "pooled_2009_2021": {
+     "events": 575,
+     "written_rule_mde": 0.014,
+     "written_rule_power_at_effect": 0.515,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 2.5,
+       "effective_n": 230.0,
+       "mde": 0.0148,
+       "power_at_effect": 0.474
+      },
+      "rho_0.02": {
+       "deff": 2.641,
+       "effective_n": 217.7,
+       "mde": 0.0152,
+       "power_at_effect": 0.454
+      },
+      "rho_0.05": {
+       "deff": 2.852,
+       "effective_n": 201.6,
+       "mde": 0.0158,
+       "power_at_effect": 0.427
+      },
+      "rho_0.1": {
+       "deff": 3.205,
+       "effective_n": 179.4,
+       "mde": 0.0167,
+       "power_at_effect": 0.388
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": false
+    },
+    "usable_2011_2021": {
+     "events": 490,
+     "written_rule_mde": 0.0152,
+     "written_rule_power_at_effect": 0.454,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 2.643,
+       "effective_n": 185.4,
+       "mde": 0.0165,
+       "power_at_effect": 0.398
+      },
+      "rho_0.02": {
+       "deff": 2.779,
+       "effective_n": 176.3,
+       "mde": 0.0169,
+       "power_at_effect": 0.382
+      },
+      "rho_0.05": {
+       "deff": 2.983,
+       "effective_n": 164.2,
+       "mde": 0.0175,
+       "power_at_effect": 0.36
+      },
+      "rho_0.1": {
+       "deff": 3.324,
+       "effective_n": 147.4,
+       "mde": 0.0184,
+       "power_at_effect": 0.329
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": false
+    },
+    "replication_2012_2016": {
+     "events": 191,
+     "written_rule_mde": 0.0243,
+     "written_rule_power_at_effect": 0.21,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 2.227,
+       "effective_n": 85.8,
+       "mde": 0.0242,
+       "power_at_effect": 0.212
+      },
+      "rho_0.02": {
+       "deff": 2.325,
+       "effective_n": 82.1,
+       "mde": 0.0247,
+       "power_at_effect": 0.205
+      },
+      "rho_0.05": {
+       "deff": 2.473,
+       "effective_n": 77.2,
+       "mde": 0.0255,
+       "power_at_effect": 0.196
+      },
+      "rho_0.1": {
+       "deff": 2.719,
+       "effective_n": 70.2,
+       "mde": 0.0267,
+       "power_at_effect": 0.182
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": false
+    },
+    "discovery_2017_2021": {
+     "events": 248,
+     "written_rule_mde": 0.0213,
+     "written_rule_power_at_effect": 0.259,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 3.147,
+       "effective_n": 78.8,
+       "mde": 0.0252,
+       "power_at_effect": 0.199
+      },
+      "rho_0.02": {
+       "deff": 3.318,
+       "effective_n": 74.7,
+       "mde": 0.0259,
+       "power_at_effect": 0.191
+      },
+      "rho_0.05": {
+       "deff": 3.574,
+       "effective_n": 69.4,
+       "mde": 0.0269,
+       "power_at_effect": 0.18
+      },
+      "rho_0.1": {
+       "deff": 4.002,
+       "effective_n": 62.0,
+       "mde": 0.0285,
+       "power_at_effect": 0.166
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": false
+    }
+   }
+  },
+  "clusters": {
+   "periods": {
+    "pooled_2009_2021": {
+     "events": 573,
+     "written_rule_mde": 0.014,
+     "written_rule_power_at_effect": 0.514,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.001,
+       "effective_n": 572.5,
+       "mde": 0.0094,
+       "power_at_effect": 0.849
+      },
+      "rho_0.02": {
+       "deff": 1.122,
+       "effective_n": 510.5,
+       "mde": 0.0099,
+       "power_at_effect": 0.806
+      },
+      "rho_0.05": {
+       "deff": 1.305,
+       "effective_n": 439.1,
+       "mde": 0.0107,
+       "power_at_effect": 0.745
+      },
+      "rho_0.1": {
+       "deff": 1.609,
+       "effective_n": 356.2,
+       "mde": 0.0119,
+       "power_at_effect": 0.655
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "the written gate's sample",
+     "gate_written_rule_passes": false
+    },
+    "usable_2011_2021": {
+     "events": 495,
+     "written_rule_mde": 0.0151,
+     "written_rule_power_at_effect": 0.458,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.001,
+       "effective_n": 494.6,
+       "mde": 0.0101,
+       "power_at_effect": 0.794
+      },
+      "rho_0.02": {
+       "deff": 1.127,
+       "effective_n": 439.4,
+       "mde": 0.0107,
+       "power_at_effect": 0.745
+      },
+      "rho_0.05": {
+       "deff": 1.315,
+       "effective_n": 376.4,
+       "mde": 0.0115,
+       "power_at_effect": 0.679
+      },
+      "rho_0.1": {
+       "deff": 1.63,
+       "effective_n": 303.8,
+       "mde": 0.0129,
+       "power_at_effect": 0.587
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "years with SUE coverage of at least 70%",
+     "gate_written_rule_passes": false
+    },
+    "replication_2012_2016": {
+     "events": 208,
+     "written_rule_mde": 0.0233,
+     "written_rule_power_at_effect": 0.225,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.001,
+       "effective_n": 207.7,
+       "mde": 0.0155,
+       "power_at_effect": 0.437
+      },
+      "rho_0.02": {
+       "deff": 1.099,
+       "effective_n": 189.2,
+       "mde": 0.0163,
+       "power_at_effect": 0.405
+      },
+      "rho_0.05": {
+       "deff": 1.246,
+       "effective_n": 166.9,
+       "mde": 0.0173,
+       "power_at_effect": 0.365
+      },
+      "rho_0.1": {
+       "deff": 1.491,
+       "effective_n": 139.5,
+       "mde": 0.019,
+       "power_at_effect": 0.315
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "not inspected by any project run; post-publication for PEAD",
+     "gate_written_rule_passes": false
+    },
+    "discovery_2017_2021": {
+     "events": 230,
+     "written_rule_mde": 0.0222,
+     "written_rule_power_at_effect": 0.244,
+     "by_assumed_rho": {
+      "rho_0": {
+       "deff": 1.0,
+       "effective_n": 229.9,
+       "mde": 0.0148,
+       "power_at_effect": 0.474
+      },
+      "rho_0.02": {
+       "deff": 1.136,
+       "effective_n": 202.5,
+       "mde": 0.0157,
+       "power_at_effect": 0.428
+      },
+      "rho_0.05": {
+       "deff": 1.339,
+       "effective_n": 171.7,
+       "mde": 0.0171,
+       "power_at_effect": 0.374
+      },
+      "rho_0.1": {
+       "deff": 1.679,
+       "effective_n": 137.0,
+       "mde": 0.0191,
+       "power_at_effect": 0.31
+      }
+     },
+     "effect_for_power": 0.01,
+     "note": "exploratory reuse: Stage 1 H-4 inspected earnings and insider here",
+     "gate_written_rule_passes": false
+    }
+   }
+  }
+ }
+}

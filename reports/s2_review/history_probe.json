@@ -1,0 +1,287 @@
+{
+ "window": [
+  "2008-01-01",
+  "2016-12-31"
+ ],
+ "spells": 708,
+ "symbols": 699,
+ "listed_share_of_spells": 0.8940677966101694,
+ "covered_share_of_spells": 0.8290960451977402,
+ "covered_share_of_member_days": 0.8752452578401696,
+ "reused_symbol_share": 0.03719599427753934,
+ "symbols_with_cik_in_current_map": 0.8369098712446352,
+ "ambiguous_spell_share": 0.00423728813559322,
+ "removed_spells": 202,
+ "removed_spells_covered_share": 0.5841584158415841,
+ "delisted_at_removal_spells": 33,
+ "delisted_at_removal_covered_share": 0.9090909090909091,
+ "by_year": {
+  "2008": {
+   "spells": 532,
+   "covered_share_of_member_days": 0.8081
+  },
+  "2009": {
+   "spells": 527,
+   "covered_share_of_member_days": 0.8319
+  },
+  "2010": {
+   "spells": 513,
+   "covered_share_of_member_days": 0.8532
+  },
+  "2011": {
+   "spells": 516,
+   "covered_share_of_member_days": 0.8637
+  },
+  "2012": {
+   "spells": 515,
+   "covered_share_of_member_days": 0.8822
+  },
+  "2013": {
+   "spells": 516,
+   "covered_share_of_member_days": 0.9
+  },
+  "2014": {
+   "spells": 513,
+   "covered_share_of_member_days": 0.9064
+  },
+  "2015": {
+   "spells": 529,
+   "covered_share_of_member_days": 0.9091
+  },
+  "2016": {
+   "spells": 533,
+   "covered_share_of_member_days": 0.922
+  }
+ },
+ "covered_vs_uncovered": {
+  "covered": {
+   "spells": 587,
+   "removed_before_end_share": 0.201,
+   "delisted_at_removal_share": 0.0511,
+   "median_spell_days": 3287.0,
+   "median_start_year": 2008.0,
+   "has_cik_share": 0.9097,
+   "division_shares": {
+    "D_manufacturing": 0.354,
+    "H_finance": 0.167,
+    "E_transport_utilities": 0.123,
+    "I_services": 0.102,
+    "no_cik": 0.09,
+    "G_retail": 0.075,
+    "B_mining": 0.055,
+    "F_wholesale": 0.022
+   }
+  },
+  "uncovered": {
+   "spells": 121,
+   "removed_before_end_share": 0.6942,
+   "delisted_at_removal_share": 0.0248,
+   "median_spell_days": 1448.0,
+   "median_start_year": 2008.0,
+   "has_cik_share": 0.4711,
+   "division_shares": {
+    "no_cik": 0.529,
+    "D_manufacturing": 0.207,
+    "H_finance": 0.083,
+    "I_services": 0.05,
+    "G_retail": 0.041,
+    "E_transport_utilities": 0.041,
+    "B_mining": 0.033,
+    "F_wholesale": 0.008
+   }
+  }
+ },
+ "uncovered_examples": [
+  "ABC",
+  "ABI",
+  "ABKFQ",
+  "ACS",
+  "ADS",
+  "ANTM",
+  "APOL",
+  "ARNC",
+  "ATGE",
+  "AW",
+  "BBBY",
+  "BDK",
+  "BHGE",
+  "BIG",
+  "BK",
+  "BLL",
+  "BMC",
+  "BNI",
+  "BRCM",
+  "BSC",
+  "BTUUQ",
+  "BUD",
+  "CAM",
+  "CBE",
+  "CBH"
+ ],
+ "download_estimate": {
+  "requests": 699,
+  "months_at_symbol_limit": 2,
+  "days_at_request_limit": 1,
+  "limits_assumed": {
+   "symbols_per_month": 500,
+   "requests_per_day": 1000
+  },
+  "storage_mb_estimate": 63.5
+ },
+ "corporate_actions_and_delisting": {
+  "splits_dividends": "Tiingo daily bars carry split and dividend adjustments (as for 2016+)",
+  "delisting_returns": "not in any free source; estimated from the last price and the removal reason as in S2-0, with the severe sensitivity"
+ },
+ "by_sector_current_sic": {
+  "B_mining": {
+   "spells": 36,
+   "covered_share_of_member_days": 0.9213
+  },
+  "C_construction": {
+   "spells": 7,
+   "covered_share_of_member_days": 0.8348
+  },
+  "D_manufacturing": {
+   "spells": 233,
+   "covered_share_of_member_days": 0.9044
+  },
+  "E_transport_utilities": {
+   "spells": 77,
+   "covered_share_of_member_days": 0.9412
+  },
+  "F_wholesale": {
+   "spells": 14,
+   "covered_share_of_member_days": 0.8985
+  },
+  "G_retail": {
+   "spells": 49,
+   "covered_share_of_member_days": 0.8888
+  },
+  "H_finance": {
+   "spells": 108,
+   "covered_share_of_member_days": 0.911
+  },
+  "I_services": {
+   "spells": 66,
+   "covered_share_of_member_days": 0.898
+  },
+  "no_cik": {
+   "spells": 117,
+   "covered_share_of_member_days": 0.5161
+  },
+  "unknown": {
+   "spells": 1,
+   "covered_share_of_member_days": 1.0
+  }
+ },
+ "xbrl_by_year": {
+  "2008": {
+   "members": 498,
+   "with_cik": 0.8313,
+   "with_xbrl_by_year_end": 0.0
+  },
+  "2009": {
+   "members": 499,
+   "with_cik": 0.8657,
+   "with_xbrl_by_year_end": 0.6313
+  },
+  "2010": {
+   "members": 497,
+   "with_cik": 0.8913,
+   "with_xbrl_by_year_end": 0.841
+  },
+  "2011": {
+   "members": 497,
+   "with_cik": 0.9095,
+   "with_xbrl_by_year_end": 0.8672
+  },
+  "2012": {
+   "members": 497,
+   "with_cik": 0.9336,
+   "with_xbrl_by_year_end": 0.8974
+  },
+  "2013": {
+   "members": 497,
+   "with_cik": 0.9497,
+   "with_xbrl_by_year_end": 0.9195
+  },
+  "2014": {
+   "members": 499,
+   "with_cik": 0.9619,
+   "with_xbrl_by_year_end": 0.9339
+  },
+  "2015": {
+   "members": 502,
+   "with_cik": 0.996,
+   "with_xbrl_by_year_end": 0.9761
+  }
+ },
+ "filing_text": "EDGAR holds 10-K and 10-Q text for every SEC registrant from the mid-1990s; availability follows the CIK share above",
+ "period_usability": {
+  "thresholds": {
+   "member_days_covered": 0.95,
+   "removed_covered": 0.8,
+   "xbrl_by_year_end": 0.9
+  },
+  "2008_2011": {
+   "member_days_covered_by_year": {
+    "2008": 0.8081,
+    "2009": 0.8319,
+    "2010": 0.8532,
+    "2011": 0.8637
+   },
+   "removed_spells": 97,
+   "removed_spells_covered_share": 0.4845,
+   "xbrl_by_year_end": {
+    "2008": 0.0,
+    "2009": 0.6313,
+    "2010": 0.841,
+    "2011": 0.8672
+   },
+   "usable_price_designs": false,
+   "usable_fundamental_designs": false
+  },
+  "2012_2016": {
+   "member_days_covered_by_year": {
+    "2012": 0.8822,
+    "2013": 0.9,
+    "2014": 0.9064,
+    "2015": 0.9091,
+    "2016": 0.922
+   },
+   "removed_spells": 105,
+   "removed_spells_covered_share": 0.6762,
+   "xbrl_by_year_end": {
+    "2012": 0.8974,
+    "2013": 0.9195,
+    "2014": 0.9339,
+    "2015": 0.9761,
+    "2016": null
+   },
+   "usable_price_designs": false,
+   "usable_fundamental_designs": false
+  }
+ },
+ "measured_vs_projected": {
+  "measured": "spells, listing dates, symbol reuse, CIK and XBRL availability (files read)",
+  "projected": "download requests, months and days at the assumed free-tier limits, storage",
+  "not_measured": "actual daily-bar gaps (only in price_gap_sample, if run), delisting returns"
+ },
+ "price_gap_sample": {
+  "seed": 20261218,
+  "spells": 40,
+  "note": "bars downloaded to count gaps only; not stored",
+  "covered": {
+   "spells": 20,
+   "failed_requests": 0,
+   "missing_session_share": 0.0,
+   "spells_complete_share": 1.0
+  },
+  "removed": {
+   "spells": 20,
+   "failed_requests": 0,
+   "missing_session_share": 0.2068,
+   "spells_complete_share": 0.7
+  }
+ }
+}
