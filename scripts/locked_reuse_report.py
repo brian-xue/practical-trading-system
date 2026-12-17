@@ -2,7 +2,8 @@
 
 Reads the ledger (and worker shards) and writes reports/locked/reuse.json with:
 
-- per signal: every locked_validation look and every exploratory_reuse access, with the
+- per signal: every locked_validation look, every exploratory_reuse access and every
+  diagnostic_reuse re-reading of a look that already happened, with the
   universe, whether the run counts as confirmatory, pre-registration hashes and reasons;
 - per universe: how many ledger rows of any purpose (Stage 1 included) have seen its
   2022-2026 window, so a "confirmation" on an already-seen universe is visible.
@@ -20,7 +21,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from pts import ledger
-from pts.locked import DISCOVERY_END, PURPOSE, REUSE, universe_key
+from pts.locked import DIAGNOSTIC, DISCOVERY_END, PURPOSE, REUSE, universe_key
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,7 +37,7 @@ def build(paths: list[Path]) -> dict:
             end = (r.get("window") or {}).get("end")
             if end and end > str(DISCOVERY_END.date()):
                 universes[universe_key(r.get("config") or {})][r.get("purpose", "research")] += 1
-            if r.get("purpose") not in (PURPOSE, REUSE):
+            if r.get("purpose") not in (PURPOSE, REUSE, DIAGNOSTIC):
                 continue
             lk = r.get("locked") or {}
             signals[lk.get("signal_id", "unknown")].append(
@@ -58,6 +59,7 @@ def build(paths: list[Path]) -> dict:
             s: {
                 "locked_looks": sum(x["access"] == PURPOSE for x in v),
                 "exploratory_accesses": sum(x["access"] == REUSE for x in v),
+                "diagnostic_accesses": sum(x["access"] == DIAGNOSTIC for x in v),
                 "confirmatory_runs": sum(bool(x["confirmatory"]) for x in v),
                 "runs": v,
             }

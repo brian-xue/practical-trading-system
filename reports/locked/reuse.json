@@ -1,9 +1,10 @@
 {
- "generated_at": "2026-12-16T21:34:52+00:00",
+ "generated_at": "2026-12-17T04:15:45+00:00",
  "signals": {
   "E1-bench-composite-tilt": {
    "locked_looks": 0,
    "exploratory_accesses": 4,
+   "diagnostic_accesses": 0,
    "confirmatory_runs": 0,
    "runs": [
     {
@@ -67,6 +68,7 @@
   "E1-bench-composite-top": {
    "locked_looks": 0,
    "exploratory_accesses": 4,
+   "diagnostic_accesses": 0,
    "confirmatory_runs": 0,
    "runs": [
     {
@@ -130,6 +132,7 @@
   "E1-bench-ridge-tilt": {
    "locked_looks": 0,
    "exploratory_accesses": 4,
+   "diagnostic_accesses": 0,
    "confirmatory_runs": 0,
    "runs": [
     {
@@ -193,6 +196,7 @@
   "E1-bench-ridge-top": {
    "locked_looks": 0,
    "exploratory_accesses": 4,
+   "diagnostic_accesses": 0,
    "confirmatory_runs": 0,
    "runs": [
     {
@@ -256,6 +260,7 @@
   "E1-gbm-rank-tilt": {
    "locked_looks": 0,
    "exploratory_accesses": 4,
+   "diagnostic_accesses": 0,
    "confirmatory_runs": 0,
    "runs": [
     {
@@ -319,6 +324,7 @@
   "E1-gbm-rank-top": {
    "locked_looks": 0,
    "exploratory_accesses": 4,
+   "diagnostic_accesses": 0,
    "confirmatory_runs": 0,
    "runs": [
     {
@@ -382,6 +388,7 @@
   "E1-gbm-raw-tilt": {
    "locked_looks": 0,
    "exploratory_accesses": 4,
+   "diagnostic_accesses": 0,
    "confirmatory_runs": 0,
    "runs": [
     {
@@ -445,6 +452,7 @@
   "E1-gbm-raw-top": {
    "locked_looks": 0,
    "exploratory_accesses": 4,
+   "diagnostic_accesses": 0,
    "confirmatory_runs": 0,
    "runs": [
     {
@@ -504,20 +512,857 @@
      ]
     }
    ]
+  },
+  "E2-bench-composite-tilt": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0014",
+     "run_id": "20261216T233345Z-1d50cb4b",
+     "access": "exploratory_reuse",
+     "role": "benchmark",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0028",
+     "run_id": "20261216T233724Z-3adb41c2",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "E2-bench-composite-top": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0013",
+     "run_id": "20261216T233331Z-7ed1c131",
+     "access": "exploratory_reuse",
+     "role": "benchmark",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0027",
+     "run_id": "20261216T233709Z-4df5ba38",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "E2-gbm-rank-tilt-base": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0003",
+     "run_id": "20261216T233057Z-9a638dce",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0017",
+     "run_id": "20261216T233434Z-022a00f6",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "E2-gbm-rank-tilt-res": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0004",
+     "run_id": "20261216T233114Z-a6ed3145",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0018",
+     "run_id": "20261216T233451Z-deffafa6",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "E2-gbm-rank-top-base": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0001",
+     "run_id": "20261216T233004Z-7fd7ee7d",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0015",
+     "run_id": "20261216T233401Z-2b9e7dad",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "E2-gbm-rank-top-res": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0002",
+     "run_id": "20261216T233041Z-ebfe6f49",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0016",
+     "run_id": "20261216T233417Z-3e80f11d",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "E2-gbm-raw-tilt-base": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0007",
+     "run_id": "20261216T233203Z-8c20b3a1",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0021",
+     "run_id": "20261216T233540Z-4bc44f0a",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "E2-gbm-raw-tilt-res": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0008",
+     "run_id": "20261216T233219Z-2487f3a2",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0022",
+     "run_id": "20261216T233557Z-8b9e698d",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "E2-gbm-raw-top-base": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0005",
+     "run_id": "20261216T233130Z-f7e3d07c",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0019",
+     "run_id": "20261216T233506Z-588ad18f",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "E2-gbm-raw-top-res": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0006",
+     "run_id": "20261216T233146Z-aa00b0e6",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0020",
+     "run_id": "20261216T233524Z-81d3dac7",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "E2-ridge-tilt-base": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0011",
+     "run_id": "20261216T233303Z-9af5dc0b",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0025",
+     "run_id": "20261216T233640Z-4094929f",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "E2-ridge-tilt-res": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0012",
+     "run_id": "20261216T233317Z-96a6a2dd",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0026",
+     "run_id": "20261216T233656Z-ef154ec1",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "E2-ridge-top-base": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0009",
+     "run_id": "20261216T233233Z-18587220",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0023",
+     "run_id": "20261216T233611Z-1bf4d230",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "E2-ridge-top-res": {
+   "locked_looks": 0,
+   "exploratory_accesses": 2,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 0,
+   "runs": [
+    {
+     "trial_id": "E-2-0010",
+     "run_id": "20261216T233248Z-3366d3d1",
+     "access": "exploratory_reuse",
+     "role": "trial",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    },
+    {
+     "trial_id": "E-2-0024",
+     "run_id": "20261216T233626Z-7ae80f4f",
+     "access": "exploratory_reuse",
+     "role": "sensitivity",
+     "universe": "membership_iwm",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "E-2 is a feature ablation on the H-7/E-1 small-cap window, already seen",
+     "seen_in": [
+      "H-7-0003",
+      "H-7-0009",
+      "E-1-0001",
+      "E-1-0002",
+      "E-1-0003",
+      "E-1-0004",
+      "E-1-0007",
+      "E-1-0008"
+     ]
+    }
+   ]
+  },
+  "a3_sp500_fundamentals_composite": {
+   "locked_looks": 12,
+   "exploratory_accesses": 0,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 12,
+   "runs": [
+    {
+     "trial_id": "A-3-0013",
+     "run_id": "20261217T034741Z-baeedd13",
+     "access": "locked_validation",
+     "role": "primary",
+     "universe": "membership",
+     "confirmatory": true,
+     "prereg_sha256": "82b946a81d4de5640835a2c3a2cfcac673c51253e65a530649e05cf5ea396c48",
+     "reason": null,
+     "seen_in": null
+    },
+    {
+     "trial_id": "A-3-0014",
+     "run_id": "20261217T034743Z-ef7e33e2",
+     "access": "locked_validation",
+     "role": "secondary",
+     "universe": "membership",
+     "confirmatory": true,
+     "prereg_sha256": "82b946a81d4de5640835a2c3a2cfcac673c51253e65a530649e05cf5ea396c48",
+     "reason": "pre-registered secondary analysis of the same A-3 look",
+     "seen_in": null
+    },
+    {
+     "trial_id": "A-3-0015",
+     "run_id": "20261217T034745Z-bebbcea7",
+     "access": "locked_validation",
+     "role": "secondary",
+     "universe": "membership",
+     "confirmatory": true,
+     "prereg_sha256": "82b946a81d4de5640835a2c3a2cfcac673c51253e65a530649e05cf5ea396c48",
+     "reason": "pre-registered secondary analysis of the same A-3 look",
+     "seen_in": null
+    },
+    {
+     "trial_id": "A-3-0016",
+     "run_id": "20261217T034747Z-8d51883b",
+     "access": "locked_validation",
+     "role": "secondary",
+     "universe": "membership",
+     "confirmatory": true,
+     "prereg_sha256": "82b946a81d4de5640835a2c3a2cfcac673c51253e65a530649e05cf5ea396c48",
+     "reason": "pre-registered secondary analysis of the same A-3 look",
+     "seen_in": null
+    },
+    {
+     "trial_id": "A-3-0017",
+     "run_id": "20261217T034749Z-29dfb660",
+     "access": "locked_validation",
+     "role": "secondary",
+     "universe": "membership",
+     "confirmatory": true,
+     "prereg_sha256": "82b946a81d4de5640835a2c3a2cfcac673c51253e65a530649e05cf5ea396c48",
+     "reason": "pre-registered secondary analysis of the same A-3 look",
+     "seen_in": null
+    },
+    {
+     "trial_id": "A-3-0018",
+     "run_id": "20261217T034752Z-b6dfabf3",
+     "access": "locked_validation",
+     "role": "secondary",
+     "universe": "membership",
+     "confirmatory": true,
+     "prereg_sha256": "82b946a81d4de5640835a2c3a2cfcac673c51253e65a530649e05cf5ea396c48",
+     "reason": "pre-registered secondary analysis of the same A-3 look",
+     "seen_in": null
+    },
+    {
+     "trial_id": "A-3-0019",
+     "run_id": "20261217T034754Z-5fc536e9",
+     "access": "locked_validation",
+     "role": "secondary",
+     "universe": "membership",
+     "confirmatory": true,
+     "prereg_sha256": "82b946a81d4de5640835a2c3a2cfcac673c51253e65a530649e05cf5ea396c48",
+     "reason": "pre-registered secondary analysis of the same A-3 look",
+     "seen_in": null
+    },
+    {
+     "trial_id": "A-3-0020",
+     "run_id": "20261217T034756Z-e995b325",
+     "access": "locked_validation",
+     "role": "secondary",
+     "universe": "membership",
+     "confirmatory": true,
+     "prereg_sha256": "82b946a81d4de5640835a2c3a2cfcac673c51253e65a530649e05cf5ea396c48",
+     "reason": "pre-registered secondary analysis of the same A-3 look",
+     "seen_in": null
+    },
+    {
+     "trial_id": "A-3-0021",
+     "run_id": "20261217T034758Z-c171f272",
+     "access": "locked_validation",
+     "role": "secondary",
+     "universe": "membership",
+     "confirmatory": true,
+     "prereg_sha256": "82b946a81d4de5640835a2c3a2cfcac673c51253e65a530649e05cf5ea396c48",
+     "reason": "pre-registered secondary analysis of the same A-3 look",
+     "seen_in": null
+    },
+    {
+     "trial_id": "A-3-0022",
+     "run_id": "20261217T034801Z-f1255dc1",
+     "access": "locked_validation",
+     "role": "secondary",
+     "universe": "membership",
+     "confirmatory": true,
+     "prereg_sha256": "82b946a81d4de5640835a2c3a2cfcac673c51253e65a530649e05cf5ea396c48",
+     "reason": "pre-registered secondary analysis of the same A-3 look",
+     "seen_in": null
+    },
+    {
+     "trial_id": "A-3-0023",
+     "run_id": "20261217T034803Z-45bc8ed6",
+     "access": "locked_validation",
+     "role": "secondary",
+     "universe": "membership",
+     "confirmatory": true,
+     "prereg_sha256": "82b946a81d4de5640835a2c3a2cfcac673c51253e65a530649e05cf5ea396c48",
+     "reason": "pre-registered secondary analysis of the same A-3 look",
+     "seen_in": null
+    },
+    {
+     "trial_id": "A-3-0024",
+     "run_id": "20261217T034805Z-65f30b7b",
+     "access": "locked_validation",
+     "role": "secondary",
+     "universe": "membership",
+     "confirmatory": true,
+     "prereg_sha256": "82b946a81d4de5640835a2c3a2cfcac673c51253e65a530649e05cf5ea396c48",
+     "reason": "pre-registered secondary analysis of the same A-3 look",
+     "seen_in": null
+    }
+   ]
+  },
+  "d0_vrp_har_h3_spy_forecast": {
+   "locked_looks": 1,
+   "exploratory_accesses": 0,
+   "diagnostic_accesses": 0,
+   "confirmatory_runs": 1,
+   "runs": [
+    {
+     "trial_id": "D-0-0015",
+     "run_id": null,
+     "access": "locked_validation",
+     "role": "locked_validation",
+     "universe": "fixed:SPY",
+     "confirmatory": true,
+     "prereg_sha256": "d4cf7d1bb369f1ea27bc25718951600253c69b8d2f48bad2917de10609628aab",
+     "reason": null,
+     "seen_in": null
+    }
+   ]
   }
  },
- "signals_with_reuse": [],
+ "signals_with_reuse": [
+  "a3_sp500_fundamentals_composite"
+ ],
  "universe_window_accesses": {
   "fixed:DBC,EFA,GLD,IEF,SPY,TLT": {
-   "research": 17
+   "research": 15
+  },
+  "fixed:SPY": {
+   "locked_validation": 1
   },
   "membership": {
-   "research": 14
+   "research": 14,
+   "locked_validation": 12
   },
   "membership_iwm": {
    "research": 12,
    "audit_correction": 10,
-   "exploratory_reuse": 32
+   "exploratory_reuse": 60
   }
  }
 }
