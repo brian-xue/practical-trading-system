@@ -11,7 +11,9 @@ statistics only; no prices are committed.
 | Factor environment by window | `uv run python scripts/s2_regime_check.py` | `reports/s2_review/regime_check.json` | none |
 | Long-history feasibility (no prices) | `uv run python scripts/history_probe.py` | `reports/s2_review/history_probe.json` | none |
 | B-0 filing text feasibility | `uv run python scripts/b0_text_feasibility.py` (add `--lm <file>` only if the Loughran-McDonald licence is confirmed) | `reports/b0/text_feasibility__<snapshot>.json` | none (no returns read) |
-| C-0 event feasibility | `uv run python scripts/c0_event_feasibility.py` | `reports/c0/event_feasibility__<snapshot>.json` | none (no returns read) |
+| C-0 event feasibility, with dependence among events | `uv run python scripts/c0_event_feasibility.py` | `reports/c0/event_feasibility__<snapshot>.json` | none (no returns read) |
+| Period-access registry | `uv run python scripts/period_registry.py` | `reports/s2_review/period_registry.json` | none |
+| Selection-correction Monte Carlo (synthetic only, any machine) | `uv run python scripts/mc_calibration.py configs/methods/mc_calibration_v1.yaml` | `reports/methods/mc_calibration_v1__<config hash>.json` | none (kept out of the ledger) |
 
 Pre-registrations: `docs/prereg/B0_TEXT_FEASIBILITY.md`, `docs/prereg/C0_EVENT_FEASIBILITY.md`.
 The A-3 specification stays frozen (`docs/prereg/A3_CONFIRMATION.md`); the audit changes no rule
@@ -21,12 +23,23 @@ and is not a second confirmation.
 
 1. Monthly statistics use complete months only; a partial final month is dropped and the count
    reported.
-2. Each confirmatory look states the shrunk discovery effect (empirical Bayes over its family),
-   the minimum detectable effect and the power. No locked or pre-sample look below 80% power.
+2. Each pre-registration states the shrunk discovery effect (shrink-to-zero James-Stein over its
+   family, with the block-bootstrap rank correction as the optimistic bound), the minimum
+   detectable effect and the power, and is classed by power: at least 80% may be a formal
+   confirmation; 50-80% is limited-evidence replication or exploratory evaluation; below 50% is
+   feasibility work, data accumulation or forward observation. A null at low power is reported
+   as "not established", not as evidence that no effect exists; absence needs an equivalence
+   test against the economic margin.
 3. Statistics computed on the data used to choose a signal are labelled "discovery (selection
    data)", never out of sample.
 4. Each universe x period block x signal family is confirmed at most once; diagnostic reuse is
-   logged and never counts as confirmation (see `reports/locked/reuse.json`).
+   logged and never counts as confirmation (see `reports/locked/reuse.json` and
+   `reports/s2_review/period_registry.json`). A block that overlaps the sample of the paper that
+   proposed the family is project-uninspected but not independent of the published evidence.
+5. Screens that choose candidates for confirmation use the studentized block-bootstrap max-t
+   (`pts.methods.selection_mc`), or Holm with Student-t p-values when there are at least 120
+   monthly observations and no overlapping horizons. Benjamini-Hochberg is for exploratory
+   screens only. The mean-correlation effective-number-of-tests formula is not used.
 
 The reasoning and the proposed pre-sample block (S&P 500, 2008-2016) are in the Stage 2 Drive
 documents TEMPORAL_GENERALIZATION_AND_VALIDATION_PLAN.md and STAGE_2_INTERIM_RESEARCH_REVIEW.md.

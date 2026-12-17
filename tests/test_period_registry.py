@@ -1,0 +1,94 @@
+from pts import period_registry as pr
+
+
+def _row(tid, hyp, strat, start, end, purpose="research", dataset=None, logged="2026-12-16T00:00:00Z", **kw):
+    cfg = {"strategy": {"name": strat, "params": kw.pop("params", {})}}
+    if dataset is not None:
+        cfg["membership_universe"] = {"dataset": dataset}
+    else:
+        cfg["universe"] = ["SPY", "TLT"]
+    r = {
+        "trial_id": tid,
+        "hypothesis": hyp,
+        "purpose": purpose,
+        "config": cfg,
+        "window": {"start": start, "end": end},
+        "logged_at": logged,
+        "data_snapshot": "snap",
+    }
+    r.update(kw)
+    return r
+
+
+def test_blocks_and_kinds():
+    rows = [
+        _row("H-2-0001", "H-2", "cross_section_momentum", "2017-01-31", "2026-08-18", dataset="membership"),
+        _row(
+            "X-0001",
+            "X",
+            "cross_section_momentum",
+            "2022-01-31",
+            "2026-12-11",
+            purpose="exploratory_reuse",
+            dataset="membership",
+            logged="2026-12-17T00:00:00Z",
+        ),
+    ]
+    reg = pr.build(rows, generated_at="t")
+    u = reg["families"]["price_momentum"]["universes"]["sp500"]
+    assert set(u["blocks"]) == {"2017_2021", "2022_2026"}
+    b = u["blocks"]["2022_2026"]
+    assert b["accesses"] == 2 and b["by_kind"] == {"discovery": 1, "reuse": 1}
+    assert b["runs"][1]["prior_accesses_in_cell"] == 1
+    assert u["locked_block_seen_before_lock"] is True
+    assert [x["block"] for x in u["untouched_blocks"]] == ["pre_2012", "2012_2016", "forward_2027"]
+    # momentum literature sample ends ~2011, so 2012-2016 is post-publication
+    assert u["untouched_blocks"][1]["after_literature_sample"] is True
+    assert u["untouched_blocks"][0]["after_literature_sample"] is False
+
+
+def test_composite_maps_to_two_families_and_locked_kind():
+    rows = [
+        _row(
+            "A-3-0013",
+            "A-3",
+            "fundamental_score",
+            "2022-01-31",
+            "2026-12-11",
+            purpose="locked_validation",
+            dataset="membership",
+            locked={"prereg_file": "docs/prereg/A3_CONFIRMATION.md", "prereg_sha256": "abc"},
+        )
+    ]
+    reg = pr.build(rows, generated_at="t")
+    for fam in ("profitability", "net_issuance"):
+        u = reg["families"][fam]["universes"]["sp500"]
+        assert u["blocks"]["2022_2026"]["by_kind"] == {"project_locked_validation": 1}
+        assert u["locked_block_used"] is True
+        assert u["blocks"]["2022_2026"]["runs"][0]["prereg_sha256"] == "abc"
+
+
+def test_residual_features_add_family_and_fixed_universe():
+    rows = [
+        _row(
+            "E-2-0002",
+            "E-2",
+            "ml_rank",
+            "2022-01-31",
+            "2026-12-11",
+            dataset="membership_iwm",
+            params={"features": ["mom_12_1", "res_5d"]},
+        ),
+        _row("H-1-0001", "H-1", "trend_vol_target", "2007-03-30", "2016-12-30"),
+    ]
+    reg = pr.build(rows, generated_at="t")
+    assert "r2000" in reg["families"]["residual_reversal"]["universes"]
+    assert "r2000" in reg["families"]["price_feature_ml"]["universes"]
+    etf = reg["families"]["trend_and_vol_targeting"]["universes"]["fixed:SPY,TLT"]
+    assert set(etf["blocks"]) == {"pre_2012", "2012_2016"}
+    assert pr.summary_lines(reg)
+
+
+def test_unmapped_strategy_is_visible():
+    reg = pr.build([_row("Z-1", "Z", "mystery", "2018-01-01", "2019-01-01", dataset="membership")], "t")
+    assert "unmapped:mystery" in reg["families"]
