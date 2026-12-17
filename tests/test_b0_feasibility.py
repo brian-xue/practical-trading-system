@@ -45,8 +45,8 @@ def _doc(cik: int, year: int, form: str) -> bytes:
     return f"<html><body>{body}</body></html>".encode()
 
 
-def test_b0_end_to_end(tmp_path, monkeypatch):
-    b0 = _load()
+def install_fakes(b0, monkeypatch):
+    """Fake SEC client and CIK map for six issuers, 2019-2021 (shared with the B-0 audit test)."""
     ciks = [101, 102, 103, 104, 105, 106]
     docs = {}
 
@@ -108,6 +108,11 @@ def test_b0_end_to_end(tmp_path, monkeypatch):
     monkeypatch.setattr(b0.edgar, "SecClient", FakeClient)
     monkeypatch.setattr(b0, "resolve_snapshot", lambda s: s)
     monkeypatch.setattr(b0, "load_snapshot", lambda s: ({"snapshot_id": "test-xbrl"}, {"xbrl_cik_map": cmap}))
+
+
+def test_b0_end_to_end(tmp_path, monkeypatch):
+    b0 = _load()
+    install_fakes(b0, monkeypatch)
     rc = b0.main(
         [
             "--companies",

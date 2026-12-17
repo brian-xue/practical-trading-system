@@ -19,6 +19,7 @@ Writes reports/c0/event_feasibility__<snapshot>.json (counts only).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -38,7 +39,7 @@ from pts.data.checks import expected_sessions
 from pts.data.sec_events import submissions_frame
 from pts.data.store import load_snapshot, resolve_snapshot
 from pts.features import event_dependence as dep
-from pts.features import surprise
+from pts.features import power, surprise
 from pts.text import filings, sections
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -123,23 +124,64 @@ def classify_502_v1(text: str) -> str:
     return "unclear"
 
 
-def item502_block(orig: pd.DataFrame, store, client, n: int, spot_n: int = 30) -> tuple[dict, str]:
-    """Labels for a fixed-seed sample of item 5.02 filings, under revisions 1 and 2, and a
-    spot-check sheet of ``spot_n`` of them (public SEC text) for the hand read."""
+def fetch_text(r, store, client) -> str:
+    doc = str(r.primary_document or "")
+    ext = (doc.rsplit(".", 1)[-1].lower() if "." in doc else "bin")[:8]
+    raw = store.get(r.cik, r.accession, ext)
+    if raw is None:
+        url = filings.document_url(r.cik, r.accession, doc)
+        raw = client.get(url).content
+        store.put(r.cik, r.accession, ext, raw, url)
+    return sections.filing_text(raw)
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> list[float]:
+    if n == 0:
+        return [float("nan"), float("nan")]
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [round(c - h, 4), round(c + h, 4)]
+
+
+def sample_502(orig: pd.DataFrame, n: int) -> pd.DataFrame:
+    """The fixed-seed sample of the first run (C-0 prereg step 2): unchanged by the audit."""
     p = orig[orig["management_change"]]
     rng = np.random.default_rng(SEED)
-    pick = p.iloc[sorted(rng.choice(len(p), size=min(n, len(p)), replace=False))] if len(p) else p
+    return p.iloc[sorted(rng.choice(len(p), size=min(n, len(p)), replace=False))] if len(p) else p
+
+
+def reserve_502(orig: pd.DataFrame, used: set[str], n: int = 30) -> pd.DataFrame:
+    """A fresh fixed-seed sample of 5.02 filings outside the 200, kept unread. It is used only if
+    the classifier is revised after the hand read (audit item 3), so the revision is judged on
+    filings that did not shape it."""
+    p = orig[orig["management_change"] & ~orig["accession"].isin(used)]
+    rng = np.random.default_rng(SEED + 5021)
+    return p.iloc[sorted(rng.choice(len(p), size=min(n, len(p)), replace=False))] if len(p) else p
+
+
+HAND_LABELS = (
+    "top_departure",
+    "other_departure",
+    "top_appointment",
+    "other_appointment",
+    "compensation_or_other",
+    "no_item_body",
+    "ambiguous",
+)
+
+
+def item502_block(orig: pd.DataFrame, store, client, n: int, spot_n: int = 30) -> tuple[dict, str, str]:
+    """Labels for the fixed-seed sample of item 5.02 filings (revisions 1 and 2), a blind sheet of
+    ``spot_n`` of them for the hand read (no rule label shown), and an empty label file. The rule
+    labels for the sheet are written to a separate predictions file, read only after the hand
+    labels are fixed (scripts/c0_score_502.py)."""
+    pick = sample_502(orig, n)
     rows, read_fail = [], 0
     for r in pick.itertuples(index=False):
-        doc = str(r.primary_document or "")
-        ext = (doc.rsplit(".", 1)[-1].lower() if "." in doc else "bin")[:8]
         try:
-            raw = store.get(r.cik, r.accession, ext)
-            if raw is None:
-                url = filings.document_url(r.cik, r.accession, doc)
-                raw = client.get(url).content
-                store.put(r.cik, r.accession, ext, raw, url)
-            text = sections.filing_text(raw)
+            text = fetch_text(r, store, client)
             rows.append(
                 {
                     "cik": int(r.cik),
@@ -156,36 +198,87 @@ def item502_block(orig: pd.DataFrame, store, client, n: int, spot_n: int = 30) -
     rng2 = np.random.default_rng(SEED + 502)
     spot_idx = sorted(rng2.choice(len(lab), size=min(spot_n, len(lab)), replace=False)) if len(lab) else []
     lines = [
-        "# Item 5.02 spot check (C-0 Amendment 2)",
+        "# Item 5.02 blind hand-read sheet (C-0 Amendment 3)",
         "",
-        "Public SEC 8-K text. For each filing, read the excerpt and write the hand label next to",
-        "`hand:`. Labels: top_departure, other_departure, top_appointment, other_appointment,",
-        "compensation_or_other. 'top' means the CEO or CFO role.",
+        "Public SEC 8-K text: the whole Item 5.02 body as the classifier reads it (up to 8,000",
+        "characters). No rule label is shown. Write one primary label per filing in the label file",
+        "(item502_hand_labels__<snapshot>.csv), before opening the predictions file.",
+        "",
+        "Primary label, by the event the filing reports (not events it only mentions as history):",
+        "- top_departure: the CEO or CFO (or principal executive / financial officer) leaves, or will",
+        "  leave, that role. Wins over everything else in the filing.",
+        "- other_departure: any other officer or director leaves (no CEO or CFO departure).",
+        "- top_appointment: a CEO or CFO is appointed or elected, and nobody leaves.",
+        "- other_appointment: another officer or director is appointed or elected, and nobody leaves.",
+        "- compensation_or_other: pay, plans, agreements or anything else.",
+        "- no_item_body: the excerpt is empty or is not Item 5.02.",
+        "- ambiguous: the text does not settle the primary label (counts as a disagreement).",
+        "Flags (yes/blank): mixed (a departure and an appointment), succession (a planned handover",
+        "announced in advance), negation (a sentence that says someone is NOT leaving), retrospective",
+        "(a departure mentioned only as past history), multiple (several people), interim.",
         "",
     ]
     for k, i in enumerate(spot_idx, 1):
         r = lab.iloc[i]
-        excerpt = " ".join(str(r["body"]).split())[:1200]
-        lines += [
-            f"## {k}. cik {r['cik']} {r['accession']} filed {r['filing_date']}",
-            f"rule: {r['label']} (revision 1: {r['label_v1']})",
-            "hand: ",
-            "",
-            f"> {excerpt}",
-            "",
-        ]
+        excerpt = " ".join(str(r["body"]).split())
+        lines += [f"## {k}. cik {r['cik']} {r['accession']} filed {r['filing_date']}", "", f"> {excerpt}", ""]
+    template = "n,accession,primary_label,mixed,succession,negation,retrospective,multiple,interim,notes\n"
+    template += "".join(f"{k},{lab.iloc[i]['accession']},,,,,,,,\n" for k, i in enumerate(spot_idx, 1))
+    reserve = reserve_502(orig, set(pick["accession"]))
+    top = int((lab["label"] == "top_departure").sum()) if len(lab) else 0
     report = {
         "sampled": len(pick),
+        "sample_fingerprint": hashlib.sha256(",".join(pick["accession"]).encode()).hexdigest()[:16],
         "read_failures": read_fail,
         "classes": lab["label"].value_counts().to_dict() if len(lab) else {},
         "classes_revision_1": lab["label_v1"].value_counts().to_dict() if len(lab) else {},
         "no_item_body_share": round(float((lab["label"] == "no_item_body").mean()), 4) if len(lab) else None,
-        "spot_check": [
-            {"n": k, "accession": lab.iloc[i]["accession"], "rule": lab.iloc[i]["label"]}
+        "top_departure_share_rule": round(top / len(lab), 4) if len(lab) else None,
+        "top_departure_share_wilson_95": wilson(top, len(lab)),
+        "projected_top_departures_2009_2021": {
+            "filings_5_02": int(orig["management_change"].sum()),
+            "point": round(top / len(lab) * int(orig["management_change"].sum())) if len(lab) else None,
+            "wilson_95": [round(x * int(orig["management_change"].sum())) for x in wilson(top, len(lab))]
+            if len(lab)
+            else None,
+            "note": "rule labels on 200 filings, before the hand read validates the rule",
+        },
+        "blind_sheet": [{"n": k, "accession": lab.iloc[i]["accession"]} for k, i in enumerate(spot_idx, 1)],
+        "reserve_sample": {
+            "seed": SEED + 5021,
+            "accessions": list(reserve["accession"]),
+            "use": "only if the classifier is revised after the hand read; never read before that",
+        },
+    }
+    predictions = {
+        "note": "rule labels for the blind sheet; open only after the hand labels are written",
+        "labels": [
+            {
+                "n": k,
+                "accession": lab.iloc[i]["accession"],
+                "rule": lab.iloc[i]["label"],
+                "rule_v1": lab.iloc[i]["label_v1"],
+            }
             for k, i in enumerate(spot_idx, 1)
         ],
     }
-    return report, "\n".join(lines) + "\n"
+    report["_predictions"] = predictions
+    return report, "\n".join(lines) + "\n", template
+
+
+def classify_all_502(orig: pd.DataFrame, store, client) -> pd.DataFrame:
+    """Rule label for every item 5.02 filing (about 15,500 documents, cached after the first run)."""
+    p = orig[orig["management_change"]]
+    rows = []
+    for i, r in enumerate(p.itertuples(index=False), 1):
+        try:
+            label = classify_502(fetch_text(r, store, client))
+        except Exception:
+            label = "read_failure"
+        rows.append({"accession": r.accession, "rule": label})
+        if i % 1000 == 0:
+            print(f"  5.02 filings classified {i}/{len(p)}", flush=True)
+    return p.merge(pd.DataFrame(rows), on="accession", how="left")
 
 
 def member_at(cmap: pd.DataFrame, cik: int, d: pd.Timestamp) -> bool:
@@ -230,6 +323,96 @@ def asset_quintiles(facts: pd.DataFrame, events: pd.DataFrame) -> pd.Series:
     return m.sort_values("_i")["q"].fillna(0).astype(int).reset_index(drop=True)
 
 
+def load_context(facts_snapshot: str) -> dict:
+    load_env()
+    client = edgar.SecClient(os.getenv("SEC_USER_AGENT", ""), RAW, per_second=5.0)
+    fman, fds = load_snapshot(resolve_snapshot(facts_snapshot))
+    cmap = fds["xbrl_cik_map"]
+    for c in ("start", "end"):
+        cmap[c] = pd.to_datetime(cmap[c])
+    cmap = cmap[(cmap["universe"] == "sp500") & cmap["cik"].notna()].assign(
+        cik=lambda d: d["cik"].astype(int)
+    )
+    return {
+        "client": client,
+        "fman": fman,
+        "fds": fds,
+        "cmap": cmap,
+        "ciks": sorted(set(cmap["cik"])),
+        "sessions": expected_sessions(HISTORY_START, END + pd.Timedelta(days=15)),
+    }
+
+
+def load_8k(ctx: dict) -> tuple[pd.DataFrame, list, dict, dict]:
+    """Every 8-K of a member company filed 2009-2021 (cached submissions JSON), with the acceptance
+    time read the way that matches EDGAR's filing dates (audit item 4: the first run read it as
+    Eastern; Stage 1 H-4 measured UTC)."""
+    client, cmap = ctx["client"], ctx["cmap"]
+    evs, fails, sic_now = [], [], {}
+    for i, cik in enumerate(ctx["ciks"], 1):
+        try:
+            objs = client.submissions(cik)
+            subs = submissions_frame(objs)
+            sic_now[cik] = objs[0].get("sic") if objs else None
+        except Exception as exc:
+            fails.append({"cik": cik, "error": type(exc).__name__, "detail": redact(str(exc))[:100]})
+            continue
+        evs.append(eightk.eightk_events(subs, cik))
+        if i % 100 == 0:
+            print(f"  submissions {i}/{len(ctx['ciks'])}", flush=True)
+    ev = pd.concat(evs, ignore_index=True)
+    ev = ev[(ev["filing_date"] >= EVENT_START) & (ev["filing_date"] <= END)]
+    ev["member"] = [member_at(cmap, c, d) for c, d in zip(ev["cik"], ev["filing_date"], strict=False)]
+    ev = ev[ev["member"]].copy()
+    bdays = edgar.edgar_business_days(EVENT_START - pd.Timedelta(days=10), END + pd.Timedelta(days=30))
+    chosen, match = edgar.choose_acceptance_reading(ev["acceptance_raw"], ev["filing_date"], bdays)
+    reading = {"used": chosen or "eastern", "filing_date_match": match, "min_match": 0.95}
+    if chosen is None:
+        reading["warning"] = "neither reading matches 95% of filing dates; Eastern kept, timing unreliable"
+    ev["acceptance_local"] = edgar.acceptance_local(ev["acceptance_raw"], reading["used"])
+    return ev, fails, sic_now, reading
+
+
+def insider_events(ctx: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Open-market trades 2006-2021 (cached quarterly Form 3/4/5 sets): all trades, member purchases
+    2009-2021, opportunistic purchases and purchase clusters."""
+    client, cmap, ciks = ctx["client"], ctx["cmap"], ctx["ciks"]
+    trades = []
+    for y, q in edgar.quarters(HISTORY_START, END):
+        try:
+            tables = edgar.read_form345_zip(client.form345(y, q))
+        except Exception as exc:
+            print(f"  form345 {y}q{q}: skipped ({type(exc).__name__})", flush=True)
+            continue
+        trades.append(insider.open_market_trades(tables, ciks))
+    tr = pd.concat(trades, ignore_index=True)
+    tr = tr[tr["filing_date"] <= END]
+    tr["class"] = insider.label_trades(tr)
+    tr["year"] = tr["filing_date"].dt.year
+    buys = tr[(tr["code"] == "P") & (tr["filing_date"] >= EVENT_START)]
+    buys = buys[
+        [member_at(cmap, c, d) for c, d in zip(buys["issuer_cik"], buys["filing_date"], strict=False)]
+    ]
+    opp = buys[buys["class"] == "opportunistic"]
+    clusters = insider.purchase_clusters(tr[tr["filing_date"] >= EVENT_START])
+    clusters = clusters[
+        [member_at(cmap, c, d) for c, d in zip(clusters["issuer_cik"], clusters["event_date"], strict=False)]
+    ]
+    return tr, buys, opp, clusters
+
+
+def sue_frame(ctx: dict) -> pd.DataFrame:
+    """SUE from first-reported XBRL diluted EPS for member companies, filed 2009-2021."""
+    facts, cmap, ciks = ctx["fds"]["xbrl_facts"], ctx["cmap"], ctx["ciks"]
+    eps = facts[(facts["tag"] == "EarningsPerShareDiluted") & facts["cik"].isin(ciks)]
+    fr = xbrl.first_reported(eps)
+    fr = fr.sort_values(["filed", "accn"]).drop_duplicates(["cik", "start", "end"])
+    s = surprise.sue(surprise.quarterly(fr))
+    s = s[(s["filed"] >= EVENT_START) & (s["filed"] <= END)]
+    s["member"] = [member_at(cmap, c, d) for c, d in zip(s["cik"], s["filed"], strict=False)]
+    return s[s["member"]].copy()
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--facts-snapshot", default="latest:xbrl_fundamentals_v1")
@@ -240,42 +423,27 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--only-502", action="store_true", help="redo only the item 5.02 sample (Amendment 2) and stop"
     )
+    ap.add_argument(
+        "--all-502",
+        action="store_true",
+        help="also classify every item 5.02 filing (Amendment 3; ~15,500 documents)",
+    )
     a = ap.parse_args(argv)
-    load_env()
-    client = edgar.SecClient(os.getenv("SEC_USER_AGENT", ""), RAW, per_second=5.0)
-    fman, fds = load_snapshot(resolve_snapshot(a.facts_snapshot))
-    cmap = fds["xbrl_cik_map"]
-    for c in ("start", "end"):
-        cmap[c] = pd.to_datetime(cmap[c])
-    cmap = cmap[(cmap["universe"] == "sp500") & cmap["cik"].notna()].assign(
-        cik=lambda d: d["cik"].astype(int)
+    ctx = load_context(a.facts_snapshot)
+    client, fman, fds, cmap, ciks, sessions = (
+        ctx["client"],
+        ctx["fman"],
+        ctx["fds"],
+        ctx["cmap"],
+        ctx["ciks"],
+        ctx["sessions"],
     )
-    ciks = sorted(set(cmap["cik"]))
-    sessions = expected_sessions(HISTORY_START, END + pd.Timedelta(days=15))
     print(f"{len(ciks)} S&P 500 companies from {fman['snapshot_id']}", flush=True)
-
-    # ---- 8-K families
-    evs, fails = [], []
-    sic_now: dict[int, object] = {}
-    for i, cik in enumerate(ciks, 1):
-        try:
-            objs = client.submissions(cik)
-            subs = submissions_frame(objs)
-            sic_now[cik] = objs[0].get("sic") if objs else None
-        except Exception as exc:
-            fails.append({"cik": cik, "error": type(exc).__name__, "detail": redact(str(exc))[:100]})
-            continue
-        evs.append(eightk.eightk_events(subs, cik))
-        if i % 100 == 0:
-            print(f"  submissions {i}/{len(ciks)}", flush=True)
-    ev = pd.concat(evs, ignore_index=True)
-    ev = ev[(ev["filing_date"] >= EVENT_START) & (ev["filing_date"] <= END)]
-    ev["member"] = [member_at(cmap, c, d) for c, d in zip(ev["cik"], ev["filing_date"], strict=False)]
-    ev = ev[ev["member"]].copy()
-    first = edgar.first_tradable_session(ev["acceptance_local"], sessions)
-    ev["after_close"] = (first > ev["acceptance_local"].dt.normalize()) | (
-        ev["acceptance_local"].dt.hour >= 16
+    ev, fails, sic_now, reading = load_8k(ctx)
+    first = edgar.first_tradable_session(
+        ev["acceptance_local"], sessions, close_hours=edgar.session_close_hours(sessions)
     )
+    ev["after_close"] = first > ev["acceptance_local"].dt.normalize()
     ev["year"] = ev["filing_date"].dt.year
     orig = ev[~ev["is_amendment"]]
     fam_stats = {}
@@ -325,47 +493,50 @@ def main(argv: list[str] | None = None) -> int:
     eightk_report["missing_events"] = dep.missing_events(orig, member_years(cmap))
     eightk_report["submissions_fetch_failures"] = len(fails)
 
-    # ---- what item 5.02 text says (fixed-seed sample)
+    eightk_report["acceptance_time_reading"] = reading
+
+    # ---- what item 5.02 text says (fixed-seed sample; blind sheet, Amendment 3)
     store = filings.TextStore(Path(a.store))
-    item502, spot_md = item502_block(orig, store, client, a.sample_502)
+    item502, sheet_md, template = item502_block(orig, store, client, a.sample_502)
     out = Path(a.report_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / f"item502_spot_check__{fman['snapshot_id']}.md").write_text(spot_md)
+    snap = fman["snapshot_id"]
+    (out / f"item502_blind_sheet__{snap}.md").write_text(sheet_md)
+    (out / f"item502_predictions__{snap}.json").write_text(
+        json.dumps(item502.pop("_predictions"), indent=1, default=str)
+    )
+    labels = out / f"item502_hand_labels__{snap}.csv"
+    if not labels.exists():  # never overwrite a hand read
+        labels.write_text(template)
+    if a.all_502:
+        allp = classify_all_502(orig, store, client)
+        top = allp[allp["rule"] == "top_departure"]
+        item502["all_filings"] = {
+            "filings": len(allp),
+            "read_failures": int((allp["rule"] == "read_failure").sum()),
+            "classes": allp["rule"].value_counts().to_dict(),
+            "top_departures_by_year": top.groupby(top["filing_date"].dt.year).size().to_dict(),
+            "note": "rule labels; valid for C-1 only if the blind hand read passes (>= 25 of 30)",
+        }
+        (out / f"item502_all_labels__{snap}.csv").write_text(
+            allp[["cik", "accession", "filing_date", "rule"]].to_csv(index=False)
+        )
     if a.only_502:
-        path = out / f"item502__{fman['snapshot_id']}.json"
+        path = out / f"item502__{snap}.json"
         path.write_text(json.dumps(item502, indent=1, default=str))
-        print(json.dumps({k: v for k, v in item502.items() if k != "spot_check"}, indent=1))
+        print(
+            json.dumps(
+                {k: v for k, v in item502.items() if k not in ("blind_sheet", "reserve_sample")}, indent=1
+            )
+        )
         print(f"wrote {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path.name}")
-        print(f"spot-check sheet: reports/c0/item502_spot_check__{fman['snapshot_id']}.md")
+        print(f"blind sheet: reports/c0/item502_blind_sheet__{snap}.md; labels go in {labels.name}")
         return 0
 
     # ---- insider trades
     ins_report = {"skipped": True}
     if not a.skip_form345:
-        trades = []
-        for y, q in edgar.quarters(HISTORY_START, END):
-            try:
-                tables = edgar.read_form345_zip(client.form345(y, q))
-            except Exception as exc:
-                print(f"  form345 {y}q{q}: skipped ({type(exc).__name__})", flush=True)
-                continue
-            trades.append(insider.open_market_trades(tables, ciks))
-        tr = pd.concat(trades, ignore_index=True)
-        tr = tr[tr["filing_date"] <= END]
-        tr["class"] = insider.label_trades(tr)
-        tr["year"] = tr["filing_date"].dt.year
-        buys = tr[(tr["code"] == "P") & (tr["filing_date"] >= EVENT_START)]
-        buys = buys[
-            [member_at(cmap, c, d) for c, d in zip(buys["issuer_cik"], buys["filing_date"], strict=False)]
-        ]
-        opp = buys[buys["class"] == "opportunistic"]
-        clusters = insider.purchase_clusters(tr[tr["filing_date"] >= EVENT_START])
-        clusters = clusters[
-            [
-                member_at(cmap, c, d)
-                for c, d in zip(clusters["issuer_cik"], clusters["event_date"], strict=False)
-            ]
-        ]
+        tr, buys, opp, clusters = insider_events(ctx)
         opp_events = opp.groupby(["issuer_cik", "filing_date"]).size()
         sess_idx = pd.DatetimeIndex(sessions).normalize()
 
@@ -406,15 +577,7 @@ def main(argv: list[str] | None = None) -> int:
         }
 
     # ---- earnings surprise from XBRL
-    facts = fds["xbrl_facts"]
-    eps = facts[(facts["tag"] == "EarningsPerShareDiluted") & facts["cik"].isin(ciks)]
-    fr = xbrl.first_reported(eps)
-    fr = fr.sort_values(["filed", "accn"]).drop_duplicates(["cik", "start", "end"])
-    q = surprise.quarterly(fr)
-    s = surprise.sue(q)
-    s = s[(s["filed"] >= EVENT_START) & (s["filed"] <= END)]
-    s["member"] = [member_at(cmap, c, d) for c, d in zip(s["cik"], s["filed"], strict=False)]
-    s = s[s["member"]]
+    s = sue_frame(ctx)
     earn = orig[orig["earnings"]][["cik", "acceptance_local", "filing_date"]].dropna(
         subset=["acceptance_local"]
     )
@@ -442,7 +605,19 @@ def main(argv: list[str] | None = None) -> int:
             "p90": float(gaps.quantile(0.9)) if gaps.notna().any() else None,
             "same_day_share": round(float((gaps == 0).mean()), 4) if len(gaps) else None,
         },
-        "min_detectable_21d_car_top_vs_bottom_decile": mde(int(s["sue"].notna().sum() / 5)),
+        # two tails of n/10 each, a difference of two means (audit item 1; the first run used the
+        # one-sample formula on n/5 and printed half the true value)
+        "min_detectable_21d_spread_top_vs_bottom_decile": round(
+            power.mde_two_sample(
+                int(s["sue"].notna().sum() / 10),
+                int(s["sue"].notna().sum() / 10),
+                SIGMA_21D,
+                inflation=CLUSTER_INFLATION,
+            ),
+            4,
+        )
+        if s["sue"].notna().sum() >= 20
+        else None,
     }
     sv = s[s["sue"].notna()]
     if len(sv):

@@ -73,3 +73,22 @@ The first run wrote a spot-check sample of 24 sections, not the 30 this pre-regi
 kept it on the Mac only. The rerun writes 30 sections with the same seed and also saves the sheet
 as `reports/b0/spot_check__<snapshot>.md` (public SEC filing text), so the hand read can be done
 and recorded in the repository. No other part of the run changes.
+
+## Amendment 3 (2026-12-17, audit before any B-1; no prices or returns read)
+Measurements only; no pass criterion changes.
+- **Storage.** The first run's `bytes_total` was `len(raw)`, the uncompressed size. The store keeps
+  gzip files, so `scripts/b0_text_audit.py` measures on-disk bytes from the file system and reports
+  raw size, compressed size, the ratio, section and feature storage, and a full S&P 500 projection
+  against the 50 GB and 12-hour criteria.
+- **Timestamps.** As in C-0 Amendment 3: the acceptance-time reading is chosen against filing dates
+  (UTC fits), early closes are honoured, and the after-close share is recomputed.
+- **Why cosine is about 0.99.** Text-only decomposition of year-over-year similarity: raw term
+  counts, without stopwords, point-in-time TF-IDF, identical-sentence share with and without numbers
+  masked, number-only changes, cosine on changed text alone, length ratios, and the same measures
+  between different companies as a baseline. No returns are read.
+- **Scale.** Boilerplate removal is timed and summarised at 15, 30, 45 and 60 companies to see
+  whether its share and cost move with corpus size, before any full-universe run.
+- **Hand read.** The 30-section check is recorded in `reports/b0/spot_check_labels__<snapshot>.csv`
+  (start_ok, end_ok); the 27-of-30 threshold is unchanged.
+- **Industry.** B-0 uses no industry classification. Any industry-relative B-1 measure must use the
+  as-of SIC from `pts.data.sic.pit_sic`, never the current code.

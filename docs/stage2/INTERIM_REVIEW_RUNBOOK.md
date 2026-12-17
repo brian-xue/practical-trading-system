@@ -20,6 +20,36 @@ Pre-registrations: `docs/prereg/B0_TEXT_FEASIBILITY.md`, `docs/prereg/C0_EVENT_F
 The A-3 specification stays frozen (`docs/prereg/A3_CONFIRMATION.md`); the audit changes no rule
 and is not a second confirmation.
 
+## Audit before B-1 and C-1 (2026-12-17): one consolidated rerun
+
+None of these steps reads prices or returns, except that `history_probe.py --price-sample 40`
+counts missing sessions in 40 sampled price spells (no bars are stored or committed). Run in this
+order; step 1 takes about an hour because it fetches every item 5.02 filing once.
+
+```
+uv run python scripts/c0_event_feasibility.py --only-502 --all-502
+uv run python scripts/c0_power_audit.py
+uv run python scripts/b0_text_feasibility.py
+uv run python scripts/b0_text_audit.py
+uv run python scripts/history_probe.py --price-sample 40
+uv run pytest -q
+git add reports && git commit -m "Audit reruns before B-1 and C-1" && git push
+```
+
+| Step | Writes |
+|---|---|
+| Item 5.02, blind sheet and all-filing rule labels | `reports/c0/item502__<snap>.json`, `item502_blind_sheet__<snap>.md`, `item502_predictions__<snap>.json`, `item502_hand_labels__<snap>.csv` (blank template, never overwritten), `item502_all_labels__<snap>.csv` |
+| SUE two-sample power, dependence, timestamps, restructuring, departures | `reports/c0/power_audit__<snap>.json` |
+| B-0 rerun with corrected timestamps and the 30-section sheet | `reports/b0/text_feasibility__<snap>.json`, `reports/b0/spot_check__<snap>.md` |
+| B-0 storage on disk, cosine decomposition, scale curve | `reports/b0/text_audit__<snap>.json`, `reports/b0/spot_check_labels__<snap>.csv` (blank template) |
+| Long-history coverage, usability of 2008-2011 and 2012-2016 | `reports/s2_review/history_probe.json` |
+
+After the run, the hand reads are recorded in the two label CSVs and scored with
+`uv run python scripts/c0_score_502.py` (item 5.02, at least 25 of 30) and the B-0 counts (at
+least 27 of 30 sections start and end correctly). The history probe's usability thresholds were set
+before it ran: at least 95% of member-days with prices, at least 80% of later-removed members
+covered, and at least 90% of member-years with XBRL by year end for fundamental designs.
+
 ## Rules carried forward to every new pre-registration
 
 1. Monthly statistics use complete months only; a partial final month is dropped and the count

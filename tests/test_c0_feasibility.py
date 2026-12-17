@@ -23,9 +23,9 @@ class _Resp:
         self.content = content
 
 
-def test_c0_end_to_end(tmp_path, monkeypatch):
-    c0 = _load()
-    ciks = [201, 202]
+def install_fakes(c0, monkeypatch, ciks=(201, 202)):
+    """Fake SEC client and XBRL snapshot for two issuers, 2010-2021 (shared with the power audit test)."""
+    ciks = list(ciks)
 
     def subs(cik):
         acc, form, fdate, prim, accept, items = [], [], [], [], [], []
@@ -107,6 +107,11 @@ def test_c0_end_to_end(tmp_path, monkeypatch):
     monkeypatch.setattr(
         c0, "load_snapshot", lambda s: ({"snapshot_id": "t"}, {"xbrl_cik_map": cmap, "xbrl_facts": facts})
     )
+
+
+def test_c0_end_to_end(tmp_path, monkeypatch):
+    c0 = _load()
+    install_fakes(c0, monkeypatch)
     rc = c0.main(
         [
             "--skip-form345",

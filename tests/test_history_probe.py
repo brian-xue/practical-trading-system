@@ -95,3 +95,35 @@ def test_blank_and_na_tickers():
         z.writestr("supported_tickers.csv", raw)
     tt = hp.tiingo_table(b.getvalue())
     assert set(tt["symbol"]) == {"NA", "AAA", "NULL"}
+
+
+def test_period_usability_blocks():
+    tick = pd.DataFrame(
+        {
+            "ticker": ["AAA", "BBB"],
+            "exchange": "NYSE",
+            "assetType": "Stock",
+            "priceCurrency": "USD",
+            "startDate": ["2000-01-03", "2000-01-03"],
+            "endDate": ["2026-12-01", "2010-12-31"],
+        }
+    )
+    tt = hp.tiingo_table(_zip(tick))
+    spells = pd.DataFrame(
+        {
+            "symbol": ["AAA", "BBB"],
+            "start": pd.to_datetime(["2005-01-03", "2005-01-03"]),
+            "end": pd.to_datetime([None, "2014-01-02"]),
+        }
+    )
+    cov = hp.coverage(spells, tt)
+    cov["cik"] = [1, 2]
+    by_year = hp.member_days_by_year(cov)
+    xbrl = hp.xbrl_by_year(cov, pd.Series({1: pd.Timestamp("2009-06-30"), 2: pd.Timestamp("2009-06-30")}))
+    u = hp.period_usability(cov, by_year, xbrl)
+    # BBB's listing ends in 2010 though it stays a member to 2014: 2008-2011 fails on coverage
+    assert u["2008_2011"]["usable_price_designs"] is False
+    # 2008 has no XBRL yet, so fundamentals fail in the first block whatever the prices
+    assert u["2008_2011"]["xbrl_by_year_end"][2008] == 0.0
+    assert u["2012_2016"]["removed_spells"] == 1
+    assert u["2012_2016"]["removed_spells_covered_share"] == 0.0

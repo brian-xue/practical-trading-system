@@ -16,6 +16,14 @@ differ. No price, return or strategy result is read.
 Writes reports/s2_review/history_probe.json.
 
 Usage:  python scripts/history_probe.py [--per-month-symbols 500] [--per-day-requests 1000]
+                                        [--price-sample 40]
+
+Audit additions (2026-12-17 07:32Z brief, Amendment 3 of the validation plan):
+- `period_usability`: 2008-2011 and 2012-2016 judged separately against fixed thresholds;
+- `measured_vs_projected`: which numbers come from the files read and which are projections;
+- `price_gap_sample` (optional, --price-sample N, needs TIINGO_API_KEY): N spells drawn with a
+  fixed seed (half covered, half removed-from-index) whose daily bars are downloaded only to count
+  sessions with no bar inside the member spell. Bars are not kept and no return is computed.
 """
 
 from __future__ import annotations
@@ -186,12 +194,103 @@ def summarise(cov: pd.DataFrame, cik_symbols: set[str], per_month: int, per_day:
     }
 
 
+# Fixed before the run: a block is usable for a stock-level design when listings cover at least
+# 95% of member-days in every year, removed spells are covered at least 80%, and (for designs
+# that use fundamentals) at least 90% of members have filed XBRL by each year end.
+USABLE = {"member_days_covered": 0.95, "removed_covered": 0.80, "xbrl_by_year_end": 0.90}
+BLOCKS = {"2008_2011": (2008, 2011), "2012_2016": (2012, 2016)}
+
+
+def period_usability(cov: pd.DataFrame, by_year: dict, xbrl: dict) -> dict:
+    out = {"thresholds": USABLE}
+    for name, (lo, hi) in BLOCKS.items():
+        yrs = [y for y in range(lo, hi + 1)]
+        cov_y = {y: by_year.get(y, by_year.get(str(y), {})).get("covered_share_of_member_days") for y in yrs}
+        x_y = {y: xbrl.get(y, {}).get("with_xbrl_by_year_end") for y in yrs}
+        a = cov["a"].clip(lower=pd.Timestamp(lo, 1, 1))
+        b = cov["b"].clip(upper=pd.Timestamp(hi, 12, 31))
+        inside = b > a
+        rem = cov[inside & cov["removed"] & (cov["b"] <= pd.Timestamp(hi, 12, 31))]
+        rem_cov = float(rem["covered"].mean()) if len(rem) else None
+        price_ok = all(v is not None and v >= USABLE["member_days_covered"] for v in cov_y.values())
+        rem_ok = rem_cov is not None and rem_cov >= USABLE["removed_covered"]
+        fund_ok = all(v is not None and v >= USABLE["xbrl_by_year_end"] for v in x_y.values())
+        out[name] = {
+            "member_days_covered_by_year": cov_y,
+            "removed_spells": len(rem),
+            "removed_spells_covered_share": None if rem_cov is None else round(rem_cov, 4),
+            "xbrl_by_year_end": x_y,
+            "usable_price_designs": bool(price_ok and rem_ok),
+            "usable_fundamental_designs": bool(price_ok and rem_ok and fund_ok),
+        }
+    return out
+
+
+def price_gap_sample(cov: pd.DataFrame, n: int, seed: int, sessions: pd.DatetimeIndex) -> dict:
+    """Download daily bars for ``n`` spells and count member sessions with no bar. Nothing is kept."""
+    import os
+    from datetime import date
+
+    from pts.data.tiingo import fetch_tiingo_json
+
+    token = os.getenv("TIINGO_API_KEY", "")
+    if not token or n <= 0:
+        return {"skipped": "no TIINGO_API_KEY or --price-sample 0"}
+    covd = cov[cov["covered"] & ~cov["removed"]]
+    remd = cov[cov["removed"] & cov["listed"]]
+    pick = pd.concat(
+        [
+            covd.sample(min(n // 2, len(covd)), random_state=seed),
+            remd.sample(min(n - n // 2, len(remd)), random_state=seed),
+        ]
+    )
+    rows = []
+    for r in pick.itertuples(index=False):
+        a, b = max(r.a, START), min(r.b, END)
+        want = sessions[(sessions >= a) & (sessions < b)]
+        try:
+            recs = fetch_tiingo_json(
+                r.symbol.replace(".", "-"), date(a.year, a.month, a.day), date(b.year, b.month, b.day), token
+            )
+            got = pd.DatetimeIndex(pd.to_datetime([x["date"] for x in recs]).tz_localize(None).normalize())
+            miss = int((~want.isin(got)).sum())
+            rows.append(
+                {
+                    "group": "removed" if r.removed else "covered",
+                    "sessions": len(want),
+                    "missing": miss,
+                    "error": None,
+                }
+            )
+        except Exception as exc:
+            rows.append(
+                {
+                    "group": "removed" if r.removed else "covered",
+                    "sessions": len(want),
+                    "missing": len(want),
+                    "error": type(exc).__name__,
+                }
+            )
+    f = pd.DataFrame(rows)
+    out = {"seed": seed, "spells": len(f), "note": "bars downloaded to count gaps only; not stored"}
+    for g, x in f.groupby("group"):
+        out[g] = {
+            "spells": len(x),
+            "failed_requests": int(x["error"].notna().sum()),
+            "missing_session_share": round(float(x["missing"].sum() / max(1, x["sessions"].sum())), 4),
+            "spells_complete_share": round(float((x["missing"] == 0).mean()), 4),
+        }
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--per-month-symbols", type=int, default=500)
     ap.add_argument("--per-day-requests", type=int, default=1000)
     ap.add_argument("--facts-snapshot", default="latest:xbrl_fundamentals_v1")
     ap.add_argument("--aux-snapshot", default="latest:xbrl_pit_aux_v1")
+    ap.add_argument("--price-sample", type=int, default=0, help="spells whose bars are checked for gaps")
+    ap.add_argument("--seed", type=int, default=20261218)
     a = ap.parse_args(argv)
     changes = membership.parse_changes_csv(requests.get(membership.FJA05680_URL, headers=UA, timeout=60).text)
     spells = membership.intervals(changes, start=START)
@@ -225,10 +324,24 @@ def main(argv: list[str] | None = None) -> int:
         "EDGAR holds 10-K and 10-Q text for every SEC registrant from the mid-1990s; availability "
         "follows the CIK share above"
     )
-    print(json.dumps(rep, indent=1))
+    rep["period_usability"] = period_usability(cov, rep["by_year"], rep["xbrl_by_year"])
+    rep["measured_vs_projected"] = {
+        "measured": "spells, listing dates, symbol reuse, CIK and XBRL availability (files read)",
+        "projected": "download requests, months and days at the assumed free-tier limits, storage",
+        "not_measured": "actual daily-bar gaps (only in price_gap_sample, if run), delisting returns",
+    }
+    if a.price_sample:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from _env import load_env
+
+        from pts.data.checks import expected_sessions
+
+        load_env()
+        rep["price_gap_sample"] = price_gap_sample(cov, a.price_sample, a.seed, expected_sessions(START, END))
+    print(json.dumps(rep, indent=1, default=str))
     path = ROOT / "reports/s2_review/history_probe.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(rep, indent=1))
+    path.write_text(json.dumps(rep, indent=1, default=str))
     print(f"wrote {path.relative_to(ROOT)}")
     return 0
 

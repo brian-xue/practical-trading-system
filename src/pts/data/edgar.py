@@ -315,18 +315,44 @@ def acceptance_local(raw: pd.Series, interpretation: str = "eastern") -> pd.Seri
     raise ValueError(f"unknown interpretation {interpretation}")
 
 
+def session_close_hours(sessions: pd.DatetimeIndex, calendar: str = "XNYS") -> pd.Series:
+    """New York close hour of each session (16.0, or 13.0 on the exchange's early-close days)."""
+    import exchange_calendars as xcals
+
+    sessions = pd.DatetimeIndex(sessions).normalize()
+    if len(sessions) == 0:
+        return pd.Series(dtype=float)
+    cal = xcals.get_calendar(calendar, start=sessions[0].strftime("%Y-%m-%d"))
+    closes = cal.closes.reindex(sessions.tz_localize(None) if sessions.tz else sessions)
+    local = pd.DatetimeIndex(closes)
+    local = (local.tz_localize("UTC") if local.tz is None else local).tz_convert(NY)
+    hours = np.where(closes.isna().to_numpy(), 16.0, local.hour + local.minute / 60.0)
+    return pd.Series(hours, index=sessions)
+
+
 def first_tradable_session(
-    local: pd.Series, sessions: pd.DatetimeIndex, close_hour: float = 16.0
+    local: pd.Series,
+    sessions: pd.DatetimeIndex,
+    close_hour: float = 16.0,
+    close_hours: pd.Series | None = None,
 ) -> pd.Series:
     """Session on which the market first trades with the news: the same day if accepted
-    before the close on a trading day, else the next trading day. NaT past the last session."""
+    before that session's close, else the next trading day. NaT past the last session.
+
+    ``close_hours`` (from :func:`session_close_hours`) gives each session's own close, so a filing
+    accepted at 14:00 on a 13:00 early-close day belongs to the next session; without it every
+    session closes at ``close_hour``."""
     sessions = pd.DatetimeIndex(sessions).normalize()
     day = local.dt.normalize()
     hours = local.dt.hour + local.dt.minute / 60.0 + local.dt.second / 3600.0
     pos = sessions.searchsorted(day.to_numpy(), side="left")
     pos = np.where(pos < len(sessions), pos, len(sessions) - 1)
     is_session = sessions[pos] == day.to_numpy()
-    after = (~is_session) | (hours >= close_hour).to_numpy()
+    if close_hours is not None:
+        ch = close_hours.reindex(sessions).fillna(close_hour).to_numpy()[pos]
+    else:
+        ch = np.full(len(pos), close_hour)
+    after = (~is_session) | (hours.to_numpy() >= ch)
     # searchsorted(left) already points at the next session when the day is not one
     nxt = np.where(is_session & after, pos + 1, pos)
     nxt = np.where(day.isna().to_numpy(), -1, nxt)
@@ -350,6 +376,93 @@ def expected_filing_date(local: pd.Series, business_days: pd.DatetimeIndex) -> p
     nxt = np.where(is_bday & late.to_numpy(), pos + 1, pos)
     nxt = np.clip(nxt, 0, len(bdays) - 1)
     return pd.Series(bdays[nxt], index=local.index)
+
+
+def choose_acceptance_reading(
+    raw: pd.Series, filing_date: pd.Series, business_days: pd.DatetimeIndex, min_match: float = 0.95
+) -> tuple[str | None, dict]:
+    """Which reading of the submissions JSON acceptance time (Eastern wall clock or UTC) gives
+    EDGAR's own filing dates (same business day before 17:30, else the next). Returns the better
+    reading and both match shares; the reading is None when neither reaches ``min_match``.
+    Stage 1 (H-4) measured 0.987 for UTC and 0.589 for Eastern on the S&P 500 8-K history."""
+    match = {}
+    fd = pd.to_datetime(filing_date).dt.normalize()
+    for reading in ("eastern", "utc"):
+        local = acceptance_local(raw, reading)
+        ok = local.notna()
+        exp = expected_filing_date(local[ok], business_days)
+        match[reading] = round(float((exp == fd[ok]).mean()), 4) if ok.any() else 0.0
+    best = max(match, key=match.get)
+    return (best if match[best] >= min_match else None), match
+
+
+def edgar_business_days(start: pd.Timestamp, end: pd.Timestamp) -> pd.DatetimeIndex:
+    """EDGAR filing days: weekdays other than US federal holidays."""
+    from pandas.tseries.holiday import USFederalHolidayCalendar
+
+    hol = USFederalHolidayCalendar().holidays(start, end)
+    return pd.bdate_range(start, end, freq="C", holidays=hol)
+
+
+def first_open_after(available: pd.Series, sessions: pd.DatetimeIndex, open_hour: float = 9.5) -> pd.Series:
+    """First session whose open (09:30 New York) is at or after ``available`` (naive New York
+    time). A daily strategy that trades at the open can act on the information there first."""
+    sessions = pd.DatetimeIndex(sessions).normalize()
+    opens = sessions + pd.to_timedelta(open_hour, unit="h")
+    pos = opens.searchsorted(available.to_numpy(), side="left")
+    out = pd.Series(pd.NaT, index=available.index, dtype="datetime64[ns]")
+    ok = available.notna().to_numpy() & (pos < len(sessions))
+    out[ok] = sessions[pos[ok]]
+    return out
+
+
+def executable_session(
+    local: pd.Series, sessions: pd.DatetimeIndex, processing_minutes: float = 30.0
+) -> pd.Series:
+    """Earliest session a daily strategy can trade on a filing: the first open at or after the
+    acceptance time plus a processing delay (download, parse, decide)."""
+    return first_open_after(local + pd.to_timedelta(processing_minutes, unit="min"), sessions)
+
+
+def shift_sessions(day: pd.Series, sessions: pd.DatetimeIndex, k: int) -> pd.Series:
+    """The session ``k`` sessions after (k > 0) or before (k < 0) each session in ``day``."""
+    sessions = pd.DatetimeIndex(sessions).normalize()
+    pos = sessions.searchsorted(day.to_numpy(), side="left") + k
+    out = pd.Series(pd.NaT, index=day.index, dtype="datetime64[ns]")
+    ok = day.notna().to_numpy() & (pos >= 0) & (pos < len(sessions))
+    out[ok] = sessions[pos[ok]]
+    return out
+
+
+def reaction_window(
+    first_session: pd.Series, sessions: pd.DatetimeIndex, before: int = 1, after: int = 1
+) -> pd.DataFrame:
+    """The market reaction to an announcement whose first tradable session is day 0.
+
+    The reaction runs from the close of day -(before + 1) to the close of day +after (the usual
+    3-day [-1, +1] window by default). It is known only at that last close, so a strategy using it
+    trades first at the open of day +(after + 1). Returns base_close, end_close, executable."""
+    return pd.DataFrame(
+        {
+            "base_close": shift_sessions(first_session, sessions, -(before + 1)),
+            "end_close": shift_sessions(first_session, sessions, after),
+            "executable": shift_sessions(first_session, sessions, after + 1),
+        },
+        index=first_session.index,
+    )
+
+
+def date_only_executable(dates: pd.Series, sessions: pd.DatetimeIndex) -> pd.Series:
+    """For information known only by its filing date (XBRL ``filed``, Form 4 filing dates): the
+    first session strictly after that date. EDGAR gives a filing date of D only to filings accepted
+    before 17:30 on D or after 17:30 on the previous business day, so this is never earlier than
+    the true first open after acceptance."""
+    sessions = pd.DatetimeIndex(sessions).normalize()
+    pos = sessions.searchsorted(pd.to_datetime(dates).dt.normalize().to_numpy(), side="right")
+    out = pd.Series(pd.NaT, index=dates.index, dtype="datetime64[ns]")
+    ok = dates.notna().to_numpy() & (pos < len(sessions))
+    out[ok] = sessions[pos[ok]]
+    return out
 
 
 # ----------------------------------------------------------------------------- HTTP

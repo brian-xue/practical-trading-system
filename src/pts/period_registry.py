@@ -91,6 +91,9 @@ LITERATURE: dict[str, dict] = {
     "accruals": {"refs": "Sloan 1996", "sample_end": 1991},
     "investment": {"refs": "Cooper-Gulen-Schill 2008; Fama-French 2015", "sample_end": 2013},
     "value": {"refs": "Fama-French 1992; Fama-French 2015", "sample_end": 2013},
+    "earnings_reaction": {"refs": "Chan-Jegadeesh-Lakonishok 1996; Brandt et al. 2008", "sample_end": 2003},
+    "executive_departures": {"refs": "Warner et al. 1988; Huson-Parrino-Starks 2001", "sample_end": 1994},
+    "restructuring_impairment": {"refs": "Francis-Hanna-Vincent 1996", "sample_end": 1992},
 }
 
 UNIVERSE_NAMES = {

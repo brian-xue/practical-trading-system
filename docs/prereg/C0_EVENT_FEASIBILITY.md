@@ -90,3 +90,62 @@ The rerun (`--only-502`) writes revision 1 and revision 2 labels for the same fi
 admission test is unchanged: revision 2 must agree with the hand read on at least 25 of 30. If it
 does not, item 5.02 stays out of C-1; the classifier is not refitted against the same 30.
 The first run's report is kept as written.
+
+## Amendment 3 (2026-12-17, audit before any C-1; no prices or returns read)
+This amendment corrects calculations. It does not change any admission threshold.
+
+**SUE power used the wrong estimand.** Criterion 5 above is a one-sample formula, the minimum
+detectable *mean* abnormal return of one event family: 2.8 x sigma x 1.5 / sqrt(n). That is the
+right estimand for the 8-K families and for insider purchases, and those numbers stand. C-1b,
+however, tests a spread: the mean 21-day abnormal return of the top SUE decile minus that of the
+bottom decile. The first run applied the one-sample formula to n = N/5, treating the two tails as
+one sample. For two group means,
+
+    Var(m_top - m_bot) = sigma^2/n_top + sigma^2/n_bot - 2 Cov(m_top, m_bot)
+
+so with independent tails MDE = 2.8 x sigma x 1.5 x sqrt(1/n_top + 1/n_bot). With n_top = n_bot =
+N/10 this is exactly twice the first run's figure. With N = 19,926 usable quarters, sigma = 8% and
+the 1.5 allowance, the MDE is 1.06%, not 0.53%. **SUE fails the written 1.0% rule on the pooled
+2009-2021 sample.** The 1.0% gate is not relaxed.
+
+`scripts/c0_event_feasibility.py` now reports the two-sample figure under the key
+`min_detectable_21d_spread_top_vs_bottom_decile`; the one-sample formulas are kept for the
+families and insiders, where they match the estimand (`pts.features.power`, tests in
+`tests/test_power.py`).
+
+**Dependence, without returns.** `scripts/c0_power_audit.py` builds the actual point-in-time tail
+membership for each period and computes the spread's design effect under a one-factor model in
+which two events' abnormal returns correlate by (window overlap / 21) x (rho + (1 - rho) x
+same issuer). rho is an *assumption*, reported at 0, 0.02, 0.05 and 0.10. Tail sizes, issuer
+repeats, shared sessions and window overlaps are *measured*. Two bounds are reported: the full
+factor-model variance (common date shocks partly cancel between the tails) and the bound that
+drops the cross-tail covariance (never smaller). Power at a 1.0% effect is reported for the pooled
+sample, 2012-2016 (project-uninspected; post-publication for earnings drift) and 2017-2021
+(inspected by Stage 1 H-4, so discovery here is exploratory reuse).
+
+**Compound signals.** For SUE with an earnings-announcement reaction, each SUE is matched to an
+earnings 8-K within 75 days; the reaction runs from the close two sessions before the first
+tradable session to the close one session after it; the signal is executable at the later of the
+reaction's end and the XBRL value's first session. Matching losses are reported as a sample
+restriction.
+
+**Timestamps.** The submissions `acceptanceDateTime` values match EDGAR filing dates when read as
+UTC (Stage 1 H-4: 98.7% against 58.9% for Eastern). The first run read them as Eastern, which made
+events 4-5 hours late (conservative, no look-ahead) and overstated after-close shares. Both scripts
+now choose the reading that matches filing dates and warn when neither reaches 95%. First tradable
+sessions use each session's own close (13:00 on early-close days); trades are executable at the first
+09:30 open at least 30 minutes after acceptance; date-only inputs (XBRL filed date, Form 4) are
+used from the first session after that date. Boundary tests are in `tests/test_timing.py`.
+
+**Restructuring and impairment.** The family failed the written rule (705 events, MDE 1.27%). At
+Brian's instruction it is kept as a limited-evidence exploratory candidate only, separate from
+confirmatory work. The audit reports co-filed earnings and other-family contamination and power
+after each exclusion. A null from it is reported as inconclusive unless an equivalence test against
+the economic margin supports more.
+
+**Item 5.02.** The hand read uses a blind sheet (no rule labels shown); labels go in
+`reports/c0/item502_hand_labels__<snapshot>.csv` and are scored by `scripts/c0_score_502.py`
+against the unchanged 25-of-30 threshold. If the hand read leads to classifier changes, the revised
+classifier is judged on the fixed reserve sample (`reserve_502`, seed 20261217 + 5021), never on
+the same 30. Top-officer departure counts and power come from the full-sample rule labels
+(`--all-502`), not from the count of all 5.02 filings.

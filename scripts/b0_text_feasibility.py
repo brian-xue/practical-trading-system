@@ -159,28 +159,10 @@ def compare_modes(tables: dict[str, pd.DataFrame], seconds: dict[str, float]) ->
     return out
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--facts-snapshot", default="latest:xbrl_fundamentals_v1")
-    ap.add_argument("--companies", type=int, default=60)
-    ap.add_argument("--seed", type=int, default=SEED)
-    ap.add_argument("--lm", default=None, help="optional Loughran-McDonald CSV you supply (not committed)")
-    ap.add_argument("--store", default=str(STORE))
-    ap.add_argument("--report-dir", default=str(OUT))
-    ap.add_argument("--audit-dir", default=str(AUDIT))
-    a = ap.parse_args(argv)
-    load_env()
-    client = edgar.SecClient(os.getenv("SEC_USER_AGENT", ""), RAW, per_second=5.0)
-    store = filings.TextStore(Path(a.store))
-    fman, fds = load_snapshot(resolve_snapshot(a.facts_snapshot))
-    cmap = fds["xbrl_cik_map"]
-    for c in ("start", "end"):
-        cmap[c] = pd.to_datetime(cmap[c])
-    ciks = sample_ciks(cmap, a.companies, a.seed)
-    lm = measures.load_lm_dictionary(Path(a.lm)) if a.lm else None
-    sessions = expected_sessions(FETCH_START, FETCH_END + pd.Timedelta(days=15))
-    print(f"{len(ciks)} companies sampled (seed {a.seed}) from {fman['snapshot_id']}", flush=True)
-
+def collect(client, store, ciks: list[int]) -> tuple[list[dict], dict, list[dict]]:
+    """List each sampled company's 10-K and 10-Q filings (2008-2021), fetch each document once
+    (cached in the immutable store) and extract its sections. Returns per-filing rows, the
+    extracted original-filing section texts keyed by (cik, accession, section), and failures."""
     rows, texts, failures = [], {}, []
     for i, cik in enumerate(ciks, 1):
         try:
@@ -237,12 +219,44 @@ def main(argv: list[str] | None = None) -> int:
             rows.append(rec)
         print(f"  {i}/{len(ciks)} cik {cik}: {len(f)} filings", flush=True)
 
+    return rows, texts, failures
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--facts-snapshot", default="latest:xbrl_fundamentals_v1")
+    ap.add_argument("--companies", type=int, default=60)
+    ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--lm", default=None, help="optional Loughran-McDonald CSV you supply (not committed)")
+    ap.add_argument("--store", default=str(STORE))
+    ap.add_argument("--report-dir", default=str(OUT))
+    ap.add_argument("--audit-dir", default=str(AUDIT))
+    a = ap.parse_args(argv)
+    load_env()
+    client = edgar.SecClient(os.getenv("SEC_USER_AGENT", ""), RAW, per_second=5.0)
+    store = filings.TextStore(Path(a.store))
+    fman, fds = load_snapshot(resolve_snapshot(a.facts_snapshot))
+    cmap = fds["xbrl_cik_map"]
+    for c in ("start", "end"):
+        cmap[c] = pd.to_datetime(cmap[c])
+    ciks = sample_ciks(cmap, a.companies, a.seed)
+    lm = measures.load_lm_dictionary(Path(a.lm)) if a.lm else None
+    sessions = expected_sessions(FETCH_START, FETCH_END + pd.Timedelta(days=15))
+    print(f"{len(ciks)} companies sampled (seed {a.seed}) from {fman['snapshot_id']}", flush=True)
+
+    rows, texts, failures = collect(client, store, ciks)
+
     df = pd.DataFrame(rows)
     df["year"] = df["filing_date"].dt.year
-    local = edgar.acceptance_local(df["acceptance_raw"].fillna(""))
-    first = edgar.first_tradable_session(local, sessions)
+    # Amendment 3: read the acceptance time the way that matches EDGAR's filing dates (the first
+    # run read it as Eastern, which made times 4-5 hours late) and use each session's own close.
+    bdays = edgar.edgar_business_days(FETCH_START - pd.Timedelta(days=10), FETCH_END + pd.Timedelta(days=30))
+    chosen, match = edgar.choose_acceptance_reading(df["acceptance_raw"].fillna(""), df["filing_date"], bdays)
+    reading = {"used": chosen or "eastern", "filing_date_match": match, "min_match": 0.95}
+    local = edgar.acceptance_local(df["acceptance_raw"].fillna(""), reading["used"])
+    first = edgar.first_tradable_session(local, sessions, close_hours=edgar.session_close_hours(sessions))
     df["accepted_hour"] = local.dt.hour + local.dt.minute / 60
-    df["after_close"] = (first.dt.normalize() > local.dt.normalize()) | (df["accepted_hour"] >= 16)
+    df["after_close"] = first.dt.normalize() > local.dt.normalize()
     df["acceptance_missing"] = local.isna()
     df["acceptance_after_filing_date"] = local.dt.normalize() > df["filing_date"]
     df["lag_days"] = (df["filing_date"] - df["report_date"]).dt.days
@@ -317,6 +331,7 @@ def main(argv: list[str] | None = None) -> int:
             "fetch_failures": int((df["fetch"] == "failed").sum()),
         },
         "timing": {
+            "acceptance_time_reading": reading,
             "acceptance_missing_share": round(float(df["acceptance_missing"].mean()), 4),
             "after_close_share": round(float(df["after_close"].mean()), 4),
             "acceptance_date_after_filing_date_share": round(
