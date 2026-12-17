@@ -149,3 +149,70 @@ against the unchanged 25-of-30 threshold. If the hand read leads to classifier c
 classifier is judged on the fixed reserve sample (`reserve_502`, seed 20261217 + 5021), never on
 the same 30. Top-officer departure counts and power come from the full-sample rule labels
 (`--all-502`), not from the count of all 5.02 filings.
+
+## Amendment 4 (2026-12-17): eligible 2017-2021 data is the binding admission gate
+
+**Decided by:** Brian, 2026-12-17 15:44Z, after the 15:12Z decision that stock-level 2008-2016 is
+infeasible under free data (HISTORICAL_DATA_FEASIBILITY rev 5) and that the forward record from
+January 2027 is the confirmation mechanism.
+
+**Reason.** The written gate measured power on 2009-2021 pooled. No predictive return experiment
+may now run on 2009-2016 (`pts.period_registry.require_eligible`), and 2022-2026 is the locked
+window. The only block where a C-1 return experiment can run is 2017-2021, so power has to be
+measured on that sample. A gate measured on a sample the experiment cannot use overstates power.
+
+**What did not change.** The thresholds: at least 300 events and a written-rule minimum detectable
+21-session abnormal return of at most 1.0% (z = 2.8, sigma = 8%, allowance 1.5). The 5.02
+agreement threshold (25 of 30), the SUE coverage threshold and the timestamp threshold.
+
+**Original record, kept.** The pooled 2009-2021 numbers and decisions in Amendment 3 and in
+`reports/c0/power_audit__20261216-5cad21be81a9.json` stay as they were.
+
+| Estimand | Pooled 2009-2021 (written rule) | Eligible 2017-2021 (written rule) |
+|---|---|---|
+| SUE decile spread | MDE 1.05%, power 75.7%, fails | MDE 1.53%, power 45%, fails |
+| Earnings-announcement return spread (EAR) | MDE 0.94%, passes | MDE 1.48%, fails |
+| SUE-with-reaction spread (simulated signs) | MDE 0.72%, passes | MDE 1.05%, fails |
+| Top-officer departures (rule labels) | 1,614 events, MDE 0.84% | 707 events, MDE 1.26%, fails |
+| Material agreements (all 1.01) | 8,520 events, MDE 0.36% | 3,705 events, MDE 0.55%, passes |
+| New obligations (all 2.03/2.04) | 4,849 events, MDE 0.48% | 2,320 events, MDE 0.70%, passes |
+| Restructuring and impairment | 704 events, MDE 1.27%, fails | 219 events, MDE 2.27%, fails |
+
+These eligible figures are the 2017-2021 rows of the same audit, before the final filters below.
+
+**No outcomes inspected.** No price, return or abnormal return was read to make this decision or
+to produce any number above. The power audit reads counts, dates, a trading calendar and assumed
+variances only.
+
+**Decisions under the eligible gate.**
+1. SUE and EAR: parked for insufficient power.
+2. SUE-with-reaction: kept as a candidate for future research, with no exception to the gate. Its
+   power uses reaction signs drawn at random, independent of SUE (an assumption, not a
+   measurement).
+3. Top-officer departures: the blind 5.02 read is completed for its data-quality value. Admission
+   needs both a passed read and a passed eligible-sample gate; on the current rule labels it fails
+   the gate (1.26%).
+4. Restructuring and impairment: exploratory, low priority, never confirmatory.
+5. Material agreements: a pre-registration is prepared (`docs/prereg/C1E_MATERIAL_AGREEMENTS.md`).
+6. New obligations: admitted as a candidate direction; a research design is prepared before any
+   return is read (`docs/prereg/C1N_NEW_OBLIGATIONS_DESIGN.md`).
+
+**Final-sample power rule.** Admission is decided per estimand on the eligible sample after every
+filter the experiment applies, measured by `scripts/c0_eligible_power.py`:
+original 8-Ks of S&P 500 members; one event per issuer per executable session; no item 2.02 in the
+filing and no earnings 8-K within one calendar day; the subtype taxonomy below; and a 21-session
+holding window that ends on or before the last 2021 session, so no outcome comes from 2022-2026.
+A family's admission does not extend to a subtype or to a different estimand. Each subtype is
+reported both as a one-sample mean and as a reaction-continuation spread (signs simulated at 50/50,
+the best split, and 70/30). A balanced spread has about twice the MDE of a mean on the same events.
+
+**Subtype taxonomy (fixed before any return is read; first match wins).**
+- Material agreements (1.01): co-filed 2.03 goes to new obligations; co-filed 2.01 is a completed
+  acquisition; co-filed 5.02 is routine compensation; the rest is the core subset.
+- New obligations: any 2.04 is a triggering event; otherwise 2.03 is a direct obligation.
+
+**Multiple testing.** The C-1 confirmatory family is the set of admitted hypotheses at the 21-day
+horizon, tested with block-bootstrap max-t at the end (TRACK_C section 3). With the new obligations
+direction the family can hold up to four hypotheses. `c0_eligible_power.py` reports the MDE under a
+Bonferroni-adjusted z for k = 1 to 4 as a bound on that cost. The admission threshold stays at
+z = 2.8; the pre-registration states k and its power under it.

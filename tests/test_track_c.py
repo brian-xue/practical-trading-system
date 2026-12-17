@@ -68,6 +68,7 @@ def test_eightk_families():
     assert ev.loc[0, "management_change"] and ev.loc[0, "earnings"]
     assert ev.loc[1, "is_amendment"] and ev.loc[2, "restructuring_impairment"]
     assert eightk.family_of(ev.loc[2]) == ["restructuring_impairment"]
+    assert ev.loc[0, "items"] == "2.02,5.02,9.01" and ev.loc[2, "items"] == "2.05,2.06"
     assert ev.loc[0, "acceptance_local"] == pd.Timestamp("2010-02-01 16:05")
 
 

@@ -44,6 +44,7 @@ def eightk_events(subs: pd.DataFrame, cik: int) -> pd.DataFrame:
             "filing_date": f["filing_date"],
             "acceptance_raw": f["acceptanceDateTime"].astype(str),
             "primary_document": f["primaryDocument"],
+            "items": items.map(lambda xs: ",".join(sorted(xs))),
             "n_items": items.map(len),
             "items_blank": items.map(len).eq(0),
         },
