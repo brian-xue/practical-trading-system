@@ -118,6 +118,881 @@
   "CBE",
   "CBH"
  ],
+ "miss_breakdown": {
+  "spells": {
+   "not_listed": 75,
+   "listing_dates_missing": 0,
+   "split_listings": 0,
+   "starts_late": 46,
+   "ends_early": 0,
+   "both": 0
+  },
+  "member_day_share_of_all": {
+   "not_listed": 0.0785,
+   "listing_dates_missing": 0.0,
+   "split_listings": 0.0,
+   "starts_late": 0.0463,
+   "ends_early": 0.0,
+   "both": 0.0
+  },
+  "removed_spells": {
+   "not_listed": 47,
+   "listing_dates_missing": 0,
+   "split_listings": 0,
+   "starts_late": 37,
+   "ends_early": 0,
+   "both": 0
+  },
+  "uncovered_symbols": [
+   {
+    "symbol": "ABC",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "ABI",
+    "a": "2008-01-01",
+    "b": "2008-11-24",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "ABKFQ",
+    "a": "2008-01-01",
+    "b": "2008-06-11",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "ACS",
+    "a": "2008-01-01",
+    "b": "2010-02-08",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "ADS",
+    "a": "2013-12-23",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "ANTM",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "APOL",
+    "a": "2008-01-01",
+    "b": "2013-07-01",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "ARNC",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "ATGE",
+    "a": "2009-06-09",
+    "b": "2012-10-01",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "AW",
+    "a": "2008-01-01",
+    "b": "2008-12-05",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "BBBY",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "BDK",
+    "a": "2008-01-01",
+    "b": "2010-03-15",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "BHGE",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "BIG",
+    "a": "2008-01-01",
+    "b": "2013-02-14",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "BK",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "BLL",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "BMC",
+    "a": "2008-01-01",
+    "b": "2013-09-11",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "BNI",
+    "a": "2008-01-01",
+    "b": "2010-02-16",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "BRCM",
+    "a": "2008-01-01",
+    "b": "2016-02-01",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "BSC",
+    "a": "2008-01-01",
+    "b": "2008-06-02",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "BTUUQ",
+    "a": "2008-01-01",
+    "b": "2014-09-22",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "BUD",
+    "a": "2008-01-01",
+    "b": "2008-11-18",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "CAM",
+    "a": "2008-01-29",
+    "b": "2016-04-04",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CBE",
+    "a": "2008-01-01",
+    "b": "2009-09-09",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CBE",
+    "a": "2011-11-23",
+    "b": "2012-12-03",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CBH",
+    "a": "2008-01-01",
+    "b": "2008-03-31",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CBS",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CCE",
+    "a": "2008-01-01",
+    "b": "2016-05-31",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CCTYQ",
+    "a": "2008-01-01",
+    "b": "2008-03-31",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CEPH",
+    "a": "2008-11-17",
+    "b": "2011-10-14",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CFC",
+    "a": "2008-01-01",
+    "b": "2008-07-01",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CITGQ",
+    "a": "2008-01-01",
+    "b": "2009-07-27",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "COG",
+    "a": "2008-06-23",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CTL",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CTX",
+    "a": "2008-01-01",
+    "b": "2009-08-19",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "CVC",
+    "a": "2010-12-20",
+    "b": "2016-06-21",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "DF",
+    "a": "2008-01-01",
+    "b": "2013-05-24",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "DISCA",
+    "a": "2010-03-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "DTV",
+    "a": "2008-01-01",
+    "b": "2015-07-27",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "DXC",
+    "a": "2008-01-01",
+    "b": "2015-12-01",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "DYN",
+    "a": "2008-01-01",
+    "b": "2009-12-21",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "EKDKQ",
+    "a": "2008-01-01",
+    "b": "2010-12-20",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "ENDP",
+    "a": "2015-01-27",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "EP",
+    "a": "2008-01-01",
+    "b": "2012-05-25",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "EQ",
+    "a": "2008-01-01",
+    "b": "2009-07-01",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "EQR",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "ESV",
+    "a": "2008-01-01",
+    "b": "2009-12-23",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "ESV",
+    "a": "2012-07-31",
+    "b": "2016-03-30",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "FB",
+    "a": "2013-12-23",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "FBHS",
+    "a": "2016-06-24",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "FII",
+    "a": "2008-01-01",
+    "b": "2013-01-02",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "FOX",
+    "a": "2015-09-21",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "FOXA",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "GENZ",
+    "a": "2008-01-01",
+    "b": "2011-04-04",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "GPS",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "GR",
+    "a": "2008-01-01",
+    "b": "2012-07-27",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "HAR",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "HCP",
+    "a": "2008-03-31",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "HET",
+    "a": "2008-01-01",
+    "b": "2008-01-29",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "HOT",
+    "a": "2008-01-01",
+    "b": "2016-09-23",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "HRS",
+    "a": "2008-09-22",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "IAC",
+    "a": "2008-01-01",
+    "b": "2008-08-21",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "IGT",
+    "a": "2008-01-01",
+    "b": "2014-06-20",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "IR",
+    "a": "2008-01-01",
+    "b": "2009-07-01",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "IR",
+    "a": "2010-11-17",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "JAVA",
+    "a": "2008-01-01",
+    "b": "2010-01-27",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "JCP",
+    "a": "2008-01-01",
+    "b": "2013-12-02",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "JEC",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "KG",
+    "a": "2008-01-01",
+    "b": "2010-12-20",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "KORS",
+    "a": "2013-11-13",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "LB",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "LEHMQ",
+    "a": "2008-01-01",
+    "b": "2008-09-17",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "LIFE",
+    "a": "2008-11-24",
+    "b": "2014-01-24",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "LLL",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "LLTC",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "LXK",
+    "a": "2008-01-01",
+    "b": "2012-10-01",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "MEE",
+    "a": "2008-06-23",
+    "b": "2011-06-02",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "MI",
+    "a": "2008-01-01",
+    "b": "2011-07-06",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "MMC",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "MMI",
+    "a": "2011-01-04",
+    "b": "2012-05-22",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "MNK",
+    "a": "2014-08-19",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "MOLX",
+    "a": "2008-01-01",
+    "b": "2013-12-09",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "MTLQQ",
+    "a": "2008-01-01",
+    "b": "2009-06-03",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "MWW",
+    "a": "2008-01-01",
+    "b": "2011-12-19",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "NCC",
+    "a": "2008-01-01",
+    "b": "2009-01-02",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "NE",
+    "a": "2008-01-01",
+    "b": "2009-03-27",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "NE",
+    "a": "2011-01-18",
+    "b": "2015-07-20",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "NOVL",
+    "a": "2008-01-01",
+    "b": "2011-04-28",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "NSM",
+    "a": "2008-01-01",
+    "b": "2011-09-26",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "NVLS",
+    "a": "2008-01-01",
+    "b": "2012-06-05",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "PCL",
+    "a": "2008-01-01",
+    "b": "2016-02-22",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "PCP",
+    "a": "2008-01-01",
+    "b": "2016-02-01",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "PGN",
+    "a": "2008-01-01",
+    "b": "2012-07-02",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "PKI",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "PTV",
+    "a": "2008-01-01",
+    "b": "2010-11-17",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "Q",
+    "a": "2008-01-01",
+    "b": "2011-04-01",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "QLGC",
+    "a": "2008-01-01",
+    "b": "2011-01-18",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "RSHCQ",
+    "a": "2008-01-01",
+    "b": "2011-07-01",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "RX",
+    "a": "2008-01-01",
+    "b": "2010-02-26",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "SAF",
+    "a": "2008-01-01",
+    "b": "2008-09-23",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "SGP",
+    "a": "2008-01-01",
+    "b": "2009-11-04",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "SHLD",
+    "a": "2008-01-01",
+    "b": "2012-09-05",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "SII",
+    "a": "2008-01-01",
+    "b": "2010-08-27",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "SUN",
+    "a": "2008-01-01",
+    "b": "2012-10-05",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "SUNEQ",
+    "a": "2008-01-01",
+    "b": "2011-12-19",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "SYMC",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "TE",
+    "a": "2008-01-01",
+    "b": "2016-07-01",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "TLAB",
+    "a": "2008-01-01",
+    "b": "2011-12-21",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "TMK",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "TSS",
+    "a": "2008-01-02",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "UST",
+    "a": "2008-01-01",
+    "b": "2009-01-06",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "UTX",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "VIAV",
+    "a": "2008-01-01",
+    "b": "2013-12-23",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "WAMUQ",
+    "a": "2008-01-01",
+    "b": "2008-09-30",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "WB",
+    "a": "2008-01-01",
+    "b": "2009-01-02",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "WFT",
+    "a": "2008-01-01",
+    "b": "2009-02-26",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "WIN",
+    "a": "2008-01-01",
+    "b": "2015-04-07",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "WLTW",
+    "a": "2016-01-05",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "WWY",
+    "a": "2008-01-01",
+    "b": "2008-10-07",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "WYE",
+    "a": "2008-01-01",
+    "b": "2009-10-16",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "WYND",
+    "a": "2008-01-01",
+    "b": "2016-12-31",
+    "removed": false,
+    "miss_reason": "not_listed"
+   }
+  ]
+ },
  "download_estimate": {
   "requests": 699,
   "months_at_symbol_limit": 2,
@@ -266,22 +1141,5 @@
   "measured": "spells, listing dates, symbol reuse, CIK and XBRL availability (files read)",
   "projected": "download requests, months and days at the assumed free-tier limits, storage",
   "not_measured": "actual daily-bar gaps (only in price_gap_sample, if run), delisting returns"
- },
- "price_gap_sample": {
-  "seed": 20261218,
-  "spells": 40,
-  "note": "bars downloaded to count gaps only; not stored",
-  "covered": {
-   "spells": 20,
-   "failed_requests": 0,
-   "missing_session_share": 0.0,
-   "spells_complete_share": 1.0
-  },
-  "removed": {
-   "spells": 20,
-   "failed_requests": 0,
-   "missing_session_share": 0.2068,
-   "spells_complete_share": 0.7
-  }
  }
 }
