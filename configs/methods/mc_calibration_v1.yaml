@@ -1,0 +1,47 @@
+# Synthetic calibration of selection corrections. No market data and no ledger rows.
+# Each scenario overrides the base. Effects are stated as the discovery t a non-null signal would
+# have; scenarios that lengthen discovery scale effect_t by sqrt(t_disc / 60) so the monthly effect
+# is unchanged.
+name: mc_calibration_v1
+base:
+  k: 30
+  t_disc: 60
+  t_conf: 59
+  corr: block            # A-2-like: families of 5 related signals
+  block_size: 5
+  rho: 0.6
+  rho_between: 0.1
+  pi1: 0.3               # dense-weak mixture
+  effect_t: [1.0, 3.0]
+  reps: 400
+  boot: 100
+  seed: 20261217
+scenarios:
+  - {name: base_a2_like}
+  # nulls only
+  - {name: null_indep, corr: indep, rho: 0.0, rho_between: 0.0, pi1: 0.0}
+  - {name: null_equi_0.5, corr: equi, rho: 0.5, rho_between: 0.0, pi1: 0.0}
+  - {name: null_block, pi1: 0.0}
+  # how many candidates were screened
+  - {name: k10, k: 10, pi1: 0.3}
+  - {name: k100, k: 100}
+  - {name: k300, k: 300, reps: 200, boot: 60}
+  # about three true signals hidden among more and more candidates (winner's curse growth)
+  - {name: three_true_k10, k: 10, pi1: 0.3, effect_t: [2.0, 3.0]}
+  - {name: three_true_k30, k: 30, pi1: 0.1, effect_t: [2.0, 3.0]}
+  - {name: three_true_k100, k: 100, pi1: 0.03, effect_t: [2.0, 3.0]}
+  - {name: three_true_k300, k: 300, pi1: 0.01, effect_t: [2.0, 3.0], reps: 200, boot: 60}
+  # mixtures and heterogeneity
+  - {name: a2_calibrated, pi1: 0.5, effect_t: [0.5, 2.5]}   # t's with mean ~0.75, sd ~1.3, like A-2
+  - {name: sparse_strong, pi1: 0.1, effect_t: [2.5, 3.5]}
+  - {name: dense_weak_indep, corr: indep, rho: 0.0, rho_between: 0.0}
+  - {name: sigma_dispersion, sigma_dispersion: 0.5}
+  # sample lengths
+  - {name: t_disc_120, t_disc: 120, effect_t: [1.41, 4.24]}
+  - {name: t_conf_24, t_conf: 24}
+  # time-series dependence
+  - {name: ar1_0.3, phi: 0.3}
+  - {name: overlap_h3, horizon: 3}
+  # effects that do not persist
+  - {name: decay_to_half, regime: decay, regime_fraction: 0.5}
+  - {name: break_to_zero, regime: break, regime_fraction: 0.0}
