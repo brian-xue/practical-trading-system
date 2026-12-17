@@ -1,0 +1,1 @@
+{"activation_date": "2027-01-04", "frozen_at": "2026-12-17T15:24:35+00:00", "note": "registration of the 2026-12-16 D-0 forward record spec; no change to it", "signal_id": "d0_vrp_har_h3_spy_forecast", "spec_file": "D0_VRP_LOCKED.md", "spec_sha256": "d4cf7d1bb369f1ea27bc25718951600253c69b8d2f48bad2917de10609628aab", "strategy_id": "D0", "supersedes": null, "version": "v1"}
