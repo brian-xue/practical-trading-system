@@ -148,6 +148,17 @@ def test_confirm_refuses_without_committed_prereg(monkeypatch, capsys):
     assert a3.PREREG in capsys.readouterr().out
 
 
+def test_confirm_refuses_a_draft_prereg(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(a3.a2, "prereg_committed", lambda path: True)
+    monkeypatch.setattr(a3, "ROOT", tmp_path)
+    (tmp_path / "p.md").write_text("# A-3\nStatus: DRAFT for review\n")
+    monkeypatch.setattr(a3, "PREREG", "p.md")
+    assert a3.main(["confirm", "--confirm-locked"]) == 2
+    assert "draft" in capsys.readouterr().out
+    (tmp_path / "p.md").write_text("# A-3\nStatus: approved by Brian on 2026-12-17\n")
+    assert a3.prereg_approved("p.md")
+
+
 def test_decision_rule():
     rng = np.random.default_rng(1)
     pos = pd.Series(rng.normal(0.004, 0.002, 60))

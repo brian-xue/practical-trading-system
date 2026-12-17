@@ -91,11 +91,25 @@ STRESS_SPREAD_BPS = 10.0
 ECONOMIC_MARGIN = 0.0010  # +-0.10% a month: equivalence margin for "no meaningful edge"
 ALPHA = 0.05  # one-sided level for both decision rules
 CONFIRM_MONTHS = 58  # holding months from 2022-01-31 to the last full month of 2026
+# the locked look uses exactly the snapshots the discovery run used (pre-registration, section 3)
+CONFIRM_SNAPSHOTS = {
+    "facts": "20261216-5cad21be81a9",
+    "aux": "20261216-68454a05e4e7",
+    "prices": "20261212-8e232d919190",
+    "bench": "20261217-ff24f0bcbaf4",
+}
+APPROVAL_PREFIX = "Status: approved"
 
 WINDOWS = {
     "discovery": {"start": "2016-01-01", "first_decision": "2017-01-31", "end": "2021-12-31"},
     "confirm": {"start": "2020-06-01", "first_decision": "2022-01-31", "end": "2026-12-31"},
 }
+
+
+def prereg_approved(path: str = PREREG) -> bool:
+    """The draft pre-registration says ``Status: DRAFT``; the look needs Brian's approval line."""
+    f = ROOT / path
+    return f.exists() and any(ln.strip().startswith(APPROVAL_PREFIX) for ln in f.read_text().splitlines())
 
 
 def other_rule(rule: str) -> str:
@@ -293,6 +307,9 @@ def main(argv: list[str] | None = None) -> int:
         if not a.skip_git_check and not a2.prereg_committed(PREREG):
             print(f"{PREREG} must be committed and unchanged before the locked look.")
             return 2
+        if not a.skip_git_check and not prereg_approved(PREREG):
+            print(f"{PREREG} is still a draft; the look needs a line starting '{APPROVAL_PREFIX}'.")
+            return 2
     wind = WINDOWS[mode]
 
     def log(msg: str) -> None:
@@ -316,7 +333,19 @@ def main(argv: list[str] | None = None) -> int:
         log(f"no {a.bench_snapshot} snapshot: ETF benchmarks and five-factor exposures skipped")
 
     spec = {**a2.UNIVERSES["sp500"], **{k: wind[k] for k in ("start", "first_decision")}}
+    if mode == "confirm":
+        spec["snapshot"] = CONFIRM_SNAPSHOTS["prices"]
     manifest, sds = load_snapshot(resolve_snapshot(spec["snapshot"]))
+    if mode == "confirm" and not a.skip_git_check:
+        got = {
+            "facts": fman["snapshot_id"],
+            "aux": aman["snapshot_id"],
+            "prices": manifest["snapshot_id"],
+            "bench": bman["snapshot_id"] if bman else None,
+        }
+        if got != CONFIRM_SNAPSHOTS:
+            print(f"the locked look must use the pre-registered snapshots {CONFIRM_SNAPSHOTS}; got {got}")
+            return 2
     if mode == "confirm":
         # refuse before any locked-period price is read, not only when the first run is logged
         probe = run_config(
