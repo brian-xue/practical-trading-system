@@ -266,3 +266,19 @@ def summary_lines(reg: dict) -> list[str]:
             free = ", ".join(x["block"] for x in u["untouched_blocks"] if x["block"] != "forward_2027")
             lines.append(f"{fam:24s} {uni:12s} seen: {seen} | untouched: {free or '-'}")
     return lines
+
+
+class PeriodAlreadySeen(RuntimeError):
+    """A confirmatory or replication run was asked for on a block its family has already seen."""
+
+
+def require_unseen(rows: list[dict], family: str, universe_name: str, block: str) -> None:
+    """Refuse a confirmatory or historical-replication run on a (family, universe, block) cell
+    that any logged run has already touched. Call before reading returns."""
+    reg = build(rows, generated_at="check")
+    cell = reg["families"].get(family, {}).get("universes", {}).get(universe_name, {}).get("blocks", {})
+    if block in cell:
+        ids = [r["trial_id"] for r in cell[block]["runs"]][:10]
+        raise PeriodAlreadySeen(
+            f"{family} on {universe_name} {block} already seen in {cell[block]['accesses']} runs, e.g. {ids}"
+        )

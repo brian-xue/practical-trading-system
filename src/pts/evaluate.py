@@ -370,3 +370,25 @@ def deflated_sharpe(returns: pd.Series | np.ndarray, trial_sharpes: list[float])
         "dsr": float(1 - _norm_sf(stat)),
         "trials": n_trials,
     }
+
+
+def complete_months(monthly: pd.Series, data_end: pd.Timestamp | str, calendar: str = "XNYS") -> dict:
+    """Keep only calendar months whose last exchange session is on or before ``data_end``.
+
+    ``monthly`` is indexed by month end (``resample('ME')`` labels). ``resample`` keeps a partial
+    final month; Stage 2 rule 1 (runbook) drops it and reports the count. Returns the kept series
+    and the dropped labels.
+    """
+    from pts.data.checks import expected_sessions
+
+    if monthly.empty:
+        return {"series": monthly, "dropped": []}
+    idx = pd.DatetimeIndex(monthly.index)
+    end = pd.Timestamp(data_end)
+    s = expected_sessions(idx.min() - pd.offsets.MonthBegin(1), idx.max() + pd.Timedelta(days=7), calendar)
+    s = pd.Series(s, index=s)
+    last = s.groupby(s.index.to_period("M")).max()
+    keep = [last.get(m.to_period("M"), pd.NaT) <= end for m in idx]
+    kept = monthly[keep]
+    dropped = [str(m.date()) for m, k in zip(idx, keep, strict=True) if not k]
+    return {"series": kept, "dropped": dropped}

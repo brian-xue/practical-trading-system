@@ -82,3 +82,16 @@ def test_spread_estimators_on_known_spread():
     cs = ev.corwin_schultz(H, L)["X"].mean()
     ar = ev.abdi_ranaldo(C, H, L)["X"].mean()
     assert 0 < cs < 0.1 and 0.005 < ar < 0.04
+
+
+def test_complete_months_drops_partial_final_month():
+    import pandas as pd
+
+    from pts.evaluate import complete_months
+
+    m = pd.Series([0.01, 0.02, 0.03], index=pd.to_datetime(["2026-10-31", "2026-11-30", "2026-12-31"]))
+    out = complete_months(m, "2026-12-11")
+    assert list(out["series"].index.strftime("%Y-%m")) == ["2026-10", "2026-11"]
+    assert out["dropped"] == ["2026-12-31"]
+    # November 2026 ends on Monday 30 Nov; data ending that day keeps November
+    assert complete_months(m.iloc[:2], "2026-11-30")["dropped"] == []

@@ -92,3 +92,13 @@ def test_residual_features_add_family_and_fixed_universe():
 def test_unmapped_strategy_is_visible():
     reg = pr.build([_row("Z-1", "Z", "mystery", "2018-01-01", "2019-01-01", dataset="membership")], "t")
     assert "unmapped:mystery" in reg["families"]
+
+
+def test_require_unseen_refuses_seen_cells():
+    import pytest
+
+    rows = [_row("H-4-0001", "H-4", "earnings_drift", "2017-02-03", "2026-08-18", dataset="membership")]
+    with pytest.raises(pr.PeriodAlreadySeen):
+        pr.require_unseen(rows, "earnings_surprise", "sp500", "2017_2021")
+    pr.require_unseen(rows, "earnings_surprise", "sp500", "2012_2016")
+    pr.require_unseen(rows, "earnings_surprise", "r2000", "2017_2021")
