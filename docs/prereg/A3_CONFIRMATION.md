@@ -1,8 +1,9 @@
 # A-3 pre-registration: S&P 500 fundamentals composite, one locked look at 2022-2026
 
-Status: DRAFT for Brian's review. Written 2026-12-17, before any 2022-2026 return of these
-signals was computed. `scripts/a3_run.py confirm` refuses to run until this file is
-committed, unchanged, and carries a line that starts `Status: approved`.
+Status: approved by Brian on 2026-12-17 (03:42 UTC), as written; no design change since the draft.
+Written 2026-12-17, before any 2022-2026 return of these signals was computed.
+`scripts/a3_run.py confirm` refuses to run unless this file is committed, unchanged, and
+carries this approval line.
 
 ## 1. Question
 
