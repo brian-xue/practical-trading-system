@@ -61,3 +61,26 @@ def test_main_writes_split(tmp_path, monkeypatch):
     sp = out["windows"]["locked"]["a3_active_split_per_month"]
     assert abs(sp["alpha_monthly"] - 21e-5) < 1e-12
     assert set(sp["factor_contributions"]) == {"rmw", "hml"}
+
+
+def test_attribution_adds_up():
+    disc = {
+        "active_mean": 0.0017,
+        "alpha_monthly": 0.0010,
+        "alpha_t": 1.8,
+        "betas": {"rmw": 0.12, "hml": -0.03},
+    }
+    lock = {
+        "active_mean": -0.0002,
+        "alpha_monthly": 0.0,
+        "alpha_t": 0.01,
+        "betas": {"rmw": 0.10, "hml": -0.04},
+    }
+    fd = {"rmw": {"mean": 0.004, "t": 2.0}, "hml": {"mean": -0.002, "t": -1.0}}
+    fl = {"rmw": {"mean": 0.002, "t": 1.0}, "hml": {"mean": 0.003, "t": 1.0}}
+    a = rc.attribution(disc, lock, fd, fl)
+    total = a["alpha"] + a["premium"] + a["exposure"] + a["unexplained"]
+    assert abs(total - a["change_in_active"]) < 1e-12
+    assert abs(a["premium_by_factor"]["rmw"] - 0.12 * (0.002 - 0.004)) < 1e-12
+    assert abs(a["exposure_by_factor"]["hml"] - (-0.01) * 0.003) < 1e-12
+    assert rc.diff_t({"mean": 0.004, "t": 2.0}, {"mean": 0.002, "t": 1.0}) < 0
