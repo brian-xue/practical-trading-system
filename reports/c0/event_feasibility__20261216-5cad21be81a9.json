@@ -1,0 +1,1293 @@
+{
+ "purpose": "feasibility (no prices or returns read; not a trial)",
+ "prereg": "docs/prereg/C0_EVENT_FEASIBILITY.md",
+ "facts_snapshot": "20261216-5cad21be81a9",
+ "window": {
+  "events": [
+   "2009-01-01",
+   "2021-12-31"
+  ],
+  "insider_history_from": "2006-01-01"
+ },
+ "power_assumptions": {
+  "sigma_21d_abnormal": 0.08,
+  "cluster_inflation": 1.5,
+  "z": 2.8
+ },
+ "eightk": {
+  "filings": 88613,
+  "amendment_share": 0.021,
+  "items_blank_share": 0.0,
+  "acceptance_missing_share": 0.0,
+  "after_close_share": 0.6163,
+  "multi_item_share": 0.2032,
+  "earnings_8k": 25594,
+  "families": {
+   "material_agreement": {
+    "events": 8567,
+    "companies": 601,
+    "by_year": {
+     "2009": 463,
+     "2010": 483,
+     "2011": 581,
+     "2012": 579,
+     "2013": 550,
+     "2014": 619,
+     "2015": 848,
+     "2016": 725,
+     "2017": 729,
+     "2018": 653,
+     "2019": 701,
+     "2020": 849,
+     "2021": 787
+    },
+    "with_earnings_share": 0.017,
+    "after_close_share": 0.739,
+    "min_detectable_21d_car": 0.0036
+   },
+   "agreement_termination": {
+    "events": 1103,
+    "companies": 394,
+    "by_year": {
+     "2009": 49,
+     "2010": 63,
+     "2011": 125,
+     "2012": 82,
+     "2013": 72,
+     "2014": 68,
+     "2015": 101,
+     "2016": 93,
+     "2017": 76,
+     "2018": 101,
+     "2019": 86,
+     "2020": 82,
+     "2021": 105
+    },
+    "with_earnings_share": 0.015,
+    "after_close_share": 0.776,
+    "min_detectable_21d_car": 0.0101
+   },
+   "acquisition_disposition": {
+    "events": 970,
+    "companies": 410,
+    "by_year": {
+     "2009": 34,
+     "2010": 50,
+     "2011": 67,
+     "2012": 61,
+     "2013": 67,
+     "2014": 72,
+     "2015": 110,
+     "2016": 106,
+     "2017": 94,
+     "2018": 91,
+     "2019": 79,
+     "2020": 61,
+     "2021": 78
+    },
+    "with_earnings_share": 0.012,
+    "after_close_share": 0.663,
+    "min_detectable_21d_car": 0.0108
+   },
+   "new_obligation": {
+    "events": 4863,
+    "companies": 544,
+    "by_year": {
+     "2009": 209,
+     "2010": 224,
+     "2011": 320,
+     "2012": 324,
+     "2013": 303,
+     "2014": 319,
+     "2015": 440,
+     "2016": 402,
+     "2017": 431,
+     "2018": 401,
+     "2019": 408,
+     "2020": 599,
+     "2021": 483
+    },
+    "with_earnings_share": 0.013,
+    "after_close_share": 0.795,
+    "min_detectable_21d_car": 0.0048
+   },
+   "restructuring_impairment": {
+    "events": 705,
+    "companies": 259,
+    "by_year": {
+     "2009": 101,
+     "2010": 52,
+     "2011": 39,
+     "2012": 63,
+     "2013": 63,
+     "2014": 41,
+     "2015": 68,
+     "2016": 59,
+     "2017": 48,
+     "2018": 44,
+     "2019": 46,
+     "2020": 57,
+     "2021": 24
+    },
+    "with_earnings_share": 0.284,
+    "after_close_share": 0.555,
+    "min_detectable_21d_car": 0.0127
+   },
+   "listing_or_auditor": {
+    "events": 191,
+    "companies": 154,
+    "by_year": {
+     "2009": 10,
+     "2010": 7,
+     "2011": 5,
+     "2012": 13,
+     "2013": 10,
+     "2014": 14,
+     "2015": 9,
+     "2016": 25,
+     "2017": 24,
+     "2018": 28,
+     "2019": 18,
+     "2020": 14,
+     "2021": 14
+    },
+    "with_earnings_share": 0.01,
+    "after_close_share": 0.686,
+    "min_detectable_21d_car": 0.0243
+   },
+   "non_reliance": {
+    "events": 23,
+    "companies": 21,
+    "by_year": {
+     "2010": 1,
+     "2011": 3,
+     "2012": 3,
+     "2013": 2,
+     "2014": 1,
+     "2016": 3,
+     "2017": 2,
+     "2018": 3,
+     "2019": 2,
+     "2020": 2,
+     "2021": 1
+    },
+    "with_earnings_share": 0.435,
+    "after_close_share": 0.696,
+    "min_detectable_21d_car": 0.0701
+   },
+   "management_change": {
+    "events": 15524,
+    "companies": 617,
+    "by_year": {
+     "2009": 1083,
+     "2010": 966,
+     "2011": 1029,
+     "2012": 1116,
+     "2013": 1122,
+     "2014": 1193,
+     "2015": 1267,
+     "2016": 1276,
+     "2017": 1275,
+     "2018": 1342,
+     "2019": 1277,
+     "2020": 1304,
+     "2021": 1274
+    },
+    "with_earnings_share": 0.025,
+    "after_close_share": 0.773,
+    "min_detectable_21d_car": 0.0027
+   },
+   "bankruptcy": {
+    "events": 6,
+    "companies": 5,
+    "by_year": {
+     "2011": 1,
+     "2012": 1,
+     "2017": 2,
+     "2018": 1,
+     "2019": 1
+    },
+    "with_earnings_share": 0.0,
+    "after_close_share": 0.333,
+    "min_detectable_21d_car": 0.1372
+   }
+  },
+  "failures": [],
+  "dependence": {
+   "material_agreement": {
+    "profile": {
+     "events": 8567,
+     "issuers": 601,
+     "events_per_issuer": {
+      "median": 12.0,
+      "p90": 29.0,
+      "max": 67
+     },
+     "same_issuer_window_overlap_share": 0.3822,
+     "sessions_with_events": 2927,
+     "events_per_session": {
+      "mean": 2.93,
+      "p90": 5.0,
+      "max": 11,
+      "weighted": 3.96
+     },
+     "share_on_sessions_with_5plus": 0.3357,
+     "top10_sessions_share": 0.0124,
+     "calendar_months": {
+      "with_events": 156,
+      "median_events": 53.0,
+      "share_months_under_10": 0.0
+     },
+     "deff_issuer_overlap": 1.292,
+     "by_assumed_same_day_correlation": {
+      "rho_0.02": {
+       "deff_date": 1.06,
+       "deff_two_way": 1.35,
+       "effective_n": 6340.1,
+       "min_detectable_mean_car": 0.0028
+      },
+      "rho_0.05": {
+       "deff_date": 1.15,
+       "deff_two_way": 1.44,
+       "effective_n": 5948.7,
+       "min_detectable_mean_car": 0.0029
+      },
+      "rho_0.1": {
+       "deff_date": 1.3,
+       "deff_two_way": 1.59,
+       "effective_n": 5393.7,
+       "min_detectable_mean_car": 0.0031
+      }
+     },
+     "naive_min_detectable_mean_car": 0.0024
+    },
+    "sector_current_sic": {
+     "groups": 10,
+     "largest": "D_manufacturing",
+     "largest_share": 0.3734,
+     "hhi": 0.2219,
+     "shares": {
+      "D_manufacturing": 0.3734,
+      "H_finance": 0.185,
+      "E_transport_utilities": 0.1624,
+      "I_services": 0.1189,
+      "B_mining": 0.0594,
+      "G_retail": 0.0579,
+      "F_wholesale": 0.0232,
+      "C_construction": 0.0175,
+      "unknown": 0.0019,
+      "A_agriculture": 0.0004
+     }
+    },
+    "size_quintile_by_assets": {
+     "groups": 6,
+     "largest": "2",
+     "largest_share": 0.2483,
+     "hhi": 0.1976,
+     "shares": {
+      "2": 0.2483,
+      "3": 0.2272,
+      "1": 0.2085,
+      "4": 0.1739,
+      "5": 0.0879,
+      "0": 0.0543
+     }
+    }
+   },
+   "agreement_termination": {
+    "profile": {
+     "events": 1103,
+     "issuers": 394,
+     "events_per_issuer": {
+      "median": 2.0,
+      "p90": 6.0,
+      "max": 12
+     },
+     "same_issuer_window_overlap_share": 0.0626,
+     "sessions_with_events": 904,
+     "events_per_session": {
+      "mean": 1.22,
+      "p90": 2.0,
+      "max": 4,
+      "weighted": 1.41
+     },
+     "share_on_sessions_with_5plus": 0.0,
+     "top10_sessions_share": 0.029,
+     "calendar_months": {
+      "with_events": 156,
+      "median_events": 7.0,
+      "share_months_under_10": 0.7949
+     },
+     "deff_issuer_overlap": 1.04,
+     "by_assumed_same_day_correlation": {
+      "rho_0.02": {
+       "deff_date": 1.01,
+       "deff_two_way": 1.05,
+       "effective_n": 1052.2,
+       "min_detectable_mean_car": 0.0069
+      },
+      "rho_0.05": {
+       "deff_date": 1.02,
+       "deff_two_way": 1.06,
+       "effective_n": 1040.0,
+       "min_detectable_mean_car": 0.0069
+      },
+      "rho_0.1": {
+       "deff_date": 1.04,
+       "deff_two_way": 1.08,
+       "effective_n": 1020.3,
+       "min_detectable_mean_car": 0.007
+      }
+     },
+     "naive_min_detectable_mean_car": 0.0067
+    },
+    "sector_current_sic": {
+     "groups": 9,
+     "largest": "D_manufacturing",
+     "largest_share": 0.4053,
+     "hhi": 0.2384,
+     "shares": {
+      "D_manufacturing": 0.4053,
+      "E_transport_utilities": 0.1723,
+      "H_finance": 0.1496,
+      "I_services": 0.1124,
+      "G_retail": 0.0816,
+      "B_mining": 0.0481,
+      "F_wholesale": 0.0218,
+      "C_construction": 0.0082,
+      "unknown": 0.0009
+     }
+    },
+    "size_quintile_by_assets": {
+     "groups": 6,
+     "largest": "2",
+     "largest_share": 0.2539,
+     "hhi": 0.2067,
+     "shares": {
+      "2": 0.2539,
+      "3": 0.2448,
+      "1": 0.1958,
+      "4": 0.1931,
+      "5": 0.0707,
+      "0": 0.0417
+     }
+    }
+   },
+   "acquisition_disposition": {
+    "profile": {
+     "events": 970,
+     "issuers": 410,
+     "events_per_issuer": {
+      "median": 2.0,
+      "p90": 5.0,
+      "max": 20
+     },
+     "same_issuer_window_overlap_share": 0.0701,
+     "sessions_with_events": 758,
+     "events_per_session": {
+      "mean": 1.28,
+      "p90": 2.0,
+      "max": 5,
+      "weighted": 1.56
+     },
+     "share_on_sessions_with_5plus": 0.0103,
+     "top10_sessions_share": 0.0402,
+     "calendar_months": {
+      "with_events": 155,
+      "median_events": 6.0,
+      "share_months_under_10": 0.8194
+     },
+     "deff_issuer_overlap": 1.046,
+     "by_assumed_same_day_correlation": {
+      "rho_0.02": {
+       "deff_date": 1.01,
+       "deff_two_way": 1.06,
+       "effective_n": 917.4,
+       "min_detectable_mean_car": 0.0074
+      },
+      "rho_0.05": {
+       "deff_date": 1.03,
+       "deff_two_way": 1.07,
+       "effective_n": 903.0,
+       "min_detectable_mean_car": 0.0075
+      },
+      "rho_0.1": {
+       "deff_date": 1.06,
+       "deff_two_way": 1.1,
+       "effective_n": 879.9,
+       "min_detectable_mean_car": 0.0076
+      }
+     },
+     "naive_min_detectable_mean_car": 0.0072
+    },
+    "sector_current_sic": {
+     "groups": 9,
+     "largest": "D_manufacturing",
+     "largest_share": 0.4412,
+     "hhi": 0.2616,
+     "shares": {
+      "D_manufacturing": 0.4412,
+      "H_finance": 0.1608,
+      "E_transport_utilities": 0.1309,
+      "I_services": 0.1289,
+      "B_mining": 0.0773,
+      "G_retail": 0.0309,
+      "F_wholesale": 0.0155,
+      "C_construction": 0.0124,
+      "unknown": 0.0021
+     }
+    },
+    "size_quintile_by_assets": {
+     "groups": 6,
+     "largest": "2",
+     "largest_share": 0.2485,
+     "hhi": 0.203,
+     "shares": {
+      "2": 0.2485,
+      "1": 0.2474,
+      "3": 0.2041,
+      "4": 0.1608,
+      "5": 0.1072,
+      "0": 0.032
+     }
+    }
+   },
+   "new_obligation": {
+    "profile": {
+     "events": 4863,
+     "issuers": 544,
+     "events_per_issuer": {
+      "median": 7.0,
+      "p90": 18.69999999999999,
+      "max": 60
+     },
+     "same_issuer_window_overlap_share": 0.2607,
+     "sessions_with_events": 2407,
+     "events_per_session": {
+      "mean": 2.02,
+      "p90": 4.0,
+      "max": 17,
+      "weighted": 2.84
+     },
+     "share_on_sessions_with_5plus": 0.1339,
+     "top10_sessions_share": 0.0199,
+     "calendar_months": {
+      "with_events": 156,
+      "median_events": 30.0,
+      "share_months_under_10": 0.0064
+     },
+     "deff_issuer_overlap": 1.171,
+     "by_assumed_same_day_correlation": {
+      "rho_0.02": {
+       "deff_date": 1.04,
+       "deff_two_way": 1.21,
+       "effective_n": 4026.8,
+       "min_detectable_mean_car": 0.0035
+      },
+      "rho_0.05": {
+       "deff_date": 1.09,
+       "deff_two_way": 1.26,
+       "effective_n": 3850.9,
+       "min_detectable_mean_car": 0.0036
+      },
+      "rho_0.1": {
+       "deff_date": 1.18,
+       "deff_two_way": 1.35,
+       "effective_n": 3589.6,
+       "min_detectable_mean_car": 0.0037
+      }
+     },
+     "naive_min_detectable_mean_car": 0.0032
+    },
+    "sector_current_sic": {
+     "groups": 10,
+     "largest": "D_manufacturing",
+     "largest_share": 0.374,
+     "hhi": 0.2247,
+     "shares": {
+      "D_manufacturing": 0.374,
+      "E_transport_utilities": 0.1859,
+      "H_finance": 0.1729,
+      "I_services": 0.1131,
+      "G_retail": 0.0693,
+      "B_mining": 0.0438,
+      "F_wholesale": 0.0239,
+      "C_construction": 0.0158,
+      "unknown": 0.001,
+      "A_agriculture": 0.0002
+     }
+    },
+    "size_quintile_by_assets": {
+     "groups": 6,
+     "largest": "2",
+     "largest_share": 0.2507,
+     "hhi": 0.1994,
+     "shares": {
+      "2": 0.2507,
+      "3": 0.2124,
+      "1": 0.2085,
+      "4": 0.1949,
+      "5": 0.0901,
+      "0": 0.0434
+     }
+    }
+   },
+   "restructuring_impairment": {
+    "profile": {
+     "events": 705,
+     "issuers": 259,
+     "events_per_issuer": {
+      "median": 2.0,
+      "p90": 6.0,
+      "max": 16
+     },
+     "same_issuer_window_overlap_share": 0.0468,
+     "sessions_with_events": 596,
+     "events_per_session": {
+      "mean": 1.18,
+      "p90": 2.0,
+      "max": 5,
+      "weighted": 1.36
+     },
+     "share_on_sessions_with_5plus": 0.0071,
+     "top10_sessions_share": 0.0468,
+     "calendar_months": {
+      "with_events": 151,
+      "median_events": 4.0,
+      "share_months_under_10": 0.947
+     },
+     "deff_issuer_overlap": 1.024,
+     "by_assumed_same_day_correlation": {
+      "rho_0.02": {
+       "deff_date": 1.01,
+       "deff_two_way": 1.03,
+       "effective_n": 683.8,
+       "min_detectable_mean_car": 0.0086
+      },
+      "rho_0.05": {
+       "deff_date": 1.02,
+       "deff_two_way": 1.04,
+       "effective_n": 676.6,
+       "min_detectable_mean_car": 0.0086
+      },
+      "rho_0.1": {
+       "deff_date": 1.04,
+       "deff_two_way": 1.06,
+       "effective_n": 665.0,
+       "min_detectable_mean_car": 0.0087
+      }
+     },
+     "naive_min_detectable_mean_car": 0.0084
+    },
+    "sector_current_sic": {
+     "groups": 10,
+     "largest": "D_manufacturing",
+     "largest_share": 0.5319,
+     "hhi": 0.3309,
+     "shares": {
+      "D_manufacturing": 0.5319,
+      "E_transport_utilities": 0.1688,
+      "H_finance": 0.0965,
+      "I_services": 0.0738,
+      "G_retail": 0.0468,
+      "B_mining": 0.0426,
+      "F_wholesale": 0.0255,
+      "unknown": 0.0071,
+      "C_construction": 0.0043,
+      "A_agriculture": 0.0028
+     }
+    },
+    "size_quintile_by_assets": {
+     "groups": 6,
+     "largest": "4",
+     "largest_share": 0.2043,
+     "hhi": 0.1701,
+     "shares": {
+      "4": 0.2043,
+      "3": 0.1773,
+      "2": 0.1773,
+      "1": 0.1645,
+      "5": 0.1489,
+      "0": 0.1277
+     }
+    }
+   },
+   "listing_or_auditor": {
+    "profile": {
+     "events": 191,
+     "issuers": 154,
+     "events_per_issuer": {
+      "median": 1.0,
+      "p90": 2.0,
+      "max": 4
+     },
+     "same_issuer_window_overlap_share": 0.0314,
+     "sessions_with_events": 179,
+     "events_per_session": {
+      "mean": 1.07,
+      "p90": 1.0,
+      "max": 3,
+      "weighted": 1.14
+     },
+     "share_on_sessions_with_5plus": 0.0,
+     "top10_sessions_share": 0.1099,
+     "calendar_months": {
+      "with_events": 103,
+      "median_events": 1.0,
+      "share_months_under_10": 1.0
+     },
+     "deff_issuer_overlap": 1.028,
+     "by_assumed_same_day_correlation": {
+      "rho_0.02": {
+       "deff_date": 1.0,
+       "deff_two_way": 1.03,
+       "effective_n": 185.3,
+       "min_detectable_mean_car": 0.0165
+      },
+      "rho_0.05": {
+       "deff_date": 1.01,
+       "deff_two_way": 1.03,
+       "effective_n": 184.6,
+       "min_detectable_mean_car": 0.0165
+      },
+      "rho_0.1": {
+       "deff_date": 1.01,
+       "deff_two_way": 1.04,
+       "effective_n": 183.4,
+       "min_detectable_mean_car": 0.0165
+      }
+     },
+     "naive_min_detectable_mean_car": 0.0162
+    },
+    "sector_current_sic": {
+     "groups": 8,
+     "largest": "D_manufacturing",
+     "largest_share": 0.4188,
+     "hhi": 0.2591,
+     "shares": {
+      "D_manufacturing": 0.4188,
+      "E_transport_utilities": 0.1937,
+      "H_finance": 0.1728,
+      "I_services": 0.1099,
+      "B_mining": 0.0524,
+      "G_retail": 0.0366,
+      "F_wholesale": 0.0105,
+      "C_construction": 0.0052
+     }
+    },
+    "size_quintile_by_assets": {
+     "groups": 6,
+     "largest": "1",
+     "largest_share": 0.2565,
+     "hhi": 0.1971,
+     "shares": {
+      "1": 0.2565,
+      "2": 0.2461,
+      "4": 0.1728,
+      "3": 0.1675,
+      "5": 0.0942,
+      "0": 0.0628
+     }
+    }
+   },
+   "non_reliance": {
+    "profile": {
+     "events": 23,
+     "issuers": 21,
+     "events_per_issuer": {
+      "median": 1.0,
+      "p90": 1.0,
+      "max": 2
+     },
+     "same_issuer_window_overlap_share": 0.0,
+     "sessions_with_events": 23,
+     "events_per_session": {
+      "mean": 1.0,
+      "p90": 1.0,
+      "max": 1,
+      "weighted": 1.0
+     },
+     "share_on_sessions_with_5plus": 0.0,
+     "top10_sessions_share": 0.4348,
+     "calendar_months": {
+      "with_events": 20,
+      "median_events": 1.0,
+      "share_months_under_10": 1.0
+     },
+     "deff_issuer_overlap": 1.0,
+     "by_assumed_same_day_correlation": {
+      "rho_0.02": {
+       "deff_date": 1.0,
+       "deff_two_way": 1.0,
+       "effective_n": 23.0,
+       "min_detectable_mean_car": 0.0467
+      },
+      "rho_0.05": {
+       "deff_date": 1.0,
+       "deff_two_way": 1.0,
+       "effective_n": 23.0,
+       "min_detectable_mean_car": 0.0467
+      },
+      "rho_0.1": {
+       "deff_date": 1.0,
+       "deff_two_way": 1.0,
+       "effective_n": 23.0,
+       "min_detectable_mean_car": 0.0467
+      }
+     },
+     "naive_min_detectable_mean_car": 0.0467
+    },
+    "sector_current_sic": {
+     "groups": 5,
+     "largest": "D_manufacturing",
+     "largest_share": 0.5217,
+     "hhi": 0.3573,
+     "shares": {
+      "D_manufacturing": 0.5217,
+      "H_finance": 0.2609,
+      "B_mining": 0.087,
+      "E_transport_utilities": 0.087,
+      "G_retail": 0.0435
+     }
+    },
+    "size_quintile_by_assets": {
+     "groups": 5,
+     "largest": "3",
+     "largest_share": 0.3913,
+     "hhi": 0.2854,
+     "shares": {
+      "3": 0.3913,
+      "2": 0.3043,
+      "5": 0.1739,
+      "1": 0.087,
+      "0": 0.0435
+     }
+    }
+   },
+   "management_change": {
+    "profile": {
+     "events": 15524,
+     "issuers": 617,
+     "events_per_issuer": {
+      "median": 25.0,
+      "p90": 45.0,
+      "max": 72
+     },
+     "same_issuer_window_overlap_share": 0.3457,
+     "sessions_with_events": 3196,
+     "events_per_session": {
+      "mean": 4.86,
+      "p90": 8.0,
+      "max": 18,
+      "weighted": 6.26
+     },
+     "share_on_sessions_with_5plus": 0.698,
+     "top10_sessions_share": 0.0098,
+     "calendar_months": {
+      "with_events": 156,
+      "median_events": 97.0,
+      "share_months_under_10": 0.0
+     },
+     "deff_issuer_overlap": 1.22,
+     "by_assumed_same_day_correlation": {
+      "rho_0.02": {
+       "deff_date": 1.11,
+       "deff_two_way": 1.32,
+       "effective_n": 11718.6,
+       "min_detectable_mean_car": 0.0021
+      },
+      "rho_0.05": {
+       "deff_date": 1.26,
+       "deff_two_way": 1.48,
+       "effective_n": 10471.3,
+       "min_detectable_mean_car": 0.0022
+      },
+      "rho_0.1": {
+       "deff_date": 1.53,
+       "deff_two_way": 1.75,
+       "effective_n": 8893.6,
+       "min_detectable_mean_car": 0.0024
+      }
+     },
+     "naive_min_detectable_mean_car": 0.0018
+    },
+    "sector_current_sic": {
+     "groups": 10,
+     "largest": "D_manufacturing",
+     "largest_share": 0.4,
+     "hhi": 0.2363,
+     "shares": {
+      "D_manufacturing": 0.4,
+      "H_finance": 0.1892,
+      "E_transport_utilities": 0.1277,
+      "I_services": 0.1253,
+      "G_retail": 0.0762,
+      "B_mining": 0.047,
+      "F_wholesale": 0.018,
+      "C_construction": 0.0123,
+      "unknown": 0.0035,
+      "A_agriculture": 0.0006
+     }
+    },
+    "size_quintile_by_assets": {
+     "groups": 6,
+     "largest": "1",
+     "largest_share": 0.216,
+     "hhi": 0.1813,
+     "shares": {
+      "1": 0.216,
+      "2": 0.1942,
+      "3": 0.1876,
+      "4": 0.1849,
+      "5": 0.1532,
+      "0": 0.064
+     }
+    }
+   },
+   "bankruptcy": {
+    "profile": {
+     "events": 6,
+     "issuers": 5,
+     "events_per_issuer": {
+      "median": 1.0,
+      "p90": 1.6,
+      "max": 2
+     },
+     "same_issuer_window_overlap_share": 0.0,
+     "sessions_with_events": 6,
+     "events_per_session": {
+      "mean": 1.0,
+      "p90": 1.0,
+      "max": 1,
+      "weighted": 1.0
+     },
+     "share_on_sessions_with_5plus": 0.0,
+     "top10_sessions_share": 1.0,
+     "calendar_months": {
+      "with_events": 6,
+      "median_events": 1.0,
+      "share_months_under_10": 1.0
+     },
+     "deff_issuer_overlap": 1.0,
+     "by_assumed_same_day_correlation": {
+      "rho_0.02": {
+       "deff_date": 1.0,
+       "deff_two_way": 1.0,
+       "effective_n": 6.0,
+       "min_detectable_mean_car": 0.0914
+      },
+      "rho_0.05": {
+       "deff_date": 1.0,
+       "deff_two_way": 1.0,
+       "effective_n": 6.0,
+       "min_detectable_mean_car": 0.0914
+      },
+      "rho_0.1": {
+       "deff_date": 1.0,
+       "deff_two_way": 1.0,
+       "effective_n": 6.0,
+       "min_detectable_mean_car": 0.0914
+      }
+     },
+     "naive_min_detectable_mean_car": 0.0914
+    },
+    "sector_current_sic": {
+     "groups": 1,
+     "largest": "E_transport_utilities",
+     "largest_share": 1.0,
+     "hhi": 1.0,
+     "shares": {
+      "E_transport_utilities": 1.0
+     }
+    },
+    "size_quintile_by_assets": {
+     "groups": 3,
+     "largest": "4",
+     "largest_share": 0.5,
+     "hhi": 0.3889,
+     "shares": {
+      "4": 0.5,
+      "3": 0.3333,
+      "5": 0.1667
+     }
+    }
+   },
+   "earnings": {
+    "profile": {
+     "events": 25594,
+     "issuers": 624,
+     "events_per_issuer": {
+      "median": 47.0,
+      "p90": 58.700000000000045,
+      "max": 164
+     },
+     "same_issuer_window_overlap_share": 0.1425,
+     "sessions_with_events": 2716,
+     "events_per_session": {
+      "mean": 9.42,
+      "p90": 27.0,
+      "max": 69,
+      "weighted": 24.67
+     },
+     "share_on_sessions_with_5plus": 0.8763,
+     "top10_sessions_share": 0.0252,
+     "calendar_months": {
+      "with_events": 156,
+      "median_events": 177.5,
+      "share_months_under_10": 0.0
+     },
+     "deff_issuer_overlap": 1.095,
+     "by_assumed_same_day_correlation": {
+      "rho_0.02": {
+       "deff_date": 1.47,
+       "deff_two_way": 1.57,
+       "effective_n": 16321.4,
+       "min_detectable_mean_car": 0.0018
+      },
+      "rho_0.05": {
+       "deff_date": 2.18,
+       "deff_two_way": 2.28,
+       "effective_n": 11233.7,
+       "min_detectable_mean_car": 0.0021
+      },
+      "rho_0.1": {
+       "deff_date": 3.37,
+       "deff_two_way": 3.46,
+       "effective_n": 7392.9,
+       "min_detectable_mean_car": 0.0026
+      }
+     },
+     "naive_min_detectable_mean_car": 0.0014
+    },
+    "sector_current_sic": {
+     "groups": 10,
+     "largest": "D_manufacturing",
+     "largest_share": 0.3916,
+     "hhi": 0.2318,
+     "shares": {
+      "D_manufacturing": 0.3916,
+      "H_finance": 0.1931,
+      "E_transport_utilities": 0.1325,
+      "I_services": 0.1186,
+      "G_retail": 0.0813,
+      "B_mining": 0.0491,
+      "F_wholesale": 0.0192,
+      "C_construction": 0.0128,
+      "unknown": 0.0013,
+      "A_agriculture": 0.0004
+     }
+    },
+    "size_quintile_by_assets": {
+     "groups": 6,
+     "largest": "1",
+     "largest_share": 0.2326,
+     "hhi": 0.1826,
+     "shares": {
+      "1": 0.2326,
+      "2": 0.1974,
+      "3": 0.1816,
+      "4": 0.173,
+      "5": 0.1489,
+      "0": 0.0665
+     }
+    }
+   }
+  },
+  "simultaneous_with_earnings_8k": {
+   "material_agreement": {
+    "events": 8567,
+    "with_earnings_share": 0.06
+   },
+   "agreement_termination": {
+    "events": 1103,
+    "with_earnings_share": 0.058
+   },
+   "acquisition_disposition": {
+    "events": 970,
+    "with_earnings_share": 0.0495
+   },
+   "new_obligation": {
+    "events": 4863,
+    "with_earnings_share": 0.0403
+   },
+   "restructuring_impairment": {
+    "events": 705,
+    "with_earnings_share": 0.3191
+   },
+   "listing_or_auditor": {
+    "events": 191,
+    "with_earnings_share": 0.0524
+   },
+   "non_reliance": {
+    "events": 23,
+    "with_earnings_share": 0.5652
+   },
+   "management_change": {
+    "events": 15524,
+    "with_earnings_share": 0.0853
+   },
+   "bankruptcy": {
+    "events": 6,
+    "with_earnings_share": 0.0
+   }
+  },
+  "timestamps": {
+   "events": 88613,
+   "acceptance_missing_share": 0.0,
+   "date_only_share": 0.0,
+   "after_16_share": 0.618,
+   "after_1730_share": 0.5806,
+   "filed_on_non_session_day_share": 0.0021,
+   "rule": "usable from the open of the first session after acceptance (after 16:00 -> next day)"
+  },
+  "missing_events": {
+   "member_years": 5801,
+   "no_8k_share": 0.0129,
+   "under_3_earnings_8k_share": 0.0226,
+   "by_year_under_3": {
+    "2009": 0.029,
+    "2010": 0.03,
+    "2011": 0.029,
+    "2012": 0.028,
+    "2013": 0.025,
+    "2014": 0.02,
+    "2015": 0.019,
+    "2016": 0.023,
+    "2017": 0.023,
+    "2018": 0.023,
+    "2019": 0.017,
+    "2020": 0.015,
+    "2021": 0.015
+   }
+  },
+  "submissions_fetch_failures": 0
+ },
+ "item_502_text": {
+  "sampled": 200,
+  "read_failures": 0,
+  "classes": {
+   "top_departure": 102,
+   "other_departure": 97,
+   "top_appointment": 1
+  }
+ },
+ "insider": {
+  "trades": 695982,
+  "purchases_2009_2021_members": 16760,
+  "purchase_class_share": {
+   "unclassified": 0.8246,
+   "opportunistic": 0.0947,
+   "routine": 0.0807
+  },
+  "all_trade_class_share": {
+   "unclassified": 0.5895,
+   "routine": 0.2182,
+   "opportunistic": 0.1923
+  },
+  "opportunistic_purchase_events": 575,
+  "opportunistic_purchase_events_by_year": {
+   "2009": 30,
+   "2010": 17,
+   "2011": 18,
+   "2012": 16,
+   "2013": 19,
+   "2014": 9,
+   "2015": 21,
+   "2016": 23,
+   "2017": 20,
+   "2018": 25,
+   "2019": 32,
+   "2020": 41,
+   "2021": 25
+  },
+  "officer_share_of_opportunistic_buys": 0.383,
+  "purchase_clusters": 573,
+  "purchase_clusters_by_year": {
+   "2009": 45,
+   "2010": 33,
+   "2011": 57,
+   "2012": 39,
+   "2013": 29,
+   "2014": 30,
+   "2015": 56,
+   "2016": 54,
+   "2017": 47,
+   "2018": 51,
+   "2019": 52,
+   "2020": 49,
+   "2021": 31
+  },
+  "min_detectable_21d_car": {
+   "opportunistic": 0.014,
+   "clusters": 0.014
+  },
+  "dependence": {
+   "opportunistic": {
+    "events": 575,
+    "issuers": 170,
+    "events_per_issuer": {
+     "median": 2.0,
+     "p90": 7.0,
+     "max": 38
+    },
+    "same_issuer_window_overlap_share": 0.4313,
+    "sessions_with_events": 474,
+    "events_per_session": {
+     "mean": 1.21,
+     "p90": 2.0,
+     "max": 4,
+     "weighted": 1.46
+    },
+    "share_on_sessions_with_5plus": 0.0,
+    "top10_sessions_share": 0.0626,
+    "calendar_months": {
+     "with_events": 134,
+     "median_events": 3.0,
+     "share_months_under_10": 0.9403
+    },
+    "deff_issuer_overlap": 2.5,
+    "by_assumed_same_day_correlation": {
+     "rho_0.02": {
+      "deff_date": 1.01,
+      "deff_two_way": 2.51,
+      "effective_n": 229.2,
+      "min_detectable_mean_car": 0.0148
+     },
+     "rho_0.05": {
+      "deff_date": 1.02,
+      "deff_two_way": 2.52,
+      "effective_n": 228.0,
+      "min_detectable_mean_car": 0.0148
+     },
+     "rho_0.1": {
+      "deff_date": 1.05,
+      "deff_two_way": 2.55,
+      "effective_n": 225.9,
+      "min_detectable_mean_car": 0.0149
+     }
+    },
+    "naive_min_detectable_mean_car": 0.0093
+   },
+   "clusters": {
+    "events": 573,
+    "issuers": 205,
+    "events_per_issuer": {
+     "median": 1.0,
+     "p90": 4.599999999999994,
+     "max": 104
+    },
+    "same_issuer_window_overlap_share": 0.014,
+    "sessions_with_events": 495,
+    "events_per_session": {
+     "mean": 1.16,
+     "p90": 2.0,
+     "max": 5,
+     "weighted": 1.37
+    },
+    "share_on_sessions_with_5plus": 0.0087,
+    "top10_sessions_share": 0.0628,
+    "calendar_months": {
+     "with_events": 150,
+     "median_events": 3.0,
+     "share_months_under_10": 0.9333
+    },
+    "deff_issuer_overlap": 1.001,
+    "by_assumed_same_day_correlation": {
+     "rho_0.02": {
+      "deff_date": 1.01,
+      "deff_two_way": 1.01,
+      "effective_n": 568.3,
+      "min_detectable_mean_car": 0.0094
+     },
+     "rho_0.05": {
+      "deff_date": 1.02,
+      "deff_two_way": 1.02,
+      "effective_n": 562.1,
+      "min_detectable_mean_car": 0.0094
+     },
+     "rho_0.1": {
+      "deff_date": 1.04,
+      "deff_two_way": 1.04,
+      "effective_n": 552.1,
+      "min_detectable_mean_car": 0.0095
+     }
+    },
+    "naive_min_detectable_mean_car": 0.0094
+   }
+  },
+  "rule_10b5_1_flag": "not in the data sets before April 2023, so unavailable for 2009-2021"
+ },
+ "earnings_surprise": {
+  "quarters": 23511,
+  "derived_q4_share": 0.074,
+  "sue_available_share": 0.8475,
+  "sue_available_by_year": {
+   "2009": 0.002,
+   "2010": 0.292,
+   "2011": 0.712,
+   "2012": 0.935,
+   "2013": 0.959,
+   "2014": 0.956,
+   "2015": 0.973,
+   "2016": 0.975,
+   "2017": 0.981,
+   "2018": 0.973,
+   "2019": 0.975,
+   "2020": 0.981,
+   "2021": 0.981
+  },
+  "gap_days_from_earnings_8k_to_xbrl_filing": {
+   "matched_share": 0.9863,
+   "median": 6.0,
+   "p90": 22.0,
+   "same_day_share": 0.2557
+  },
+  "min_detectable_21d_car_top_vs_bottom_decile": 0.0053,
+  "dependence": {
+   "events": 19926,
+   "issuers": 611,
+   "events_per_issuer": {
+    "median": 38.0,
+    "p90": 46.0,
+    "max": 52
+   },
+   "same_issuer_window_overlap_share": 0.0391,
+   "sessions_with_events": 2245,
+   "events_per_session": {
+    "mean": 8.88,
+    "p90": 28.0,
+    "max": 65,
+    "weighted": 25.65
+   },
+   "share_on_sessions_with_5plus": 0.86,
+   "top10_sessions_share": 0.03,
+   "calendar_months": {
+    "with_events": 145,
+    "median_events": 138.0,
+    "share_months_under_10": 0.0483
+   },
+   "deff_issuer_overlap": 1.076,
+   "by_assumed_same_day_correlation": {
+    "rho_0.02": {
+     "deff_date": 1.49,
+     "deff_two_way": 1.57,
+     "effective_n": 12697.9,
+     "min_detectable_mean_car": 0.002
+    },
+    "rho_0.05": {
+     "deff_date": 2.23,
+     "deff_two_way": 2.31,
+     "effective_n": 8630.5,
+     "min_detectable_mean_car": 0.0024
+    },
+    "rho_0.1": {
+     "deff_date": 3.47,
+     "deff_two_way": 3.54,
+     "effective_n": 5626.6,
+     "min_detectable_mean_car": 0.003
+    }
+   },
+   "naive_min_detectable_mean_car": 0.0016
+  }
+ }
+}

@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17T05:38:54+00:00",
+ "generated_at": "2026-12-17T06:21:50+00:00",
  "blocks": [
   {
    "name": "pre_2012",
@@ -5133,9 +5133,9 @@
     "fixed:DBC,EFA,GLD,IEF,SPY,TLT": {
      "blocks": {
       "2012_2016": {
-       "accesses": 14,
+       "accesses": 18,
        "by_kind": {
-        "discovery": 14
+        "discovery": 18
        },
        "hypotheses": [
         "H-1",
@@ -5260,6 +5260,82 @@
          "prior_accesses_in_cell": 5
         },
         {
+         "trial_id": "H-1-pending-20261212T053216Z-9acde75a-resume-test",
+         "hypothesis": "H-1",
+         "logged_at": "2026-12-12T05:32:16.746134+00:00",
+         "purpose": "research",
+         "role": null,
+         "access_kind": "discovery",
+         "experiment": "h1_trend_vol_target_v0__v0_pre2017",
+         "config_hash": "9acde75a4f9f8828193e86f0801c60b510d4adbd78a51ddaf7ecf231a6ca4795",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-1796bade5d17",
+         "window": [
+          "2007-03-30",
+          "2016-12-30"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 6
+        },
+        {
+         "trial_id": "H-1-pending-20261212T053217Z-8fee51bc-resume-test",
+         "hypothesis": "H-1",
+         "logged_at": "2026-12-12T05:32:17.949651+00:00",
+         "purpose": "research",
+         "role": null,
+         "access_kind": "discovery",
+         "experiment": "h1_trend_vol_target_v0__v1_pre2017",
+         "config_hash": "8fee51bc9d702673540c464c4c16160889aada94ed7620b7491ec29d19c454bc",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-1796bade5d17",
+         "window": [
+          "2007-03-30",
+          "2016-12-30"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 7
+        },
+        {
+         "trial_id": "H-1-pending-20261212T053219Z-380483c2-resume-test",
+         "hypothesis": "H-1",
+         "logged_at": "2026-12-12T05:32:19.690807+00:00",
+         "purpose": "research",
+         "role": null,
+         "access_kind": "discovery",
+         "experiment": "h1_trend_vol_target_v0__v0_full",
+         "config_hash": "380483c2dc1d84b50a73b381cfc21f2745597479e6a671faf30bcfd8fd4dceaf",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-1796bade5d17",
+         "window": [
+          "2007-03-30",
+          "2026-12-10"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 8
+        },
+        {
+         "trial_id": "H-1-pending-20261212T053221Z-68e0d37b-resume-test",
+         "hypothesis": "H-1",
+         "logged_at": "2026-12-12T05:32:21.584746+00:00",
+         "purpose": "research",
+         "role": null,
+         "access_kind": "discovery",
+         "experiment": "h1_trend_vol_target_v0__v1_full",
+         "config_hash": "68e0d37bc04f18d88d0bd87983560fc58573d2d29d8eabef91505ad2e726faf0",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-1796bade5d17",
+         "window": [
+          "2007-03-30",
+          "2026-12-10"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 9
+        },
+        {
          "trial_id": "H-1-0014",
          "hypothesis": "H-1",
          "logged_at": "2026-12-12T05:40:07.545643+00:00",
@@ -5276,7 +5352,7 @@
           "2016-12-30"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 6
+         "prior_accesses_in_cell": 10
         },
         {
          "trial_id": "H-1-0015",
@@ -5295,7 +5371,7 @@
           "2016-12-30"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 7
+         "prior_accesses_in_cell": 11
         },
         {
          "trial_id": "H-1-0016",
@@ -5314,7 +5390,7 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 8
+         "prior_accesses_in_cell": 12
         },
         {
          "trial_id": "H-1-0017",
@@ -5333,7 +5409,7 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 9
+         "prior_accesses_in_cell": 13
         },
         {
          "trial_id": "H-3-0001",
@@ -5352,7 +5428,7 @@
           "2016-12-30"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 10
+         "prior_accesses_in_cell": 14
         },
         {
          "trial_id": "H-3-0002",
@@ -5371,7 +5447,7 @@
           "2016-12-30"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 11
+         "prior_accesses_in_cell": 15
         },
         {
          "trial_id": "H-3-0003",
@@ -5390,7 +5466,7 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 12
+         "prior_accesses_in_cell": 16
         },
         {
          "trial_id": "H-3-0004",
@@ -5409,14 +5485,14 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 13
+         "prior_accesses_in_cell": 17
         }
        ]
       },
       "2017_2021": {
-       "accesses": 15,
+       "accesses": 17,
        "by_kind": {
-        "discovery": 15
+        "discovery": 17
        },
        "hypotheses": [
         "H-1",
@@ -5636,6 +5712,44 @@
          "prior_accesses_in_cell": 10
         },
         {
+         "trial_id": "H-1-pending-20261212T053219Z-380483c2-resume-test",
+         "hypothesis": "H-1",
+         "logged_at": "2026-12-12T05:32:19.690807+00:00",
+         "purpose": "research",
+         "role": null,
+         "access_kind": "discovery",
+         "experiment": "h1_trend_vol_target_v0__v0_full",
+         "config_hash": "380483c2dc1d84b50a73b381cfc21f2745597479e6a671faf30bcfd8fd4dceaf",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-1796bade5d17",
+         "window": [
+          "2007-03-30",
+          "2026-12-10"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 11
+        },
+        {
+         "trial_id": "H-1-pending-20261212T053221Z-68e0d37b-resume-test",
+         "hypothesis": "H-1",
+         "logged_at": "2026-12-12T05:32:21.584746+00:00",
+         "purpose": "research",
+         "role": null,
+         "access_kind": "discovery",
+         "experiment": "h1_trend_vol_target_v0__v1_full",
+         "config_hash": "68e0d37bc04f18d88d0bd87983560fc58573d2d29d8eabef91505ad2e726faf0",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-1796bade5d17",
+         "window": [
+          "2007-03-30",
+          "2026-12-10"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 12
+        },
+        {
          "trial_id": "H-1-0016",
          "hypothesis": "H-1",
          "logged_at": "2026-12-12T05:40:07.546429+00:00",
@@ -5652,7 +5766,7 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 11
+         "prior_accesses_in_cell": 13
         },
         {
          "trial_id": "H-1-0017",
@@ -5671,7 +5785,7 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 12
+         "prior_accesses_in_cell": 14
         },
         {
          "trial_id": "H-3-0003",
@@ -5690,7 +5804,7 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 13
+         "prior_accesses_in_cell": 15
         },
         {
          "trial_id": "H-3-0004",
@@ -5709,14 +5823,14 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 14
+         "prior_accesses_in_cell": 16
         }
        ]
       },
       "2022_2026": {
-       "accesses": 15,
+       "accesses": 17,
        "by_kind": {
-        "discovery": 15
+        "discovery": 17
        },
        "hypotheses": [
         "H-1",
@@ -5936,6 +6050,44 @@
          "prior_accesses_in_cell": 10
         },
         {
+         "trial_id": "H-1-pending-20261212T053219Z-380483c2-resume-test",
+         "hypothesis": "H-1",
+         "logged_at": "2026-12-12T05:32:19.690807+00:00",
+         "purpose": "research",
+         "role": null,
+         "access_kind": "discovery",
+         "experiment": "h1_trend_vol_target_v0__v0_full",
+         "config_hash": "380483c2dc1d84b50a73b381cfc21f2745597479e6a671faf30bcfd8fd4dceaf",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-1796bade5d17",
+         "window": [
+          "2007-03-30",
+          "2026-12-10"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 11
+        },
+        {
+         "trial_id": "H-1-pending-20261212T053221Z-68e0d37b-resume-test",
+         "hypothesis": "H-1",
+         "logged_at": "2026-12-12T05:32:21.584746+00:00",
+         "purpose": "research",
+         "role": null,
+         "access_kind": "discovery",
+         "experiment": "h1_trend_vol_target_v0__v1_full",
+         "config_hash": "68e0d37bc04f18d88d0bd87983560fc58573d2d29d8eabef91505ad2e726faf0",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-1796bade5d17",
+         "window": [
+          "2007-03-30",
+          "2026-12-10"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 12
+        },
+        {
          "trial_id": "H-1-0016",
          "hypothesis": "H-1",
          "logged_at": "2026-12-12T05:40:07.546429+00:00",
@@ -5952,7 +6104,7 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 11
+         "prior_accesses_in_cell": 13
         },
         {
          "trial_id": "H-1-0017",
@@ -5971,7 +6123,7 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 12
+         "prior_accesses_in_cell": 14
         },
         {
          "trial_id": "H-3-0003",
@@ -5990,7 +6142,7 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 13
+         "prior_accesses_in_cell": 15
         },
         {
          "trial_id": "H-3-0004",
@@ -6009,14 +6161,14 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 14
+         "prior_accesses_in_cell": 16
         }
        ]
       },
       "pre_2012": {
-       "accesses": 12,
+       "accesses": 16,
        "by_kind": {
-        "discovery": 12
+        "discovery": 16
        },
        "hypotheses": [
         "H-1",
@@ -6103,6 +6255,82 @@
          "prior_accesses_in_cell": 3
         },
         {
+         "trial_id": "H-1-pending-20261212T053216Z-9acde75a-resume-test",
+         "hypothesis": "H-1",
+         "logged_at": "2026-12-12T05:32:16.746134+00:00",
+         "purpose": "research",
+         "role": null,
+         "access_kind": "discovery",
+         "experiment": "h1_trend_vol_target_v0__v0_pre2017",
+         "config_hash": "9acde75a4f9f8828193e86f0801c60b510d4adbd78a51ddaf7ecf231a6ca4795",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-1796bade5d17",
+         "window": [
+          "2007-03-30",
+          "2016-12-30"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 4
+        },
+        {
+         "trial_id": "H-1-pending-20261212T053217Z-8fee51bc-resume-test",
+         "hypothesis": "H-1",
+         "logged_at": "2026-12-12T05:32:17.949651+00:00",
+         "purpose": "research",
+         "role": null,
+         "access_kind": "discovery",
+         "experiment": "h1_trend_vol_target_v0__v1_pre2017",
+         "config_hash": "8fee51bc9d702673540c464c4c16160889aada94ed7620b7491ec29d19c454bc",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-1796bade5d17",
+         "window": [
+          "2007-03-30",
+          "2016-12-30"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 5
+        },
+        {
+         "trial_id": "H-1-pending-20261212T053219Z-380483c2-resume-test",
+         "hypothesis": "H-1",
+         "logged_at": "2026-12-12T05:32:19.690807+00:00",
+         "purpose": "research",
+         "role": null,
+         "access_kind": "discovery",
+         "experiment": "h1_trend_vol_target_v0__v0_full",
+         "config_hash": "380483c2dc1d84b50a73b381cfc21f2745597479e6a671faf30bcfd8fd4dceaf",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-1796bade5d17",
+         "window": [
+          "2007-03-30",
+          "2026-12-10"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 6
+        },
+        {
+         "trial_id": "H-1-pending-20261212T053221Z-68e0d37b-resume-test",
+         "hypothesis": "H-1",
+         "logged_at": "2026-12-12T05:32:21.584746+00:00",
+         "purpose": "research",
+         "role": null,
+         "access_kind": "discovery",
+         "experiment": "h1_trend_vol_target_v0__v1_full",
+         "config_hash": "68e0d37bc04f18d88d0bd87983560fc58573d2d29d8eabef91505ad2e726faf0",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-1796bade5d17",
+         "window": [
+          "2007-03-30",
+          "2026-12-10"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 7
+        },
+        {
          "trial_id": "H-1-0014",
          "hypothesis": "H-1",
          "logged_at": "2026-12-12T05:40:07.545643+00:00",
@@ -6119,7 +6347,7 @@
           "2016-12-30"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 4
+         "prior_accesses_in_cell": 8
         },
         {
          "trial_id": "H-1-0015",
@@ -6138,7 +6366,7 @@
           "2016-12-30"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 5
+         "prior_accesses_in_cell": 9
         },
         {
          "trial_id": "H-1-0016",
@@ -6157,7 +6385,7 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 6
+         "prior_accesses_in_cell": 10
         },
         {
          "trial_id": "H-1-0017",
@@ -6176,7 +6404,7 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 7
+         "prior_accesses_in_cell": 11
         },
         {
          "trial_id": "H-3-0001",
@@ -6195,7 +6423,7 @@
           "2016-12-30"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 8
+         "prior_accesses_in_cell": 12
         },
         {
          "trial_id": "H-3-0002",
@@ -6214,7 +6442,7 @@
           "2016-12-30"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 9
+         "prior_accesses_in_cell": 13
         },
         {
          "trial_id": "H-3-0003",
@@ -6233,7 +6461,7 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 10
+         "prior_accesses_in_cell": 14
         },
         {
          "trial_id": "H-3-0004",
@@ -6252,7 +6480,7 @@
           "2026-12-10"
          ],
          "results_inspected": true,
-         "prior_accesses_in_cell": 11
+         "prior_accesses_in_cell": 15
         }
        ]
       }
@@ -6265,6 +6493,68 @@
      ],
      "locked_block_used": false,
      "locked_block_seen_before_lock": true
+    }
+   }
+  },
+  "unmapped:A-3": {
+   "literature": null,
+   "universes": {
+    "sp500": {
+     "blocks": {
+      "2022_2026": {
+       "accesses": 1,
+       "by_kind": {
+        "reuse": 1
+       },
+       "hypotheses": [
+        "A-3"
+       ],
+       "first_access": "2026-12-17T05:56:54.659760+00:00",
+       "last_access": "2026-12-17T05:56:54.659760+00:00",
+       "block_after_literature_sample": null,
+       "runs": [
+        {
+         "trial_id": "A-3-0025",
+         "hypothesis": "A-3",
+         "logged_at": "2026-12-17T05:56:54.659760+00:00",
+         "purpose": "diagnostic_reuse",
+         "role": "diagnostic",
+         "access_kind": "reuse",
+         "experiment": "a3_audit__complete_months",
+         "config_hash": "a7fc0d101c4afd0d193a3481ccad56cf2ddea49d6f1b7ce96dab94606a2235cf",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-8e232d919190",
+         "window": [
+          "2022-01-31",
+          "2026-12-11"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 0
+        }
+       ]
+      }
+     },
+     "untouched_blocks": [
+      {
+       "block": "pre_2012",
+       "after_literature_sample": null
+      },
+      {
+       "block": "2012_2016",
+       "after_literature_sample": null
+      },
+      {
+       "block": "2017_2021",
+       "after_literature_sample": null
+      },
+      {
+       "block": "forward_2027",
+       "after_literature_sample": null
+      }
+     ],
+     "locked_block_used": false,
+     "locked_block_seen_before_lock": false
     }
    }
   },

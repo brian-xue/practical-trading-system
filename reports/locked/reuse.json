@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17T04:15:45+00:00",
+ "generated_at": "2026-12-17T06:21:50+00:00",
  "signals": {
   "E1-bench-composite-tilt": {
    "locked_looks": 0,
@@ -1188,7 +1188,7 @@
   "a3_sp500_fundamentals_composite": {
    "locked_looks": 12,
    "exploratory_accesses": 0,
-   "diagnostic_accesses": 0,
+   "diagnostic_accesses": 1,
    "confirmatory_runs": 12,
    "runs": [
     {
@@ -1322,6 +1322,17 @@
      "prereg_sha256": "82b946a81d4de5640835a2c3a2cfcac673c51253e65a530649e05cf5ea396c48",
      "reason": "pre-registered secondary analysis of the same A-3 look",
      "seen_in": null
+    },
+    {
+     "trial_id": "A-3-0025",
+     "run_id": null,
+     "access": "diagnostic_reuse",
+     "role": "diagnostic",
+     "universe": "membership",
+     "confirmatory": false,
+     "prereg_sha256": null,
+     "reason": "post-hoc audit requested by Brian on 2026-12-17: drop the incomplete December 2026 month and any decision whose forward month is incomplete, with identical month-end sessions for every benchmark; no change to the signal, portfolio or decision rule",
+     "seen_in": null
     }
    ]
   },
@@ -1350,14 +1361,15 @@
  ],
  "universe_window_accesses": {
   "fixed:DBC,EFA,GLD,IEF,SPY,TLT": {
-   "research": 15
+   "research": 17
   },
   "fixed:SPY": {
    "locked_validation": 1
   },
   "membership": {
    "research": 14,
-   "locked_validation": 12
+   "locked_validation": 12,
+   "diagnostic_reuse": 1
   },
   "membership_iwm": {
    "research": 12,
