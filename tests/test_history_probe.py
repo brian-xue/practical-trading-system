@@ -78,3 +78,20 @@ def test_delisting_ambiguity_and_xbrl_years():
     x = hp.xbrl_by_year(cov, pd.Series({1: pd.Timestamp("2010-05-01")}))
     assert x[2009]["with_xbrl_by_year_end"] == 0.0 and x[2010]["with_xbrl_by_year_end"] == 1.0
     assert x[2012]["with_cik"] == 0.0  # only FFF (no CIK) is a member at the end of 2012
+
+
+def test_blank_and_na_tickers():
+    # Tiingo's list has rows with no ticker, and "NA" is a real symbol that pandas would read as
+    # missing by default
+    raw = (
+        "ticker,exchange,assetType,priceCurrency,startDate,endDate\n"
+        ",NYSE,Stock,USD,2001-01-02,2010-06-30\n"
+        "NA,NYSE,Stock,USD,2001-01-02,2026-12-01\n"
+        "AAA,NYSE,Stock,USD,2001-01-02,2026-12-01\n"
+        "NULL,NASDAQ,Stock,USD,2005-01-03,2012-06-29\n"
+    )
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        z.writestr("supported_tickers.csv", raw)
+    tt = hp.tiingo_table(b.getvalue())
+    assert set(tt["symbol"]) == {"NA", "AAA", "NULL"}

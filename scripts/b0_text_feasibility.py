@@ -261,11 +261,12 @@ def main(argv: list[str] | None = None) -> int:
     ch = tables[PRIMARY_WINDOW]
     mode_comparison = compare_modes(tables, mode_seconds)
 
-    # spot-check sample (local only)
+    # spot-check sample: 30 sections as the pre-registration says (revision 1 wrote 24). Public
+    # SEC text, so the sheet is written beside the report for the hand read.
     audit_dir = Path(a.audit_dir)
     audit_dir.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(a.seed)
-    picks = rng.choice(len(texts), size=min(24, len(texts)), replace=False) if texts else []
+    picks = rng.choice(len(texts), size=min(30, len(texts)), replace=False) if texts else []
     items = list(texts.items())
     with (audit_dir / "spot_check.md").open("w") as fh:
         for k in sorted(int(p) for p in picks):
@@ -368,6 +369,12 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"text_feasibility__{fman['snapshot_id']}.json"
     path.write_text(json.dumps(report, indent=1, default=str))
+    spot = out / f"spot_check__{fman['snapshot_id']}.md"
+    spot.write_text(
+        "# B-0 section spot check\n\nPublic SEC filing text: the start and end of 30 extracted "
+        "sections. A section passes when it starts at its own item heading and ends before the next "
+        "item.\n\n" + (audit_dir / "spot_check.md").read_text()
+    )
     print(
         json.dumps(
             {
@@ -386,7 +393,8 @@ def main(argv: list[str] | None = None) -> int:
         )
     )
     shown = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path.name
-    print(f"spot-check sample: data/b0_audit/spot_check.md (local only)\nwrote {shown}")
+    spot_shown = spot.relative_to(ROOT) if spot.is_relative_to(ROOT) else spot.name
+    print(f"spot-check sheet: {spot_shown}\nwrote {shown}")
     return 0
 
 

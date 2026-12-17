@@ -67,3 +67,9 @@ corpus-level look-ahead. Fixed before any run:
   window, and the computing time of each window).
 Limitation: with 60 sampled companies, a 5-company threshold finds less boilerplate than it would
 across the full S&P 500. The full run in B-1 will report the share at its own scale.
+
+## Amendment 2 (2026-12-17, after the first run, before the hand read)
+The first run wrote a spot-check sample of 24 sections, not the 30 this pre-registration names, and
+kept it on the Mac only. The rerun writes 30 sections with the same seed and also saves the sheet
+as `reports/b0/spot_check__<snapshot>.md` (public SEC filing text), so the hand read can be done
+and recorded in the repository. No other part of the run changes.

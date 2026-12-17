@@ -54,26 +54,143 @@ SEED = 20261217
 SIGMA_21D = 0.08
 CLUSTER_INFLATION = 1.5
 
-DEPART = re.compile(
-    r"\b(resign\w*|retire\w*|terminat\w*|depart\w*|step(?:ping|ped)? down|will not stand)\b", re.I
+# Item 5.02 rule classifier, revision 2 (C-0 Amendment 2). Revision 1 searched the first 20,000
+# characters of the whole filing, so the item's own heading ("Departure of Directors or Certain
+# Officers ...") matched every 5.02 filing as a departure. Revision 2 reads only the item's body,
+# with the heading removed, and judges each sentence on its own.
+ITEM_502 = re.compile(r"item\s*5\.02\b", re.I)
+NEXT_ITEM = re.compile(r"\n\s*(?:item\s*\d{1,2}\.\d{2}\b|signatures?\b)", re.I)
+HEADING_502 = re.compile(
+    r"^[\s.:;\-]*departure of directors or (?:certain |principal )*officers.*?"
+    r"compensatory arrangements of certain officers[\s.:;]*",
+    re.I | re.S,
 )
-APPOINT = re.compile(r"\b(appoint\w*|elect\w*|named|promot\w*)\b", re.I)
-TOP_ROLE = re.compile(r"\b(chief executive officer|chief financial officer|ceo|cfo)\b", re.I)
+DEPART = re.compile(
+    r"\b(?:resign(?:ed|s|ation)?|retire(?:d|s|ment)?\b(?!\s+(?:plan|benefit|savings|income|account|program))"
+    r"|step(?:s|ped|ping)? down|will not (?:stand|seek)|not to stand|decided not to stand"
+    r"|depart(?:s|ed|ure)?|terminat(?:ed|ion of) (?:his|her|their|the) employment"
+    r"|separat(?:ed|ion) from)",
+    re.I,
+)
+# "named executive officers" is the proxy-statement term for the paid officers, not an appointment
+APPOINT = re.compile(
+    r"\b(?:appoint(?:ed|s|ment)?|elect(?:ed|s)?|named\b(?!\s+executive)|promot(?:ed|ion))\b", re.I
+)
+TOP_ROLE = re.compile(
+    r"\b(?:chief executive officer|chief financial officer|ceo|cfo|principal executive officer"
+    r"|principal financial officer)\b",
+    re.I,
+)
+SENTENCE = re.compile(r"(?<=[.;])\s+(?=[A-Z(])")
+
+
+def item_502_body(text: str, limit: int = 8000) -> str:
+    m = ITEM_502.search(text)
+    if not m:
+        return ""
+    rest = text[m.end() :]
+    nxt = NEXT_ITEM.search(rest)
+    body = rest[: nxt.start()] if nxt else rest
+    body = HEADING_502.sub("", body[:600], count=1) + body[600:]
+    return body.strip()[:limit]
+
+
+def classify_502(text: str) -> str:
+    """Label from the Item 5.02 body: a departure (any sentence that says someone leaves) beats an
+    appointment; 'top' when that sentence names the CEO or CFO role."""
+    body = item_502_body(text)
+    if not body:
+        return "no_item_body"
+    sents = [s for s in SENTENCE.split(body.replace("\n", " ")) if s.strip()]
+    dep = [s for s in sents if DEPART.search(s)]
+    if dep:
+        return "top_departure" if any(TOP_ROLE.search(s) for s in dep) else "other_departure"
+    app = [s for s in sents if APPOINT.search(s)]
+    if app:
+        return "top_appointment" if any(TOP_ROLE.search(s) for s in app) else "other_appointment"
+    return "compensation_or_other"
+
+
+def classify_502_v1(text: str) -> str:
+    """Revision 1, kept so the old labels can be reproduced and compared."""
+    low = text[:20000]
+    top = bool(re.search(r"\b(chief executive officer|chief financial officer|ceo|cfo)\b", low, re.I))
+    old_depart = r"\b(resign\w*|retire\w*|terminat\w*|depart\w*|step(?:ping|ped)? down|will not stand)\b"
+    if re.search(old_depart, low, re.I):
+        return "top_departure" if top else "other_departure"
+    if re.search(r"\b(appoint\w*|elect\w*|named|promot\w*)\b", low, re.I):
+        return "top_appointment" if top else "other_appointment"
+    return "unclear"
+
+
+def item502_block(orig: pd.DataFrame, store, client, n: int, spot_n: int = 30) -> tuple[dict, str]:
+    """Labels for a fixed-seed sample of item 5.02 filings, under revisions 1 and 2, and a
+    spot-check sheet of ``spot_n`` of them (public SEC text) for the hand read."""
+    p = orig[orig["management_change"]]
+    rng = np.random.default_rng(SEED)
+    pick = p.iloc[sorted(rng.choice(len(p), size=min(n, len(p)), replace=False))] if len(p) else p
+    rows, read_fail = [], 0
+    for r in pick.itertuples(index=False):
+        doc = str(r.primary_document or "")
+        ext = (doc.rsplit(".", 1)[-1].lower() if "." in doc else "bin")[:8]
+        try:
+            raw = store.get(r.cik, r.accession, ext)
+            if raw is None:
+                url = filings.document_url(r.cik, r.accession, doc)
+                raw = client.get(url).content
+                store.put(r.cik, r.accession, ext, raw, url)
+            text = sections.filing_text(raw)
+            rows.append(
+                {
+                    "cik": int(r.cik),
+                    "accession": r.accession,
+                    "filing_date": str(pd.Timestamp(r.filing_date).date()),
+                    "label": classify_502(text),
+                    "label_v1": classify_502_v1(text),
+                    "body": item_502_body(text),
+                }
+            )
+        except Exception:
+            read_fail += 1
+    lab = pd.DataFrame(rows)
+    rng2 = np.random.default_rng(SEED + 502)
+    spot_idx = sorted(rng2.choice(len(lab), size=min(spot_n, len(lab)), replace=False)) if len(lab) else []
+    lines = [
+        "# Item 5.02 spot check (C-0 Amendment 2)",
+        "",
+        "Public SEC 8-K text. For each filing, read the excerpt and write the hand label next to",
+        "`hand:`. Labels: top_departure, other_departure, top_appointment, other_appointment,",
+        "compensation_or_other. 'top' means the CEO or CFO role.",
+        "",
+    ]
+    for k, i in enumerate(spot_idx, 1):
+        r = lab.iloc[i]
+        excerpt = " ".join(str(r["body"]).split())[:1200]
+        lines += [
+            f"## {k}. cik {r['cik']} {r['accession']} filed {r['filing_date']}",
+            f"rule: {r['label']} (revision 1: {r['label_v1']})",
+            "hand: ",
+            "",
+            f"> {excerpt}",
+            "",
+        ]
+    report = {
+        "sampled": len(pick),
+        "read_failures": read_fail,
+        "classes": lab["label"].value_counts().to_dict() if len(lab) else {},
+        "classes_revision_1": lab["label_v1"].value_counts().to_dict() if len(lab) else {},
+        "no_item_body_share": round(float((lab["label"] == "no_item_body").mean()), 4) if len(lab) else None,
+        "spot_check": [
+            {"n": k, "accession": lab.iloc[i]["accession"], "rule": lab.iloc[i]["label"]}
+            for k, i in enumerate(spot_idx, 1)
+        ],
+    }
+    return report, "\n".join(lines) + "\n"
 
 
 def member_at(cmap: pd.DataFrame, cik: int, d: pd.Timestamp) -> bool:
     m = cmap[cmap["cik"] == cik]
     return bool(((m["start"] <= d) & (m["end"].isna() | (m["end"] >= d))).any())
-
-
-def classify_502(text: str) -> str:
-    low = text[:20000]
-    top = bool(TOP_ROLE.search(low))
-    if DEPART.search(low):
-        return "top_departure" if top else "other_departure"
-    if APPOINT.search(low):
-        return "top_appointment" if top else "other_appointment"
-    return "unclear"
 
 
 def mde(n: int) -> float | None:
@@ -120,6 +237,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--store", default=str(STORE))
     ap.add_argument("--report-dir", default=str(OUT))
     ap.add_argument("--skip-form345", action="store_true", help="tests only")
+    ap.add_argument(
+        "--only-502", action="store_true", help="redo only the item 5.02 sample (Amendment 2) and stop"
+    )
     a = ap.parse_args(argv)
     load_env()
     client = edgar.SecClient(os.getenv("SEC_USER_AGENT", ""), RAW, per_second=5.0)
@@ -207,27 +327,17 @@ def main(argv: list[str] | None = None) -> int:
 
     # ---- what item 5.02 text says (fixed-seed sample)
     store = filings.TextStore(Path(a.store))
-    p = orig[orig["management_change"]]
-    rng = np.random.default_rng(SEED)
-    pick = p.iloc[sorted(rng.choice(len(p), size=min(a.sample_502, len(p)), replace=False))] if len(p) else p
-    labels, read_fail = [], 0
-    for r in pick.itertuples(index=False):
-        doc = str(r.primary_document or "")
-        ext = (doc.rsplit(".", 1)[-1].lower() if "." in doc else "bin")[:8]
-        try:
-            raw = store.get(r.cik, r.accession, ext)
-            if raw is None:
-                url = filings.document_url(r.cik, r.accession, doc)
-                raw = client.get(url).content
-                store.put(r.cik, r.accession, ext, raw, url)
-            labels.append(classify_502(sections.filing_text(raw)))
-        except Exception:
-            read_fail += 1
-    item502 = {
-        "sampled": len(pick),
-        "read_failures": read_fail,
-        "classes": pd.Series(labels).value_counts().to_dict(),
-    }
+    item502, spot_md = item502_block(orig, store, client, a.sample_502)
+    out = Path(a.report_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"item502_spot_check__{fman['snapshot_id']}.md").write_text(spot_md)
+    if a.only_502:
+        path = out / f"item502__{fman['snapshot_id']}.json"
+        path.write_text(json.dumps(item502, indent=1, default=str))
+        print(json.dumps({k: v for k, v in item502.items() if k != "spot_check"}, indent=1))
+        print(f"wrote {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path.name}")
+        print(f"spot-check sheet: reports/c0/item502_spot_check__{fman['snapshot_id']}.md")
+        return 0
 
     # ---- insider trades
     ins_report = {"skipped": True}

@@ -45,9 +45,11 @@ UA = {"User-Agent": "practical-trading-system research (personal use)"}
 def tiingo_table(raw: bytes) -> pd.DataFrame:
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         name = next(n for n in z.namelist() if n.endswith(".csv"))
-        t = pd.read_csv(z.open(name))
-    t = t[t["assetType"].fillna("").str.lower().eq("stock")].copy()
-    t["symbol"] = t["ticker"].astype(str).map(membership.normalise_ticker)
+        # keep_default_na=False: tickers such as "NA" or "NULL" are real symbols, not missing values
+        t = pd.read_csv(z.open(name), keep_default_na=False, na_values=[""])
+    t = t[t["assetType"].fillna("").astype(str).str.lower().eq("stock")].copy()
+    t = t[t["ticker"].notna() & t["ticker"].astype("string").str.strip().ne("")].copy()
+    t["symbol"] = t["ticker"].astype("string").map(membership.normalise_ticker)
     t["startDate"] = pd.to_datetime(t["startDate"], errors="coerce")
     t["endDate"] = pd.to_datetime(t["endDate"], errors="coerce")
     return t

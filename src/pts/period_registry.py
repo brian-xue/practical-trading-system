@@ -67,7 +67,11 @@ FAMILY_OF: dict[str, list[str]] = {
 }
 
 # Fallback for ledger rows that carry no strategy or signal name.
-FAMILY_OF_HYPOTHESIS: dict[str, list[str]] = {"D-0": ["variance_risk_premium"]}
+FAMILY_OF_HYPOTHESIS: dict[str, list[str]] = {
+    "D-0": ["variance_risk_premium"],
+    # A-3 rows without a strategy name (the complete-month audit) use the composite's families
+    "A-3": ["profitability", "net_issuance"],
+}
 
 # Approximate last year of the sample in the paper that proposed or popularised the family.
 # Blocks after this year are post-publication; earlier blocks overlap the published evidence.

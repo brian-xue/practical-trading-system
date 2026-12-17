@@ -363,6 +363,8 @@ def print_summary(rep: dict, log) -> None:
                 r = v[ser][lag]
                 if "mean" not in r:
                     continue
+                if lag == "default_lag" and r.get("lag") == v[ser]["original_lag"].get("lag"):
+                    continue  # same lag as the original: the line would repeat
                 log(
                     f"  {name:14s} {ser:15s} {r['n']:3d} {r['lag']:2d} | {_fmt(r['mean'])} "
                     f"({_fmt(r['superior_to_zero']['t'], '+.2f')}) | "

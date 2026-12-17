@@ -12,6 +12,7 @@ statistics only; no prices are committed.
 | Long-history feasibility (no prices) | `uv run python scripts/history_probe.py` | `reports/s2_review/history_probe.json` | none |
 | B-0 filing text feasibility | `uv run python scripts/b0_text_feasibility.py` (add `--lm <file>` only if the Loughran-McDonald licence is confirmed) | `reports/b0/text_feasibility__<snapshot>.json` | none (no returns read) |
 | C-0 event feasibility, with dependence among events | `uv run python scripts/c0_event_feasibility.py` | `reports/c0/event_feasibility__<snapshot>.json` | none (no returns read) |
+| C-0 item 5.02 rerun (Amendment 2) | `uv run python scripts/c0_event_feasibility.py --only-502` | `reports/c0/item502__<snapshot>.json` and the spot-check sheet | none (no returns read) |
 | Period-access registry | `uv run python scripts/period_registry.py` | `reports/s2_review/period_registry.json` | none |
 | Selection-correction Monte Carlo (synthetic only, any machine) | `uv run python scripts/mc_calibration.py configs/methods/mc_calibration_v1.yaml` | `reports/methods/mc_calibration_v1__<config hash>.json` | none (kept out of the ledger) |
 

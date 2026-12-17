@@ -72,3 +72,21 @@ opportunistic insider purchases, insider purchase clusters and the SUE quarters,
 
 The correlations are planning assumptions. C-1 would estimate them, and would use calendar-time
 portfolios and issuer- and date-clustered (two-way) errors with a block bootstrap as a check.
+
+## Amendment 2 (2026-12-17, after the first run, before any hand read; no prices or returns read)
+The first run's item 5.02 sample gave 102 top departures, 97 other departures and 1 appointment out
+of 200. Reading the code showed why: revision 1 searched the first 20,000 characters of the whole
+filing, and the item's own heading ("Departure of Directors or Certain Officers ...") matched every
+5.02 filing as a departure, so the labels only said whether "CEO" or "CFO" appeared anywhere.
+Revision 2 (`classify_502`, tests in `tests/test_c0_item502.py`):
+- reads only the Item 5.02 body, up to the next item heading or the signatures, with the heading
+  removed;
+- judges each sentence on its own: a departure sentence beats an appointment sentence, and the
+  label is "top" only when that sentence names the CEO or CFO role;
+- ignores "retirement plan" style phrases and "named executive officers";
+- adds `compensation_or_other` and `no_item_body`.
+The rerun (`--only-502`) writes revision 1 and revision 2 labels for the same fixed-seed sample of
+200, and a spot-check sheet of 30 of them (public SEC text) in `reports/c0/`. The pre-registered
+admission test is unchanged: revision 2 must agree with the hand read on at least 25 of 30. If it
+does not, item 5.02 stays out of C-1; the classifier is not refitted against the same 30.
+The first run's report is kept as written.
