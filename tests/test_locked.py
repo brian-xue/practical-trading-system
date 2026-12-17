@@ -163,3 +163,52 @@ def test_reuse_report_lists_every_access(tmp_path):
     rep = rr.build([led])
     assert rep["signals"]["S"]["exploratory_accesses"] == 1 and rep["signals"]["S"]["confirmatory_runs"] == 0
     assert rep["universe_window_accesses"]["membership_iwm"] == {"research": 1, "exploratory_reuse": 1}
+
+
+def test_diagnostic_reuse_rules(tmp_path):
+    led = tmp_path / "trials.jsonl"
+    mu = {"dataset": "membership"}
+    look = {
+        "trial_id": "A-3-0013",
+        "purpose": "locked_validation",
+        "config": {"membership_universe": mu},
+        "window": {"end": "2026-12-11"},
+        "locked": {"signal_id": "X"},
+    }
+    led.write_text(json.dumps(look) + "\n")
+    base = _cfg(
+        purpose="diagnostic_reuse",
+        membership_universe=mu,
+        locked={"signal_id": "X", "reason": "complete months only", "diagnostic_of": ["A-3-0013"]},
+    )
+    info = locked.check(base, pd.Timestamp("2026-12-11"), [led], ROOT)
+    assert info["access"] == "diagnostic_reuse" and info["confirmatory"] is False
+    assert info["diagnostic_number"] == 1
+    with pytest.raises(ValueError, match="diagnostic_of"):
+        locked.check(
+            {**base, "locked": {"signal_id": "X", "reason": "r"}}, pd.Timestamp("2026-12-11"), [led], ROOT
+        )
+    other = {**base, "locked": {**base["locked"], "diagnostic_of": ["A-3-0099"]}}
+    with pytest.raises(ValueError, match="re-examines a look"):
+        locked.check(other, pd.Timestamp("2026-12-11"), [led], ROOT)
+    # a diagnostic is not a look, but a later look of the same signal is no longer confirmatory
+    diag = {
+        "trial_id": "A-3-0025",
+        "purpose": "diagnostic_reuse",
+        "config": {"membership_universe": mu},
+        "window": {"end": "2026-12-11"},
+        "locked": {"signal_id": "X"},
+    }
+    with led.open("a") as f:
+        f.write(json.dumps(diag) + "\n")
+    assert locked.check(base, pd.Timestamp("2026-12-11"), [led], ROOT)["diagnostic_number"] == 2
+    pre = tmp_path / "prereg.md"
+    pre.write_text("x\n")
+    again = _cfg(
+        purpose="locked_validation",
+        membership_universe=mu,
+        data={"first_decision": "2022-01-31"},
+        locked={"signal_id": "X", "prereg_file": str(pre), "reuse_reason": "test"},
+    )
+    info = locked.check(again, pd.Timestamp("2026-12-11"), [led], ROOT)
+    assert info["reuse_count"] == 1 and info["confirmatory"] is False

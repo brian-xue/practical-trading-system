@@ -24,6 +24,12 @@ window cannot be opened this way. Every such access is logged with ``confirmator
 and a running access number, and makes any later ``locked_validation`` of the same signal on
 the same universe non-confirmatory.
 
+``diagnostic_reuse``, a post-hoc check of a signal's own locked look (for example a data
+alignment audit). It must name ``locked.signal_id``, a ``locked.reason`` and
+``locked.diagnostic_of``: the ``locked_validation`` trial ids of that signal it re-examines. It
+is always ``confirmatory: false``, is numbered per signal, never counts as a new look and never
+retunes anything; it makes any later ``locked_validation`` of the signal non-confirmatory.
+
 Locked validation runs are written under ``runs/locked/`` and summarised, with every
 exploratory access, by ``scripts/locked_reuse_report.py``, so the person who reviews a locked
 result can be kept away from the discovery work (Track G).
@@ -43,6 +49,7 @@ LOCKED_START = pd.Timestamp("2022-01-01")
 LOCKED_END = pd.Timestamp("2026-12-31")
 PURPOSE = "locked_validation"
 REUSE = "exploratory_reuse"
+DIAGNOSTIC = "diagnostic_reuse"
 
 
 def is_stage2(config: dict) -> bool:
@@ -114,7 +121,7 @@ def check(config: dict, data_end: pd.Timestamp, ledger_paths: list[Path], repo_r
     if not is_stage2(config):
         return None
     purpose = config.get("purpose")
-    if purpose not in (PURPOSE, REUSE):
+    if purpose not in (PURPOSE, REUSE, DIAGNOSTIC):
         if data_end > DISCOVERY_END:
             raise ValueError(
                 f"stage 2 research sees data to {data_end.date()}, past the end of discovery "
@@ -129,6 +136,8 @@ def check(config: dict, data_end: pd.Timestamp, ledger_paths: list[Path], repo_r
     universe = universe_key(config)
     if purpose == REUSE:
         return _check_reuse(spec, sig, universe, ledger_paths)
+    if purpose == DIAGNOSTIC:
+        return _check_diagnostic(spec, sig, universe, ledger_paths)
     prereg = spec.get("prereg_file")
     if not sig or not prereg:
         raise ValueError("a locked run needs locked.signal_id and locked.prereg_file")
@@ -145,7 +154,7 @@ def check(config: dict, data_end: pd.Timestamp, ledger_paths: list[Path], repo_r
             "locked.reuse_reason and is counted"
         )
     accesses = window_accesses(universe, ledger_paths)
-    explored = [a for a in accesses if a["purpose"] == REUSE and a["signal_id"] == sig]
+    explored = [a for a in accesses if a["purpose"] in (REUSE, DIAGNOSTIC) and a["signal_id"] == sig]
     return {
         "access": PURPOSE,
         "signal_id": sig,
@@ -186,4 +195,32 @@ def _check_reuse(spec: dict, sig: str | None, universe: str, ledger_paths: list[
         "reason": spec["reason"],
         "access_number": len(accesses) + 1,
         "signal_prior_accesses": sum(a["signal_id"] == sig for a in accesses),
+    }
+
+
+def _check_diagnostic(spec: dict, sig: str | None, universe: str, ledger_paths: list[Path]) -> dict:
+    of = list(spec.get("diagnostic_of") or [])
+    if not sig or not spec.get("reason") or not of:
+        raise ValueError(f"{DIAGNOSTIC} needs locked.signal_id, locked.reason and locked.diagnostic_of")
+    looks = {r.get("trial_id"): r for r in prior_looks(sig, ledger_paths)}
+    for tid in of:
+        if tid not in looks:
+            raise ValueError(
+                f"locked.diagnostic_of: {tid} is not a {PURPOSE} trial of {sig}; a diagnostic only "
+                "re-examines a look that already happened"
+            )
+    done = [
+        r
+        for r in _rows(ledger_paths)
+        if r.get("purpose") == DIAGNOSTIC and (r.get("locked") or {}).get("signal_id") == sig
+    ]
+    return {
+        "access": DIAGNOSTIC,
+        "confirmatory": False,
+        "signal_id": sig,
+        "universe": universe,
+        "diagnostic_of": of,
+        "reason": spec["reason"],
+        "diagnostic_number": len(done) + 1,
+        "universe_prior_accesses": len(window_accesses(universe, ledger_paths)),
     }
