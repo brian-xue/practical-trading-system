@@ -104,6 +104,62 @@ UNIVERSE_NAMES = {
 }
 
 
+STOCK_UNIVERSES = {"sp500", "sp400", "r2000", "sp600"}
+
+# Which blocks may be used, and for what (Brian, 2026-12-17 15:12Z: forward-only confirmation;
+# HISTORICAL_DATA_FEASIBILITY rev 4). Stock-level 2008-2016 failed the pre-set coverage
+# thresholds (removed members covered 48.5% and 67.6%, at most about 63-69% with perfect symbol
+# matching), so no predictive return experiment runs on it, exploratory or confirmatory. Years
+# before 2008 were not measured; coverage only gets worse further back, so they are treated the
+# same. The decision applies to stock universes only; the fixed ETF lists are unaffected.
+INFEASIBLE = {
+    "status": "infeasible_free_data",
+    "return_experiments": False,
+    "confirmation": False,
+    "basis": "HISTORICAL_DATA_FEASIBILITY rev 4; Brian 2026-12-17 (forward-only confirmation)",
+}
+
+
+def eligibility(universe_name: str, block: str) -> dict:
+    """What a block may be used for in a universe. ``confirmation`` is whether a first,
+    pre-registered look there can still count as independent evidence for a family that has
+    not seen it; the period registry decides whether the family has."""
+    if universe_name in STOCK_UNIVERSES and block in ("pre_2012", "2012_2016"):
+        return dict(INFEASIBLE)
+    if block == "2022_2026":
+        return {
+            "status": "locked_validation",
+            "return_experiments": True,
+            "confirmation": True,
+            "basis": "one pre-registered look per family; consumed once used (plan rev 4)",
+        }
+    if block == "forward_2027":
+        return {
+            "status": "forward",
+            "return_experiments": True,
+            "confirmation": True,
+            "basis": "primary confirmation; a strategy's record starts only after its spec is frozen",
+        }
+    return {
+        "status": "historical",
+        "return_experiments": True,
+        "confirmation": True,
+        "basis": "eligible historical data; confirmation only if the family never saw this block",
+    }
+
+
+class PeriodIneligible(RuntimeError):
+    """A predictive return experiment was asked for on a block that may not be used."""
+
+
+def require_eligible(universe_name: str, block: str) -> None:
+    """Refuse any predictive return experiment on a block marked infeasible. Call before
+    reading returns, together with ``require_unseen`` for confirmatory runs."""
+    e = eligibility(universe_name, block)
+    if not e["return_experiments"]:
+        raise PeriodIneligible(f"{universe_name} {block}: {e['status']} ({e['basis']})")
+
+
 def strategy_name(config: dict) -> str | None:
     s = config.get("strategy")
     if isinstance(s, dict):
@@ -231,10 +287,20 @@ def build(rows: list[dict], generated_at: str | None = None) -> dict:
     for fam, f in fam_out.items():
         for u in f["universes"].values():
             seen = set(u["blocks"])
+            uni = next(k for k, v in f["universes"].items() if v is u)
             u["untouched_blocks"] = [
-                {"block": n, "after_literature_sample": block_after_literature(fam, n)}
+                {
+                    "block": n,
+                    "after_literature_sample": block_after_literature(fam, n),
+                    "eligibility": eligibility(uni, n)["status"],
+                }
                 for n, _, _ in BLOCKS
                 if n not in seen
+            ]
+            u["untouched_and_eligible_for_replication"] = [
+                x["block"]
+                for x in u["untouched_blocks"]
+                if x["block"] != "forward_2027" and eligibility(uni, x["block"])["confirmation"]
             ]
             u["locked_block_used"] = any(
                 b.get("by_kind", {}).get("project_locked_validation") for b in u["blocks"].values()
@@ -245,6 +311,10 @@ def build(rows: list[dict], generated_at: str | None = None) -> dict:
     return {
         "generated_at": generated_at or datetime.now(UTC).isoformat(timespec="seconds"),
         "blocks": [{"name": n, "start": a, "end": b} for n, a, b in BLOCKS],
+        "block_eligibility": {
+            "stock_universes": {n: eligibility("sp500", n) for n, _, _ in BLOCKS},
+            "other_universes": {n: eligibility("fixed", n) for n, _, _ in BLOCKS},
+        },
         "evidence_kinds": [
             "discovery",
             "reuse",
@@ -270,7 +340,11 @@ def summary_lines(reg: dict) -> list[str]:
                 f"{b} ({v['accesses']}: {'/'.join(f'{k} {n}' for k, n in v['by_kind'].items())})"
                 for b, v in u["blocks"].items()
             )
-            free = ", ".join(x["block"] for x in u["untouched_blocks"] if x["block"] != "forward_2027")
+            free = ", ".join(
+                x["block"] + ("" if x["eligibility"] != "infeasible_free_data" else " (infeasible)")
+                for x in u["untouched_blocks"]
+                if x["block"] != "forward_2027"
+            )
             lines.append(f"{fam:24s} {uni:12s} seen: {seen} | untouched: {free or '-'}")
     return lines
 

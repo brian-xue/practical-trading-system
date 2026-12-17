@@ -16,7 +16,7 @@ differ. No price, return or strategy result is read.
 Writes reports/s2_review/history_probe.json.
 
 Usage:  python scripts/history_probe.py [--per-month-symbols 500] [--per-day-requests 1000]
-                                        [--price-sample 40]
+                                        [--price-sample 40] [--years 2017-2021]
 
 Audit additions (2026-12-17 07:32Z brief, Amendment 3 of the validation plan):
 - `period_usability`: 2008-2011 and 2012-2016 judged separately against fixed thresholds;
@@ -47,6 +47,20 @@ from pts.data.store import load_snapshot, resolve_snapshot
 ROOT = Path(__file__).resolve().parents[1]
 TIINGO_TICKERS = "https://apimedia.tiingo.com/docs/tiingo/daily/supported_tickers.zip"
 START, END = pd.Timestamp("2008-01-01"), pd.Timestamp("2016-12-31")
+# Spell ends are exclusive, so the window ends at the start of the day after END. Clipping to END
+# itself dropped 2016-12-31 and left no members at the 2016 year end (XBRL check for 2016 was None).
+END_EXCL = END + pd.Timedelta(days=1)
+
+
+def set_window(lo: int, hi: int) -> None:
+    """Probe another calendar window (e.g. 2017-2021) under the same thresholds; the window is
+    judged as one block. The default 2008-2016 run keeps its two blocks."""
+    global START, END, END_EXCL, BLOCKS
+    START, END = pd.Timestamp(lo, 1, 1), pd.Timestamp(hi, 12, 31)
+    END_EXCL = END + pd.Timedelta(days=1)
+    BLOCKS = {f"{lo}_{hi}": (lo, hi)}
+
+
 UA = {"User-Agent": "practical-trading-system research (personal use)"}
 
 
@@ -110,7 +124,7 @@ def coverage(spells: pd.DataFrame, tt: pd.DataFrame, tol_days: int = 7) -> pd.Da
     (the symbol's last listing ended within 45 days of leaving: merger, buyout or failure)."""
     s = spells.copy()
     s["a"] = s["start"].clip(lower=START)
-    s["b"] = s["end"].fillna(END + pd.Timedelta(days=1)).clip(upper=END)
+    s["b"] = s["end"].fillna(END_EXCL).clip(upper=END_EXCL)
     s = s[s["a"] < s["b"]]
     by = {k: g for k, g in tt.groupby("symbol")}
     tol = pd.Timedelta(days=tol_days)
@@ -121,14 +135,35 @@ def coverage(spells: pd.DataFrame, tt: pd.DataFrame, tol_days: int = 7) -> pd.Da
         covered = bool(listed and ((g["startDate"] <= r.a + tol) & (g["endDate"] >= r.b - tol)).any())
         reason = "" if covered else miss_reason(g, r.a, r.b, tol)
         overl = int(((g["startDate"] < r.b) & (g["endDate"] > r.a)).sum()) if listed else 0
-        removed = pd.notna(r.end) and r.end <= END
+        removed = pd.notna(r.end) and r.end < END_EXCL
         last_end = g["endDate"].max() if listed else pd.NaT
         delisted = bool(removed and pd.notna(last_end) and abs((last_end - r.end).days) <= 45)
         out.append(
-            (r.symbol, r.a, r.b, listed, covered, bool(listed and len(g) > 1), overl > 1, removed, delisted, reason)
+            (
+                r.symbol,
+                r.a,
+                r.b,
+                listed,
+                covered,
+                bool(listed and len(g) > 1),
+                overl > 1,
+                removed,
+                delisted,
+                reason,
+            )
         )
-    cols = ["symbol", "a", "b", "listed", "covered", "reused", "ambiguous", "removed", "delisted_at_removal",
-            "miss_reason"]
+    cols = [
+        "symbol",
+        "a",
+        "b",
+        "listed",
+        "covered",
+        "reused",
+        "ambiguous",
+        "removed",
+        "delisted_at_removal",
+        "miss_reason",
+    ]
     return pd.DataFrame(out, columns=cols)
 
 
@@ -251,9 +286,9 @@ def period_usability(cov: pd.DataFrame, by_year: dict, xbrl: dict) -> dict:
         cov_y = {y: by_year.get(y, by_year.get(str(y), {})).get("covered_share_of_member_days") for y in yrs}
         x_y = {y: xbrl.get(y, {}).get("with_xbrl_by_year_end") for y in yrs}
         a = cov["a"].clip(lower=pd.Timestamp(lo, 1, 1))
-        b = cov["b"].clip(upper=pd.Timestamp(hi, 12, 31))
+        b = cov["b"].clip(upper=pd.Timestamp(hi + 1, 1, 1))
         inside = b > a
-        rem = cov[inside & cov["removed"] & (cov["b"] <= pd.Timestamp(hi, 12, 31))]
+        rem = cov[inside & cov["removed"] & (cov["b"] < pd.Timestamp(hi + 1, 1, 1))]
         rem_cov = float(rem["covered"].mean()) if len(rem) else None
         price_ok = all(v is not None and v >= USABLE["member_days_covered"] for v in cov_y.values())
         rem_ok = rem_cov is not None and rem_cov >= USABLE["removed_covered"]
@@ -289,7 +324,7 @@ def price_gap_sample(cov: pd.DataFrame, n: int, seed: int, sessions: pd.Datetime
     )
     rows = []
     for r in pick.itertuples(index=False):
-        a, b = max(r.a, START), min(r.b, END)
+        a, b = max(r.a, START), min(r.b, END_EXCL)
         want = sessions[(sessions >= a) & (sessions < b)]
         try:
             recs = fetch_tiingo_json(
@@ -334,7 +369,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--aux-snapshot", default="latest:xbrl_pit_aux_v1")
     ap.add_argument("--price-sample", type=int, default=0, help="spells whose bars are checked for gaps")
     ap.add_argument("--seed", type=int, default=20261218)
+    ap.add_argument("--years", help="another window, e.g. 2017-2021 (default 2008-2016)")
     a = ap.parse_args(argv)
+    name = "history_probe.json"
+    if a.years:
+        lo, hi = (int(x) for x in a.years.split("-"))
+        set_window(lo, hi)
+        name = f"history_probe__{lo}_{hi}.json"
     changes = membership.parse_changes_csv(requests.get(membership.FJA05680_URL, headers=UA, timeout=60).text)
     spells = membership.intervals(changes, start=START)
     tt = tiingo_table(requests.get(TIINGO_TICKERS, headers=UA, timeout=120).content)
@@ -382,7 +423,7 @@ def main(argv: list[str] | None = None) -> int:
         load_env()
         rep["price_gap_sample"] = price_gap_sample(cov, a.price_sample, a.seed, expected_sessions(START, END))
     print(json.dumps(rep, indent=1, default=str))
-    path = ROOT / "reports/s2_review/history_probe.json"
+    path = ROOT / "reports/s2_review" / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(rep, indent=1, default=str))
     print(f"wrote {path.relative_to(ROOT)}")

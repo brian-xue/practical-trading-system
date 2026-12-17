@@ -222,8 +222,11 @@ def item502_block(orig: pd.DataFrame, store, client, n: int, spot_n: int = 30) -
         r = lab.iloc[i]
         excerpt = " ".join(str(r["body"]).split())
         lines += [f"## {k}. cik {r['cik']} {r['accession']} filed {r['filing_date']}", "", f"> {excerpt}", ""]
-    template = "n,accession,primary_label,mixed,succession,negation,retrospective,multiple,interim,notes\n"
-    template += "".join(f"{k},{lab.iloc[i]['accession']},,,,,,,,\n" for k, i in enumerate(spot_idx, 1))
+    template = (
+        "n,accession,primary_label,mixed,succession,negation,retrospective,multiple,interim,notes,"
+        "reviewer,reviewer_type\n"
+    )
+    template += "".join(f"{k},{lab.iloc[i]['accession']},,,,,,,,,,\n" for k, i in enumerate(spot_idx, 1))
     reserve = reserve_502(orig, set(pick["accession"]))
     top = int((lab["label"] == "top_departure").sum()) if len(lab) else 0
     report = {

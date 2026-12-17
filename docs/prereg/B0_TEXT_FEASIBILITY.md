@@ -92,3 +92,29 @@ Measurements only; no pass criterion changes.
   (start_ok, end_ok); the 27-of-30 threshold is unchanged.
 - **Industry.** B-0 uses no industry classification. Any industry-relative B-1 measure must use the
   as-of SIC from `pts.data.sic.pit_sic`, never the current code.
+
+## Amendment 4 (2026-12-17, before the run; no prices or returns read)
+A boilerplate scale check at 150 companies, fixed before it runs. No earlier criterion changes.
+- **Why.** The 60-company curve (Amendment 3) is a lower bound: the 5-company rule finds more
+  boilerplate in a larger corpus. The check measures how far the share rises before any B-1 run.
+- **Sample.** The 60 pilot companies stay as drawn (seed 20261217). Ninety are added from the
+  remaining eligible S&P 500 companies (membership overlapping 2010-2021), allocated across SIC
+  divisions in proportion to the remaining pool (largest remainder) and drawn at random within each
+  division (seed 20261218). The division comes from each company's current SIC code in its
+  submissions file. This departs from the as-of SIC wording of Amendment 3: the code is used only to
+  spread the sample, never as a measure or feature, so a later code change cannot leak into any
+  result. Size terciles are not used (assets are not available for every company at sampling time).
+- **Measures.** Boilerplate share (median, 90th percentile, mean) and computing time at 60, 90, 120
+  and 150 nested companies (the first 60 are the pilot); the four-window comparison and the cosine
+  decomposition of Amendment 3 at 150 companies; on-disk storage and time.
+- **Criteria (all needed for B-1a/B-1b to be pre-registered).**
+  1. The median share is fitted as a + b·log(companies) on the four points and projected to 500
+     companies (one year's index). The projected median must be under 5%.
+  2. Against the rolling window, the look-ahead (calendar-year) grouping keeps Spearman ≥ 0.95 and a
+     90th-percentile absolute cosine difference ≤ 0.02, as at 60 companies.
+  3. Storage and time projected from the 150-company measurement stay within 50 GB and 12 hours.
+- **If it fails.** B-1a and B-1b stay pending; the failure and its numbers are recorded. No
+  threshold is moved after the run.
+- **What it does not change.** The 30-section hand read (27 of 30) belongs to the pilot run; the
+  extended run never writes or replaces that label file. Its report is
+  `reports/b0/text_audit__<snapshot>__n150.json`.

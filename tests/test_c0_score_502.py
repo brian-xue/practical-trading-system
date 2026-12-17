@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import c0_score_502 as sc  # noqa: E402
 
 
-def _files(tmp_path, hand_labels, rules):
+def _files(tmp_path, hand_labels, rules, kind="human"):
     n = len(rules)
     acc = [f"a{i}" for i in range(n)]
     pd.DataFrame(
@@ -21,6 +21,8 @@ def _files(tmp_path, hand_labels, rules):
             "accession": acc,
             "primary_label": hand_labels,
             "negation": ["yes"] + [""] * (n - 1),
+            "reviewer": "r",
+            "reviewer_type": kind,
         }
     ).to_csv(tmp_path / "item502_hand_labels__t.csv", index=False)
     (tmp_path / "item502_predictions__t.json").write_text(
@@ -44,7 +46,7 @@ def test_score_gate_and_metrics(tmp_path):
     hand[21] = "other_appointment"
     _files(tmp_path, hand, rules)
     assert sc.main(["--snapshot", "t", "--report-dir", str(tmp_path)]) == 0
-    rep = json.loads((tmp_path / "item502_score__t.json").read_text())
+    rep = json.loads((tmp_path / "item502_score__t__human.json").read_text())
     assert rep["agreements"] == 27 and rep["passes"] is True
     top = rep["top_departure_binary"]
     assert (top["tp"], top["fp"], top["fn"]) == (9, 1, 1) and top["precision"] == 0.9
@@ -58,10 +60,29 @@ def test_score_fails_below_gate_and_blank(tmp_path):
     hand = ["top_departure"] * 24 + ["other_departure"] * 6
     _files(tmp_path, hand, rules)
     sc.main(["--snapshot", "t", "--report-dir", str(tmp_path)])
-    rep = json.loads((tmp_path / "item502_score__t.json").read_text())
+    rep = json.loads((tmp_path / "item502_score__t__human.json").read_text())
     assert rep["agreements"] == 24 and rep["passes"] is False
     hand = ["top_departure"] * 29 + [""]
     _files(tmp_path, hand, rules)
     sc.main(["--snapshot", "t", "--report-dir", str(tmp_path)])
-    rep = json.loads((tmp_path / "item502_score__t.json").read_text())
+    rep = json.loads((tmp_path / "item502_score__t__human.json").read_text())
     assert rep["blank_hand_labels"] == 1 and rep["passes"] is False
+
+
+def test_reviewer_type_is_required_and_ai_never_passes(tmp_path):
+    import pytest
+
+    rules = ["top_departure"] * 30
+    _files(tmp_path, list(rules), rules, kind="ai")
+    assert sc.main(["--snapshot", "t", "--report-dir", str(tmp_path)]) == 0
+    rep = json.loads((tmp_path / "item502_score__t__ai.json").read_text())
+    assert rep["agreements"] == 30 and rep["review_kind"] == "ai" and rep["passes_gate"] is None
+    _files(tmp_path, list(rules), rules, kind="")
+    with pytest.raises(ValueError):
+        sc.main(["--snapshot", "t", "--report-dir", str(tmp_path)])
+    h = pd.read_csv(tmp_path / "item502_hand_labels__t.csv", dtype=str)
+    h.loc[0, "reviewer_type"] = "human"
+    h.loc[1:, "reviewer_type"] = "ai"
+    h.to_csv(tmp_path / "item502_hand_labels__t.csv", index=False)
+    with pytest.raises(ValueError):
+        sc.main(["--snapshot", "t", "--report-dir", str(tmp_path)])

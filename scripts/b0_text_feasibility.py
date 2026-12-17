@@ -51,12 +51,46 @@ PRIMARY_WINDOW = "rolling"  # 3-year rolling corpus, fixed in amendment 1 before
 LOOKBACK_DAYS = 3 * 365
 
 
-def sample_ciks(cmap: pd.DataFrame, n: int, seed: int) -> list[int]:
+def eligible_ciks(cmap: pd.DataFrame) -> list[int]:
+    """S&P 500 companies with membership overlapping 2010-2021 (the B-0 sampling frame)."""
     m = cmap[(cmap["universe"] == "sp500") & cmap["cik"].notna()].copy()
     m = m[(m["end"].isna() | (m["end"] >= "2010-01-01")) & (m["start"] <= "2021-12-31")]
-    ciks = np.array(sorted(set(m["cik"].astype(int))))
+    return sorted(set(int(c) for c in m["cik"]))
+
+
+def sample_ciks(cmap: pd.DataFrame, n: int, seed: int) -> list[int]:
+    ciks = np.array(eligible_ciks(cmap))
     rng = np.random.default_rng(seed)
     return sorted(int(c) for c in rng.choice(ciks, size=min(n, len(ciks)), replace=False))
+
+
+def stratified_extension(strata: dict[int, str], pilot: list[int], target: int, seed: int) -> list[int]:
+    """Companies to add to the pilot so the sample reaches ``target`` (B-0 Amendment 4).
+
+    The pilot is kept as drawn. The added companies are allocated across strata in proportion
+    to each stratum's share of the companies not already in the pilot (largest remainder, ties
+    broken by stratum name), then drawn at random within each stratum with a fixed seed.
+    ``strata`` maps every eligible company to its stratum (the SIC division); it is used for
+    sampling only and never as a feature."""
+    rest = sorted(c for c in strata if c not in set(pilot))
+    need = max(0, min(target - len(pilot), len(rest)))
+    if need == 0:
+        return []
+    groups: dict[str, list[int]] = defaultdict(list)
+    for c in rest:
+        groups[strata[c]].append(c)
+    names = sorted(groups)
+    quota = {g: need * len(groups[g]) / len(rest) for g in names}
+    alloc = {g: int(np.floor(quota[g])) for g in names}
+    left = need - sum(alloc.values())
+    for g in sorted(names, key=lambda g: (-(quota[g] - alloc[g]), g))[:left]:
+        alloc[g] += 1
+    rng = np.random.default_rng(seed + 1)
+    out: list[int] = []
+    for g in names:
+        if alloc[g]:
+            out += [int(c) for c in rng.choice(groups[g], size=alloc[g], replace=False)]
+    return sorted(out)
 
 
 def report_dates(objs: list[dict]) -> dict[str, str]:

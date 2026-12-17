@@ -158,3 +158,84 @@ def test_miss_reasons():
     mb = hp.miss_breakdown(cov.reset_index())
     assert sum(mb["spells"].values()) == 5 and mb["removed_spells"]["ends_early"] == 1
     assert len(mb["uncovered_symbols"]) == 5
+
+
+def test_window_end_is_exclusive():
+    # Regression: spell ends are exclusive, and clipping open spells to 2016-12-31 dropped the last
+    # day, so no company was a member at the 2016 year end and the 2016 XBRL check came back None.
+    tick = pd.DataFrame(
+        {
+            "ticker": ["AAA", "BBB", "CCC"],
+            "exchange": "NYSE",
+            "assetType": "Stock",
+            "priceCurrency": "USD",
+            "startDate": ["2000-01-03"] * 3,
+            "endDate": ["2026-12-01"] * 3,
+        }
+    )
+    tt = hp.tiingo_table(_zip(tick))
+    spells = pd.DataFrame(
+        {
+            "symbol": ["AAA", "BBB", "CCC"],
+            "start": pd.to_datetime(["2005-01-03"] * 3),
+            # still a member; leaves on the last day (member through 2016-12-30); leaves after the window
+            "end": pd.to_datetime([None, "2016-12-31", "2017-01-03"]),
+        }
+    )
+    cov = hp.coverage(spells, tt).set_index("symbol")
+    assert cov.loc["AAA", "b"] == pd.Timestamp("2017-01-01")
+    assert cov.loc["CCC", "b"] == pd.Timestamp("2017-01-01")
+    assert cov.loc["BBB", "b"] == pd.Timestamp("2016-12-31")
+    assert not cov.loc["AAA", "removed"] and not cov.loc["CCC", "removed"] and cov.loc["BBB", "removed"]
+    cov = cov.reset_index().assign(cik=[1, 2, 3])
+    x = hp.xbrl_by_year(
+        cov,
+        pd.Series(
+            {1: pd.Timestamp("2010-05-01"), 2: pd.Timestamp("2010-05-01"), 3: pd.Timestamp("2010-05-01")}
+        ),
+    )
+    assert x[2016]["members"] == 2 and x[2016]["with_xbrl_by_year_end"] == 1.0
+    by_year = hp.member_days_by_year(cov)
+    assert by_year[2016]["spells"] == 3
+    u = hp.period_usability(cov, by_year, x)
+    assert u["2012_2016"]["xbrl_by_year_end"][2016] == 1.0
+    assert u["2012_2016"]["removed_spells"] == 1  # BBB only; CCC left after the window
+
+
+def test_other_window_is_one_block():
+    saved = (hp.START, hp.END, hp.END_EXCL, dict(hp.BLOCKS))
+    try:
+        hp.set_window(2017, 2021)
+        tick = pd.DataFrame(
+            {
+                "ticker": ["AAA", "BBB"],
+                "exchange": "NYSE",
+                "assetType": "Stock",
+                "priceCurrency": "USD",
+                "startDate": ["2000-01-03", "2000-01-03"],
+                "endDate": ["2026-12-01", "2018-06-29"],
+            }
+        )
+        tt = hp.tiingo_table(_zip(tick))
+        spells = pd.DataFrame(
+            {
+                "symbol": ["AAA", "BBB"],
+                "start": pd.to_datetime(["2010-01-04", "2010-01-04"]),
+                "end": pd.to_datetime([None, "2018-07-02"]),
+            }
+        )
+        cov = hp.coverage(spells, tt).set_index("symbol")
+        assert cov.loc["AAA", "a"] == pd.Timestamp("2017-01-01") and cov.loc["AAA", "b"] == pd.Timestamp(
+            "2022-01-01"
+        )
+        assert cov.loc["BBB", "removed"] and cov.loc["BBB", "covered"]
+        cov = cov.reset_index().assign(cik=[1, 2])
+        by_year = hp.member_days_by_year(cov)
+        assert set(by_year) == {2017, 2018, 2019, 2020, 2021}
+        x = hp.xbrl_by_year(cov, pd.Series({1: pd.Timestamp("2010-05-01"), 2: pd.Timestamp("2010-05-01")}))
+        u = hp.period_usability(cov, by_year, x)
+        assert list(k for k in u if k != "thresholds") == ["2017_2021"]
+        assert u["2017_2021"]["removed_spells"] == 1 and u["2017_2021"]["removed_spells_covered_share"] == 1.0
+    finally:
+        hp.START, hp.END, hp.END_EXCL = saved[:3]
+        hp.BLOCKS = saved[3]

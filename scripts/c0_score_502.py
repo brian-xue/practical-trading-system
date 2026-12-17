@@ -38,6 +38,23 @@ CLASSES = (
 )
 
 
+REVIEWER_TYPES = ("human", "ai")
+
+
+def review_kind(hand: pd.DataFrame) -> str:
+    """Every row must say who labelled it (reviewer_type human or ai), and one file holds one kind.
+    Only a human file can pass the pre-registered gate; an AI review is reported as such and is
+    never independent human validation (Brian, 2026-12-17 15:12Z)."""
+    if "reviewer_type" not in hand.columns:
+        raise ValueError("label file has no reviewer_type column (human or ai)")
+    kinds = set(hand["reviewer_type"].fillna("").astype(str).str.strip().str.lower())
+    if not kinds <= set(REVIEWER_TYPES) or len(kinds) != 1:
+        raise ValueError(
+            f"reviewer_type must be one of {REVIEWER_TYPES} on every row, one kind per file: {kinds}"
+        )
+    return kinds.pop()
+
+
 def _yes(x) -> bool:
     return str(x).strip().lower() in {"yes", "y", "1", "true", "x"}
 
@@ -123,11 +140,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{labels.name} has no hand labels yet", file=sys.stderr)
         return 2
     pred = pd.DataFrame(json.loads((out / f"item502_predictions__{snap}.json").read_text())["labels"])
+    kind = review_kind(hand)
     rep = score(hand, pred)
-    rep.update(snapshot=snap, labels_file=labels.name)
-    path = out / f"item502_score__{snap}.json"
+    rep.update(snapshot=snap, labels_file=labels.name, review_kind=kind)
+    if kind != "human":
+        rep["passes_gate"] = None
+        rep["note"] = "AI review: reported for comparison only; the gate needs an independent human read"
+    else:
+        rep["passes_gate"] = rep["passes"]
+    path = out / f"item502_score__{snap}__{kind}.json"
     path.write_text(json.dumps(rep, indent=1))
-    print(f"agreement {rep['agreements']}/{rep['filings']} (gate {GATE}): passes={rep['passes']}")
+    print(
+        f"{kind} review: agreement {rep['agreements']}/{rep['filings']} (gate {GATE}):"
+        f" passes_gate={rep['passes_gate']}"
+    )
     print("top departure:", rep["top_departure_binary"])
     for c, v in rep["per_class"].items():
         print(f"  {c:24s} P {v['precision']} R {v['recall']} F1 {v['f1']}")

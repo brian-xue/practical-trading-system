@@ -39,7 +39,7 @@ import numpy as np
 import pandas as pd
 from _env import load_env
 
-from pts.data import edgar
+from pts.data import edgar, sic
 from pts.data.checks import expected_sessions
 from pts.data.store import load_snapshot, resolve_snapshot
 from pts.text import filings, measures, pit, sections
@@ -49,6 +49,8 @@ OUT = b0.OUT
 SIZES = (15, 30, 45, 60)
 FULL_FIRMS = 650  # S&P 500 companies with any membership 2009-2021 (projection only)
 GATE_GB = 50.0
+PROJECT_FIRMS = 500  # companies in one year's S&P 500 corpus, where the 5-company rule is applied
+BOILERPLATE_GATE = 0.05  # Amendment 4: projected median boilerplate share must stay under 5%
 GATE_HOURS = 12.0
 FETCH_SECONDS = 0.2  # 5 requests a second, the SEC's fair-access limit (one request per document)
 # A fixed list of English function words. Not fitted to anything; used only to show how much of
@@ -111,6 +113,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--store", default=str(b0.STORE))
     ap.add_argument("--report-dir", default=str(OUT))
     ap.add_argument("--sizes", default=",".join(map(str, SIZES)), help="company counts for the scale curve")
+    ap.add_argument(
+        "--extend-to",
+        type=int,
+        default=0,
+        help="Amendment 4: keep the pilot and add companies stratified by SIC division up to this"
+        " many (e.g. 150 with --sizes 60,90,120,150)",
+    )
     a = ap.parse_args(argv)
     sizes = tuple(int(x) for x in a.sizes.split(","))
     load_env()
@@ -121,7 +130,30 @@ def main(argv: list[str] | None = None) -> int:
     cmap = fds["xbrl_cik_map"]
     for c in ("start", "end"):
         cmap[c] = pd.to_datetime(cmap[c])
-    ciks = b0.sample_ciks(cmap, a.companies, a.seed)
+    pilot = b0.sample_ciks(cmap, a.companies, a.seed)
+    added: list[int] = []
+    sample_note = None
+    if a.extend_to > len(pilot):
+        strata = {}
+        for c in b0.eligible_ciks(cmap):
+            try:
+                objs = client.submissions(c)
+                strata[c] = sic.division(objs[0].get("sic") if objs else None)
+            except Exception:
+                strata[c] = "unknown"
+        added = b0.stratified_extension(strata, pilot, a.extend_to, a.seed)
+        pool = pd.Series(strata).value_counts(normalize=True)
+        samp = pd.Series({c: strata.get(c, "unknown") for c in pilot + added}).value_counts(normalize=True)
+        sample_note = {
+            "design": "B-0 Amendment 4: pilot kept, extension stratified by SIC division",
+            "pilot": len(pilot),
+            "added": len(added),
+            "stratum_source": "current SIC from the submissions file, used for sampling only (not a"
+            " feature); departs from the as-of SIC wording, disclosed in Amendment 4",
+            "division_share_pool": {k: round(float(v), 4) for k, v in pool.items()},
+            "division_share_sample": {k: round(float(v), 4) for k, v in samp.items()},
+        }
+    ciks = sorted(pilot + added)
     sessions = expected_sessions(b0.FETCH_START, b0.FETCH_END + pd.Timedelta(days=15))
     print(f"{len(ciks)} companies (seed {a.seed}) from {snap}", flush=True)
     t0 = time.monotonic()
@@ -137,6 +169,8 @@ def main(argv: list[str] | None = None) -> int:
         "documents": len(df),
         "fetch_failures": len(failures),
     }
+    if sample_note:
+        report["sample"] = sample_note
 
     # ---- parse time on cached documents
     parse_s = []
@@ -207,7 +241,8 @@ def main(argv: list[str] | None = None) -> int:
     df["available"] = local.fillna(df["filing_date"] + pd.Timedelta(hours=17, minutes=30))
     meta = df.set_index("accession")
     rng = np.random.default_rng(a.seed)
-    order = list(rng.permutation(ciks))
+    # nested sizes; with an extension the first len(pilot) companies are exactly the pilot
+    order = list(rng.permutation(pilot)) + list(rng.permutation(added))
     curve = {}
     for k in sizes:
         if k > len(ciks):
@@ -237,8 +272,26 @@ def main(argv: list[str] | None = None) -> int:
         if len(ks) >= 2
         else 1.0
     )
+    pts_ = [
+        (k, curve[k]["boilerplate_share_median"])
+        for k in curve
+        if curve[k]["boilerplate_share_median"] is not None
+    ]
+    projection = None
+    if len(pts_) >= 3:
+        b1, b0_ = np.polyfit(np.log([k for k, _ in pts_]), [v for _, v in pts_], 1)
+        proj = float(b0_ + b1 * np.log(PROJECT_FIRMS))
+        projection = {
+            "model": "median boilerplate share = a + b * log(companies), fitted on the curve",
+            "slope_per_log_company": round(float(b1), 5),
+            "companies_projected": PROJECT_FIRMS,
+            "projected_median_share": round(proj, 4),
+            "gate_max": BOILERPLATE_GATE,
+            "passes": bool(proj < BOILERPLATE_GATE),
+        }
     report["boilerplate_scale"] = {
         "by_companies": curve,
+        "projection": projection,
         "time_growth_exponent_in_sections": round(slope, 3),
         "note": "the boilerplate share grows with the number of companies (a 5-company threshold is"
         " easier to reach in a larger corpus); the 60-company figure is a lower bound for the full"
@@ -369,19 +422,42 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(a.report_dir)
     out.mkdir(parents=True, exist_ok=True)
     lab = out / f"spot_check_labels__{snap}.csv"
-    if not lab.exists():
-        lines = ["n,cik,accession,section,start_ok,end_ok,notes"]
+    # the 30-section read belongs to the pilot run; an extended run never writes it
+    if not lab.exists() and not added:
+        lines = ["n,cik,accession,section,start_ok,end_ok,notes,reviewer,reviewer_type"]
         for n, k in enumerate(sorted(int(p) for p in picks), 1):
             (cik, acc, name), _t = items[k]
-            lines.append(f"{n},{cik},{acc},{name},,,")
+            lines.append(f"{n},{cik},{acc},{name},,,,,")
         lab.write_text("\n".join(lines) + "\n")
     report["spot_check"] = {
         "sheet": f"spot_check__{snap}.md (written by b0_text_feasibility.py)",
         "labels": lab.name,
         "gate": "at least 27 of 30 sections start at their own heading and end before the next item",
     }
+    if added:
+        # Amendment 4: the four-window comparison at the extended scale, and the three criteria
+        tables, secs = {}, {}
+        for mode in (*b0.PIT_WINDOWS, "calendar_year_lookahead"):
+            t1 = time.monotonic()
+            tables[mode] = b0.change_table(texts, meta, mode, None)
+            secs[mode] = round(time.monotonic() - t1, 2)
+        cmp_ = b0.compare_modes(tables, secs)
+        report["corpus_window_comparison"] = cmp_
+        look = "calendar_year_lookahead"
+        rho = cmp_.get("cosine_spearman_vs_primary", {}).get(look)
+        dif = cmp_.get("abs_cosine_diff_p90_vs_primary", {}).get(look)
+        proj = report["capacity"].get("projection_full_sp500_2009_2021", {})
+        report["amendment_4_criteria"] = {
+            "projected_median_boilerplate_under_5pct": (projection or {}).get("passes"),
+            "lookahead_spearman_ge_0.95": None if rho is None else bool(rho >= 0.95),
+            "lookahead_abs_cosine_diff_p90_le_0.02": None if dif is None else bool(dif <= 0.02),
+            "storage_and_time_within_gates": bool(proj.get("passes_storage") and proj.get("passes_time")),
+        }
+        report["amendment_4_criteria"]["all_pass"] = all(
+            v is True for v in report["amendment_4_criteria"].values()
+        )
     report["seconds"] = round(time.monotonic() - t0, 1)
-    path = out / f"text_audit__{snap}.json"
+    path = out / (f"text_audit__{snap}__n{len(ciks)}.json" if added else f"text_audit__{snap}.json")
     path.write_text(json.dumps(report, indent=1, default=str))
     show = {k: report[k] for k in ("timestamps", "boilerplate_scale", "capacity")}
     show["cosine_medians"] = {c: v.get("median") for c, v in report["cosine_decomposition"]["all"].items()}

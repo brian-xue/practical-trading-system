@@ -38,3 +38,33 @@ def test_b0_audit_end_to_end(tmp_path, monkeypatch):
     (tmp_path / "rep" / "spot_check_labels__test-xbrl.csv").write_text("kept\n")
     audit.main([*args, "--sizes", "3,6"])
     assert (tmp_path / "rep" / "spot_check_labels__test-xbrl.csv").read_text() == "kept\n"
+
+
+def test_stratified_extension_keeps_pilot_and_follows_strata():
+    strata = {c: ("D" if c < 70 else "H" if c < 90 else "I") for c in range(100)}
+    pilot = list(range(0, 100, 10))  # 10 companies: 7 D, 2 H, 1 I
+    add = audit.b0.stratified_extension(strata, pilot, 40, seed=7)
+    assert len(add) == 30 and not set(add) & set(pilot)
+    # the 90 companies outside the pilot are 63 D, 18 H, 9 I -> 21, 6, 3 of 30
+    got = {g: sum(strata[c] == g for c in add) for g in "DHI"}
+    assert got == {"D": 21, "H": 6, "I": 3}
+    assert add == audit.b0.stratified_extension(strata, pilot, 40, seed=7)  # reproducible
+    assert audit.b0.stratified_extension(strata, pilot, 5, seed=7) == []
+
+
+def test_b0_audit_extended_run_is_separate(tmp_path, monkeypatch):
+    install_fakes(audit.b0, monkeypatch)
+    monkeypatch.setattr(audit, "load_snapshot", audit.b0.load_snapshot)
+    monkeypatch.setattr(audit, "resolve_snapshot", audit.b0.resolve_snapshot)
+    monkeypatch.setattr(audit.edgar, "SecClient", audit.b0.edgar.SecClient)
+    rep_dir = tmp_path / "rep"
+    args = ["--companies", "3", "--store", str(tmp_path / "store"), "--report-dir", str(rep_dir)]
+    assert audit.main([*args, "--extend-to", "6", "--sizes", "3,4,5,6"]) == 0
+    rep = json.loads((rep_dir / "text_audit__test-xbrl__n6.json").read_text())
+    assert rep["sample"]["pilot"] == 3 and rep["sample"]["added"] == 3
+    assert rep["boilerplate_scale"]["projection"]["companies_projected"] == 500
+    crit = rep["amendment_4_criteria"]
+    assert set(crit) >= {"projected_median_boilerplate_under_5pct", "all_pass"}
+    assert "calendar_year_lookahead" in rep["corpus_window_comparison"]["by_mode"]
+    # the pilot's 30-section label file is never written by an extended run
+    assert not (rep_dir / "spot_check_labels__test-xbrl.csv").exists()

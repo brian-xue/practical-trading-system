@@ -102,3 +102,24 @@ def test_require_unseen_refuses_seen_cells():
         pr.require_unseen(rows, "earnings_surprise", "sp500", "2017_2021")
     pr.require_unseen(rows, "earnings_surprise", "sp500", "2012_2016")
     pr.require_unseen(rows, "earnings_surprise", "r2000", "2017_2021")
+
+
+def test_stock_2008_2016_is_infeasible_and_marked():
+    import pytest
+
+    assert pr.eligibility("sp500", "2012_2016")["status"] == "infeasible_free_data"
+    assert pr.eligibility("r2000", "pre_2012")["return_experiments"] is False
+    assert pr.eligibility("fixed:SPY,TLT", "2012_2016")["return_experiments"] is True
+    assert pr.eligibility("sp500", "forward_2027")["confirmation"] is True
+    with pytest.raises(pr.PeriodIneligible):
+        pr.require_eligible("sp500", "2012_2016")
+    pr.require_eligible("sp500", "2017_2021")
+    rows = [
+        _row("H-2-0001", "H-2", "cross_section_momentum", "2017-01-31", "2021-12-31", dataset="membership")
+    ]
+    reg = pr.build(rows, generated_at="t")
+    u = reg["families"]["price_momentum"]["universes"]["sp500"]
+    st = {x["block"]: x["eligibility"] for x in u["untouched_blocks"]}
+    assert st["2012_2016"] == "infeasible_free_data" and st["2022_2026"] == "locked_validation"
+    assert u["untouched_and_eligible_for_replication"] == ["2022_2026"]
+    assert reg["block_eligibility"]["stock_universes"]["pre_2012"]["status"] == "infeasible_free_data"
