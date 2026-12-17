@@ -7,8 +7,8 @@ Usage:  python scripts/b0_text_feasibility.py [--companies 60]
 Needs SEC_USER_AGENT in .env. Samples S&P 500 member companies (fixed seed) from the XBRL CIK
 map, lists their 10-K and 10-Q filings filed 2008-01-01 to 2021-12-31 (nothing from the locked
 2022-2026 window), fetches each primary document once into data/raw/edgar_text/ (immutable,
-SHA-256 manifest; never committed), extracts the sections, removes boilerplate, computes the
-year-over-year change measures, and writes counts and distributions to
+SHA-256 manifest; never committed), extracts the sections, removes boilerplate point in time
+(src/pts/text/pit.py), computes the year-over-year change measures, and writes counts and distributions to
 reports/b0/text_feasibility__<snapshot>.json. A spot-check sample of section openings and
 endings goes to data/b0_audit/ (local only).
 At 5 requests a second about 3,000 documents take roughly 15-30 minutes the first time.
@@ -35,7 +35,7 @@ from pts.data import edgar
 from pts.data.checks import expected_sessions
 from pts.data.sec_events import submissions_frame
 from pts.data.store import load_snapshot, resolve_snapshot
-from pts.text import filings, measures, sections
+from pts.text import filings, measures, pit, sections
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw" / "edgar"
@@ -46,6 +46,9 @@ FETCH_START = pd.Timestamp("2008-01-01")
 FETCH_END = pd.Timestamp("2021-12-31")  # the locked window is never read, not even as text
 SEED = 20261217
 MIN_FIRMS_BOILERPLATE = 5
+PIT_WINDOWS = ("rolling", "expanding", "prior_year")
+PRIMARY_WINDOW = "rolling"  # 3-year rolling corpus, fixed in amendment 1 before any run
+LOOKBACK_DAYS = 3 * 365
 
 
 def sample_ciks(cmap: pd.DataFrame, n: int, seed: int) -> list[int]:
@@ -79,6 +82,81 @@ def fetch(client, store, row) -> tuple[bytes | None, float, str]:
 def rate(frame: pd.DataFrame, col: str) -> dict:
     c = frame[col].value_counts(normalize=True)
     return {k: round(float(v), 4) for k, v in c.items()}
+
+
+def change_table(texts: dict, meta: pd.DataFrame, mode: str, lm) -> pd.DataFrame:
+    """Boilerplate share, tone and year-over-year change for every extracted section."""
+    if mode == "calendar_year_lookahead":
+        by_group = defaultdict(list)
+        for (cik, acc, name), t in texts.items():
+            r = meta.loc[acc]
+            by_group[(int(r["year"]), r["base_form"], name)].append((cik, t))
+        keys = {g: measures.boilerplate_keys(d, MIN_FIRMS_BOILERPLATE) for g, d in by_group.items()}
+
+        def strip(acc, name, t, asof_acc):
+            r = meta.loc[asof_acc]
+            return measures.strip_boilerplate(t, keys[(int(r["year"]), r["base_form"], name)])
+
+    else:
+        bp = pit.BoilerplateIndex(MIN_FIRMS_BOILERPLATE, mode, LOOKBACK_DAYS)
+        for (cik, acc, name), t in texts.items():
+            bp.add((meta.loc[acc, "base_form"], name), cik, meta.loc[acc, "available"], t)
+
+        def strip(acc, name, t, asof_acc):
+            r = meta.loc[asof_acc]
+            return bp.strip((r["base_form"], name), t, r["available"])
+
+    rows = []
+    for (cik, acc, name), t in texts.items():
+        r = meta.loc[acc]
+        cur, bshare = strip(acc, name, t, acc)
+        rec = {
+            "cik": cik,
+            "accession": acc,
+            "year": int(r["year"]),
+            "form": r["base_form"],
+            "section": name,
+            "boilerplate_share": bshare,
+        }
+        rec.update(measures.tone_measures(cur, lm))
+        prior = r["prior"]
+        if prior and (cik, prior, name) in texts:
+            # the prior filing is transformed with the corpus as of the current filing
+            old, _ = strip(prior, name, texts[(cik, prior, name)], acc)
+            rec.update(measures.change_measures(cur, old))
+        rows.append(rec)
+    return pd.DataFrame(rows)
+
+
+def compare_modes(tables: dict[str, pd.DataFrame], seconds: dict[str, float]) -> dict:
+    """How much the corpus window, and the old look-ahead grouping, change the measures."""
+    out = {"seconds": seconds, "by_mode": {}, "cosine_spearman_vs_primary": {}}
+    base = tables[PRIMARY_WINDOW].set_index(["accession", "section"])
+    for mode, t in tables.items():
+        if t.empty:
+            continue
+        out["by_mode"][mode] = {
+            "boilerplate_share_median": round(float(t["boilerplate_share"].median()), 4),
+            "boilerplate_share_p90": round(float(t["boilerplate_share"].quantile(0.9)), 4),
+            "change_coverage_share": round(float(t["cosine"].notna().mean()), 4) if "cosine" in t else 0.0,
+            "median_cosine": round(float(t["cosine"].median()), 4) if "cosine" in t else None,
+        }
+        if "cosine" in t and "cosine" in base:
+            j = (
+                base[["cosine"]]
+                .join(
+                    t.set_index(["accession", "section"])[["cosine"]].rename(columns={"cosine": "cosine_m"})
+                )
+                .dropna()
+            )
+            if len(j) > 2:
+                out["cosine_spearman_vs_primary"][mode] = round(
+                    float(j["cosine"].corr(j["cosine_m"], method="spearman")), 4
+                )
+                out.setdefault("abs_cosine_diff_p90_vs_primary", {})[mode] = round(
+                    float((j["cosine"] - j["cosine_m"]).abs().quantile(0.9)), 4
+                )
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -169,35 +247,19 @@ def main(argv: list[str] | None = None) -> int:
     df["acceptance_after_filing_date"] = local.dt.normalize() > df["filing_date"]
     df["lag_days"] = (df["filing_date"] - df["report_date"]).dt.days
 
-    # boilerplate by (year, form, section), then change measures against the comparable filing
-    by_group = defaultdict(list)
+    # Boilerplate and change measures, point in time (docs/prereg/B0_TEXT_FEASIBILITY.md,
+    # amendment 1). Each filing is transformed with the corpus visible at its own acceptance time;
+    # its prior comparable filing is transformed with the same corpus state. The calendar-year
+    # grouping of the first version is kept only as a labelled comparison of how much it leaked.
+    df["available"] = local.fillna(df["filing_date"] + pd.Timedelta(hours=17, minutes=30))
     meta = df.set_index("accession")
-    for (cik, acc, name), t in texts.items():
-        r = meta.loc[acc]
-        by_group[(int(r["year"]), r["base_form"], name)].append((cik, t))
-    keys = {g: measures.boilerplate_keys(docs, MIN_FIRMS_BOILERPLATE) for g, docs in by_group.items()}
-    changes = []
-    for (cik, acc, name), t in texts.items():
-        r = meta.loc[acc]
-        g = (int(r["year"]), r["base_form"], name)
-        cur, bshare = measures.strip_boilerplate(t, keys[g])
-        rec = {
-            "cik": cik,
-            "accession": acc,
-            "year": g[0],
-            "form": g[1],
-            "section": name,
-            "boilerplate_share": bshare,
-        }
-        rec.update(measures.tone_measures(cur, lm))
-        prior = r["prior"]
-        if prior and (cik, prior, name) in texts:
-            pr = meta.loc[prior]
-            pg = (int(pr["year"]), pr["base_form"], name)
-            old, _ = measures.strip_boilerplate(texts[(cik, prior, name)], keys[pg])
-            rec.update(measures.change_measures(cur, old))
-        changes.append(rec)
-    ch = pd.DataFrame(changes)
+    tables, mode_seconds = {}, {}
+    for mode in (*PIT_WINDOWS, "calendar_year_lookahead"):
+        t0 = time.monotonic()
+        tables[mode] = change_table(texts, meta, mode, lm)
+        mode_seconds[mode] = round(time.monotonic() - t0, 2)
+    ch = tables[PRIMARY_WINDOW]
+    mode_comparison = compare_modes(tables, mode_seconds)
 
     # spot-check sample (local only)
     audit_dir = Path(a.audit_dir)
@@ -295,6 +357,12 @@ def main(argv: list[str] | None = None) -> int:
         },
         "failures": failures[:50],
         "lm_dictionary_used": bool(lm),
+        "boilerplate_window": {
+            "primary": PRIMARY_WINDOW,
+            "lookback_days": LOOKBACK_DAYS,
+            "min_firms": MIN_FIRMS_BOILERPLATE,
+        },
+        "corpus_window_comparison": mode_comparison,
     }
     out = Path(a.report_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -302,7 +370,17 @@ def main(argv: list[str] | None = None) -> int:
     path.write_text(json.dumps(report, indent=1, default=str))
     print(
         json.dumps(
-            {k: report[k] for k in ("filings", "timing", "extraction", "change_coverage_share", "cost")},
+            {
+                k: report[k]
+                for k in (
+                    "filings",
+                    "timing",
+                    "extraction",
+                    "change_coverage_share",
+                    "corpus_window_comparison",
+                    "cost",
+                )
+            },
             indent=1,
             default=str,
         )

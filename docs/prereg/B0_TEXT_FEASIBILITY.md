@@ -45,3 +45,25 @@ to support a predictive pilot (B-1)? B-0 answers only that. It says nothing abou
 ## If it fails
 Report which step failed. A failure in extraction for one section drops that section from B-1;
 it does not license tuning against returns. Fixes to the parser use only the spot-check text.
+
+## Amendment 1 (2026-12-17, before the first run): point-in-time corpus statistics
+Brian flagged that the first version grouped boilerplate by calendar year, form and section, so a
+February filing could lose a sentence because four companies used it later that year. That is
+corpus-level look-ahead. Fixed before any run:
+- Boilerplate is computed with `src/pts/text/pit.py`. A sentence is boilerplate for a filing only
+  if at least 5 companies used it in filings accepted at or before that filing's acceptance time.
+  Primary window: the last 3 years (rolling). Expanding and prior-calendar-year windows are
+  computed as comparisons. The old calendar-year grouping is computed only as a labelled
+  look-ahead comparison, to measure how much it changed the measures.
+- The prior comparable filing is transformed with the corpus as of the current filing, so both
+  sides of a comparison use one historically available transformation.
+- Document frequencies (TF-IDF) and cross-sectional reference sets have the same as-of
+  interfaces (`DocFreqIndex`, `asof_cross_section`, `asof_rank`). Vocabulary and normalisation
+  are fixed rules (lower case, number masking, word regex) with no fitted parameters.
+- Tests (`tests/test_text_pit.py`) show that appending later documents cannot change any earlier
+  feature, under each window, and that insertion order does not matter.
+- Added to the report: `corpus_window_comparison` (boilerplate share, coverage, median cosine,
+  Spearman correlation and 90th-percentile absolute difference of cosine against the primary
+  window, and the computing time of each window).
+Limitation: with 60 sampled companies, a 5-company threshold finds less boilerplate than it would
+across the full S&P 500. The full run in B-1 will report the share at its own scale.

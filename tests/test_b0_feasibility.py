@@ -129,6 +129,13 @@ def test_b0_end_to_end(tmp_path, monkeypatch):
     assert rep["change_coverage_share"] > 0.5
     # the shared sentence is removed as boilerplate; the 2021 risk text has a new sentence
     assert rep["boilerplate_share"]["10-K:risk_factors"]["median"] > 0
+    cmp = rep["corpus_window_comparison"]["by_mode"]
+    assert set(cmp) == {"rolling", "expanding", "prior_year", "calendar_year_lookahead"}
+    # the first filings of the sample cannot see a prior-year corpus, so prior_year removes less
+    assert (
+        cmp["prior_year"]["boilerplate_share_median"]
+        <= cmp["calendar_year_lookahead"]["boilerplate_share_median"]
+    )
     store_manifest = (tmp_path / "store" / "manifest.jsonl").read_text().splitlines()
     assert len(store_manifest) == 36
     # a rerun reads the store and fetches nothing
