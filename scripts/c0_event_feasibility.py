@@ -37,6 +37,7 @@ from pts.data import edgar, eightk, insider, xbrl
 from pts.data.checks import expected_sessions
 from pts.data.sec_events import submissions_frame
 from pts.data.store import load_snapshot, resolve_snapshot
+from pts.features import event_dependence as dep
 from pts.features import surprise
 from pts.text import filings, sections
 
@@ -79,6 +80,39 @@ def mde(n: int) -> float | None:
     return round(2.8 * SIGMA_21D * CLUSTER_INFLATION / math.sqrt(n), 4) if n > 0 else None
 
 
+def member_years(cmap: pd.DataFrame) -> pd.DataFrame:
+    """(cik, year) for each calendar year 2009-2021 a company was an S&P 500 member all year."""
+    rows = []
+    for r in cmap.itertuples(index=False):
+        end = r.end if pd.notna(r.end) else END
+        for y in range(max(r.start.year, EVENT_START.year), min(end.year, END.year) + 1):
+            if r.start <= pd.Timestamp(y, 1, 1) and end >= pd.Timestamp(y, 12, 31):
+                rows.append((int(r.cik), y))
+    return pd.DataFrame(sorted(set(rows)), columns=["cik", "year"])
+
+
+def asset_quintiles(facts: pd.DataFrame, events: pd.DataFrame) -> pd.Series:
+    """Quintile (1-5, within the event year) of the last total assets filed before each event."""
+    a = facts[facts["tag"] == "Assets"][["cik", "filed", "val"]].dropna().rename(columns={"val": "value"})
+    a = a.assign(filed=pd.to_datetime(a["filed"]).astype("datetime64[ns]")).sort_values("filed")
+    e = events.assign(_i=range(len(events)), filing_date=events["filing_date"].astype("datetime64[ns]"))
+    e = e.sort_values("filing_date")
+    m = pd.merge_asof(
+        e,
+        a,
+        left_on="filing_date",
+        right_on="filed",
+        by="cik",
+        direction="backward",
+        allow_exact_matches=False,
+    )
+    m["year"] = m["filing_date"].dt.year
+    m["q"] = m.groupby("year")["value"].transform(
+        lambda v: pd.qcut(v.rank(method="first"), 5, labels=False) + 1 if v.notna().sum() >= 5 else np.nan
+    )
+    return m.sort_values("_i")["q"].fillna(0).astype(int).reset_index(drop=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--facts-snapshot", default="latest:xbrl_fundamentals_v1")
@@ -102,9 +136,12 @@ def main(argv: list[str] | None = None) -> int:
 
     # ---- 8-K families
     evs, fails = [], []
+    sic_now: dict[int, object] = {}
     for i, cik in enumerate(ciks, 1):
         try:
-            subs = submissions_frame(client.submissions(cik))
+            objs = client.submissions(cik)
+            subs = submissions_frame(objs)
+            sic_now[cik] = objs[0].get("sic") if objs else None
         except Exception as exc:
             fails.append({"cik": cik, "error": type(exc).__name__, "detail": redact(str(exc))[:100]})
             continue
@@ -143,6 +180,30 @@ def main(argv: list[str] | None = None) -> int:
         "families": fam_stats,
         "failures": fails[:20],
     }
+
+    # ---- dependence among events (counts only; correlations are assumptions)
+    sess_idx = pd.DatetimeIndex(sessions).normalize()
+    orig = orig.assign(first=first.loc[orig.index])
+    orig = orig.dropna(subset=["first"])
+    orig = orig.assign(session=sess_idx.searchsorted(pd.DatetimeIndex(orig["first"]).normalize()))
+    orig["month"] = orig["filing_date"].dt.to_period("M")
+    orig["division"] = orig["cik"].map(lambda c: dep.sic_division(sic_now.get(c)))
+    assets = asset_quintiles(fds["xbrl_facts"], orig[["cik", "filing_date"]])
+    orig["size_quintile"] = assets.to_numpy()
+    families = [*eightk.FAMILIES, "earnings"]
+    dependence = {}
+    for fam in families:
+        g = orig[orig[fam]]
+        dependence[fam] = {
+            "profile": dep.dependence_profile(g, sigma=SIGMA_21D),
+            "sector_current_sic": dep.concentration(g["division"]),
+            "size_quintile_by_assets": dep.concentration(g["size_quintile"].astype(str)),
+        }
+    eightk_report["dependence"] = dependence
+    eightk_report["simultaneous_with_earnings_8k"] = dep.simultaneity(orig, list(eightk.FAMILIES))
+    eightk_report["timestamps"] = dep.timestamp_quality(ev, sess_idx)
+    eightk_report["missing_events"] = dep.missing_events(orig, member_years(cmap))
+    eightk_report["submissions_fetch_failures"] = len(fails)
 
     # ---- what item 5.02 text says (fixed-seed sample)
     store = filings.TextStore(Path(a.store))
@@ -196,6 +257,24 @@ def main(argv: list[str] | None = None) -> int:
             ]
         ]
         opp_events = opp.groupby(["issuer_cik", "filing_date"]).size()
+        sess_idx = pd.DatetimeIndex(sessions).normalize()
+
+        def _ev(cik, dates):
+            d = pd.DataFrame({"cik": cik, "date": pd.to_datetime(dates)})
+            # filing date known only to the day: usable from the next session
+            d["session"] = sess_idx.searchsorted(d["date"].dt.normalize(), side="right")
+            d["month"] = d["date"].dt.to_period("M")
+            return d
+
+        oe = opp_events.reset_index()
+        ins_dependence = {
+            "opportunistic": dep.dependence_profile(
+                _ev(oe["issuer_cik"].to_numpy(), oe["filing_date"].to_numpy()), sigma=SIGMA_21D
+            ),
+            "clusters": dep.dependence_profile(
+                _ev(clusters["issuer_cik"].to_numpy(), clusters["event_date"].to_numpy()), sigma=SIGMA_21D
+            ),
+        }
         ins_report = {
             "trades": len(tr),
             "purchases_2009_2021_members": len(buys),
@@ -212,6 +291,7 @@ def main(argv: list[str] | None = None) -> int:
             "purchase_clusters": len(clusters),
             "purchase_clusters_by_year": clusters.groupby(clusters["event_date"].dt.year).size().to_dict(),
             "min_detectable_21d_car": {"opportunistic": mde(len(opp_events)), "clusters": mde(len(clusters))},
+            "dependence": ins_dependence,
             "rule_10b5_1_flag": "not in the data sets before April 2023, so unavailable for 2009-2021",
         }
 
@@ -254,6 +334,12 @@ def main(argv: list[str] | None = None) -> int:
         },
         "min_detectable_21d_car_top_vs_bottom_decile": mde(int(s["sue"].notna().sum() / 5)),
     }
+    sv = s[s["sue"].notna()]
+    if len(sv):
+        sd = pd.DataFrame({"cik": sv["cik"].to_numpy(), "date": pd.to_datetime(sv["filed"]).to_numpy()})
+        sd["session"] = pd.DatetimeIndex(sessions).normalize().searchsorted(sd["date"], side="right")
+        sd["month"] = sd["date"].dt.to_period("M")
+        sue_report["dependence"] = dep.dependence_profile(sd, sigma=SIGMA_21D)
 
     report = {
         "purpose": "feasibility (no prices or returns read; not a trial)",

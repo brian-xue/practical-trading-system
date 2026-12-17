@@ -283,7 +283,7 @@ def replicate(s: Scenario, rng: np.random.Generator, chol: np.ndarray, fam: np.n
     e = noise(rng, chol, td + tc, s.phi, s.horizon)
     x = path + sigma * e
     xd, xc = x[:td], x[td:]
-    mu_d, mu_c = path[:td].mean(axis=0), path[td:].mean(axis=0)
+    mu_d = path[:td].mean(axis=0)
     lag_d, lag_c = nw_lag(td, s.horizon), nw_lag(tc, s.horizon)
     md, sd = xd.mean(axis=0), nw_se(xd, lag_d)
     mc, sc = xc.mean(axis=0), nw_se(xc, lag_c)

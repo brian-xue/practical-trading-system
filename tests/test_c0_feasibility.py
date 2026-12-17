@@ -126,3 +126,10 @@ def test_c0_end_to_end(tmp_path, monkeypatch):
     assert rep["item_502_text"]["classes"] == {"top_departure": 5}
     assert rep["earnings_surprise"]["sue_available_share"] > 0
     assert rep["earnings_surprise"]["gap_days_from_earnings_8k_to_xbrl_filing"]["matched_share"] > 0.5
+    dep = rep["eightk"]["dependence"]["earnings"]["profile"]
+    assert dep["events"] == 2 * 12 * 4 and dep["issuers"] == 2
+    assert "rho_0.05" in dep["by_assumed_same_day_correlation"]
+    assert rep["eightk"]["simultaneous_with_earnings_8k"]["management_change"]["events"] == 24
+    assert rep["eightk"]["timestamps"]["acceptance_missing_share"] == 0.0
+    assert "under_3_earnings_8k_share" in rep["eightk"]["missing_events"]
+    assert rep["earnings_surprise"]["dependence"]["events"] > 0

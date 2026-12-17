@@ -45,3 +45,30 @@ from 2006 for the routine / opportunistic classification. Nothing from 2022-2026
 H-4 tested broad 8-K and Form 4 signals over short horizons and found nothing. C-1 is admitted
 only for a materially different hypothesis: opportunistic insiders (not all insiders), clustered
 purchases, SUE from first-reported XBRL, and 5.02 departures of top officers read from the text.
+
+## Amendment 1 (2026-12-17, before the first run): dependence among events
+
+Added at Brian's request, still with no price or return read. For each 8-K family, earnings 8-Ks,
+opportunistic insider purchases, insider purchase clusters and the SUE quarters, the report adds
+(`pts.features.event_dependence`):
+
+- events per issuer, and the share of events whose 21-session forward window overlaps another event
+  of the same issuer;
+- events per first-tradable session (mean, 90th percentile, maximum, weighted cluster size), the
+  share on sessions with 5 or more events and the share on the 10 busiest sessions;
+- calendar months with events and the share of months with fewer than 10 (a calendar-time portfolio
+  needs names every month);
+- design effects: date clustering 1 + (m_w - 1) rho for an assumed same-day correlation of abnormal
+  returns rho in {0.02, 0.05, 0.10}; same-issuer overlap 1 + 2P/n from the summed window overlap;
+  combined additively; the effective sample and the minimum detectable mean 21-session abnormal
+  return (z 2.8, sigma 8%) under each;
+- sector concentration by current SIC division (descriptive only; current SIC, not as-of) and size
+  concentration by quintile of the last total assets filed before the event;
+- for each 8-K family, the share filed with or within a day of an earnings 8-K from the same issuer;
+- timestamp quality: missing acceptance time, date-only times, after-16:00 and after-17:30 shares,
+  filings dated on non-session days; insider events are dated to the day only and are used from the
+  next session;
+- missing events: member-years with no 8-K, and with fewer than three earnings 8-Ks.
+
+The correlations are planning assumptions. C-1 would estimate them, and would use calendar-time
+portfolios and issuer- and date-clustered (two-way) errors with a block bootstrap as a check.
