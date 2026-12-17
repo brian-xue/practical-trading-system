@@ -127,3 +127,34 @@ def test_period_usability_blocks():
     assert u["2008_2011"]["xbrl_by_year_end"][2008] == 0.0
     assert u["2012_2016"]["removed_spells"] == 1
     assert u["2012_2016"]["removed_spells_covered_share"] == 0.0
+
+
+def test_miss_reasons():
+    tick = pd.DataFrame(
+        {
+            "ticker": ["GGG", "GGG", "HHH", "III", "JJJ"],
+            "exchange": "NYSE",
+            "assetType": "Stock",
+            "priceCurrency": "USD",
+            "startDate": ["2000-01-03", "2011-01-03", None, "2012-06-01", "2000-01-03"],
+            "endDate": ["2011-01-02", "2026-12-01", None, "2026-12-01", "2010-06-30"],
+        }
+    )
+    tt = hp.tiingo_table(_zip(tick))
+    spells = pd.DataFrame(
+        {
+            "symbol": ["GGG", "HHH", "III", "JJJ", "KKK"],
+            "start": pd.to_datetime(["2009-01-02"] * 5),
+            "end": pd.to_datetime([None, None, None, "2014-01-02", None]),
+        }
+    )
+    cov = hp.coverage(spells, tt).set_index("symbol")
+    assert not cov["covered"].any()
+    assert cov.loc["GGG", "miss_reason"] == "split_listings"
+    assert cov.loc["HHH", "miss_reason"] == "listing_dates_missing"
+    assert cov.loc["III", "miss_reason"] == "starts_late"
+    assert cov.loc["JJJ", "miss_reason"] == "ends_early"
+    assert cov.loc["KKK", "miss_reason"] == "not_listed"
+    mb = hp.miss_breakdown(cov.reset_index())
+    assert sum(mb["spells"].values()) == 5 and mb["removed_spells"]["ends_early"] == 1
+    assert len(mb["uncovered_symbols"]) == 5

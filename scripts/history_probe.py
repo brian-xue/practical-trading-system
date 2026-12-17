@@ -63,6 +63,46 @@ def tiingo_table(raw: bytes) -> pd.DataFrame:
     return t
 
 
+MISS_REASONS = ("not_listed", "listing_dates_missing", "split_listings", "starts_late", "ends_early", "both")
+
+
+def miss_reason(g: pd.DataFrame | None, a: pd.Timestamp, b: pd.Timestamp, tol: pd.Timedelta) -> str:
+    """Why a spell is not covered (audit 2026-12-17, diagnostic only; the coverage rule is unchanged).
+
+    not_listed: the symbol is absent from the list (renamed, reused or dropped names land here);
+    listing_dates_missing: a listing has no start or end date, so no span can be checked;
+    split_listings: the union of the symbol's listings spans the spell but no single listing does;
+    starts_late / ends_early / both: the listings miss the start, the end, or both."""
+    if g is None:
+        return "not_listed"
+    if g["startDate"].isna().any() or g["endDate"].isna().any():
+        return "listing_dates_missing"
+    lo, hi = g["startDate"].min(), g["endDate"].max()
+    late, early = lo > a + tol, hi < b - tol
+    if not late and not early:
+        return "split_listings"
+    return "both" if late and early else ("starts_late" if late else "ends_early")
+
+
+def miss_breakdown(cov: pd.DataFrame) -> dict:
+    """Uncovered spells and member-days by reason, overall and for removed spells, plus every uncovered
+    symbol with its reason, so renamed or mis-dated names can be checked by hand (no prices read)."""
+    days = (cov["b"] - cov["a"]).dt.days
+    miss = cov[~cov["covered"]]
+    out = {"spells": {}, "member_day_share_of_all": {}, "removed_spells": {}}
+    for k in MISS_REASONS:
+        m = miss["miss_reason"].eq(k)
+        out["spells"][k] = int(m.sum())
+        out["member_day_share_of_all"][k] = round(float(days[miss.index[m]].sum() / days.sum()), 4)
+        out["removed_spells"][k] = int((m & miss["removed"]).sum())
+    out["uncovered_symbols"] = (
+        miss.sort_values("symbol")[["symbol", "a", "b", "removed", "miss_reason"]]
+        .assign(a=lambda d: d["a"].dt.date.astype(str), b=lambda d: d["b"].dt.date.astype(str))
+        .to_dict("records")
+    )
+    return out
+
+
 def coverage(spells: pd.DataFrame, tt: pd.DataFrame, tol_days: int = 7) -> pd.DataFrame:
     """Per spell inside START..END: listed (symbol present), covered (some listing spans the
     clipped spell within ``tol_days``), reused (symbol has several listings), ambiguous (two or
@@ -79,14 +119,16 @@ def coverage(spells: pd.DataFrame, tt: pd.DataFrame, tol_days: int = 7) -> pd.Da
         g = by.get(r.symbol)
         listed = g is not None
         covered = bool(listed and ((g["startDate"] <= r.a + tol) & (g["endDate"] >= r.b - tol)).any())
+        reason = "" if covered else miss_reason(g, r.a, r.b, tol)
         overl = int(((g["startDate"] < r.b) & (g["endDate"] > r.a)).sum()) if listed else 0
         removed = pd.notna(r.end) and r.end <= END
         last_end = g["endDate"].max() if listed else pd.NaT
         delisted = bool(removed and pd.notna(last_end) and abs((last_end - r.end).days) <= 45)
         out.append(
-            (r.symbol, r.a, r.b, listed, covered, bool(listed and len(g) > 1), overl > 1, removed, delisted)
+            (r.symbol, r.a, r.b, listed, covered, bool(listed and len(g) > 1), overl > 1, removed, delisted, reason)
         )
-    cols = ["symbol", "a", "b", "listed", "covered", "reused", "ambiguous", "removed", "delisted_at_removal"]
+    cols = ["symbol", "a", "b", "listed", "covered", "reused", "ambiguous", "removed", "delisted_at_removal",
+            "miss_reason"]
     return pd.DataFrame(out, columns=cols)
 
 
@@ -178,6 +220,7 @@ def summarise(cov: pd.DataFrame, cik_symbols: set[str], per_month: int, per_day:
         "by_year": member_days_by_year(cov),
         "covered_vs_uncovered": covered_vs_uncovered(cov),
         "uncovered_examples": cov.loc[~cov["covered"], "symbol"].drop_duplicates().head(25).tolist(),
+        "miss_breakdown": miss_breakdown(cov),
         "download_estimate": {
             "requests": syms,
             "months_at_symbol_limit": math.ceil(syms / per_month) if per_month else None,
