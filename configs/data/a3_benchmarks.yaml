@@ -1,0 +1,19 @@
+# A-3 executable benchmarks and factor data (Stage 2, Track A). Personal use only; the data
+# stays in data/ and is never committed.
+#   SPY   S&P 500 (cap weight)
+#   RSP   S&P 500 equal weight
+#   QUAL  iShares MSCI USA Quality Factor (a buyable profitability/quality tilt)
+#   SPHQ  Invesco S&P 500 Quality
+# Ken French five factors (2x3) and momentum, for factor exposures of the A-3 portfolios.
+name: a3_benchmarks_v1
+universe: [SPY, RSP, QUAL, SPHQ]
+start: "2016-01-01"
+end: null
+alpaca:
+  feed: sip
+  adjustment: all
+factors:
+  ken_french_ff3_daily: true
+  ken_french_ff5_daily: true
+  ken_french_momentum_daily: true
+calendar: XNYS

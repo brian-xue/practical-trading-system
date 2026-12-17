@@ -22,7 +22,7 @@ from _env import alpaca_keys, load_env, read_yaml
 
 from pts.data.alpaca import fetch_daily_bars, make_client
 from pts.data.checks import expected_sessions, validate_bars
-from pts.data.free_sources import fetch_ff3_daily
+from pts.data.free_sources import fetch_ff3_daily, fetch_ff5_daily, fetch_ff_momentum_daily
 from pts.data.store import write_snapshot
 from pts.data.tiingo import fetch_daily_bars_tiingo
 
@@ -58,6 +58,13 @@ def main(config_path: str) -> int:
     if cfg.get("factors", {}).get("ken_french_ff3_daily"):
         ff = fetch_ff3_daily()
         datasets["factors"] = ff[(ff.session >= pd.Timestamp(start)) & (ff.session <= pd.Timestamp(end))]
+    if cfg.get("factors", {}).get("ken_french_ff5_daily"):
+        f5 = fetch_ff5_daily()
+        datasets["factors5"] = f5[(f5.session >= pd.Timestamp(start)) & (f5.session <= pd.Timestamp(end))]
+    if cfg.get("factors", {}).get("ken_french_momentum_daily"):
+        mom = fetch_ff_momentum_daily()
+        keep = (mom.session >= pd.Timestamp(start)) & (mom.session <= pd.Timestamp(end))
+        datasets["momentum_factor"] = mom[keep]
     meta = {
         "config": cfg,
         "config_file": config_path,

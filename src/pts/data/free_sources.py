@@ -25,6 +25,10 @@ KEN_FRENCH_FF3_DAILY = (
 KEN_FRENCH_MOM_DAILY = (
     "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Momentum_Factor_daily_CSV.zip"
 )
+KEN_FRENCH_FF5_DAILY = (
+    "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
+    "F-F_Research_Data_5_Factors_2x3_daily_CSV.zip"
+)
 FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
 SEC_TICKERS = "https://www.sec.gov/files/company_tickers.json"
 
@@ -95,6 +99,31 @@ def _ken_french_zip_text(url: str) -> str:
 
 def fetch_ff_momentum_daily() -> pd.DataFrame:
     return parse_ff_momentum_daily_csv(_ken_french_zip_text(KEN_FRENCH_MOM_DAILY))
+
+
+FF5_COLUMNS = ("session", "mkt_rf", "smb", "hml", "rmw", "cma", "rf")
+
+
+def parse_ff5_daily_csv(text: str) -> pd.DataFrame:
+    """Ken French daily five factors (2x3, percent) as decimals: session, mkt_rf, smb, hml,
+    rmw, cma, rf. Only rows whose first field is an 8-digit date are kept."""
+    rows = []
+    for line in text.splitlines():
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) >= 7 and len(parts[0]) == 8 and parts[0].isdigit():
+            rows.append(parts[:7])
+    if not rows:
+        raise ValueError("no daily five-factor rows found")
+    frame = pd.DataFrame(rows, columns=list(FF5_COLUMNS))
+    frame["session"] = pd.to_datetime(frame["session"], format="%Y%m%d")
+    for col in FF5_COLUMNS[1:]:
+        frame[col] = pd.to_numeric(frame[col]) / 100.0
+    frame["source"] = "ken_french_ff5_2x3_daily"
+    return frame.sort_values("session").reset_index(drop=True)
+
+
+def fetch_ff5_daily() -> pd.DataFrame:
+    return parse_ff5_daily_csv(_ken_french_zip_text(KEN_FRENCH_FF5_DAILY))
 
 
 def fetch_text(url: str) -> str:

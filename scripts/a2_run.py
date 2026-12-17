@@ -312,9 +312,11 @@ def economics(df: pd.DataFrame, col: str, half_spread: float, fac: pd.DataFrame 
 # ----------------------------------------------------------------------------- panels
 
 
-def universe_rows(name, spec, cmap, aux, prepared, known_cache, log):
-    manifest, ds = load_snapshot(resolve_snapshot(spec["snapshot"]))
-    end = pd.Timestamp(DISCOVERY_END)
+def universe_rows(name, spec, cmap, aux, prepared, known_cache, log, end: str = DISCOVERY_END, ds=None):
+    """``end`` defaults to the end of discovery (A-2); A-3's locked run passes a later end.
+    ``ds`` reuses an already loaded (manifest, datasets) pair."""
+    manifest, ds = ds if ds is not None else load_snapshot(resolve_snapshot(spec["snapshot"]))
+    end = pd.Timestamp(end)
     panel = rule_panel(ds, spec["rule"], pd.Timestamp(spec["start"]), end)
     data_end = panel.close_raw.index.max()
     dates = _decision_dates(panel.eligible, "ME")
