@@ -45,3 +45,36 @@ def test_coverage_and_summary():
     rep = hp.summarise(cov.reset_index(), {"AAA"}, 500, 1000)
     assert rep["symbols"] == 4 and rep["download_estimate"]["months_at_symbol_limit"] == 1
     assert rep["covered_share_of_spells"] == 0.5
+    assert cov.loc["CCC", "removed"] and not cov.loc["AAA", "removed"]
+    assert not cov.loc["CCC", "ambiguous"]  # the 2015 listing starts after the 2009-2013 spell
+    assert rep["removed_spells"] == 2
+    assert set(rep["by_year"]) == set(range(2008, 2017))
+    assert rep["covered_vs_uncovered"]["uncovered"]["spells"] == 2
+
+
+def test_delisting_ambiguity_and_xbrl_years():
+    tick = pd.DataFrame(
+        {
+            "ticker": ["EEE", "FFF", "FFF"],
+            "exchange": "NYSE",
+            "assetType": "Stock",
+            "priceCurrency": "USD",
+            "startDate": ["2000-01-03", "2000-01-03", "2010-01-04"],
+            "endDate": ["2012-03-20", "2016-12-30", "2016-12-30"],
+        }
+    )
+    tt = hp.tiingo_table(_zip(tick))
+    spells = pd.DataFrame(
+        {
+            "symbol": ["EEE", "FFF"],
+            "start": pd.to_datetime(["2008-01-02", "2011-01-03"]),
+            "end": pd.to_datetime(["2012-03-01", None]),
+        }
+    )
+    cov = hp.coverage(spells, tt).set_index("symbol")
+    assert cov.loc["EEE", "delisted_at_removal"] and cov.loc["EEE", "covered"]
+    assert cov.loc["FFF", "ambiguous"]
+    cov = cov.reset_index().assign(cik=[1, None])
+    x = hp.xbrl_by_year(cov, pd.Series({1: pd.Timestamp("2010-05-01")}))
+    assert x[2009]["with_xbrl_by_year_end"] == 0.0 and x[2010]["with_xbrl_by_year_end"] == 1.0
+    assert x[2012]["with_cik"] == 0.0  # only FFF (no CIK) is a member at the end of 2012

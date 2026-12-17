@@ -40,8 +40,8 @@ def test_overlapping_windows_of_one_issuer():
 
 
 def test_sic_division_and_concentration():
-    assert ed.sic_division(6022) == "finance"
-    assert ed.sic_division("3674") == "manufacturing"
+    assert ed.sic_division(6022) == "H_finance"
+    assert ed.sic_division("3674") == "D_manufacturing"
     assert ed.sic_division(None) == "unknown"
     c = ed.concentration(pd.Series(["a", "a", "b", "c"]))
     assert c["largest"] == "a" and c["hhi"] == pytest.approx(0.25 + 0.0625 * 2)

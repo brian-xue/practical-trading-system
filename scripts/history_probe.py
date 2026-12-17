@@ -9,6 +9,10 @@ inspected at stock level:
 - how many of those symbols already have a CIK in the XBRL CIK map (fundamentals from 2009);
 - how many Tiingo requests a full download would need, against the free-tier limits that Brian
   confirms on his account page (the numbers below are inputs, not facts we measured).
+Also (2026-12-17 brief): coverage by year and sector, coverage of spells that ended in a removal
+and of symbols whose listing ended near it (delisted), symbol reuse and ambiguous listings,
+XBRL and CIK availability by year, an estimate of storage, and how covered and uncovered spells
+differ. No price, return or strategy result is read.
 Writes reports/s2_review/history_probe.json.
 
 Usage:  python scripts/history_probe.py [--per-month-symbols 500] [--per-day-requests 1000]
@@ -29,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import pandas as pd
 import requests
 
-from pts.data import membership
+from pts.data import membership, sic
 from pts.data.store import load_snapshot, resolve_snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,7 +55,9 @@ def tiingo_table(raw: bytes) -> pd.DataFrame:
 
 def coverage(spells: pd.DataFrame, tt: pd.DataFrame, tol_days: int = 7) -> pd.DataFrame:
     """Per spell inside START..END: listed (symbol present), covered (some listing spans the
-    clipped spell within ``tol_days``), reused (symbol has several listings)."""
+    clipped spell within ``tol_days``), reused (symbol has several listings), ambiguous (two or
+    more listings overlap the spell), removed (left the index before END) and delisted_at_removal
+    (the symbol's last listing ended within 45 days of leaving: merger, buyout or failure)."""
     s = spells.copy()
     s["a"] = s["start"].clip(lower=START)
     s["b"] = s["end"].fillna(END + pd.Timedelta(days=1)).clip(upper=END)
@@ -63,8 +69,79 @@ def coverage(spells: pd.DataFrame, tt: pd.DataFrame, tol_days: int = 7) -> pd.Da
         g = by.get(r.symbol)
         listed = g is not None
         covered = bool(listed and ((g["startDate"] <= r.a + tol) & (g["endDate"] >= r.b - tol)).any())
-        out.append((r.symbol, r.a, r.b, listed, covered, bool(listed and len(g) > 1)))
-    return pd.DataFrame(out, columns=["symbol", "a", "b", "listed", "covered", "reused"])
+        overl = int(((g["startDate"] < r.b) & (g["endDate"] > r.a)).sum()) if listed else 0
+        removed = pd.notna(r.end) and r.end <= END
+        last_end = g["endDate"].max() if listed else pd.NaT
+        delisted = bool(removed and pd.notna(last_end) and abs((last_end - r.end).days) <= 45)
+        out.append(
+            (r.symbol, r.a, r.b, listed, covered, bool(listed and len(g) > 1), overl > 1, removed, delisted)
+        )
+    cols = ["symbol", "a", "b", "listed", "covered", "reused", "ambiguous", "removed", "delisted_at_removal"]
+    return pd.DataFrame(out, columns=cols)
+
+
+def member_days_by_year(cov: pd.DataFrame) -> dict:
+    """Share of member-days covered, per calendar year."""
+    out = {}
+    for y in range(START.year, END.year + 1):
+        lo, hi = pd.Timestamp(y, 1, 1), pd.Timestamp(y + 1, 1, 1)
+        d = (cov["b"].clip(upper=hi) - cov["a"].clip(lower=lo)).dt.days.clip(lower=0)
+        if d.sum():
+            out[y] = {
+                "spells": int((d > 0).sum()),
+                "covered_share_of_member_days": round(float((d * cov["covered"]).sum() / d.sum()), 4),
+            }
+    return out
+
+
+def group_share(cov: pd.DataFrame, col: str, mask: pd.Series) -> dict:
+    days = (cov["b"] - cov["a"]).dt.days
+    out = {}
+    for k, idx in cov[mask].groupby(col).groups.items():
+        d = days.loc[idx]
+        out[str(k)] = {
+            "spells": len(idx),
+            "covered_share_of_member_days": round(float((d * cov.loc[idx, "covered"]).sum() / d.sum()), 4)
+            if d.sum()
+            else None,
+        }
+    return out
+
+
+def covered_vs_uncovered(cov: pd.DataFrame) -> dict:
+    """How the spells we would miss differ from those we would keep (no prices read)."""
+    days = (cov["b"] - cov["a"]).dt.days
+    out = {}
+    for name, m in (("covered", cov["covered"]), ("uncovered", ~cov["covered"])):
+        c = cov[m]
+        out[name] = {
+            "spells": len(c),
+            "removed_before_end_share": round(float(c["removed"].mean()), 4) if len(c) else None,
+            "delisted_at_removal_share": round(float(c["delisted_at_removal"].mean()), 4) if len(c) else None,
+            "median_spell_days": float(days[m].median()) if len(c) else None,
+            "median_start_year": float(c["a"].dt.year.median()) if len(c) else None,
+            "has_cik_share": round(float(c["has_cik"].mean()), 4) if len(c) and "has_cik" in c else None,
+            "division_shares": c["division"].value_counts(normalize=True).round(3).head(8).to_dict()
+            if "division" in c
+            else {},
+        }
+    return out
+
+
+def xbrl_by_year(cov: pd.DataFrame, first_filed: pd.Series) -> dict:
+    """Share of member-days at year end whose company had filed any XBRL fact by then."""
+    out = {}
+    for y in range(START.year, END.year + 1):
+        ye = pd.Timestamp(y, 12, 31)
+        act = cov[(cov["a"] <= ye) & (cov["b"] > ye)]
+        if len(act):
+            f = act["cik"].map(first_filed)
+            out[y] = {
+                "members": len(act),
+                "with_cik": round(float(act["cik"].notna().mean()), 4),
+                "with_xbrl_by_year_end": round(float((f <= ye).mean()), 4),
+            }
+    return out
 
 
 def summarise(cov: pd.DataFrame, cik_symbols: set[str], per_month: int, per_day: int) -> dict:
@@ -79,12 +156,30 @@ def summarise(cov: pd.DataFrame, cik_symbols: set[str], per_month: int, per_day:
         "covered_share_of_member_days": float((days * cov["covered"]).sum() / days.sum()),
         "reused_symbol_share": float(cov.groupby("symbol")["reused"].any().mean()),
         "symbols_with_cik_in_current_map": float(cov["symbol"].drop_duplicates().isin(cik_symbols).mean()),
+        "ambiguous_spell_share": float(cov["ambiguous"].mean()),
+        "removed_spells": int(cov["removed"].sum()),
+        "removed_spells_covered_share": float(cov.loc[cov["removed"], "covered"].mean())
+        if cov["removed"].any()
+        else None,
+        "delisted_at_removal_spells": int(cov["delisted_at_removal"].sum()),
+        "delisted_at_removal_covered_share": float(cov.loc[cov["delisted_at_removal"], "covered"].mean())
+        if cov["delisted_at_removal"].any()
+        else None,
+        "by_year": member_days_by_year(cov),
+        "covered_vs_uncovered": covered_vs_uncovered(cov),
         "uncovered_examples": cov.loc[~cov["covered"], "symbol"].drop_duplicates().head(25).tolist(),
         "download_estimate": {
             "requests": syms,
             "months_at_symbol_limit": math.ceil(syms / per_month) if per_month else None,
             "days_at_request_limit": math.ceil(syms / per_day) if per_day else None,
             "limits_assumed": {"symbols_per_month": per_month, "requests_per_day": per_day},
+            # a daily bar row compresses to roughly 40 bytes in Parquet (our 2016+ snapshots)
+            "storage_mb_estimate": round(syms * 2270 * 40 / 1e6, 1),
+        },
+        "corporate_actions_and_delisting": {
+            "splits_dividends": "Tiingo daily bars carry split and dividend adjustments (as for 2016+)",
+            "delisting_returns": "not in any free source; estimated from the last price and the removal "
+            "reason as in S2-0, with the severe sensitivity",
         },
     }
 
@@ -94,17 +189,40 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--per-month-symbols", type=int, default=500)
     ap.add_argument("--per-day-requests", type=int, default=1000)
     ap.add_argument("--facts-snapshot", default="latest:xbrl_fundamentals_v1")
+    ap.add_argument("--aux-snapshot", default="latest:xbrl_pit_aux_v1")
     a = ap.parse_args(argv)
     changes = membership.parse_changes_csv(requests.get(membership.FJA05680_URL, headers=UA, timeout=60).text)
     spells = membership.intervals(changes, start=START)
     tt = tiingo_table(requests.get(TIINGO_TICKERS, headers=UA, timeout=120).content)
+    cik_by_symbol: dict[str, int] = {}
+    first_filed = pd.Series(dtype="datetime64[ns]")
     try:
         _, facts = load_snapshot(resolve_snapshot(a.facts_snapshot))
-        cik_symbols = set(facts["xbrl_cik_map"]["symbol"].map(membership.normalise_ticker))
+        cm = facts["xbrl_cik_map"].dropna(subset=["cik"])
+        cm = cm.assign(symbol=cm["symbol"].map(membership.normalise_ticker))
+        cik_by_symbol = (
+            cm.drop_duplicates("symbol", keep="first").set_index("symbol")["cik"].astype(int).to_dict()
+        )
+        first_filed = pd.to_datetime(facts["xbrl_facts"].groupby("cik")["filed"].min())
     except (FileNotFoundError, KeyError, ValueError):
-        cik_symbols = set()
+        pass
+    sic_now: dict[int, object] = {}
+    try:
+        _, aux = load_snapshot(resolve_snapshot(a.aux_snapshot))
+        sic_now = aux["current_sic"].set_index("cik")["sic"].to_dict()
+    except (FileNotFoundError, KeyError, ValueError):
+        pass
     cov = coverage(spells, tt)
-    rep = summarise(cov, cik_symbols, a.per_month_symbols, a.per_day_requests)
+    cov["cik"] = cov["symbol"].map(cik_by_symbol)
+    cov["has_cik"] = cov["cik"].notna()
+    cov["division"] = cov["cik"].map(lambda c: sic.division(sic_now.get(int(c))) if pd.notna(c) else "no_cik")
+    rep = summarise(cov, set(cik_by_symbol), a.per_month_symbols, a.per_day_requests)
+    rep["by_sector_current_sic"] = group_share(cov, "division", cov["a"].notna())
+    rep["xbrl_by_year"] = xbrl_by_year(cov, first_filed)
+    rep["filing_text"] = (
+        "EDGAR holds 10-K and 10-Q text for every SEC registrant from the mid-1990s; availability "
+        "follows the CIK share above"
+    )
     print(json.dumps(rep, indent=1))
     path = ROOT / "reports/s2_review/history_probe.json"
     path.parent.mkdir(parents=True, exist_ok=True)

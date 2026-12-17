@@ -14,29 +14,12 @@ import math
 import numpy as np
 import pandas as pd
 
-SIC_DIVISIONS = (  # SEC SIC division by first two digits
-    (1, 9, "agriculture"),
-    (10, 14, "mining"),
-    (15, 17, "construction"),
-    (20, 39, "manufacturing"),
-    (40, 49, "transport_utilities"),
-    (50, 51, "wholesale"),
-    (52, 59, "retail"),
-    (60, 67, "finance"),
-    (70, 89, "services"),
-    (91, 99, "public_admin"),
-)
+from pts.data import sic as sic_mod
 
 
 def sic_division(sic) -> str:
-    try:
-        two = int(str(sic)[:2]) if len(str(int(sic))) == 4 else int(sic) // 100
-    except (TypeError, ValueError):
-        return "unknown"
-    for lo, hi, name in SIC_DIVISIONS:
-        if lo <= two <= hi:
-            return name
-    return "unknown"
+    """SIC division name (shared with the A-2 point-in-time checks)."""
+    return sic_mod.division(sic)
 
 
 def weighted_cluster_size(sizes: np.ndarray) -> float:
