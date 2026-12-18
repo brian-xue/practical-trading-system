@@ -1,0 +1,63 @@
+{
+ "procedure": "B-0 Amendment 6 (fixed before the draw); frame = v2 ok sections of original filings of the 150 companies, pilot accessions excluded",
+ "parser": "sections-v2",
+ "seed": 20261219,
+ "audit_seed": 20261220,
+ "frame_sizes": {
+  "10-K mdna": 1675,
+  "10-Q mdna": 5354,
+  "10-K risk_factors": 1786,
+  "10-Q risk_factors": 1716
+ },
+ "caps": {
+  "per_year": {
+   "10-K mdna": 2,
+   "10-Q mdna": 1,
+   "10-K risk_factors": 1,
+   "10-Q risk_factors": 1
+  },
+  "industry_share": 0.4,
+  "industry_cap_sections": {
+   "10-K mdna": 6,
+   "10-Q mdna": 3,
+   "10-K risk_factors": 2,
+   "10-Q risk_factors": 1
+  },
+  "note": "the industry cap is at least one section, so a stratum of 2 allows 1 per division"
+ },
+ "relaxed": {},
+ "distinct_companies": 30,
+ "years": {
+  "2008": 1,
+  "2009": 4,
+  "2010": 2,
+  "2011": 2,
+  "2013": 3,
+  "2014": 2,
+  "2015": 3,
+  "2016": 3,
+  "2017": 3,
+  "2019": 2,
+  "2020": 2,
+  "2021": 3
+ },
+ "industries": {
+  "D_manufacturing": 11,
+  "H_finance": 7,
+  "E_transport_utilities": 4,
+  "I_services": 4,
+  "B_mining": 2,
+  "G_retail": 1,
+  "F_wholesale": 1
+ },
+ "formats": {
+  "htm": 30
+ },
+ "audit_rows": [
+  2,
+  9,
+  13,
+  26,
+  27
+ ]
+}
