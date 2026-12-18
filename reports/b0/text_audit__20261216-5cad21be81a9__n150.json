@@ -1,0 +1,546 @@
+{
+ "purpose": "B-0 audit (no prices or returns read; not a trial)",
+ "prereg": "docs/prereg/B0_TEXT_FEASIBILITY.md (Amendment 3)",
+ "facts_snapshot": "20261216-5cad21be81a9",
+ "companies": 150,
+ "documents": 7743,
+ "fetch_failures": 0,
+ "sample": {
+  "design": "B-0 Amendment 4: pilot kept, extension stratified by SIC division",
+  "pilot": 60,
+  "added": 90,
+  "stratum_source": "current SIC from the submissions file, used for sampling only (not a feature); departs from the as-of SIC wording, disclosed in Amendment 4",
+  "division_share_pool": {
+   "D_manufacturing": 0.3987,
+   "H_finance": 0.1786,
+   "I_services": 0.1467,
+   "E_transport_utilities": 0.1228,
+   "G_retail": 0.0718,
+   "B_mining": 0.0463,
+   "F_wholesale": 0.0207,
+   "C_construction": 0.0112,
+   "unknown": 0.0016,
+   "A_agriculture": 0.0016
+  },
+  "division_share_sample": {
+   "D_manufacturing": 0.3733,
+   "I_services": 0.1733,
+   "H_finance": 0.1667,
+   "E_transport_utilities": 0.1467,
+   "G_retail": 0.0667,
+   "B_mining": 0.04,
+   "F_wholesale": 0.02,
+   "C_construction": 0.0133
+  }
+ },
+ "timestamps": {
+  "acceptance_time_reading": {
+   "used": "utc",
+   "filing_date_match": {
+    "eastern": 0.3643,
+    "utc": 0.9937
+   },
+   "min_match": 0.95
+  },
+  "first_run_reading": "eastern (times 4-5 hours late; conservative, no look-ahead)",
+  "hour_profile_new_york": {
+   "pre_open_before_0930": 0.0967,
+   "regular_0930_1600": 0.358,
+   "after_close_1600_1730": 0.4419,
+   "late_after_1730": 0.1033,
+   "median_hour": 16.12
+  },
+  "after_close_share_corrected": 0.5462,
+  "first_session_earlier_under_corrected_reading_share": 0.2689,
+  "first_session_later_under_corrected_reading_share": 0.0,
+  "executable_minus_first_tradable_sessions": {
+   "0": 0.624,
+   "1": 0.376
+  },
+  "amendments": {
+   "share": 0.0293,
+   "rule": "10-K/A and 10-Q/A never replace the original's text or date; they are counted only"
+  }
+ },
+ "boilerplate_scale": {
+  "by_companies": {
+   "60": {
+    "sections": 4131,
+    "seconds": 81.86,
+    "boilerplate_share_median": 0.0031,
+    "boilerplate_share_p90": 0.0214,
+    "boilerplate_share_mean": 0.0094
+   },
+   "90": {
+    "sections": 6063,
+    "seconds": 121.28,
+    "boilerplate_share_median": 0.0039,
+    "boilerplate_share_p90": 0.0267,
+    "boilerplate_share_mean": 0.0106
+   },
+   "120": {
+    "sections": 8051,
+    "seconds": 163.91,
+    "boilerplate_share_median": 0.0045,
+    "boilerplate_share_p90": 0.0315,
+    "boilerplate_share_mean": 0.0129
+   },
+   "150": {
+    "sections": 10188,
+    "seconds": 208.57,
+    "boilerplate_share_median": 0.0052,
+    "boilerplate_share_p90": 0.0347,
+    "boilerplate_share_mean": 0.0149
+   }
+  },
+  "projection": {
+   "model": "median boilerplate share = a + b * log(companies), fitted on the curve",
+   "slope_per_log_company": 0.00224,
+   "companies_projected": 500,
+   "projected_median_share": 0.0078,
+   "gate_max": 0.05,
+   "passes": true
+  },
+  "time_growth_exponent_in_sections": 1.038,
+  "note": "the boilerplate share grows with the number of companies (a 5-company threshold is easier to reach in a larger corpus); the 60-company figure is a lower bound for the full S&P 500"
+ },
+ "cosine_decomposition": {
+  "pairs": 8635,
+  "all": {
+   "cosine_raw_tf": {
+    "n": 8635,
+    "p10": 0.9667507924891403,
+    "median": 0.9911349781514817,
+    "p90": 0.9981995950207923
+   },
+   "cosine_no_stopwords": {
+    "n": 8635,
+    "p10": 0.8314127160694293,
+    "median": 0.952125758041282,
+    "p90": 0.9880131196202215
+   },
+   "cosine_pit_tfidf": {
+    "n": 8635,
+    "p10": 0.9029123350752761,
+    "median": 0.9724971517491421,
+    "p90": 0.9941733271092208
+   },
+   "identical_sentence_share_exact": {
+    "n": 8635,
+    "p10": 0.03134842519685042,
+    "median": 0.23076923076923078,
+    "p90": 0.6238095238095241
+   },
+   "identical_sentence_share_numbers_masked": {
+    "n": 8635,
+    "p10": 0.04471457147253424,
+    "median": 0.27586206896551724,
+    "p90": 0.6615496145936589
+   },
+   "number_only_change_share": {
+    "n": 8635,
+    "p10": 0.0,
+    "median": 0.02197802197802198,
+    "p90": 0.08571428571428572
+   },
+   "cosine_changed_text_only": {
+    "n": 8631,
+    "p10": 0.951858922797058,
+    "median": 0.9840107506353055,
+    "p90": 0.9943549286753207
+   },
+   "numeric_token_share": {
+    "n": 8635,
+    "p10": 0.0045836900000197295,
+    "median": 0.03837312113174182,
+    "p90": 0.07550343500288013
+   },
+   "length_ratio": {
+    "n": 8635,
+    "p10": 0.8147286804251531,
+    "median": 1.0263355906696765,
+    "p90": 1.273269204819277
+   },
+   "cosine_raw_tf_other_company": {
+    "n": 8635,
+    "p10": 0.811659779926629,
+    "median": 0.8945114226024323,
+    "p90": 0.9444294837739239
+   },
+   "cosine_no_stopwords_other_company": {
+    "n": 8635,
+    "p10": 0.31137260087462865,
+    "median": 0.4672157091635554,
+    "p90": 0.6231150377492435
+   }
+  },
+  "by_section": {
+   "10-K:mdna": {
+    "cosine_raw_tf": {
+     "n": 1423,
+     "p10": 0.9795003342134319,
+     "median": 0.9936495911186074,
+     "p90": 0.9972388319050908
+    },
+    "cosine_no_stopwords": {
+     "n": 1423,
+     "p10": 0.8892047762075158,
+     "median": 0.9617405593371373,
+     "p90": 0.9833381839576552
+    },
+    "cosine_pit_tfidf": {
+     "n": 1423,
+     "p10": 0.943226338336294,
+     "median": 0.981764616756395,
+     "p90": 0.992063112822965
+    },
+    "identical_sentence_share_exact": {
+     "n": 1423,
+     "p10": 0.0699443882709808,
+     "median": 0.29535864978902954,
+     "p90": 0.5169611468748574
+    },
+    "identical_sentence_share_numbers_masked": {
+     "n": 1423,
+     "p10": 0.08389066732331939,
+     "median": 0.3319672131147541,
+     "p90": 0.5694248983106202
+    },
+    "number_only_change_share": {
+     "n": 1423,
+     "p10": 0.004219409282700422,
+     "median": 0.03232323232323232,
+     "p90": 0.08583690987124463
+    },
+    "cosine_changed_text_only": {
+     "n": 1423,
+     "p10": 0.9639045962379867,
+     "median": 0.9867715720550101,
+     "p90": 0.9948503782540833
+    },
+    "numeric_token_share": {
+     "n": 1423,
+     "p10": 0.024491147452358426,
+     "median": 0.049190773544029565,
+     "p90": 0.07302477083625032
+    },
+    "length_ratio": {
+     "n": 1423,
+     "p10": 0.8147763215761386,
+     "median": 1.0049766249434475,
+     "p90": 1.209493862765099
+    },
+    "cosine_raw_tf_other_company": {
+     "n": 1423,
+     "p10": 0.8612796294269228,
+     "median": 0.9144883966109619,
+     "p90": 0.9462409553067098
+    },
+    "cosine_no_stopwords_other_company": {
+     "n": 1423,
+     "p10": 0.3727967752898513,
+     "median": 0.5226404533039702,
+     "p90": 0.6457066573908088
+    }
+   },
+   "10-K:risk_factors": {
+    "cosine_raw_tf": {
+     "n": 1563,
+     "p10": 0.9860361282836699,
+     "median": 0.9970443770934907,
+     "p90": 0.999231801939498
+    },
+    "cosine_no_stopwords": {
+     "n": 1563,
+     "p10": 0.9125351701105512,
+     "median": 0.9795200219113221,
+     "p90": 0.9942278061294474
+    },
+    "cosine_pit_tfidf": {
+     "n": 1563,
+     "p10": 0.9547657049750902,
+     "median": 0.9907912258873474,
+     "p90": 0.9974875405239865
+    },
+    "identical_sentence_share_exact": {
+     "n": 1563,
+     "p10": 0.10473758865248231,
+     "median": 0.4887525562372188,
+     "p90": 0.8004624277456647
+    },
+    "identical_sentence_share_numbers_masked": {
+     "n": 1563,
+     "p10": 0.11421616358325222,
+     "median": 0.5070422535211268,
+     "p90": 0.8161016863932101
+    },
+    "number_only_change_share": {
+     "n": 1563,
+     "p10": 0.0,
+     "median": 0.011538461538461539,
+     "p90": 0.04451641925326135
+    },
+    "cosine_changed_text_only": {
+     "n": 1563,
+     "p10": 0.9492615630854806,
+     "median": 0.9873604858816792,
+     "p90": 0.9967148330576684
+    },
+    "numeric_token_share": {
+     "n": 1563,
+     "p10": 0.001753045785439581,
+     "median": 0.00565357247295058,
+     "p90": 0.012004819190447932
+    },
+    "length_ratio": {
+     "n": 1563,
+     "p10": 0.9272864195933076,
+     "median": 1.0506264815441924,
+     "p90": 1.251391678676718
+    },
+    "cosine_raw_tf_other_company": {
+     "n": 1563,
+     "p10": 0.8087853757453087,
+     "median": 0.9241003940220203,
+     "p90": 0.9621842803181846
+    },
+    "cosine_no_stopwords_other_company": {
+     "n": 1563,
+     "p10": 0.3304118655739494,
+     "median": 0.5018073291078484,
+     "p90": 0.6892511956142847
+    }
+   },
+   "10-Q:mdna": {
+    "cosine_raw_tf": {
+     "n": 4635,
+     "p10": 0.9682107198756608,
+     "median": 0.9873259782891791,
+     "p90": 0.9952433213884622
+    },
+    "cosine_no_stopwords": {
+     "n": 4635,
+     "p10": 0.8412896528406059,
+     "median": 0.9366900374399054,
+     "p90": 0.9751285429473684
+    },
+    "cosine_pit_tfidf": {
+     "n": 4635,
+     "p10": 0.9069374356735451,
+     "median": 0.9597715824347824,
+     "p90": 0.9848900182830389
+    },
+    "identical_sentence_share_exact": {
+     "n": 4635,
+     "p10": 0.034166028627415364,
+     "median": 0.17880794701986755,
+     "p90": 0.3708311630329638
+    },
+    "identical_sentence_share_numbers_masked": {
+     "n": 4635,
+     "p10": 0.04779615102432418,
+     "median": 0.22033898305084745,
+     "p90": 0.4375
+    },
+    "number_only_change_share": {
+     "n": 4635,
+     "p10": 0.0,
+     "median": 0.02736842105263158,
+     "p90": 0.09713930348258715
+    },
+    "cosine_changed_text_only": {
+     "n": 4632,
+     "p10": 0.9582437096292862,
+     "median": 0.9821121745841513,
+     "p90": 0.9921232695082076
+    },
+    "numeric_token_share": {
+     "n": 4635,
+     "p10": 0.021378534042970618,
+     "median": 0.054030726739167964,
+     "p90": 0.08298886382649416
+    },
+    "length_ratio": {
+     "n": 4635,
+     "p10": 0.8135266128839697,
+     "median": 1.0146100173616799,
+     "p90": 1.2708116051034126
+    },
+    "cosine_raw_tf_other_company": {
+     "n": 4635,
+     "p10": 0.8363981735709303,
+     "median": 0.8888851477565917,
+     "p90": 0.924799345011869
+    },
+    "cosine_no_stopwords_other_company": {
+     "n": 4635,
+     "p10": 0.3387730288066991,
+     "median": 0.4585482468190039,
+     "p90": 0.578530597311085
+    }
+   },
+   "10-Q:risk_factors": {
+    "cosine_raw_tf": {
+     "n": 1014,
+     "p10": 0.818726267380783,
+     "median": 0.9953390693535651,
+     "p90": 0.9992529116333446
+    },
+    "cosine_no_stopwords": {
+     "n": 1014,
+     "p10": 0.32672706792038336,
+     "median": 0.9684751889830762,
+     "p90": 0.9943123342648423
+    },
+    "cosine_pit_tfidf": {
+     "n": 1014,
+     "p10": 0.5490727275403153,
+     "median": 0.9837840762120402,
+     "p90": 0.9969316816730954
+    },
+    "identical_sentence_share_exact": {
+     "n": 1014,
+     "p10": 0.0,
+     "median": 0.33199999999999996,
+     "p90": 0.75
+    },
+    "identical_sentence_share_numbers_masked": {
+     "n": 1014,
+     "p10": 0.0,
+     "median": 0.3453986521780084,
+     "p90": 0.791007215007215
+    },
+    "number_only_change_share": {
+     "n": 1014,
+     "p10": 0.0,
+     "median": 0.008333333333333333,
+     "p90": 0.05532724505327248
+    },
+    "cosine_changed_text_only": {
+     "n": 1013,
+     "p10": 0.8026915200774889,
+     "median": 0.9850456799111187,
+     "p90": 0.99585346456782
+    },
+    "numeric_token_share": {
+     "n": 1014,
+     "p10": 0.0025682072090371794,
+     "median": 0.006966773847802787,
+     "p90": 0.0300666014821099
+    },
+    "length_ratio": {
+     "n": 1014,
+     "p10": 0.5630363390451919,
+     "median": 1.042309592847087,
+     "p90": 1.670398606633768
+    },
+    "cosine_raw_tf_other_company": {
+     "n": 1014,
+     "p10": 0.7056326979476496,
+     "median": 0.8186110884117173,
+     "p90": 0.9609213116708071
+    },
+    "cosine_no_stopwords_other_company": {
+     "n": 1014,
+     "p10": 0.15361657620584646,
+     "median": 0.3403746647539988,
+     "p90": 0.6725352510950791
+    }
+   }
+  },
+  "exactly_identical_share": 0.0003,
+  "spearman_raw_vs_no_stopwords": 0.9455,
+  "spearman_raw_vs_pit_tfidf": 0.9333
+ },
+ "capacity": {
+  "measured_60_companies": {
+   "documents_on_disk": 7743,
+   "raw_bytes": 19474517618,
+   "gzip_bytes_on_disk": 1147502423,
+   "compression_ratio": 16.97,
+   "median_gzip_bytes": 113129.0,
+   "sections_raw_bytes": 672188098,
+   "sections_gzip_bytes": 187189193,
+   "feature_table_parquet_bytes": 903006,
+   "submissions_json_bytes": 13141574,
+   "parse_seconds_per_document_median": 0.024,
+   "first_run_bytes_field": "len(raw) (uncompressed), not disk"
+  },
+  "projection_full_sp500_2009_2021": {
+   "documents": 31156,
+   "stored_gb": 5.43,
+   "gate_gb": 50.0,
+   "passes_storage": true,
+   "fetch_hours_at_5_per_second": 1.73,
+   "parse_hours": 0.21,
+   "boilerplate_hours_extrapolated": 0.25,
+   "total_hours": 2.18,
+   "gate_hours": 12.0,
+   "passes_time": true,
+   "note": "boilerplate time extrapolated with the measured growth exponent (at least linear); parse time from 200 cached documents on this machine"
+  }
+ },
+ "industry_classification": {
+  "b0_uses": "none (B-0 measures no industry-relative quantity)",
+  "b1_rule": "industry-relative text measures must use pts.data.sic.pit_sic, the SIC code as filed at or before each filing; the current SIC from the submissions JSON is never used"
+ },
+ "spot_check": {
+  "sheet": "spot_check__20261216-5cad21be81a9.md (written by b0_text_feasibility.py)",
+  "labels": "spot_check_labels__20261216-5cad21be81a9.csv",
+  "gate": "at least 27 of 30 sections start at their own heading and end before the next item"
+ },
+ "corpus_window_comparison": {
+  "seconds": {
+   "rolling": 209.64,
+   "expanding": 188.94,
+   "prior_year": 196.54,
+   "calendar_year_lookahead": 181.05
+  },
+  "by_mode": {
+   "rolling": {
+    "boilerplate_share_median": 0.0052,
+    "boilerplate_share_p90": 0.0347,
+    "change_coverage_share": 0.8476,
+    "median_cosine": 0.9911
+   },
+   "expanding": {
+    "boilerplate_share_median": 0.0065,
+    "boilerplate_share_p90": 0.0392,
+    "change_coverage_share": 0.8476,
+    "median_cosine": 0.9911
+   },
+   "prior_year": {
+    "boilerplate_share_median": 0.0032,
+    "boilerplate_share_p90": 0.0256,
+    "change_coverage_share": 0.8476,
+    "median_cosine": 0.9912
+   },
+   "calendar_year_lookahead": {
+    "boilerplate_share_median": 0.0041,
+    "boilerplate_share_p90": 0.0299,
+    "change_coverage_share": 0.8476,
+    "median_cosine": 0.9912
+   }
+  },
+  "cosine_spearman_vs_primary": {
+   "rolling": 1.0,
+   "expanding": 0.9999,
+   "prior_year": 0.9997,
+   "calendar_year_lookahead": 0.9992
+  },
+  "abs_cosine_diff_p90_vs_primary": {
+   "rolling": 0.0,
+   "expanding": 0.0001,
+   "prior_year": 0.0002,
+   "calendar_year_lookahead": 0.0002
+  }
+ },
+ "amendment_4_criteria": {
+  "projected_median_boilerplate_under_5pct": true,
+  "lookahead_spearman_ge_0.95": true,
+  "lookahead_abs_cosine_diff_p90_le_0.02": true,
+  "storage_and_time_within_gates": true,
+  "all_pass": true
+ },
+ "seconds": 3253.1
+}

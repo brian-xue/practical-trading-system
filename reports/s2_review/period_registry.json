@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17T06:21:50+00:00",
+ "generated_at": "2026-12-17T15:43:22+00:00",
  "blocks": [
   {
    "name": "pre_2012",
@@ -1605,15 +1605,16 @@
        ]
       },
       "2022_2026": {
-       "accesses": 12,
+       "accesses": 13,
        "by_kind": {
-        "project_locked_validation": 12
+        "project_locked_validation": 12,
+        "reuse": 1
        },
        "hypotheses": [
         "A-3"
        ],
        "first_access": "2026-12-17T03:47:41.138518+00:00",
-       "last_access": "2026-12-17T03:48:05.518754+00:00",
+       "last_access": "2026-12-17T05:56:54.659760+00:00",
        "block_after_literature_sample": true,
        "runs": [
         {
@@ -1843,6 +1844,25 @@
          ],
          "results_inspected": true,
          "prior_accesses_in_cell": 11
+        },
+        {
+         "trial_id": "A-3-0025",
+         "hypothesis": "A-3",
+         "logged_at": "2026-12-17T05:56:54.659760+00:00",
+         "purpose": "diagnostic_reuse",
+         "role": "diagnostic",
+         "access_kind": "reuse",
+         "experiment": "a3_audit__complete_months",
+         "config_hash": "a7fc0d101c4afd0d193a3481ccad56cf2ddea49d6f1b7ce96dab94606a2235cf",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-8e232d919190",
+         "window": [
+          "2022-01-31",
+          "2026-12-11"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 12
         }
        ]
       }
@@ -4315,15 +4335,16 @@
        ]
       },
       "2022_2026": {
-       "accesses": 12,
+       "accesses": 13,
        "by_kind": {
-        "project_locked_validation": 12
+        "project_locked_validation": 12,
+        "reuse": 1
        },
        "hypotheses": [
         "A-3"
        ],
        "first_access": "2026-12-17T03:47:41.138518+00:00",
-       "last_access": "2026-12-17T03:48:05.518754+00:00",
+       "last_access": "2026-12-17T05:56:54.659760+00:00",
        "block_after_literature_sample": true,
        "runs": [
         {
@@ -4553,6 +4574,25 @@
          ],
          "results_inspected": true,
          "prior_accesses_in_cell": 11
+        },
+        {
+         "trial_id": "A-3-0025",
+         "hypothesis": "A-3",
+         "logged_at": "2026-12-17T05:56:54.659760+00:00",
+         "purpose": "diagnostic_reuse",
+         "role": "diagnostic",
+         "access_kind": "reuse",
+         "experiment": "a3_audit__complete_months",
+         "config_hash": "a7fc0d101c4afd0d193a3481ccad56cf2ddea49d6f1b7ce96dab94606a2235cf",
+         "prereg": null,
+         "prereg_sha256": null,
+         "data_snapshot": "20261212-8e232d919190",
+         "window": [
+          "2022-01-31",
+          "2026-12-11"
+         ],
+         "results_inspected": true,
+         "prior_accesses_in_cell": 12
         }
        ]
       }
@@ -6493,68 +6533,6 @@
      ],
      "locked_block_used": false,
      "locked_block_seen_before_lock": true
-    }
-   }
-  },
-  "unmapped:A-3": {
-   "literature": null,
-   "universes": {
-    "sp500": {
-     "blocks": {
-      "2022_2026": {
-       "accesses": 1,
-       "by_kind": {
-        "reuse": 1
-       },
-       "hypotheses": [
-        "A-3"
-       ],
-       "first_access": "2026-12-17T05:56:54.659760+00:00",
-       "last_access": "2026-12-17T05:56:54.659760+00:00",
-       "block_after_literature_sample": null,
-       "runs": [
-        {
-         "trial_id": "A-3-0025",
-         "hypothesis": "A-3",
-         "logged_at": "2026-12-17T05:56:54.659760+00:00",
-         "purpose": "diagnostic_reuse",
-         "role": "diagnostic",
-         "access_kind": "reuse",
-         "experiment": "a3_audit__complete_months",
-         "config_hash": "a7fc0d101c4afd0d193a3481ccad56cf2ddea49d6f1b7ce96dab94606a2235cf",
-         "prereg": null,
-         "prereg_sha256": null,
-         "data_snapshot": "20261212-8e232d919190",
-         "window": [
-          "2022-01-31",
-          "2026-12-11"
-         ],
-         "results_inspected": true,
-         "prior_accesses_in_cell": 0
-        }
-       ]
-      }
-     },
-     "untouched_blocks": [
-      {
-       "block": "pre_2012",
-       "after_literature_sample": null
-      },
-      {
-       "block": "2012_2016",
-       "after_literature_sample": null
-      },
-      {
-       "block": "2017_2021",
-       "after_literature_sample": null
-      },
-      {
-       "block": "forward_2027",
-       "after_literature_sample": null
-      }
-     ],
-     "locked_block_used": false,
-     "locked_block_seen_before_lock": false
     }
    }
   },

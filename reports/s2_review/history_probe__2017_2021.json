@@ -1,0 +1,575 @@
+{
+ "window": [
+  "2017-01-01",
+  "2021-12-31"
+ ],
+ "spells": 627,
+ "symbols": 625,
+ "listed_share_of_spells": 0.9409888357256778,
+ "covered_share_of_spells": 0.9266347687400319,
+ "covered_share_of_member_days": 0.9375201850194101,
+ "reused_symbol_share": 0.0208,
+ "symbols_with_cik_in_current_map": 0.992,
+ "ambiguous_spell_share": 0.004784688995215311,
+ "removed_spells": 122,
+ "removed_spells_covered_share": 0.819672131147541,
+ "delisted_at_removal_spells": 37,
+ "delisted_at_removal_covered_share": 1.0,
+ "by_year": {
+  "2017": {
+   "spells": 533,
+   "covered_share_of_member_days": 0.9313
+  },
+  "2018": {
+   "spells": 529,
+   "covered_share_of_member_days": 0.9288
+  },
+  "2019": {
+   "spells": 534,
+   "covered_share_of_member_days": 0.9319
+  },
+  "2020": {
+   "spells": 525,
+   "covered_share_of_member_days": 0.9451
+  },
+  "2021": {
+   "spells": 526,
+   "covered_share_of_member_days": 0.9504
+  }
+ },
+ "covered_vs_uncovered": {
+  "covered": {
+   "spells": 581,
+   "removed_before_end_share": 0.1721,
+   "delisted_at_removal_share": 0.0637,
+   "median_spell_days": 1826.0,
+   "median_start_year": 2017.0,
+   "has_cik_share": 0.9966,
+   "division_shares": {
+    "D_manufacturing": 0.406,
+    "H_finance": 0.174,
+    "I_services": 0.143,
+    "E_transport_utilities": 0.122,
+    "G_retail": 0.072,
+    "B_mining": 0.043,
+    "F_wholesale": 0.021,
+    "C_construction": 0.012
+   }
+  },
+  "uncovered": {
+   "spells": 46,
+   "removed_before_end_share": 0.4783,
+   "delisted_at_removal_share": 0.0,
+   "median_spell_days": 1229.5,
+   "median_start_year": 2017.0,
+   "has_cik_share": 0.9348,
+   "division_shares": {
+    "D_manufacturing": 0.304,
+    "H_finance": 0.239,
+    "I_services": 0.174,
+    "E_transport_utilities": 0.087,
+    "G_retail": 0.065,
+    "no_cik": 0.065,
+    "F_wholesale": 0.022,
+    "B_mining": 0.022
+   }
+  }
+ },
+ "uncovered_examples": [
+  "ABC",
+  "ADS",
+  "ANTM",
+  "ARNC",
+  "BBBY",
+  "BHGE",
+  "BK",
+  "BLL",
+  "CBS",
+  "CDAY",
+  "COG",
+  "CTL",
+  "DISCA",
+  "DWDP",
+  "ENDP",
+  "EQR",
+  "FB",
+  "FBHS",
+  "FLT",
+  "FOX",
+  "FOXA",
+  "FRC",
+  "GPS",
+  "HCP",
+  "HFC"
+ ],
+ "miss_breakdown": {
+  "spells": {
+   "not_listed": 37,
+   "listing_dates_missing": 0,
+   "split_listings": 0,
+   "starts_late": 8,
+   "ends_early": 1,
+   "both": 0
+  },
+  "member_day_share_of_all": {
+   "not_listed": 0.0487,
+   "listing_dates_missing": 0.0,
+   "split_listings": 0.0,
+   "starts_late": 0.013,
+   "ends_early": 0.0008,
+   "both": 0.0
+  },
+  "removed_spells": {
+   "not_listed": 19,
+   "listing_dates_missing": 0,
+   "split_listings": 0,
+   "starts_late": 3,
+   "ends_early": 0,
+   "both": 0
+  },
+  "uncovered_symbols": [
+   {
+    "symbol": "ABC",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "ADS",
+    "a": "2017-01-01",
+    "b": "2020-06-22",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "ANTM",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "ARNC",
+    "a": "2017-01-01",
+    "b": "2020-04-06",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "BBBY",
+    "a": "2017-01-01",
+    "b": "2017-07-26",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "BHGE",
+    "a": "2017-01-01",
+    "b": "2019-10-18",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "BK",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "BLL",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CBS",
+    "a": "2017-01-01",
+    "b": "2019-12-05",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CDAY",
+    "a": "2021-09-20",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "COG",
+    "a": "2017-01-01",
+    "b": "2021-10-04",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "CTL",
+    "a": "2017-01-01",
+    "b": "2020-09-18",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "DISCA",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "DWDP",
+    "a": "2017-09-01",
+    "b": "2019-06-03",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "ENDP",
+    "a": "2017-01-01",
+    "b": "2017-03-02",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "EQR",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "FB",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "FBHS",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "FLT",
+    "a": "2018-06-20",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "FOX",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "FOXA",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "FRC",
+    "a": "2019-01-02",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "GPS",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "HCP",
+    "a": "2017-01-01",
+    "b": "2019-11-05",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "HFC",
+    "a": "2018-06-18",
+    "b": "2021-06-04",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "HRS",
+    "a": "2017-01-01",
+    "b": "2019-06-01",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "INFO",
+    "a": "2017-06-02",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "IR",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "JEC",
+    "a": "2017-01-01",
+    "b": "2019-12-10",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "KORS",
+    "a": "2017-01-01",
+    "b": "2018-09-19",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "LB",
+    "a": "2017-01-01",
+    "b": "2021-08-03",
+    "removed": true,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "LLL",
+    "a": "2017-01-01",
+    "b": "2019-07-01",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "MMC",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "MNK",
+    "a": "2017-01-01",
+    "b": "2017-07-26",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "NLOK",
+    "a": "2019-11-05",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "PEAK",
+    "a": "2019-11-05",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "starts_late"
+   },
+   {
+    "symbol": "PKI",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "RE",
+    "a": "2017-06-19",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "SIVB",
+    "a": "2018-03-19",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "SYMC",
+    "a": "2017-01-01",
+    "b": "2019-11-05",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "TMK",
+    "a": "2017-01-01",
+    "b": "2019-08-08",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "TSS",
+    "a": "2017-01-01",
+    "b": "2019-09-23",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "UTX",
+    "a": "2017-01-01",
+    "b": "2020-04-03",
+    "removed": true,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "VIAC",
+    "a": "2019-12-05",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "ends_early"
+   },
+   {
+    "symbol": "WLTW",
+    "a": "2017-01-01",
+    "b": "2022-01-01",
+    "removed": false,
+    "miss_reason": "not_listed"
+   },
+   {
+    "symbol": "WYND",
+    "a": "2017-01-01",
+    "b": "2018-05-31",
+    "removed": true,
+    "miss_reason": "not_listed"
+   }
+  ]
+ },
+ "download_estimate": {
+  "requests": 625,
+  "months_at_symbol_limit": 2,
+  "days_at_request_limit": 1,
+  "limits_assumed": {
+   "symbols_per_month": 500,
+   "requests_per_day": 1000
+  },
+  "storage_mb_estimate": 56.8
+ },
+ "corporate_actions_and_delisting": {
+  "splits_dividends": "Tiingo daily bars carry split and dividend adjustments (as for 2016+)",
+  "delisting_returns": "not in any free source; estimated from the last price and the removal reason as in S2-0, with the severe sensitivity"
+ },
+ "by_sector_current_sic": {
+  "A_agriculture": {
+   "spells": 1,
+   "covered_share_of_member_days": 1.0
+  },
+  "B_mining": {
+   "spells": 26,
+   "covered_share_of_member_days": 0.9474
+  },
+  "C_construction": {
+   "spells": 8,
+   "covered_share_of_member_days": 0.901
+  },
+  "D_manufacturing": {
+   "spells": 250,
+   "covered_share_of_member_days": 0.9585
+  },
+  "E_transport_utilities": {
+   "spells": 75,
+   "covered_share_of_member_days": 0.9419
+  },
+  "F_wholesale": {
+   "spells": 13,
+   "covered_share_of_member_days": 0.9033
+  },
+  "G_retail": {
+   "spells": 45,
+   "covered_share_of_member_days": 0.9432
+  },
+  "H_finance": {
+   "spells": 112,
+   "covered_share_of_member_days": 0.9114
+  },
+  "I_services": {
+   "spells": 91,
+   "covered_share_of_member_days": 0.9341
+  },
+  "no_cik": {
+   "spells": 5,
+   "covered_share_of_member_days": 0.2699
+  },
+  "unknown": {
+   "spells": 1,
+   "covered_share_of_member_days": 1.0
+  }
+ },
+ "xbrl_by_year": {
+  "2017": {
+   "members": 505,
+   "with_cik": 0.996,
+   "with_xbrl_by_year_end": 0.9802
+  },
+  "2018": {
+   "members": 505,
+   "with_cik": 0.996,
+   "with_xbrl_by_year_end": 0.9861
+  },
+  "2019": {
+   "members": 505,
+   "with_cik": 0.996,
+   "with_xbrl_by_year_end": 0.9941
+  },
+  "2020": {
+   "members": 505,
+   "with_cik": 0.996,
+   "with_xbrl_by_year_end": 0.996
+  },
+  "2021": {
+   "members": 505,
+   "with_cik": 0.9941,
+   "with_xbrl_by_year_end": 0.9941
+  }
+ },
+ "filing_text": "EDGAR holds 10-K and 10-Q text for every SEC registrant from the mid-1990s; availability follows the CIK share above",
+ "period_usability": {
+  "thresholds": {
+   "member_days_covered": 0.95,
+   "removed_covered": 0.8,
+   "xbrl_by_year_end": 0.9
+  },
+  "2017_2021": {
+   "member_days_covered_by_year": {
+    "2017": 0.9313,
+    "2018": 0.9288,
+    "2019": 0.9319,
+    "2020": 0.9451,
+    "2021": 0.9504
+   },
+   "removed_spells": 122,
+   "removed_spells_covered_share": 0.8197,
+   "xbrl_by_year_end": {
+    "2017": 0.9802,
+    "2018": 0.9861,
+    "2019": 0.9941,
+    "2020": 0.996,
+    "2021": 0.9941
+   },
+   "usable_price_designs": false,
+   "usable_fundamental_designs": false
+  }
+ },
+ "measured_vs_projected": {
+  "measured": "spells, listing dates, symbol reuse, CIK and XBRL availability (files read)",
+  "projected": "download requests, months and days at the assumed free-tier limits, storage",
+  "not_measured": "actual daily-bar gaps (only in price_gap_sample, if run), delisting returns"
+ }
+}
