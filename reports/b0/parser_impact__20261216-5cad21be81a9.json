@@ -1,0 +1,382 @@
+{
+ "purpose": "B-0 Amendment 6: corpus-wide impact of section parser v2 against v1. Text only; no prices or returns read; not a trial.",
+ "corpus": {
+  "facts_snapshot": "20261216-5cad21be81a9",
+  "companies": 150,
+  "documents": 7743
+ },
+ "parse_seconds_both_parsers": 154.3,
+ "parser_v2": "sections-v2",
+ "affected": {
+  "sections_original_filings": 15032,
+  "sections_boundary_or_status_changed": 1006,
+  "sections_share": 0.0669,
+  "documents_original": 7516,
+  "documents_changed": 757,
+  "documents_share": 0.1007,
+  "by_form_section": {
+   "10-K mdna": {
+    "sections": 1878,
+    "boundary_changed": 160,
+    "status_changed": 100
+   },
+   "10-K risk_factors": {
+    "sections": 1878,
+    "boundary_changed": 89,
+    "status_changed": 65
+   },
+   "10-Q mdna": {
+    "sections": 5638,
+    "boundary_changed": 83,
+    "status_changed": 225
+   },
+   "10-Q risk_factors": {
+    "sections": 5638,
+    "boundary_changed": 67,
+    "status_changed": 217
+   }
+  },
+  "definition": "boundary changed: the letters and digits of the v1 and v2 section differ (markup and whitespace differences alone do not count); status changed: ok/short/missing/... differs"
+ },
+ "coverage_v1": {
+  "10-K mdna": {
+   "ok": 0.853,
+   "by_reference": 0.0671,
+   "short": 0.0575,
+   "missing": 0.0224
+  },
+  "10-K risk_factors": {
+   "ok": 0.9265,
+   "missing": 0.0277,
+   "short": 0.024,
+   "by_reference": 0.0218
+  },
+  "10-Q mdna": {
+   "ok": 0.9133,
+   "short": 0.0497,
+   "missing": 0.0371
+  },
+  "10-Q risk_factors": {
+   "no_material_change": 0.3281,
+   "ok": 0.301,
+   "short": 0.1917,
+   "missing": 0.1336,
+   "by_reference": 0.041,
+   "not_applicable": 0.0046
+  }
+ },
+ "coverage_v2": {
+  "10-K mdna": {
+   "ok": 0.8983,
+   "by_reference": 0.0719,
+   "short": 0.0218,
+   "missing": 0.008
+  },
+  "10-K risk_factors": {
+   "ok": 0.9574,
+   "by_reference": 0.025,
+   "missing": 0.0149,
+   "short": 0.0027
+  },
+  "10-Q mdna": {
+   "ok": 0.9528,
+   "missing": 0.0275,
+   "short": 0.0197
+  },
+  "10-Q risk_factors": {
+   "no_material_change": 0.3457,
+   "ok": 0.3056,
+   "short": 0.1768,
+   "missing": 0.1229,
+   "by_reference": 0.0443,
+   "not_applicable": 0.0046
+  }
+ },
+ "status_transitions": {
+  "10-K mdna": {
+   "by_reference->ok": 2,
+   "by_reference->short": 1,
+   "missing->by_reference": 7,
+   "missing->ok": 20,
+   "ok->short": 1,
+   "short->by_reference": 5,
+   "short->ok": 64
+  },
+  "10-K risk_factors": {
+   "missing->by_reference": 4,
+   "missing->ok": 20,
+   "ok->by_reference": 1,
+   "short->by_reference": 1,
+   "short->ok": 39
+  },
+  "10-Q mdna": {
+   "missing->ok": 52,
+   "missing->short": 2,
+   "short->ok": 171
+  },
+  "10-Q risk_factors": {
+   "missing->by_reference": 8,
+   "missing->no_material_change": 13,
+   "missing->ok": 15,
+   "missing->short": 24,
+   "ok->by_reference": 1,
+   "ok->no_material_change": 8,
+   "ok->short": 20,
+   "short->by_reference": 10,
+   "short->no_material_change": 78,
+   "short->ok": 40
+  }
+ },
+ "words": {
+  "ok_v1": {
+   "n": 10188,
+   "mean": 9042.8391,
+   "p1": 355.61,
+   "p5": 948.0,
+   "p25": 4703.75,
+   "p50": 7578.0,
+   "p75": 11097.5,
+   "p95": 20999.3,
+   "p99": 39500.85
+  },
+  "ok_v2": {
+   "n": 10580,
+   "mean": 8833.3662,
+   "p1": 356.0,
+   "p5": 924.95,
+   "p25": 4767.75,
+   "p50": 7616.0,
+   "p75": 11134.0,
+   "p95": 20303.05,
+   "p99": 35254.3
+  },
+  "ratio_v2_over_v1_boundary_changed": {
+   "n": 399,
+   "mean": 2.2876,
+   "p1": 0.0447,
+   "p5": 0.1136,
+   "p25": 0.6656,
+   "p50": 0.9932,
+   "p75": 1.7875,
+   "p95": 9.3595,
+   "p99": 19.6351
+  },
+  "ratio_v2_over_v1_all": {
+   "n": 13976,
+   "mean": 25.2622,
+   "p1": 0.6812,
+   "p5": 0.9996,
+   "p25": 1.0,
+   "p50": 1.0,
+   "p75": 1.0,
+   "p95": 1.0002,
+   "p99": 800.2292
+  },
+  "longer_x2": 504,
+  "shorter_x2": 121,
+  "longer_1.1": 619,
+  "shorter_0.9": 199
+ },
+ "missing_frequency": {
+  "10-K mdna": {
+   "missing_v1": 0.0224,
+   "missing_v2": 0.008
+  },
+  "10-K risk_factors": {
+   "missing_v1": 0.0277,
+   "missing_v2": 0.0149
+  },
+  "10-Q mdna": {
+   "missing_v1": 0.0371,
+   "missing_v2": 0.0275
+  },
+  "10-Q risk_factors": {
+   "missing_v1": 0.1336,
+   "missing_v2": 0.1229
+  }
+ },
+ "change_measures": {
+  "cosine": {
+   "pairs": 8601,
+   "median_v1": 0.9912,
+   "median_v2": 0.9926,
+   "spearman_v1_v2": 0.8963,
+   "abs_diff": {
+    "n": 8601,
+    "mean": 0.0039,
+    "p1": 0.0,
+    "p5": 0.0,
+    "p25": 0.0,
+    "p50": 0.0003,
+    "p75": 0.0016,
+    "p95": 0.0172,
+    "p99": 0.0712
+   },
+   "changed_share_gt_0.01": 0.0787
+  },
+  "jaccard": {
+   "pairs": 8601,
+   "median_v1": 0.7497,
+   "median_v2": 0.765,
+   "spearman_v1_v2": 0.9408,
+   "abs_diff": {
+    "n": 8601,
+    "mean": 0.0186,
+    "p1": 0.0,
+    "p5": 0.0,
+    "p25": 0.0008,
+    "p50": 0.0042,
+    "p75": 0.012,
+    "p95": 0.0474,
+    "p99": 0.402
+   },
+   "changed_share_gt_0.01": 0.304
+  },
+  "new_share": {
+   "pairs": 8601,
+   "median_v1": 0.7232,
+   "median_v2": 0.5891,
+   "spearman_v1_v2": 0.7278,
+   "abs_diff": {
+    "n": 8601,
+    "mean": 0.1198,
+    "p1": 0.0,
+    "p5": 0.0,
+    "p25": 0.0064,
+    "p50": 0.0525,
+    "p75": 0.1954,
+    "p95": 0.4217,
+    "p99": 0.614
+   },
+   "changed_share_gt_0.01": 0.7061
+  },
+  "removed_share": {
+   "pairs": 8601,
+   "median_v1": 0.7148,
+   "median_v2": 0.5898,
+   "spearman_v1_v2": 0.7476,
+   "abs_diff": {
+    "n": 8601,
+    "mean": 0.116,
+    "p1": 0.0,
+    "p5": 0.0,
+    "p25": 0.0061,
+    "p50": 0.0484,
+    "p75": 0.1879,
+    "p95": 0.4188,
+    "p99": 0.6249
+   },
+   "changed_share_gt_0.01": 0.7019
+  },
+  "log_len": {
+   "pairs": 8601,
+   "median_v1": 0.026,
+   "median_v2": 0.0218,
+   "spearman_v1_v2": 0.906,
+   "abs_diff": {
+    "n": 8601,
+    "mean": 0.0569,
+    "p1": 0.0,
+    "p5": 0.0,
+    "p25": 0.0009,
+    "p50": 0.0046,
+    "p75": 0.0235,
+    "p95": 0.1592,
+    "p99": 1.3956
+   },
+   "changed_share_gt_0.01": 0.3643
+  },
+  "boilerplate_share": {
+   "pairs": 10157,
+   "median_v1": 0.0052,
+   "median_v2": 0.0066,
+   "spearman_v1_v2": 0.7035,
+   "abs_diff": {
+    "n": 10157,
+    "mean": 0.0243,
+    "p1": 0.0,
+    "p5": 0.0,
+    "p25": 0.0,
+    "p50": 0.0011,
+    "p75": 0.0198,
+    "p95": 0.137,
+    "p99": 0.2199
+   },
+   "changed_share_gt_0.01": 0.2991
+  }
+ },
+ "ranking_stability": {
+  "cosine": {
+   "cross_sections": 52,
+   "spearman_median": 0.9027,
+   "spearman_min": 0.5358,
+   "decile_moved_share_weighted": 0.4701,
+   "moved_3plus_deciles_share_weighted": 0.0695
+  },
+  "new_share": {
+   "cross_sections": 52,
+   "spearman_median": 0.7009,
+   "spearman_min": 0.3127,
+   "decile_moved_share_weighted": 0.6964,
+   "moved_3plus_deciles_share_weighted": 0.207
+  }
+ },
+ "quality_flags": {
+  "v1": {
+   "ends_incomplete": {
+    "count": 199,
+    "share": 0.0195
+   },
+   "embedded_next_heading": {
+    "count": 381,
+    "share": 0.0374
+   },
+   "xref_termination": {
+    "count": 189,
+    "share": 0.0186
+   },
+   "abrupt_length_change": {
+    "count": 206,
+    "share": 0.0202
+   },
+   "short_vs_history": {
+    "count": 132,
+    "share": 0.013
+   },
+   "end_rule": {
+    "v1_rule": 10188
+   }
+  },
+  "v2": {
+   "ends_incomplete": {
+    "count": 0,
+    "share": 0.0
+   },
+   "embedded_next_heading": {
+    "count": 82,
+    "share": 0.0078
+   },
+   "xref_termination": {
+    "count": 0,
+    "share": 0.0
+   },
+   "abrupt_length_change": {
+    "count": 91,
+    "share": 0.0086
+   },
+   "short_vs_history": {
+    "count": 74,
+    "share": 0.007
+   },
+   "end_rule": {
+    "heading": 10578,
+    "document_end": 2
+   }
+  },
+  "parse_disagreement_v1_vs_v2": {
+   "count": 821,
+   "share": 0.0546
+  }
+ },
+ "extremes_file": "reports/b0/parser_impact_extremes__20261216-5cad21be81a9.csv"
+}

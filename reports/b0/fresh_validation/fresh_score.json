@@ -1,0 +1,69 @@
+{
+ "procedure": "B-0 Amendment 5 (AI-assisted review, targeted human verification)",
+ "sections": 30,
+ "ai_pass": 28,
+ "final_pass": 28,
+ "human_read": 0,
+ "needs_human": [
+  6,
+  14,
+  23
+ ],
+ "pending_human": [
+  6,
+  14,
+  23
+ ],
+ "audit_rows": [
+  2,
+  9,
+  13,
+  26,
+  27
+ ],
+ "audit_labelled": 0,
+ "audit_ai_pass_human_fail": [],
+ "ai_read_void": false,
+ "gate": "at least 27 of 30 final passes (Amendment 5)",
+ "final_pass_range": [
+  27,
+  30
+ ],
+ "passes_gate": true,
+ "note": "human verification pending for rows [6, 14, 23]",
+ "by_stratum": {
+  "10-K mdna": {
+   "sections": 15,
+   "pass": 13,
+   "ai_pass": 13
+  },
+  "10-K risk_factors": {
+   "sections": 5,
+   "pass": 5,
+   "ai_pass": 5
+  },
+  "10-Q mdna": {
+   "sections": 8,
+   "pass": 8,
+   "ai_pass": 8
+  },
+  "10-Q risk_factors": {
+   "sections": 2,
+   "pass": 2,
+   "ai_pass": 2
+  }
+ },
+ "failures": [
+  {
+   "n": 6,
+   "accession": "0000006201-13-000023",
+   "section": "mdna"
+  },
+  {
+   "n": 14,
+   "accession": "0001510295-21-000027",
+   "section": "mdna"
+  }
+ ],
+ "labels_file": "fresh_labels_ai_assisted.csv"
+}

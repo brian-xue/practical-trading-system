@@ -329,9 +329,7 @@ def report(a) -> int:
     ext["direction"] = np.where(
         ext["ratio"] >= 2, "longer_x2", np.where(ext["ratio"] <= 0.5, "shorter_x2", "status_only")
     )
-    for v in PARSERS:
-        f = sec[v].set_index(key)[["ends_incomplete", "embedded_next_heading", "xref_termination"]]
-        ext = ext.merge(f.add_suffix(f"_{v}"), left_on=key, right_index=True, how="left")
+    # the per-version flags are already columns of orig (suffixes _v1 and _v2)
     keep = [
         "cik",
         "accession",

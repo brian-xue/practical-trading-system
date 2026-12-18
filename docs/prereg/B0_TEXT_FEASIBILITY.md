@@ -214,3 +214,11 @@ return is read.
   cross-reference stop, disagreement between parses). They never exclude a section. The history
   flags use only filings available before the one flagged. Any later use of a flag to exclude data
   needs its own amendment and a report of what it removes.
+
+### Result of Amendments 5-6 (2026-12-18)
+Fresh sample: 28 of 30 on the AI-assisted read; the gate (at least 27) passes and is decided before
+human verification of rows 6, 14 and 23. Both failures are 10-K MD&A heading styles of one issuer
+each (a substantial overrun and a repeated cross-reference stop), present in v1 too. Under
+Amendment 5, 10-K MD&A stays out of B-1 until the correction proposed in
+`docs/prereg/B0_AMENDMENT7_PARSER_CORRECTION_PROPOSAL.md` is adopted and checked; B-0 is not
+closed. Report: `reports/b0/parser_v2_report.md`.
