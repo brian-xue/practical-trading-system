@@ -27,7 +27,7 @@ Confirmed by Brian on 2026-12-18 (`reports/b0/ai_review/human_confirmation__2026
    wrapped cross-reference (`Item 1A. Risk Factors" in our 2012 Annual Report ...`), producing
    sections of up to 189,352 words.
 
-## 2. Corrections (parser v2, frozen at `e3825af`)
+## 2. Corrections (parser v2, frozen at `3cfd450`)
 
 `src/pts/text/sections.py` (`sections-v2`); version 1 kept unchanged as `sections_v1.py`, still
 used by C-0 and C-1.
@@ -68,7 +68,7 @@ boundaries of the AI review, compared on letters and digits.
 ## 4. Fresh validation (Amendments 5 and 6)
 
 Details: `reports/b0/fresh_validation/fresh_validation_report.md`.
-- Procedure committed before the draw (`d0f8198`), sample committed before review (`85559b6`).
+- Procedure committed before the draw (`71c9b76`), sample committed before review (`0adc1cf`).
 - **AI-assisted pass: 28 of 30. Gate (27 of 30) passes and is already decided**: the only pending
   pass (row 23, an absence judgement) cannot change it.
 - By stratum: 10-K MD&A 13/15; 10-Q MD&A 8/8; 10-K risk factors 5/5; 10-Q risk factors 2/2.

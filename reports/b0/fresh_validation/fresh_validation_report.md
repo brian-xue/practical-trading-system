@@ -31,8 +31,8 @@ The parser was not changed in response to this sample.
 
 ## Procedure
 
-- Sample drawn by `scripts/b0_fresh_validation.py draw` (committed in `d0f8198` before the draw;
-  sample committed in `85559b6` before review). Frame: v2 ok sections of original filings of the
+- Sample drawn by `scripts/b0_fresh_validation.py draw` (committed in `71c9b76` before the draw;
+  sample committed in `0adc1cf` before review). Frame: v2 ok sections of original filings of the
   150 B-0 companies, the 30 pilot accessions excluded. Seed 20261219; no cap had to be relaxed;
   30 distinct companies, 12 filing years (2008-2021, none from 2012 or 2018), 7 SIC divisions.
   Three companies also appear in the pilot with different filings (CIK 1020569, 1070750, 1593034).
