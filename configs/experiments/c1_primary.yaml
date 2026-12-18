@@ -16,7 +16,7 @@ binding:
   c0_report: reports/c0/eligible_power__20261216-5cad21be81a9.json
   c0_report_sha256: f09aac923716f00c39956b2a12fb4a8b185ff5287fdb07657db22d1793827954
   expected_events: {H-E1: 1424, H-N2: 2144}
-  event_set_sha256: null   # filled in at freezing from the inputs report; real mode refuses null
+  event_set_sha256: 7308332b2d7030226927ca8cb2b3a5005c9fc9b4c63831b82616b7b41acbf9b9   # from reports/c1/inputs__20261218-9f8669cb0850.json (commit 2f9c380), bound at freezing
   price_corrections_sha256: 6f7fc6ce109a411a64689ea2625620f675ee922d5f5c638975c11a443fe3fc77
   required_price_corrections: [WYND]   # the verified corrections whose symbol is in the panel
   delisting_sec_resolution_sha256: b4a9d15560aded7f29c8018b03dcf1ad3a26eb0ef0aa137c53ce0d69ee4efd10

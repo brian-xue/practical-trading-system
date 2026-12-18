@@ -1,7 +1,7 @@
 # C-1 primary historical family: H-E1 and H-N2 — pre-registration, revision 3
 
-Status: **final draft for Brian's approval. NOT FROZEN. No predictive return of either family has
-been read.** Revision 3 (2026-12-18, after Brian's 07:23Z brief) changes only the run safeguards in
+Status: **FROZEN 2026-12-18** (approved by Brian 2026-12-18 15:09Z). No predictive return of either
+family had been read at freezing. Revision 3 (2026-12-18, after Brian's 07:23Z brief) changes only the run safeguards in
 sections 10 and 11 and the freezing procedure below: exact snapshot ids, a binding C-0 report with
 its SHA-256, an event-set hash, mandatory preflight checks in real mode, no parameter overrides on
 the command line, and ledger attempt and outcome rows. Hypotheses, estimands, inference, thresholds
@@ -18,7 +18,7 @@ the config hash below is filled in, and the file's SHA-256 is recorded in the le
 row). `scripts/c1_primary.py real` refuses to run unless the status, the file SHA-256 given on the
 command line and the config hash all agree.
 
-config sha256: (filled in at freezing; `uv run python -c "import sys; sys.path.insert(0,'scripts'); import c1_primary as c; print(c.config_sha256(c.load_config()))"`)
+config sha256: `11cc55e3bb1b1bfc39de72afc6eb78fbf7f68fc23e9c667b16791dfe4d810709`
 
 The family has exactly two confirmatory hypotheses (k = 2):
 

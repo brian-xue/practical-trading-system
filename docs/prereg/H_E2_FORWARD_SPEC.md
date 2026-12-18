@@ -1,6 +1,9 @@
 # H-E2: material agreements reaction-continuation spread — forward specification, revision 2
 
-Status: **final proposal for Brian's approval. NOT FROZEN.** Revision 2 (2026-12-18) answers
+Status: **FROZEN 2026-12-18** (specification text, approved by Brian 2026-12-18 15:09Z; its SHA-256
+is in the `C1-freeze` ledger row). The forward-registry entry (`scripts/forward_registry.py freeze`)
+and the collector are not started: both still wait for Brian's approval, with activation proposed
+for 2027-02-01. Revision 2 (2026-12-18) answers
 Brian's 05:31Z brief: one set of timing definitions shared with the historical counts and the
 collector (section 2), late-discovered filings kept out of the primary record (section 3), and the
 power limits (section 8). Written before any historical return of material agreements is read;
