@@ -1,0 +1,9 @@
+{
+ "parser": "sections-v2",
+ "module": "src/pts/text/sections.py",
+ "frozen_at_commit": "e3825af26e7b01219bf2eb044ad1cf1836c913ea",
+ "sha256": "ba6cd5bf8ee7145e03135c0320a280d15b921b5661ad44138e485819d4428f81",
+ "quality_module_sha256": "5f4edbd25d0da6d6f9726194416cb929592755511733337ea9b643842076dd1a",
+ "frozen_on": "2026-12-18",
+ "rule": "B-0 Amendment 6: not changed in response to the fresh validation sample; a material new failure gets a documented, bounded correction under its own amendment and a new sample."
+}

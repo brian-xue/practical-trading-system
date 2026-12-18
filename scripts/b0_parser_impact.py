@@ -50,7 +50,7 @@ PARSERS = {"v1": sections_v1, "v2": sections}
 EXTEND_TO = 150
 
 
-def companies(client, cmap: pd.DataFrame) -> list[int]:
+def companies(client, cmap: pd.DataFrame) -> tuple[list[int], dict[int, str]]:
     """The 150 B-0 companies, drawn exactly as scripts/b0_text_audit.py --extend-to 150 drew them."""
     pilot = b0.sample_ciks(cmap, 60, b0.SEED)
     strata = {}
@@ -60,7 +60,7 @@ def companies(client, cmap: pd.DataFrame) -> list[int]:
             strata[c] = sic.division(objs[0].get("sic") if objs else None)
         except Exception:
             strata[c] = "unknown"
-    return sorted(pilot + b0.stratified_extension(strata, pilot, EXTEND_TO, b0.SEED))
+    return sorted(pilot + b0.stratified_extension(strata, pilot, EXTEND_TO, b0.SEED)), strata
 
 
 def filing_list(client, ciks: list[int]) -> pd.DataFrame:
@@ -120,8 +120,9 @@ def extract(a) -> int:
     cmap = fds["xbrl_cik_map"]
     for c in ("start", "end"):
         cmap[c] = pd.to_datetime(cmap[c])
-    ciks = companies(client, cmap)
+    ciks, strata = companies(client, cmap)
     df = filing_list(client, ciks)
+    df["sic_division"] = df["cik"].map(strata).fillna("unknown")
     df["path"] = [str(store.path(r.cik, r.accession, r.ext)) for r in df.itertuples(index=False)]
     df = df[[Path(p).exists() for p in df["path"]]].reset_index(drop=True)
     print(f"{len(ciks)} companies, {len(df)} cached documents", flush=True)
