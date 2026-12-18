@@ -216,3 +216,50 @@ horizon, tested with block-bootstrap max-t at the end (TRACK_C section 3). With 
 direction the family can hold up to four hypotheses. `c0_eligible_power.py` reports the MDE under a
 Bonferroni-adjusted z for k = 1 to 4 as a bound on that cost. The admission threshold stays at
 z = 2.8; the pre-registration states k and its power under it.
+
+## Amendment 5 (2026-12-18): executable earnings exclusion (look-ahead fix; no prices or returns read)
+
+**What was wrong.** Amendment 4's filter removed an event when the issuer filed an earnings 8-K
+"within one calendar day" of the event's filing date, in either direction. For the first-executable-
+open estimand that uses information the strategy does not have yet. Example: a material agreement
+accepted Monday 16:30 is entered at Tuesday's open; an earnings 8-K accepted Tuesday 16:30 is not
+public at that open, but the symmetric rule still removed the Monday event. A later announcement
+therefore decided, after the fact, whether an earlier trade existed. Brian raised the issue on
+2026-12-17 (23:54Z) and it was confirmed in `scripts/c0_eligible_power.py` (`earnings_within`).
+It affected only event counts and MDEs in the admission sample; no return had been read.
+
+**Executable rule (binding for every C-1 estimand).** An event is earnings-confounded when its own
+filing carries item 2.02, or when the same issuer has an earnings 8-K that is
+1. accepted no earlier than one day before the event's acceptance time (acceptance timestamps, read
+   as UTC and converted to New York time, not filing dates), and
+2. tradable by the estimand's entry decision: that 8-K's own executable session (acceptance plus
+   the same 30-minute processing delay, first open at or after it) is on or before the entry
+   session.
+
+The rule is applied per estimand, because entry differs: the mean enters at the first executable
+open; the reaction spread enters two sessions after the first tradable session, so more
+announcements are known by then. Code: `pts.data.eightk.earnings_known_at_entry`.
+
+**Kept as a diagnostic only.** The symmetric +/- one-day rule stays in the report as
+`expost_diagnostic_symmetric_exclusion_would_leave`, an ex-post attribution count. It never
+selects which events are traded. The restructuring audit's +/- 1-day and 5-day sets are relabelled
+ex-post, and an executable set (E) is added. `event_dependence.simultaneity` is descriptive only.
+
+**Regression tests** (`tests/test_c0_eligible_power.py`): Monday-after-close agreement, Tuesday
+entry, Tuesday-after-close earnings: appending the earnings filing does not change the event's
+entry or its mean-estimand decision (it does confound the later reaction entry, as it should); an
+earnings 8-K accepted Monday evening is public by Tuesday's open and still excludes; appending any
+later filing never flips an earlier flag.
+
+**Families affected.** Material agreements, new obligations and top-officer departures (all
+through `c0_eligible_power.py`), and the restructuring audit. Thresholds, the 1.0% MDE gate, the
+taxonomy and the 2017-2021 window are unchanged. The first eligible-power run (snapshot
+20261216-5cad21be81a9, symmetric rule) is kept as the record of the error:
+
+| Family | after symmetric exclusion | mean n | mean MDE |
+|---|---|---|---|
+| Material agreements, all | 3,473 | 3,413 | 0.58% |
+| New obligations, all | 2,229 | 2,186 | 0.72% |
+| Top-officer departures | 604 | 598 | 1.37% |
+
+The corrected counts and MDEs come from the rerun and are recorded in the admission register.

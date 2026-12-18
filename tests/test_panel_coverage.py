@@ -57,3 +57,29 @@ def test_main_runs_and_writes(tmp_path, monkeypatch):
     monkeypatch.setattr(pc, "ROOT", tmp_path)
     assert pc.main([]) == 0
     assert (tmp_path / "panel_coverage__test__2017_2021.json").exists()
+
+
+def test_market_wide_missing_day_stays_in_the_denominator():
+    """A day with no bars for anyone must lower coverage and be reported, not vanish from both
+    numerator and denominator as it would if sessions were taken from the panel itself."""
+    cal = pc.expected_sessions(pc.CAL_START, pc.CAL_END)
+    gone = pd.Timestamp("2019-07-02")
+    spells = pd.DataFrame({"symbol": ["AAA"], "start": [pd.Timestamp("2015-01-01")], "end": [pd.NaT]})
+    days = [d for d in cal if d != gone]
+    bars = pd.DataFrame({"symbol": "AAA", "session": days})
+    chk = pc.session_check(bars, cal)
+    assert chk["calendar_sessions_with_no_bars"] == ["2019-07-02"] and not chk["agrees"]
+    years = pc.by_year(bars, spells, cal)
+    assert years[2019]["covered_share_of_member_days"] < 1.0
+    assert years[2018]["covered_share_of_member_days"] == 1.0
+    t = pc.spell_table(bars, spells, cal)
+    assert int(t["member_sessions"].iloc[0]) == int(((cal.year >= 2017) & (cal.year <= 2021)).sum())
+
+
+def test_session_check_flags_extra_panel_days():
+    cal = pc.expected_sessions(pc.CAL_START, pc.CAL_END)
+    xmas = pd.Timestamp("2018-12-25")  # market closed
+    bars = pd.DataFrame({"symbol": "AAA", "session": [*cal, xmas]})
+    chk = pc.session_check(bars, cal)
+    assert chk["panel_sessions_not_on_calendar"] == ["2018-12-25"]
+    assert chk["calendar_sessions_with_no_bars"] == []

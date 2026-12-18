@@ -6,8 +6,12 @@ before the locked 2022-2026 window), after every filter the experiment itself wo
 
 - original 8-Ks only (8-K/A dropped), S&P 500 members on the filing date;
 - one event per issuer per executable session;
-- earnings confounding removed: no item 2.02 in the filing and no earnings 8-K within one
-  calendar day either side;
+- earnings confounding removed, EXECUTABLE rule (C-0 Amendment 5, 2026-12-17): no item 2.02 in
+  the filing, and no earnings 8-K accepted from one day before the event's acceptance time up to
+  the estimand's entry decision (that 8-K's own executable session on or before the entry
+  session, 30-minute processing delay). An announcement known only after entry never changes the
+  decision. The first version used +/- one calendar day of filing dates, which let a later
+  announcement remove an earlier trade (look-ahead); it is kept only as an ex-post diagnostic;
 - the subtype taxonomy below (fixed before any return is read);
 - timing: the 21-session holding window, counted from the first session the estimand can trade,
   must end on or before the last 2021 session, so no outcome would come from 2022-2026.
@@ -43,7 +47,7 @@ import c0_event_feasibility as c0
 import numpy as np
 import pandas as pd
 
-from pts.data import edgar
+from pts.data import edgar, eightk
 from pts.data.checks import expected_sessions
 from pts.features import power
 
@@ -88,22 +92,6 @@ def subtype(items: str, table) -> str | None:
     return None
 
 
-def earnings_within(orig: pd.DataFrame, days: int) -> pd.Series:
-    """True where the same issuer filed an earnings (item 2.02) 8-K within ``days`` calendar days
-    of the event's filing date, the event's own filing included."""
-    earn = orig[orig["earnings"]].groupby("cik")["filing_date"].apply(lambda s: np.sort(s.to_numpy()))
-    out = []
-    for cik, d in zip(orig["cik"], orig["filing_date"], strict=False):
-        e = earn.get(cik)
-        if e is None:
-            out.append(False)
-            continue
-        d = np.datetime64(d)
-        j = np.searchsorted(e, d - np.timedelta64(days, "D"))
-        out.append(bool(j < len(e) and e[j] <= d + np.timedelta64(days, "D")))
-    return pd.Series(out, index=orig.index)
-
-
 def window_fits(
     start: pd.Series, sessions: pd.DatetimeIndex, last_day: pd.Timestamp, window: int
 ) -> pd.Series:
@@ -129,13 +117,21 @@ def eligible_frame(
         exec=exe,
         fts=fts,
         reaction_entry=edgar.shift_sessions(fts, sessions, REACTION_SESSIONS),
-        earnings_within_1d=earnings_within(orig, 1),
+        earnings_within_1d_expost=eightk.earnings_within_days_expost(orig, 1),
+    )
+    f["earnings_known_mean"] = eightk.earnings_known_at_entry(
+        f, f["exec"], sessions, processing_minutes=PROCESSING_MINUTES
+    )
+    f["earnings_known_reaction"] = eightk.earnings_known_at_entry(
+        f, f["reaction_entry"], sessions, processing_minutes=PROCESSING_MINUTES
     )
     f["year"] = f["exec"].dt.year
     f = f[f["year"].between(*years)]
     f["mean_window_fits"] = window_fits(f["exec"], sessions, last_day, WINDOW)
     f["reaction_window_fits"] = window_fits(f["reaction_entry"], sessions, last_day, WINDOW)
-    f["confounded"] = f["earnings"] | f["earnings_within_1d"]
+    f["confounded_mean"] = f["earnings"] | f["earnings_known_mean"]
+    f["confounded_reaction"] = f["earnings"] | f["earnings_known_reaction"]
+    f["confounded_expost"] = f["earnings"] | f["earnings_within_1d_expost"]
     return f, {"original_8ks_in_years": len(f)}
 
 
@@ -143,11 +139,14 @@ def _steps(g: pd.DataFrame) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
     steps = {"family_filings": len(g)}
     g = g.dropna(subset=["exec"]).drop_duplicates(["cik", "exec"])
     steps["after_issuer_session_dedup"] = len(g)
-    g = g[~g["confounded"]]
-    steps["after_earnings_exclusion"] = len(g)
-    mean = g[g["mean_window_fits"]]
+    steps["expost_diagnostic_symmetric_exclusion_would_leave"] = int((~g["confounded_expost"]).sum())
+    gm = g[~g["confounded_mean"]]
+    steps["after_earnings_exclusion"] = len(gm)
+    mean = gm[gm["mean_window_fits"]]
     steps["mean_after_window_ends_in_2021"] = len(mean)
-    react = g[g["reaction_window_fits"]].dropna(subset=["reaction_entry"])
+    gr = g[~g["confounded_reaction"]]
+    steps["after_earnings_exclusion_reaction"] = len(gr)
+    react = gr[gr["reaction_window_fits"]].dropna(subset=["reaction_entry"])
     steps["reaction_after_window_ends_in_2021"] = len(react)
     return steps, mean, react
 

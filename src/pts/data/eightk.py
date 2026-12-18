@@ -9,6 +9,7 @@ because they travel with other items and would confound an event family if ignor
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from pts.data import edgar
@@ -60,3 +61,54 @@ def eightk_events(subs: pd.DataFrame, cik: int) -> pd.DataFrame:
 
 def family_of(row: pd.Series) -> list[str]:
     return [fam for fam in FAMILIES if bool(row.get(fam))]
+
+
+def earnings_known_at_entry(
+    events: pd.DataFrame,
+    entry: pd.Series,
+    sessions: pd.DatetimeIndex,
+    *,
+    lookback_days: float = 1.0,
+    processing_minutes: float = 30.0,
+) -> pd.Series:
+    """Executable earnings confounding: True where the same issuer has an earnings (item 2.02) 8-K
+    accepted no earlier than ``lookback_days`` before the event's acceptance time AND tradable by
+    the event's entry session (its own executable session, with the same processing delay, is on
+    or before ``entry``). An announcement that only becomes known after entry never changes the
+    decision, so appending later filings cannot alter an earlier trade.
+
+    ``events`` needs cik, acceptance_local and earnings; ``entry`` is the session the strategy
+    would trade at the open, aligned to ``events``."""
+    earn = events[events["earnings"] & events["acceptance_local"].notna()]
+    e_exec = edgar.executable_session(earn["acceptance_local"], sessions, processing_minutes)
+    per = {
+        cik: (g["acceptance_local"].to_numpy(), e_exec.loc[g.index].to_numpy())
+        for cik, g in earn.groupby("cik")
+    }
+    back = pd.to_timedelta(lookback_days, unit="D").to_timedelta64()
+    out = []
+    for cik, acc, ent in zip(events["cik"], events["acceptance_local"], entry, strict=False):
+        p = per.get(cik)
+        if p is None or pd.isna(acc) or pd.isna(ent):
+            out.append(False)
+            continue
+        e_acc, e_ex = p
+        ok = (e_acc >= np.datetime64(acc) - back) & (e_ex <= np.datetime64(ent))
+        out.append(bool(ok.any()))
+    return pd.Series(out, index=events.index)
+
+
+def earnings_within_days_expost(events: pd.DataFrame, days: int) -> pd.Series:
+    """EX-POST attribution diagnostic only (not executable): an earnings 8-K filed within ``days``
+    calendar days either side of the event's filing date, including days after entry."""
+    earn = events[events["earnings"]].groupby("cik")["filing_date"].apply(lambda s: np.sort(s.to_numpy()))
+    out = []
+    for cik, d in zip(events["cik"], events["filing_date"], strict=False):
+        e = earn.get(cik)
+        if e is None:
+            out.append(False)
+            continue
+        d = np.datetime64(d)
+        j = np.searchsorted(e, d - np.timedelta64(days, "D"))
+        out.append(bool(j < len(e) and e[j] <= d + np.timedelta64(days, "D")))
+    return pd.Series(out, index=events.index)

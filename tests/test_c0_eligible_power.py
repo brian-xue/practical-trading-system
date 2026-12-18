@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import c0_eligible_power as ep  # noqa: E402
 
+from pts.data import edgar, eightk  # noqa: E402
 from pts.data.checks import expected_sessions  # noqa: E402
 
 SESSIONS = expected_sessions(pd.Timestamp("2016-06-01"), pd.Timestamp("2022-03-31"))
@@ -36,17 +37,80 @@ def test_subtype_order_first_match_wins():
     assert ep.subtype("", ep.NO_SUBTYPES) is None
 
 
-def test_earnings_within_one_day_either_side():
+def test_expost_symmetric_diagnostic_still_looks_both_ways():
     f = frame(
         [
             (1, "e", "2019-05-02", "2019-05-02 16:05", "2.02,9.01"),
             (1, "a", "2019-05-03", "2019-05-03 08:00", "1.01"),  # one day after earnings
             (1, "b", "2019-05-06", "2019-05-06 08:00", "1.01"),  # four days after
             (2, "c", "2019-05-03", "2019-05-03 08:00", "1.01"),  # other issuer
+            (3, "d", "2019-05-02", "2019-05-02 08:00", "1.01"),
+            (3, "f", "2019-05-03", "2019-05-03 16:05", "2.02"),  # earnings the day AFTER d
         ]
     )
-    near = ep.earnings_within(f, 1)
-    assert list(near) == [True, True, False, False]
+    near = eightk.earnings_within_days_expost(f, 1)
+    assert list(near) == [True, True, False, False, True, True]
+
+
+MONDAY_AFTER_CLOSE = (7, "ma", "2021-03-01", "2021-03-01 16:30", "1.01")
+TUESDAY_AFTER_CLOSE_EARNINGS = (7, "earn", "2021-03-02", "2021-03-02 16:30", "2.02,9.01")
+
+
+def test_later_earnings_cannot_change_an_earlier_executable_decision():
+    """Material agreement Monday after close -> entry Tuesday open; earnings Tuesday after close.
+    Appending the later announcement must not change the Monday event's executable decision."""
+    alone, _ = ep.eligible_frame(frame([MONDAY_AFTER_CLOSE]), SESSIONS)
+    both, _ = ep.eligible_frame(frame([MONDAY_AFTER_CLOSE, TUESDAY_AFTER_CLOSE_EARNINGS]), SESSIONS)
+    a = alone.set_index("accession").loc["ma"]
+    b = both.set_index("accession").loc["ma"]
+    assert a["exec"] == b["exec"] == pd.Timestamp("2021-03-02")
+    assert not a["confounded_mean"] and not b["confounded_mean"]
+    # the old symmetric rule would have dropped it; that is now only the ex-post diagnostic
+    assert b["confounded_expost"] and not a["confounded_expost"]
+    ra = ep.family_report(alone, alone["material_agreement"], ep.MA_SUBTYPES, SESSIONS, 1)
+    rb = ep.family_report(both, both["material_agreement"], ep.MA_SUBTYPES, SESSIONS, 1)
+    assert ra["filters"]["mean_after_window_ends_in_2021"] == 1
+    assert rb["filters"]["mean_after_window_ends_in_2021"] == 1
+    assert rb["filters"]["expost_diagnostic_symmetric_exclusion_would_leave"] == 0
+
+
+def test_reaction_estimand_excludes_earnings_known_before_its_later_entry():
+    """The reaction spread enters two sessions later (Thursday open), by which time Tuesday's
+    earnings are public, so the same event is confounded for that estimand only."""
+    both, _ = ep.eligible_frame(frame([MONDAY_AFTER_CLOSE, TUESDAY_AFTER_CLOSE_EARNINGS]), SESSIONS)
+    b = both.set_index("accession").loc["ma"]
+    assert b["reaction_entry"] == pd.Timestamp("2021-03-04")
+    assert b["confounded_reaction"] and not b["confounded_mean"]
+
+
+def test_earnings_known_before_entry_still_excludes():
+    rows = [
+        (7, "ma", "2021-03-01", "2021-03-01 16:30", "1.01"),
+        (7, "earn", "2021-03-01", "2021-03-01 17:00", "2.02"),  # Monday evening: public by Tuesday open
+        (8, "ma2", "2021-03-01", "2021-03-01 10:00", "1.01"),
+        (8, "old", "2021-02-25", "2021-02-25 16:05", "2.02"),  # more than a day before: not counted
+    ]
+    f = frame(rows)
+    flags = eightk.earnings_known_at_entry(
+        f, edgar.executable_session(f["acceptance_local"], SESSIONS, 30.0), SESSIONS
+    )
+    assert dict(zip(f["accession"], flags, strict=False))["ma"] is True
+    assert dict(zip(f["accession"], flags, strict=False))["ma2"] is False
+
+
+def test_appending_any_later_filing_never_flips_an_earlier_flag():
+    base = [
+        (9, f"m{i}", f"2020-0{m}-1{d}", f"2020-0{m}-1{d} {h}", "1.01")
+        for i, (m, d, h) in enumerate([(2, 3, "16:30"), (3, 1, "09:00"), (4, 5, "12:00")])
+    ]
+    later = [(9, "late", "2020-06-01", "2020-06-01 08:00", "2.02")]
+    f1 = frame(base)
+    f2 = frame(base + later)
+    e1 = edgar.executable_session(f1["acceptance_local"], SESSIONS, 30.0)
+    e2 = edgar.executable_session(f2["acceptance_local"], SESSIONS, 30.0)
+    k1 = eightk.earnings_known_at_entry(f1, e1, SESSIONS)
+    k2 = eightk.earnings_known_at_entry(f2, e2, SESSIONS).iloc[: len(base)]
+    assert list(k1) == list(k2)
 
 
 def test_window_must_end_in_2021_and_years_filter():

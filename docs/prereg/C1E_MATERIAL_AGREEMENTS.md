@@ -1,7 +1,8 @@
 # C-1e: Material definitive agreements (8-K item 1.01) — DRAFT pre-registration
 
 Status: **draft for Brian's review. Not frozen. No return has been read for this family.**
-Written 2026-12-17 under C-0 Amendment 4. Stage 1 H-4 used only item 2.02 and Form 4, so
+Written 2026-12-17 under C-0 Amendment 4; updated 2026-12-18 with Brian's estimand decision
+and the executable earnings exclusion (C-0 Amendment 5). Stage 1 H-4 used only item 2.02 and Form 4, so
 material agreements are unseen in both 2017-2021 and 2022-2026 (period registry).
 
 ## 1. Question
@@ -85,6 +86,54 @@ return is read:
 My recommendation is A with C: the mean on eligible history (confirmatory if the final sample
 passes), the spread only as exploratory history plus a frozen forward record.
 
+### 5a. Decision (Brian, 2026-12-17 23:54Z): A and C together
+
+Subject to the final eligible-sample power and the Alpaca panel coverage check:
+
+1. **H-E1 (historical, confirmatory if it passes):** the mean 21-session abnormal return,
+   entered at the first executable open. Option A as drafted names the core subset (no co-filed
+   2.03, 2.01 or 5.02); the all-events mean is reported beside it as a secondary row. It is
+   admitted only if it still passes the 1.0% MDE after every executable filter, including the
+   corrected earnings exclusion.
+2. **H-E2 (forward only):** the reaction-continuation spread is a separate hypothesis. Its
+   specification (section 5b) is frozen in the forward registry before any historical return of
+   this family is read, and it is confirmed only on the forward record from its activation date.
+   Any historical spread analysis is exploratory, is labelled so, and may not change the frozen
+   specification.
+3. The two answer different questions (does the disclosure carry a drift on average; does the
+   first reaction under-react). A failure of one does not reject the other.
+4. Historical admission of H-E1 means eligibility for a pre-registered historical experiment. It
+   is not prospective confirmation; the forward-only confirmation policy still applies.
+
+First final-sample run (snapshot 20261216-5cad21be81a9), **superseded** because its earnings
+exclusion looked one day past entry (C-0 Amendment 5); kept as the record:
+
+| Estimand | events | MDE | gate |
+|---|---|---|---|
+| Mean, all | 3,413 | 0.58% | pass |
+| Mean, core subset | 1,406 | 0.90% | pass |
+| Mean, financing (co-filed 2.03) | 1,863 | 0.78% | pass (belongs to new obligations) |
+| Spread 50/50, all | 3,406 | 1.15% | fail |
+| Spread 50/50, core | 1,405 | 1.79% | fail |
+
+The rerun under the executable rule decides H-E1.
+
+### 5b. H-E2 forward specification (draft, to freeze before any historical return is read)
+
+- Event: original 8-K with item 1.01 from an S&P 500 member on the acceptance date, core subset
+  (no co-filed 2.03, 2.01, 5.02, 2.02), one event per issuer per session; no earnings 8-K known by
+  entry under the executable rule.
+- Reaction: return from the close before the first tradable session to the close one session
+  after it, net of the S&P 500 total return over the same sessions.
+- Signal: long if the reaction is positive, short if negative; zero reactions skipped.
+- Entry: the open two sessions after the first tradable session; hold 21 sessions; equal weight
+  within the long and short legs; exit at the close of session 21.
+- Costs: the Stage 2 cost model in force on the activation date, applied on entry and exit.
+- Outcome: the spread (long leg minus short leg), per event month.
+- Activation: the first session after the specification is registered; first scheduled look not
+  before 36 months of forward events; no change to the specification after activation (a change
+  is a new version with its own record).
+
 ## 6. Test and benchmark (for when frozen)
 
 - Abnormal return: return minus the S&P 500 total return over the same sessions.
@@ -96,6 +145,9 @@ passes), the spread only as exploratory history plus a frozen forward record.
 
 ## 7. Still needed before freezing
 
-1. Brian's choice of A, B or C.
-2. The eligible-power run (filters, subtypes, both estimands, k = 1 to 4).
-3. The C-1 family size k, once new obligations has a design.
+1. ~~Brian's choice of A, B or C.~~ Decided: A and C (section 5a).
+2. The eligible-power rerun under the executable earnings rule (C-0 Amendment 5).
+3. The Alpaca panel coverage decision for 2017-2021 (removal-gap test failed at 27.3 points).
+4. The C-1 family size k, once new obligations has a design.
+5. Brian's review of this pre-registration and of the H-E2 forward specification; then the
+   forward registry entry.

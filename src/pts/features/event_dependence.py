@@ -134,7 +134,9 @@ def concentration(values: pd.Series) -> dict:
 
 def simultaneity(ev: pd.DataFrame, families: list[str], flag: str = "earnings", days: int = 1) -> dict:
     """For each family, the share of its 8-Ks that carry the flag item or fall within `days`
-    calendar days of another 8-K from the same issuer that does."""
+    calendar days of another 8-K from the same issuer that does. Descriptive and EX-POST: it
+    looks at filings after the event too, so it must never decide which trades are entered
+    (use pts.data.eightk.earnings_known_at_entry for that)."""
     out = {}
     flagged = ev[ev[flag]].groupby("cik")["filing_date"].apply(lambda s: np.sort(s.to_numpy()))
     tol = np.timedelta64(days, "D")

@@ -353,7 +353,13 @@ def restructuring_audit(orig: pd.DataFrame, exe: pd.Series, sessions) -> dict:
         j = np.searchsorted(e, d - np.timedelta64(days, "D"))
         return bool(j < len(e) and e[j] <= d + np.timedelta64(days, "D"))
 
+    # Executable rule (C-0 Amendment 5): only earnings 8-Ks public by the event's entry session.
+    known = eightk.earnings_known_at_entry(
+        orig, exe.reindex(orig.index), sessions, processing_minutes=PROCESSING_MINUTES
+    )
+    g["earnings_known_at_entry"] = known.loc[g.index]
     g["same_filing_earnings"] = g["earnings"]
+    # The +/- day sets below look at filings after entry: EX-POST attribution diagnostics only.
     g["earnings_within_1d"] = [near_earnings(r, 1) for r in g.itertuples(index=False)]
     g["earnings_within_5d"] = [near_earnings(r, 5) for r in g.itertuples(index=False)]
     g["other_family_same_filing"] = g[other].any(axis=1)
@@ -361,9 +367,12 @@ def restructuring_audit(orig: pd.DataFrame, exe: pd.Series, sessions) -> dict:
     cofiled = {f: int(g[f].sum()) for f in other if g[f].sum()}
     sets = {
         "A_all_events": g,
-        "B_no_earnings_within_1d": g[~g["earnings_within_1d"]],
-        "C_B_and_no_other_family_in_filing": g[~g["earnings_within_1d"] & ~g["other_family_same_filing"]],
-        "D_no_earnings_within_5d": g[~g["earnings_within_5d"]],
+        "B_expost_no_earnings_within_1d": g[~g["earnings_within_1d"]],
+        "C_expost_B_and_no_other_family_in_filing": g[
+            ~g["earnings_within_1d"] & ~g["other_family_same_filing"]
+        ],
+        "D_expost_no_earnings_within_5d": g[~g["earnings_within_5d"]],
+        "E_executable_no_earnings_known_at_entry": g[~g["earnings"] & ~g["earnings_known_at_entry"]],
     }
     return {
         "events": len(g),
@@ -375,13 +384,18 @@ def restructuring_audit(orig: pd.DataFrame, exe: pd.Series, sessions) -> dict:
         },
         "confounders": {
             "same_filing_earnings_share": round(float(g["same_filing_earnings"].mean()), 4),
-            "earnings_within_1d_share": round(float(g["earnings_within_1d"].mean()), 4),
-            "earnings_within_5d_share": round(float(g["earnings_within_5d"].mean()), 4),
+            "earnings_known_at_entry_share": round(float(g["earnings_known_at_entry"].mean()), 4),
+            "expost_earnings_within_1d_share": round(float(g["earnings_within_1d"].mean()), 4),
+            "expost_earnings_within_5d_share": round(float(g["earnings_within_5d"].mean()), 4),
             "other_family_same_filing_share": round(float(g["other_family_same_filing"].mean()), 4),
             "reg_fd_or_8_01_same_filing_share": round(float(g["reg_fd_or_other_same_filing"].mean()), 4),
             "co_filed_family_counts": cofiled,
         },
         "after_exclusions": {k: mean_by_period(v) for k, v in sets.items()},
+        "exclusion_note": (
+            "B, C and D use filings up to 1 or 5 days after the event (ex-post attribution, not "
+            "executable); E is the executable rule (C-0 Amendment 5)"
+        ),
     }
 
 

@@ -7,7 +7,10 @@ for the stretch they traded under it. This script measures the same quantities o
 so the eligible block is judged on the data that experiments actually read.
 
 Reads only whether a real bar exists on each member session. No return, no price level and no
-strategy result is computed or written. The thresholds are copied unchanged from
+strategy result is computed or written. The expected sessions come from an independent exchange
+calendar (XNYS, exchange_calendars), not from the panel's own bars, so a market-wide missing day
+lowers coverage instead of dropping out of both numerator and denominator; the report lists any
+day where the calendar and the panel disagree. The thresholds are copied unchanged from
 HISTORICAL_DATA_FEASIBILITY.md section 5 and from history_probe.py (USABLE), and both are applied.
 
 Writes reports/s2_review/panel_coverage__<snapshot>__2017_2021.json.
@@ -27,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import numpy as np
 import pandas as pd
 
+from pts.data.checks import expected_sessions
 from pts.data.panel import drop_reused_segments
 from pts.data.store import load_snapshot, resolve_snapshot
 
@@ -46,6 +50,31 @@ SECTION5 = {
 PROBE_USABLE = {"member_days_covered_by_year": 0.95, "removed_covered": 0.80}
 
 
+CAL_START, CAL_END = pd.Timestamp(LO - 1, 6, 1), pd.Timestamp(HI + 1, 3, 31)  # margin for the reuse guard
+THIN_DAY = 0.5  # a calendar session with bars for under half the usual number of symbols
+
+
+def session_check(bars: pd.DataFrame, sessions: pd.DatetimeIndex) -> dict:
+    """Compare the exchange calendar with the sessions present in the panel, inside LO..HI."""
+    win = sessions[(sessions.year >= LO) & (sessions.year <= HI)]
+    counts = bars[bars["session"].isin(win)].groupby("session")["symbol"].nunique().reindex(win, fill_value=0)
+    usual = float(counts.median()) if len(counts) else 0.0
+    empty = counts[counts == 0]
+    thin = counts[(counts > 0) & (counts < THIN_DAY * usual)]
+    panel_days = pd.DatetimeIndex(bars["session"].unique())
+    extra = panel_days[(panel_days.year >= LO) & (panel_days.year <= HI) & ~panel_days.isin(sessions)]
+    return {
+        "calendar": "XNYS (exchange_calendars), independent of the panel",
+        "calendar_sessions": len(win),
+        "panel_sessions_with_any_bar": int((counts > 0).sum()),
+        "median_symbols_per_session": usual,
+        "calendar_sessions_with_no_bars": [str(d.date()) for d in empty.index],
+        "calendar_sessions_thin": {str(d.date()): int(v) for d, v in thin.items()},
+        "panel_sessions_not_on_calendar": [str(d.date()) for d in sorted(extra)],
+        "agrees": bool(empty.empty and thin.empty and len(extra) == 0),
+    }
+
+
 def spell_table(bars: pd.DataFrame, spells: pd.DataFrame, sessions: pd.DatetimeIndex) -> pd.DataFrame:
     """One row per spell clipped to LO..HI: member sessions, sessions with a real bar, removal."""
     start, end_excl = pd.Timestamp(LO, 1, 1), pd.Timestamp(HI + 1, 1, 1)
@@ -61,10 +90,13 @@ def spell_table(bars: pd.DataFrame, spells: pd.DataFrame, sessions: pd.DatetimeI
         if len(member) == 0:
             continue
         got = have.get(sp.symbol)
-        n_bar = int(member.isin(got).sum()) if got is not None else 0
+        hit = member[member.isin(got)] if got is not None else member[:0]
         removed = bool(pd.notna(sp.end) and pd.Timestamp(sp.end) < end_excl)
-        rows.append((sp.symbol, a, b, len(member), n_bar, removed))
-    t = pd.DataFrame(rows, columns=["symbol", "a", "b", "member_sessions", "bar_sessions", "removed"])
+        first = hit.min() if len(hit) else pd.NaT
+        last = hit.max() if len(hit) else pd.NaT
+        rows.append((sp.symbol, a, b, len(member), len(hit), removed, first, last))
+    cols = ["symbol", "a", "b", "member_sessions", "bar_sessions", "removed", "first_bar", "last_bar"]
+    t = pd.DataFrame(rows, columns=cols)
     t["share"] = t["bar_sessions"] / t["member_sessions"]
     t["covered"] = t["share"] >= SPELL_COVERED
     return t
@@ -110,7 +142,16 @@ def judge(t: pd.DataFrame, years: dict) -> dict:
         "every_year": all(v["covered_share_of_member_days"] >= 0.95 for v in years.values()),
         "removed": rem_cov is not None and rem_cov >= PROBE_USABLE["removed_covered"],
     }
+    miss = {}
+    for k, part in (("removed", t[t["removed"]]), ("not_removed", t[~t["removed"]])):
+        m = int(part["member_sessions"].sum())
+        miss[k] = {
+            "member_days": m,
+            "missing_member_days": int(m - part["bar_sessions"].sum()),
+            "missing_share": round(float(1 - part["bar_sessions"].sum() / m), 4) if m else None,
+        }
     return {
+        "missing_member_days_by_removal": miss,
         "section5": s5,
         "section5_pass": all(v[1] for v in s5.values()),
         "probe_thresholds": probe,
@@ -133,10 +174,8 @@ def main(argv: list[str] | None = None) -> int:
     spells = spells.copy()
     spells["start"] = pd.to_datetime(spells["start"])
     spells["end"] = pd.to_datetime(spells["end"])
-    cal = "SPY" if "SPY" in set(bars["symbol"]) else None
-    sessions = pd.DatetimeIndex(
-        sorted((bars.loc[bars["symbol"] == cal, "session"] if cal else bars["session"]).unique())
-    )
+    sessions = expected_sessions(CAL_START, CAL_END)
+    calendar_check = session_check(bars, sessions)
     bars = bars[bars["symbol"].isin(set(spells["symbol"])) & bars["session"].isin(sessions)]
     bars, dropped = drop_reused_segments(bars.assign(close=1.0), spells, sessions, GAP_SESSIONS)
     bars = bars[["symbol", "session"]]
@@ -153,6 +192,7 @@ def main(argv: list[str] | None = None) -> int:
         "spells": len(t),
         "symbols": int(t["symbol"].nunique()),
         "reused_segments_dropped": len(dropped),
+        "denominator": calendar_check,
         "by_year": years,
         "verdict": judge(t, years),
         "uncovered_examples": [
@@ -162,6 +202,9 @@ def main(argv: list[str] | None = None) -> int:
                 "b": str(r.b.date()),
                 "removed": bool(r.removed),
                 "bar_share": round(float(r.share), 3),
+                "member_sessions": int(r.member_sessions),
+                "first_bar": None if pd.isna(r.first_bar) else str(r.first_bar.date()),
+                "last_bar": None if pd.isna(r.last_bar) else str(r.last_bar.date()),
             }
             for r in unc.head(40).itertuples()
         ],
@@ -169,7 +212,15 @@ def main(argv: list[str] | None = None) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"panel_coverage__{manifest['snapshot_id']}__{LO}_{HI}.json"
     path.write_text(json.dumps(report, indent=1, default=str))
-    print(json.dumps({k: report[k] for k in ("spells", "by_year", "verdict")}, indent=1, default=str))
+    brief = {
+        "calendar_agrees_with_panel": calendar_check["agrees"],
+        "calendar_sessions_with_no_bars": calendar_check["calendar_sessions_with_no_bars"],
+        "spells": len(t),
+        "by_year": years,
+        "verdict": report["verdict"],
+        "uncovered_spells": report["uncovered_examples"],
+    }
+    print(json.dumps(brief, indent=1, default=str))
     print(f"wrote {path.relative_to(ROOT)}")
     return 0
 

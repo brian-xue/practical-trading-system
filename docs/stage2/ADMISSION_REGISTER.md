@@ -22,5 +22,21 @@ sigma 8%, allowance 1.5). No row was decided from returns.
 | 2026-12-17 | New obligations, mean (family, before filters) | eligible 2017-2021 | 2,320 | 0.70% | design drafted; final sample pending | Amendment 4 |
 | 2026-12-17 | Insider opportunistic / clusters, mean | eligible 2017-2021 | 248 / 230 | 2.13% / 2.22% | insufficient power | Amendment 4 |
 
-Final-sample rows for material agreements, new obligations and departures are added from
-`reports/c0/eligible_power__<snapshot>.json` once Brian runs `scripts/c0_eligible_power.py`.
+| 2026-12-17 | Material agreements, mean (all, final filters) | eligible 2017-2021 | 3,413 | 0.58% | passes; superseded by the executable rerun | final sample, symmetric earnings rule (look-ahead) |
+| 2026-12-17 | Material agreements, reaction spread 50/50 (all) | eligible 2017-2021 | 3,406 | 1.15% | fails as a historical gate; Brian: frozen for forward confirmation only | final sample, symmetric rule |
+| 2026-12-17 | Material agreements, core subset, mean | eligible 2017-2021 | 1,406 | 0.90% | passes; superseded by the rerun | final sample, symmetric rule |
+| 2026-12-17 | New obligations, mean (all) | eligible 2017-2021 | 2,186 | 0.72% | passes; superseded by the rerun | final sample, symmetric rule |
+| 2026-12-17 | New obligations, triggering event 2.04, mean | eligible 2017-2021 | 44 | 5.07% | fails (under 300 events) | final sample, symmetric rule |
+| 2026-12-17 | New obligations, direct obligation 2.03, mean | eligible 2017-2021 | 2,142 | 0.73% | passes; superseded by the rerun | final sample, symmetric rule |
+| 2026-12-17 | Top-officer departures, mean | eligible 2017-2021 | 598 | 1.37% | insufficient power | final sample, symmetric rule |
+
+The rows marked "symmetric rule" used an earnings exclusion that looked one day past entry (C-0
+Amendment 5). They stay as the record. Rows from the executable rerun are appended below once
+Brian runs `scripts/c0_eligible_power.py` again; those rows decide admission.
+
+Material agreements, decided by Brian 2026-12-17 (23:54Z), options A and C together: the mean
+21-session abnormal return is the primary historical estimand if it still passes 1.0% after all
+executable filters; the reaction spread is a separate hypothesis whose specification is frozen
+before any historical return is read and which is confirmed only on the forward record. Any
+historical spread analysis is exploratory and may not tune the frozen forward specification.
+Failure of one does not reject the other.

@@ -46,7 +46,8 @@ keeps 2.04 separate and treats a 2.03 split as a prerequisite feature, not a tes
 
 Same as C-1e section 4: S&P 500 members, 2017-2021 executable sessions, windows ending in 2021,
 UTC acceptance reading, 30-minute processing delay, one event per issuer per session, no 2.02 in
-the filing and no earnings 8-K within one day. 1.01 filings co-filed with 2.03 belong here.
+the filing and no earnings 8-K known by entry (executable rule, C-0 Amendment 5; the first run used
+a +/- one-day window that looked past entry). 1.01 filings co-filed with 2.03 belong here.
 
 ## 5. What the eligible-power run must show before this becomes a pre-registration
 
@@ -56,9 +57,30 @@ the filing and no earnings 8-K within one day. 1.01 filings co-filed with 2.03 b
 - Concentration: how many issuers account for half of the 2.04 events (a few distressed issuers
   repeating would cut the effective sample).
 
+## 5a. First eligible-power run (2026-12-17, symmetric earnings rule, superseded)
+
+Snapshot 20261216-5cad21be81a9. Filters: 2,323 family filings, 2,320 after issuer-session dedup,
+2,229 after the (look-ahead) earnings exclusion, 2,186 with windows ending in 2021.
+
+| Subtype | mean events | mean MDE | gate |
+|---|---|---|---|
+| All | 2,186 | 0.72% | pass |
+| Triggering event 2.04 (H-N1) | 44 | 5.07% | fail (under 300 events) |
+| Direct obligation 2.03 (H-N2) | 2,142 | 0.73% | pass |
+| Spread 50/50, all | 2,181 | 1.44% | fail |
+
+**What this means for the design.** H-N1, the subtype with the clearest mechanism, has 44
+events in five years of S&P 500 filings and cannot pass the gate; it becomes exploratory under
+the existing rule, whatever the rerun shows (the executable rule changes counts by a few events,
+not by an order of magnitude). Nearly all the power sits in 2.03, where section 2 expects the
+mechanisms to cancel. Before this becomes a pre-registration Brian chooses whether H-N2 (two-sided
+2.03 mean) is worth a confirmatory slot on its own, or whether the family waits for the H-N3 text
+split. The rerun under the executable rule replaces these numbers.
+
 ## 6. Open design questions for Brian
 
 1. Is a one-sided test for H-N1 acceptable given the mechanism, with the 2.8 z kept for the gate?
-2. Should H-N3 (text split) be built now, or only if H-N1 fails the gate?
+2. H-N1 fails the gate on counts (44 events). Should H-N3 (text split) be built now, or should
+   H-N2 alone take the confirmatory slot?
 3. The issuance mechanism is long-horizon; is a 63-session secondary horizon worth pre-specifying
    (it costs one more hypothesis in the family)?
