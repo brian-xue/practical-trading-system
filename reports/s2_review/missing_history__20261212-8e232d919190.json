@@ -1,0 +1,401 @@
+{
+ "snapshot": "20261212-8e232d919190",
+ "symbols": {
+  "BK": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1996-01-02",
+     "end": "2026-05-21"
+    }
+   ],
+   "raw_bars": 0,
+   "raw_first_last": null,
+   "raw_segments": [],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 0,
+   "raw_bars_2017_2021": 0,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 0,
+   "alpaca_now": {
+    "asof_spell_end": {
+     "sessions": 1259,
+     "first_last": [
+      "2017-01-03",
+      "2021-12-31"
+     ]
+    },
+    "asof_default_today": {
+     "sessions": 1259,
+     "first_last": [
+      "2017-01-03",
+      "2021-12-31"
+     ]
+    }
+   }
+  },
+  "IP": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1996-01-02",
+     "end": null
+    }
+   ],
+   "raw_bars": 5,
+   "raw_first_last": [
+    "2026-12-07",
+    "2026-12-11"
+   ],
+   "raw_segments": [
+    {
+     "first": "2026-12-07",
+     "last": "2026-12-11",
+     "bars": 5
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 0,
+   "raw_bars_2017_2021": 0,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 0,
+   "alpaca_now": {
+    "asof_spell_end": {
+     "sessions": 1259,
+     "first_last": [
+      "2017-01-03",
+      "2021-12-31"
+     ]
+    },
+    "asof_default_today": {
+     "sessions": 1259,
+     "first_last": [
+      "2017-01-03",
+      "2021-12-31"
+     ]
+    }
+   }
+  },
+  "MMC": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1996-01-02",
+     "end": "2026-01-14"
+    }
+   ],
+   "raw_bars": 0,
+   "raw_first_last": null,
+   "raw_segments": [],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 0,
+   "raw_bars_2017_2021": 0,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 0,
+   "alpaca_now": {
+    "asof_spell_end": {
+     "sessions": 1259,
+     "first_last": [
+      "2017-01-03",
+      "2021-12-31"
+     ]
+    },
+    "asof_default_today": {
+     "sessions": 1259,
+     "first_last": [
+      "2017-01-03",
+      "2021-12-31"
+     ]
+    }
+   }
+  },
+  "AABA": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1999-12-08",
+     "end": "2017-06-19"
+    }
+   ],
+   "raw_bars": 577,
+   "raw_first_last": [
+    "2017-06-19",
+    "2019-10-02"
+   ],
+   "raw_segments": [
+    {
+     "first": "2017-06-19",
+     "last": "2019-10-02",
+     "bars": 577
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [
+    {
+     "symbol": "AABA",
+     "first": "2017-06-19",
+     "last": "2019-10-02",
+     "bars": 577
+    }
+   ],
+   "bars_2017_2021_after_guard": 0,
+   "raw_bars_2017_2021": 577,
+   "panel_coverage_window_segments_dropped": [
+    {
+     "symbol": "AABA",
+     "first": "2017-06-19",
+     "last": "2019-10-02",
+     "bars": 577
+    }
+   ],
+   "panel_coverage_window_bars_2017_2021_after_guard": 0,
+   "alpaca_now": {
+    "asof_spell_end": {
+     "sessions": 0,
+     "first_last": null
+    },
+    "asof_default_today": {
+     "sessions": 0,
+     "first_last": null
+    }
+   }
+  },
+  "BHGE": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1996-01-02",
+     "end": "2019-10-18"
+    }
+   ],
+   "raw_bars": 0,
+   "raw_first_last": null,
+   "raw_segments": [],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 0,
+   "raw_bars_2017_2021": 0,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 0,
+   "alpaca_now": {
+    "asof_spell_end": {
+     "sessions": 577,
+     "first_last": [
+      "2017-07-05",
+      "2019-10-17"
+     ]
+    },
+    "asof_default_today": {
+     "sessions": 577,
+     "first_last": [
+      "2017-07-05",
+      "2019-10-17"
+     ]
+    }
+   }
+  },
+  "BLL": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1996-01-02",
+     "end": "2022-05-10"
+    }
+   ],
+   "raw_bars": 0,
+   "raw_first_last": null,
+   "raw_segments": [],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 0,
+   "raw_bars_2017_2021": 0,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 0,
+   "alpaca_now": {
+    "asof_spell_end": {
+     "sessions": 1259,
+     "first_last": [
+      "2017-01-03",
+      "2021-12-31"
+     ]
+    },
+    "asof_default_today": {
+     "sessions": 1259,
+     "first_last": [
+      "2017-01-03",
+      "2021-12-31"
+     ]
+    }
+   }
+  },
+  "JEC": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "2007-10-26",
+     "end": "2019-12-10"
+    }
+   ],
+   "raw_bars": 0,
+   "raw_first_last": null,
+   "raw_segments": [],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 0,
+   "raw_bars_2017_2021": 0,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 0,
+   "alpaca_now": {
+    "asof_spell_end": {
+     "sessions": 739,
+     "first_last": [
+      "2017-01-03",
+      "2019-12-09"
+     ]
+    },
+    "asof_default_today": {
+     "sessions": 739,
+     "first_last": [
+      "2017-01-03",
+      "2019-12-09"
+     ]
+    }
+   }
+  },
+  "STI": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1996-01-02",
+     "end": "2019-12-09"
+    }
+   ],
+   "raw_bars": 1159,
+   "raw_first_last": [
+    "2022-05-02",
+    "2026-12-11"
+   ],
+   "raw_segments": [
+    {
+     "first": "2022-05-02",
+     "last": "2026-12-11",
+     "bars": 1159
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [
+    {
+     "symbol": "STI",
+     "first": "2022-05-02",
+     "last": "2026-12-11",
+     "bars": 1159
+    }
+   ],
+   "bars_2017_2021_after_guard": 0,
+   "raw_bars_2017_2021": 0,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 0,
+   "alpaca_now": {
+    "asof_spell_end": {
+     "sessions": 738,
+     "first_last": [
+      "2017-01-03",
+      "2019-12-06"
+     ]
+    },
+    "asof_default_today": {
+     "sessions": 0,
+     "first_last": null
+    }
+   }
+  },
+  "WLTW": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "2016-01-05",
+     "end": "2022-01-10"
+    }
+   ],
+   "raw_bars": 0,
+   "raw_first_last": null,
+   "raw_segments": [],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 0,
+   "raw_bars_2017_2021": 0,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 0,
+   "alpaca_now": {
+    "asof_spell_end": {
+     "sessions": 1259,
+     "first_last": [
+      "2017-01-03",
+      "2021-12-31"
+     ]
+    },
+    "asof_default_today": {
+     "sessions": 1259,
+     "first_last": [
+      "2017-01-03",
+      "2021-12-31"
+     ]
+    }
+   }
+  },
+  "WYND": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "2006-08-01",
+     "end": "2018-05-31"
+    }
+   ],
+   "raw_bars": 682,
+   "raw_first_last": [
+    "2018-06-01",
+    "2021-02-16"
+   ],
+   "raw_segments": [
+    {
+     "first": "2018-06-01",
+     "last": "2021-02-16",
+     "bars": 682
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [
+    {
+     "symbol": "WYND",
+     "first": "2018-06-01",
+     "last": "2021-02-16",
+     "bars": 682
+    }
+   ],
+   "bars_2017_2021_after_guard": 0,
+   "raw_bars_2017_2021": 682,
+   "panel_coverage_window_segments_dropped": [
+    {
+     "symbol": "WYND",
+     "first": "2018-06-01",
+     "last": "2021-02-16",
+     "bars": 682
+    }
+   ],
+   "panel_coverage_window_bars_2017_2021_after_guard": 0,
+   "alpaca_now": {
+    "asof_spell_end": {
+     "sessions": 0,
+     "first_last": null
+    },
+    "asof_default_today": {
+     "sessions": 0,
+     "first_last": null
+    }
+   }
+  }
+ }
+}

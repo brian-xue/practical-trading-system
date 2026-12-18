@@ -1,6 +1,6 @@
 {
  "purpose": "final eligible-sample power for C-1 (no prices or returns read; not a trial)",
- "prereg": "docs/prereg/C0_EVENT_FEASIBILITY.md, Amendments 4-6",
+ "prereg": "docs/prereg/C0_EVENT_FEASIBILITY.md, Amendments 4-7",
  "facts_snapshot": "20261216-5cad21be81a9",
  "eligible_years": [
   2017,
@@ -24,7 +24,7 @@
  "base": {
   "original_8ks_in_years": 35097,
   "price_panel": "20261212-8e232d919190",
-  "mean_events_without_bars_share": 0.0194
+  "events_without_entry_bar_share": 0.0176
  },
  "measured_vs_assumed": {
   "measured": "counts after each filter, dates, sessions, issuers, window overlaps",
@@ -38,38 +38,53 @@
     "expost_diagnostic_symmetric_exclusion_would_leave": 3473,
     "after_earnings_exclusion": 3515,
     "mean_after_window_ends_in_2021": 3454,
-    "mean_after_price_bars": 3362,
+    "mean_without_entry_bar": 82,
+    "mean_after_entry_bar": 3372,
+    "mean_exit": {
+     "exit_bar": 3362,
+     "ticker_change_followed": 2,
+     "late_exit_gap": 0,
+     "stopped_trading": 8,
+     "stopped_trading_spell_ended_in_window": 8
+    },
     "after_earnings_exclusion_reaction": 3436,
     "reaction_after_window_ends_in_2021": 3368,
-    "reaction_after_price_bars": 3274
+    "reaction_without_entry_bars": 83,
+    "reaction_after_entry_bars": 3285,
+    "reaction_exit": {
+     "exit_bar": 3274,
+     "ticker_change_followed": 2,
+     "late_exit_gap": 0,
+     "stopped_trading": 9
+    }
    },
    "all_subtypes": {
     "mean": {
-     "events": 3362,
+     "events": 3372,
      "written_rule_mde": 0.0058,
      "written_rule_power_at_effect": 0.998,
      "by_assumed_rho": {
       "rho_0": {
        "deff": 1.292,
-       "effective_n": 2602.3,
+       "effective_n": 2609.7,
        "mde": 0.0044,
        "power_at_effect": 1.0
       },
       "rho_0.02": {
-       "deff": 2.489,
-       "effective_n": 1350.5,
+       "deff": 2.493,
+       "effective_n": 1352.4,
        "mde": 0.0061,
        "power_at_effect": 0.996
       },
       "rho_0.05": {
-       "deff": 4.286,
-       "effective_n": 784.5,
+       "deff": 4.295,
+       "effective_n": 785.1,
        "mde": 0.008,
-       "power_at_effect": 0.938
+       "power_at_effect": 0.939
       },
       "rho_0.1": {
-       "deff": 7.279,
-       "effective_n": 461.9,
+       "deff": 7.298,
+       "effective_n": 462.0,
        "mde": 0.0104,
        "power_at_effect": 0.766
       }
@@ -99,42 +114,42 @@
      "assumption": "reaction signs drawn at random (no returns read); 50/50 is the best split",
      "by_split": {
       "long_share_0.5": {
-       "n_top": 1658,
-       "n_bottom": 1616,
+       "n_top": 1664,
+       "n_bottom": 1621,
        "written_rule_two_sample_mde": 0.0117,
-       "written_rule_power_at_effect": 0.664,
+       "written_rule_power_at_effect": 0.666,
        "c0_run_one_sample_mde_for_reference": 0.0059,
        "independent_no_allowance_mde": 0.0078,
        "by_assumed_rho": {
         "rho_0": {
-         "deff_spread": 1.009,
+         "deff_spread": 1.012,
          "mde_spread": 0.0079,
          "power_at_effect": 0.945,
-         "deff_no_cross_covariance_bound": 1.146,
+         "deff_no_cross_covariance_bound": 1.147,
          "mde_no_cross_covariance_bound": 0.0084,
-         "power_no_cross_covariance_bound": 0.916
+         "power_no_cross_covariance_bound": 0.917
         },
         "rho_0.02": {
-         "deff_spread": 1.01,
+         "deff_spread": 1.012,
          "mde_spread": 0.0079,
          "power_at_effect": 0.945,
-         "deff_no_cross_covariance_bound": 1.731,
+         "deff_no_cross_covariance_bound": 1.734,
          "mde_no_cross_covariance_bound": 0.0103,
          "power_no_cross_covariance_bound": 0.776
         },
         "rho_0.05": {
-         "deff_spread": 1.011,
-         "mde_spread": 0.0079,
-         "power_at_effect": 0.945,
-         "deff_no_cross_covariance_bound": 2.608,
-         "mde_no_cross_covariance_bound": 0.0126,
-         "power_no_cross_covariance_bound": 0.6
-        },
-        "rho_0.1": {
          "deff_spread": 1.013,
          "mde_spread": 0.0079,
-         "power_at_effect": 0.944,
-         "deff_no_cross_covariance_bound": 4.071,
+         "power_at_effect": 0.945,
+         "deff_no_cross_covariance_bound": 2.614,
+         "mde_no_cross_covariance_bound": 0.0126,
+         "power_no_cross_covariance_bound": 0.601
+        },
+        "rho_0.1": {
+         "deff_spread": 1.014,
+         "mde_spread": 0.0079,
+         "power_at_effect": 0.945,
+         "deff_no_cross_covariance_bound": 4.082,
          "mde_no_cross_covariance_bound": 0.0158,
          "power_no_cross_covariance_bound": 0.426
         }
@@ -161,44 +176,44 @@
        }
       },
       "long_share_0.7": {
-       "n_top": 2294,
-       "n_bottom": 980,
+       "n_top": 2304,
+       "n_bottom": 981,
        "written_rule_two_sample_mde": 0.0128,
        "written_rule_power_at_effect": 0.589,
        "c0_run_one_sample_mde_for_reference": 0.0059,
        "independent_no_allowance_mde": 0.0085,
        "by_assumed_rho": {
         "rho_0": {
-         "deff_spread": 1.026,
-         "mde_spread": 0.0087,
-         "power_at_effect": 0.899,
-         "deff_no_cross_covariance_bound": 1.137,
-         "mde_no_cross_covariance_bound": 0.0091,
-         "power_no_cross_covariance_bound": 0.867
-        },
-        "rho_0.02": {
-         "deff_spread": 1.025,
-         "mde_spread": 0.0087,
-         "power_at_effect": 0.899,
-         "deff_no_cross_covariance_bound": 1.629,
-         "mde_no_cross_covariance_bound": 0.0109,
-         "power_no_cross_covariance_bound": 0.728
-        },
-        "rho_0.05": {
-         "deff_spread": 1.022,
-         "mde_spread": 0.0086,
-         "power_at_effect": 0.9,
-         "deff_no_cross_covariance_bound": 2.366,
-         "mde_no_cross_covariance_bound": 0.0131,
-         "power_no_cross_covariance_bound": 0.567
-        },
-        "rho_0.1": {
          "deff_spread": 1.018,
          "mde_spread": 0.0086,
          "power_at_effect": 0.901,
-         "deff_no_cross_covariance_bound": 3.596,
+         "deff_no_cross_covariance_bound": 1.128,
+         "mde_no_cross_covariance_bound": 0.0091,
+         "power_no_cross_covariance_bound": 0.87
+        },
+        "rho_0.02": {
+         "deff_spread": 1.019,
+         "mde_spread": 0.0086,
+         "power_at_effect": 0.901,
+         "deff_no_cross_covariance_bound": 1.619,
+         "mde_no_cross_covariance_bound": 0.0109,
+         "power_no_cross_covariance_bound": 0.731
+        },
+        "rho_0.05": {
+         "deff_spread": 1.02,
+         "mde_spread": 0.0086,
+         "power_at_effect": 0.901,
+         "deff_no_cross_covariance_bound": 2.355,
+         "mde_no_cross_covariance_bound": 0.0131,
+         "power_no_cross_covariance_bound": 0.57
+        },
+        "rho_0.1": {
+         "deff_spread": 1.022,
+         "mde_spread": 0.0086,
+         "power_at_effect": 0.9,
+         "deff_no_cross_covariance_bound": 3.581,
          "mde_no_cross_covariance_bound": 0.0162,
-         "power_no_cross_covariance_bound": 0.408
+         "power_no_cross_covariance_bound": 0.41
         }
        },
        "effect_for_power": 0.01,
@@ -227,36 +242,44 @@
    },
    "subtypes": {
     "financing_to_new_obligations": {
-     "mean_events": 1841,
-     "reaction_events": 1791,
+     "mean_events": 1843,
+     "reaction_events": 1793,
+     "mean_without_entry_bar": 34,
+     "mean_exit": {
+      "exit_bar": 1841,
+      "ticker_change_followed": 1,
+      "late_exit_gap": 0,
+      "stopped_trading": 1,
+      "stopped_trading_spell_ended_in_window": 1
+     },
      "mean": {
-      "events": 1841,
+      "events": 1843,
       "written_rule_mde": 0.0078,
       "written_rule_power_at_effect": 0.947,
       "by_assumed_rho": {
        "rho_0": {
         "deff": 1.14,
-        "effective_n": 1614.6,
+        "effective_n": 1616.1,
         "mde": 0.0056,
         "power_at_effect": 0.999
        },
        "rho_0.02": {
-        "deff": 1.822,
-        "effective_n": 1010.5,
+        "deff": 1.823,
+        "effective_n": 1011.1,
         "mde": 0.007,
         "power_at_effect": 0.978
        },
        "rho_0.05": {
-        "deff": 2.844,
-        "effective_n": 647.2,
+        "deff": 2.846,
+        "effective_n": 647.5,
         "mde": 0.0088,
         "power_at_effect": 0.889
        },
        "rho_0.1": {
-        "deff": 4.549,
-        "effective_n": 404.7,
+        "deff": 4.552,
+        "effective_n": 404.9,
         "mde": 0.0111,
-        "power_at_effect": 0.71
+        "power_at_effect": 0.711
        }
       },
       "effect_for_power": 0.01,
@@ -285,43 +308,43 @@
       "by_split": {
        "long_share_0.5": {
         "n_top": 894,
-        "n_bottom": 897,
+        "n_bottom": 899,
         "written_rule_two_sample_mde": 0.0159,
-        "written_rule_power_at_effect": 0.422,
+        "written_rule_power_at_effect": 0.423,
         "c0_run_one_sample_mde_for_reference": 0.0079,
         "independent_no_allowance_mde": 0.0106,
         "by_assumed_rho": {
          "rho_0": {
-          "deff_spread": 1.002,
-          "mde_spread": 0.0106,
-          "power_at_effect": 0.753,
-          "deff_no_cross_covariance_bound": 1.066,
-          "mde_no_cross_covariance_bound": 0.0109,
-          "power_no_cross_covariance_bound": 0.726
+          "deff_spread": 1.017,
+          "mde_spread": 0.0107,
+          "power_at_effect": 0.747,
+          "deff_no_cross_covariance_bound": 1.074,
+          "mde_no_cross_covariance_bound": 0.011,
+          "power_no_cross_covariance_bound": 0.724
          },
          "rho_0.02": {
-          "deff_spread": 1.001,
-          "mde_spread": 0.0106,
-          "power_at_effect": 0.753,
-          "deff_no_cross_covariance_bound": 1.399,
-          "mde_no_cross_covariance_bound": 0.0125,
-          "power_no_cross_covariance_bound": 0.609
+          "deff_spread": 1.018,
+          "mde_spread": 0.0107,
+          "power_at_effect": 0.746,
+          "deff_no_cross_covariance_bound": 1.408,
+          "mde_no_cross_covariance_bound": 0.0126,
+          "power_no_cross_covariance_bound": 0.606
          },
          "rho_0.05": {
-          "deff_spread": 1.001,
-          "mde_spread": 0.0106,
-          "power_at_effect": 0.753,
-          "deff_no_cross_covariance_bound": 1.899,
+          "deff_spread": 1.021,
+          "mde_spread": 0.0107,
+          "power_at_effect": 0.745,
+          "deff_no_cross_covariance_bound": 1.91,
           "mde_no_cross_covariance_bound": 0.0146,
-          "power_no_cross_covariance_bound": 0.484
+          "power_no_cross_covariance_bound": 0.482
          },
          "rho_0.1": {
-          "deff_spread": 1.001,
-          "mde_spread": 0.0106,
-          "power_at_effect": 0.753,
-          "deff_no_cross_covariance_bound": 2.731,
+          "deff_spread": 1.025,
+          "mde_spread": 0.0107,
+          "power_at_effect": 0.743,
+          "deff_no_cross_covariance_bound": 2.745,
           "mde_no_cross_covariance_bound": 0.0175,
-          "power_no_cross_covariance_bound": 0.36
+          "power_no_cross_covariance_bound": 0.359
          }
         },
         "effect_for_power": 0.01,
@@ -347,41 +370,41 @@
        },
        "long_share_0.7": {
         "n_top": 1260,
-        "n_bottom": 531,
+        "n_bottom": 533,
         "written_rule_two_sample_mde": 0.0174,
         "written_rule_power_at_effect": 0.364,
         "c0_run_one_sample_mde_for_reference": 0.0079,
         "independent_no_allowance_mde": 0.0116,
         "by_assumed_rho": {
          "rho_0": {
-          "deff_spread": 1.002,
+          "deff_spread": 1.008,
           "mde_spread": 0.0116,
-          "power_at_effect": 0.675,
-          "deff_no_cross_covariance_bound": 1.055,
+          "power_at_effect": 0.673,
+          "deff_no_cross_covariance_bound": 1.057,
           "mde_no_cross_covariance_bound": 0.0119,
           "power_no_cross_covariance_bound": 0.653
          },
          "rho_0.02": {
-          "deff_spread": 1.0,
+          "deff_spread": 1.005,
           "mde_spread": 0.0116,
-          "power_at_effect": 0.676,
-          "deff_no_cross_covariance_bound": 1.334,
+          "power_at_effect": 0.675,
+          "deff_no_cross_covariance_bound": 1.337,
           "mde_no_cross_covariance_bound": 0.0134,
-          "power_no_cross_covariance_bound": 0.552
+          "power_no_cross_covariance_bound": 0.553
          },
          "rho_0.05": {
-          "deff_spread": 0.997,
+          "deff_spread": 1.001,
           "mde_spread": 0.0116,
           "power_at_effect": 0.677,
-          "deff_no_cross_covariance_bound": 1.752,
+          "deff_no_cross_covariance_bound": 1.757,
           "mde_no_cross_covariance_bound": 0.0153,
           "power_no_cross_covariance_bound": 0.446
          },
          "rho_0.1": {
-          "deff_spread": 0.992,
+          "deff_spread": 0.993,
           "mde_spread": 0.0115,
-          "power_at_effect": 0.679,
-          "deff_no_cross_covariance_bound": 2.45,
+          "power_at_effect": 0.68,
+          "deff_no_cross_covariance_bound": 2.457,
           "mde_no_cross_covariance_bound": 0.0181,
           "power_no_cross_covariance_bound": 0.339
          }
@@ -413,6 +436,14 @@
     "acquisition_completed_2_01": {
      "mean_events": 45,
      "reaction_events": 44,
+     "mean_without_entry_bar": 7,
+     "mean_exit": {
+      "exit_bar": 45,
+      "ticker_change_followed": 0,
+      "late_exit_gap": 0,
+      "stopped_trading": 0,
+      "stopped_trading_spell_ended_in_window": 0
+     },
      "mean": {
       "events": 45,
       "written_rule_mde": 0.0501,
@@ -595,36 +626,44 @@
      }
     },
     "routine_compensation_5_02": {
-     "mean_events": 87,
-     "reaction_events": 80,
+     "mean_events": 89,
+     "reaction_events": 82,
+     "mean_without_entry_bar": 5,
+     "mean_exit": {
+      "exit_bar": 87,
+      "ticker_change_followed": 1,
+      "late_exit_gap": 0,
+      "stopped_trading": 1,
+      "stopped_trading_spell_ended_in_window": 1
+     },
      "mean": {
-      "events": 87,
-      "written_rule_mde": 0.036,
-      "written_rule_power_at_effect": 0.122,
+      "events": 89,
+      "written_rule_mde": 0.0356,
+      "written_rule_power_at_effect": 0.123,
       "by_assumed_rho": {
        "rho_0": {
-        "deff": 1.054,
-        "effective_n": 82.6,
-        "mde": 0.0247,
-        "power_at_effect": 0.206
+        "deff": 1.052,
+        "effective_n": 84.6,
+        "mde": 0.0244,
+        "power_at_effect": 0.21
        },
        "rho_0.02": {
-        "deff": 1.084,
-        "effective_n": 80.3,
-        "mde": 0.025,
-        "power_at_effect": 0.201
+        "deff": 1.083,
+        "effective_n": 82.1,
+        "mde": 0.0247,
+        "power_at_effect": 0.205
        },
        "rho_0.05": {
-        "deff": 1.129,
-        "effective_n": 77.0,
-        "mde": 0.0255,
-        "power_at_effect": 0.195
+        "deff": 1.13,
+        "effective_n": 78.8,
+        "mde": 0.0252,
+        "power_at_effect": 0.199
        },
        "rho_0.1": {
-        "deff": 1.205,
-        "effective_n": 72.2,
-        "mde": 0.0264,
-        "power_at_effect": 0.186
+        "deff": 1.208,
+        "effective_n": 73.7,
+        "mde": 0.0261,
+        "power_at_effect": 0.189
        }
       },
       "effect_for_power": 0.01,
@@ -632,19 +671,19 @@
       "multiplicity_bonferroni_bound": {
        "k_1": {
         "z": 2.802,
-        "mde": 0.036
+        "mde": 0.0356
        },
        "k_2": {
         "z": 3.083,
-        "mde": 0.0396
+        "mde": 0.0392
        },
        "k_3": {
         "z": 3.236,
-        "mde": 0.0416
+        "mde": 0.0411
        },
        "k_4": {
         "z": 3.339,
-        "mde": 0.0429
+        "mde": 0.0425
        }
       }
      },
@@ -652,44 +691,44 @@
       "assumption": "reaction signs drawn at random (no returns read); 50/50 is the best split",
       "by_split": {
        "long_share_0.5": {
-        "n_top": 37,
+        "n_top": 39,
         "n_bottom": 43,
-        "written_rule_two_sample_mde": 0.0753,
+        "written_rule_two_sample_mde": 0.0743,
         "written_rule_power_at_effect": 0.066,
-        "c0_run_one_sample_mde_for_reference": 0.0376,
-        "independent_no_allowance_mde": 0.0502,
+        "c0_run_one_sample_mde_for_reference": 0.0371,
+        "independent_no_allowance_mde": 0.0495,
         "by_assumed_rho": {
          "rho_0": {
-          "deff_spread": 1.002,
-          "mde_spread": 0.0503,
-          "power_at_effect": 0.086,
-          "deff_no_cross_covariance_bound": 1.031,
-          "mde_no_cross_covariance_bound": 0.051,
-          "power_no_cross_covariance_bound": 0.085
+          "deff_spread": 0.943,
+          "mde_spread": 0.0481,
+          "power_at_effect": 0.09,
+          "deff_no_cross_covariance_bound": 1.0,
+          "mde_no_cross_covariance_bound": 0.0495,
+          "power_no_cross_covariance_bound": 0.087
          },
          "rho_0.02": {
-          "deff_spread": 1.002,
-          "mde_spread": 0.0503,
-          "power_at_effect": 0.086,
-          "deff_no_cross_covariance_bound": 1.045,
-          "mde_no_cross_covariance_bound": 0.0513,
-          "power_no_cross_covariance_bound": 0.085
+          "deff_spread": 0.944,
+          "mde_spread": 0.0481,
+          "power_at_effect": 0.09,
+          "deff_no_cross_covariance_bound": 1.014,
+          "mde_no_cross_covariance_bound": 0.0499,
+          "power_no_cross_covariance_bound": 0.087
          },
          "rho_0.05": {
-          "deff_spread": 1.002,
-          "mde_spread": 0.0503,
-          "power_at_effect": 0.086,
-          "deff_no_cross_covariance_bound": 1.065,
-          "mde_no_cross_covariance_bound": 0.0518,
-          "power_no_cross_covariance_bound": 0.084
+          "deff_spread": 0.945,
+          "mde_spread": 0.0482,
+          "power_at_effect": 0.09,
+          "deff_no_cross_covariance_bound": 1.035,
+          "mde_no_cross_covariance_bound": 0.0504,
+          "power_no_cross_covariance_bound": 0.086
          },
          "rho_0.1": {
-          "deff_spread": 1.002,
-          "mde_spread": 0.0503,
-          "power_at_effect": 0.086,
-          "deff_no_cross_covariance_bound": 1.098,
-          "mde_no_cross_covariance_bound": 0.0526,
-          "power_no_cross_covariance_bound": 0.083
+          "deff_spread": 0.948,
+          "mde_spread": 0.0482,
+          "power_at_effect": 0.089,
+          "deff_no_cross_covariance_bound": 1.07,
+          "mde_no_cross_covariance_bound": 0.0512,
+          "power_no_cross_covariance_bound": 0.085
          }
         },
         "effect_for_power": 0.01,
@@ -697,61 +736,61 @@
         "multiplicity_bonferroni_bound": {
          "k_1": {
           "z": 2.802,
-          "mde": 0.0753
+          "mde": 0.0743
          },
          "k_2": {
           "z": 3.083,
-          "mde": 0.0829
+          "mde": 0.0818
          },
          "k_3": {
           "z": 3.236,
-          "mde": 0.087
+          "mde": 0.0859
          },
          "k_4": {
           "z": 3.339,
-          "mde": 0.0898
+          "mde": 0.0886
          }
         }
        },
        "long_share_0.7": {
-        "n_top": 51,
+        "n_top": 53,
         "n_bottom": 29,
-        "written_rule_two_sample_mde": 0.0781,
+        "written_rule_two_sample_mde": 0.0776,
         "written_rule_power_at_effect": 0.065,
-        "c0_run_one_sample_mde_for_reference": 0.0376,
-        "independent_no_allowance_mde": 0.0521,
+        "c0_run_one_sample_mde_for_reference": 0.0371,
+        "independent_no_allowance_mde": 0.0517,
         "by_assumed_rho": {
          "rho_0": {
-          "deff_spread": 1.024,
-          "mde_spread": 0.0527,
-          "power_at_effect": 0.083,
-          "deff_no_cross_covariance_bound": 1.03,
-          "mde_no_cross_covariance_bound": 0.0529,
-          "power_no_cross_covariance_bound": 0.083
+          "deff_spread": 0.959,
+          "mde_spread": 0.0507,
+          "power_at_effect": 0.086,
+          "deff_no_cross_covariance_bound": 1.006,
+          "mde_no_cross_covariance_bound": 0.0519,
+          "power_no_cross_covariance_bound": 0.084
          },
          "rho_0.02": {
-          "deff_spread": 1.026,
-          "mde_spread": 0.0528,
-          "power_at_effect": 0.083,
-          "deff_no_cross_covariance_bound": 1.044,
-          "mde_no_cross_covariance_bound": 0.0532,
-          "power_no_cross_covariance_bound": 0.082
+          "deff_spread": 0.96,
+          "mde_spread": 0.0507,
+          "power_at_effect": 0.086,
+          "deff_no_cross_covariance_bound": 1.018,
+          "mde_no_cross_covariance_bound": 0.0522,
+          "power_no_cross_covariance_bound": 0.084
          },
          "rho_0.05": {
-          "deff_spread": 1.029,
-          "mde_spread": 0.0529,
-          "power_at_effect": 0.083,
-          "deff_no_cross_covariance_bound": 1.064,
-          "mde_no_cross_covariance_bound": 0.0537,
-          "power_no_cross_covariance_bound": 0.082
+          "deff_spread": 0.961,
+          "mde_spread": 0.0507,
+          "power_at_effect": 0.086,
+          "deff_no_cross_covariance_bound": 1.037,
+          "mde_no_cross_covariance_bound": 0.0527,
+          "power_no_cross_covariance_bound": 0.083
          },
          "rho_0.1": {
-          "deff_spread": 1.035,
-          "mde_spread": 0.053,
-          "power_at_effect": 0.083,
-          "deff_no_cross_covariance_bound": 1.099,
-          "mde_no_cross_covariance_bound": 0.0546,
-          "power_no_cross_covariance_bound": 0.081
+          "deff_spread": 0.962,
+          "mde_spread": 0.0508,
+          "power_at_effect": 0.086,
+          "deff_no_cross_covariance_bound": 1.067,
+          "mde_no_cross_covariance_bound": 0.0535,
+          "power_no_cross_covariance_bound": 0.082
          }
         },
         "effect_for_power": 0.01,
@@ -759,19 +798,19 @@
         "multiplicity_bonferroni_bound": {
          "k_1": {
           "z": 2.802,
-          "mde": 0.0781
+          "mde": 0.0776
          },
          "k_2": {
           "z": 3.083,
-          "mde": 0.086
+          "mde": 0.0854
          },
          "k_3": {
           "z": 3.236,
-          "mde": 0.0903
+          "mde": 0.0897
          },
          "k_4": {
           "z": 3.339,
-          "mde": 0.0931
+          "mde": 0.0925
          }
         }
        }
@@ -779,36 +818,44 @@
      }
     },
     "core": {
-     "mean_events": 1389,
-     "reaction_events": 1359,
+     "mean_events": 1395,
+     "reaction_events": 1366,
+     "mean_without_entry_bar": 36,
+     "mean_exit": {
+      "exit_bar": 1389,
+      "ticker_change_followed": 0,
+      "late_exit_gap": 0,
+      "stopped_trading": 6,
+      "stopped_trading_spell_ended_in_window": 6
+     },
      "mean": {
-      "events": 1389,
+      "events": 1395,
       "written_rule_mde": 0.009,
-      "written_rule_power_at_effect": 0.874,
+      "written_rule_power_at_effect": 0.875,
       "by_assumed_rho": {
        "rho_0": {
-        "deff": 1.167,
-        "effective_n": 1190.7,
+        "deff": 1.166,
+        "effective_n": 1195.9,
         "mde": 0.0065,
         "power_at_effect": 0.991
        },
        "rho_0.02": {
-        "deff": 1.648,
-        "effective_n": 842.8,
+        "deff": 1.65,
+        "effective_n": 845.5,
         "mde": 0.0077,
-        "power_at_effect": 0.952
+        "power_at_effect": 0.953
        },
        "rho_0.05": {
-        "deff": 2.37,
-        "effective_n": 586.0,
-        "mde": 0.0093,
-        "power_at_effect": 0.857
+        "deff": 2.375,
+        "effective_n": 587.3,
+        "mde": 0.0092,
+        "power_at_effect": 0.858
        },
        "rho_0.1": {
-        "deff": 3.574,
-        "effective_n": 388.6,
+        "deff": 3.584,
+        "effective_n": 389.2,
         "mde": 0.0114,
-        "power_at_effect": 0.693
+        "power_at_effect": 0.694
        }
       },
       "effect_for_power": 0.01,
@@ -836,44 +883,44 @@
       "assumption": "reaction signs drawn at random (no returns read); 50/50 is the best split",
       "by_split": {
        "long_share_0.5": {
-        "n_top": 673,
-        "n_bottom": 686,
+        "n_top": 675,
+        "n_bottom": 691,
         "written_rule_two_sample_mde": 0.0182,
-        "written_rule_power_at_effect": 0.336,
+        "written_rule_power_at_effect": 0.337,
         "c0_run_one_sample_mde_for_reference": 0.0091,
-        "independent_no_allowance_mde": 0.0122,
+        "independent_no_allowance_mde": 0.0121,
         "by_assumed_rho": {
          "rho_0": {
-          "deff_spread": 1.018,
-          "mde_spread": 0.0123,
-          "power_at_effect": 0.627,
-          "deff_no_cross_covariance_bound": 1.089,
-          "mde_no_cross_covariance_bound": 0.0127,
-          "power_no_cross_covariance_bound": 0.598
+          "deff_spread": 1.013,
+          "mde_spread": 0.0122,
+          "power_at_effect": 0.631,
+          "deff_no_cross_covariance_bound": 1.087,
+          "mde_no_cross_covariance_bound": 0.0126,
+          "power_no_cross_covariance_bound": 0.601
          },
          "rho_0.02": {
-          "deff_spread": 1.02,
-          "mde_spread": 0.0123,
-          "power_at_effect": 0.626,
-          "deff_no_cross_covariance_bound": 1.327,
+          "deff_spread": 1.014,
+          "mde_spread": 0.0122,
+          "power_at_effect": 0.631,
+          "deff_no_cross_covariance_bound": 1.325,
           "mde_no_cross_covariance_bound": 0.014,
-          "power_no_cross_covariance_bound": 0.516
+          "power_no_cross_covariance_bound": 0.519
          },
          "rho_0.05": {
-          "deff_spread": 1.023,
-          "mde_spread": 0.0123,
-          "power_at_effect": 0.625,
-          "deff_no_cross_covariance_bound": 1.683,
-          "mde_no_cross_covariance_bound": 0.0158,
-          "power_no_cross_covariance_bound": 0.427
+          "deff_spread": 1.015,
+          "mde_spread": 0.0122,
+          "power_at_effect": 0.63,
+          "deff_no_cross_covariance_bound": 1.682,
+          "mde_no_cross_covariance_bound": 0.0157,
+          "power_no_cross_covariance_bound": 0.429
          },
          "rho_0.1": {
-          "deff_spread": 1.028,
-          "mde_spread": 0.0123,
-          "power_at_effect": 0.623,
+          "deff_spread": 1.016,
+          "mde_spread": 0.0122,
+          "power_at_effect": 0.63,
           "deff_no_cross_covariance_bound": 2.278,
           "mde_no_cross_covariance_bound": 0.0183,
-          "power_no_cross_covariance_bound": 0.333
+          "power_no_cross_covariance_bound": 0.334
          }
         },
         "effect_for_power": 0.01,
@@ -898,44 +945,44 @@
         }
        },
        "long_share_0.7": {
-        "n_top": 952,
-        "n_bottom": 407,
-        "written_rule_two_sample_mde": 0.0199,
-        "written_rule_power_at_effect": 0.291,
+        "n_top": 956,
+        "n_bottom": 410,
+        "written_rule_two_sample_mde": 0.0198,
+        "written_rule_power_at_effect": 0.292,
         "c0_run_one_sample_mde_for_reference": 0.0091,
-        "independent_no_allowance_mde": 0.0133,
+        "independent_no_allowance_mde": 0.0132,
         "by_assumed_rho": {
          "rho_0": {
-          "deff_spread": 1.019,
+          "deff_spread": 1.032,
           "mde_spread": 0.0134,
-          "power_at_effect": 0.552,
-          "deff_no_cross_covariance_bound": 1.073,
-          "mde_no_cross_covariance_bound": 0.0137,
-          "power_no_cross_covariance_bound": 0.531
+          "power_at_effect": 0.55,
+          "deff_no_cross_covariance_bound": 1.082,
+          "mde_no_cross_covariance_bound": 0.0138,
+          "power_no_cross_covariance_bound": 0.53
          },
          "rho_0.02": {
-          "deff_spread": 1.02,
+          "deff_spread": 1.034,
           "mde_spread": 0.0134,
-          "power_at_effect": 0.552,
-          "deff_no_cross_covariance_bound": 1.272,
+          "power_at_effect": 0.549,
+          "deff_no_cross_covariance_bound": 1.284,
           "mde_no_cross_covariance_bound": 0.015,
-          "power_no_cross_covariance_bound": 0.465
+          "power_no_cross_covariance_bound": 0.464
          },
          "rho_0.05": {
-          "deff_spread": 1.021,
-          "mde_spread": 0.0134,
-          "power_at_effect": 0.551,
-          "deff_no_cross_covariance_bound": 1.571,
-          "mde_no_cross_covariance_bound": 0.0166,
-          "power_no_cross_covariance_bound": 0.391
+          "deff_spread": 1.037,
+          "mde_spread": 0.0135,
+          "power_at_effect": 0.548,
+          "deff_no_cross_covariance_bound": 1.588,
+          "mde_no_cross_covariance_bound": 0.0167,
+          "power_no_cross_covariance_bound": 0.39
          },
          "rho_0.1": {
-          "deff_spread": 1.023,
-          "mde_spread": 0.0134,
-          "power_at_effect": 0.551,
-          "deff_no_cross_covariance_bound": 2.068,
+          "deff_spread": 1.042,
+          "mde_spread": 0.0135,
+          "power_at_effect": 0.546,
+          "deff_no_cross_covariance_bound": 2.094,
           "mde_no_cross_covariance_bound": 0.0191,
-          "power_no_cross_covariance_bound": 0.312
+          "power_no_cross_covariance_bound": 0.31
          }
         },
         "effect_for_power": 0.01,
@@ -943,19 +990,19 @@
         "multiplicity_bonferroni_bound": {
          "k_1": {
           "z": 2.802,
-          "mde": 0.0199
+          "mde": 0.0198
          },
          "k_2": {
           "z": 3.083,
-          "mde": 0.0219
+          "mde": 0.0218
          },
          "k_3": {
           "z": 3.236,
-          "mde": 0.023
+          "mde": 0.0229
          },
          "k_4": {
           "z": 3.339,
-          "mde": 0.0237
+          "mde": 0.0236
          }
         }
        }
@@ -971,38 +1018,53 @@
     "expost_diagnostic_symmetric_exclusion_would_leave": 2229,
     "after_earnings_exclusion": 2245,
     "mean_after_window_ends_in_2021": 2201,
-    "mean_after_price_bars": 2161,
+    "mean_without_entry_bar": 38,
+    "mean_after_entry_bar": 2163,
+    "mean_exit": {
+     "exit_bar": 2161,
+     "ticker_change_followed": 1,
+     "late_exit_gap": 0,
+     "stopped_trading": 1,
+     "stopped_trading_spell_ended_in_window": 1
+    },
     "after_earnings_exclusion_reaction": 2197,
     "reaction_after_window_ends_in_2021": 2148,
-    "reaction_after_price_bars": 2109
+    "reaction_without_entry_bars": 37,
+    "reaction_after_entry_bars": 2111,
+    "reaction_exit": {
+     "exit_bar": 2109,
+     "ticker_change_followed": 1,
+     "late_exit_gap": 0,
+     "stopped_trading": 1
+    }
    },
    "all_subtypes": {
     "mean": {
-     "events": 2161,
+     "events": 2163,
      "written_rule_mde": 0.0072,
      "written_rule_power_at_effect": 0.972,
      "by_assumed_rho": {
       "rho_0": {
        "deff": 1.172,
-       "effective_n": 1844.1,
+       "effective_n": 1845.6,
        "mde": 0.0052,
        "power_at_effect": 1.0
       },
       "rho_0.02": {
-       "deff": 2.012,
-       "effective_n": 1074.1,
+       "deff": 2.013,
+       "effective_n": 1074.7,
        "mde": 0.0068,
        "power_at_effect": 0.984
       },
       "rho_0.05": {
-       "deff": 3.272,
-       "effective_n": 660.4,
+       "deff": 3.274,
+       "effective_n": 660.7,
        "mde": 0.0087,
        "power_at_effect": 0.895
       },
       "rho_0.1": {
-       "deff": 5.372,
-       "effective_n": 402.3,
+       "deff": 5.375,
+       "effective_n": 402.4,
        "mde": 0.0112,
        "power_at_effect": 0.708
       }
@@ -1032,42 +1094,42 @@
      "assumption": "reaction signs drawn at random (no returns read); 50/50 is the best split",
      "by_split": {
       "long_share_0.5": {
-       "n_top": 1042,
-       "n_bottom": 1067,
+       "n_top": 1043,
+       "n_bottom": 1068,
        "written_rule_two_sample_mde": 0.0146,
-       "written_rule_power_at_effect": 0.481,
+       "written_rule_power_at_effect": 0.482,
        "c0_run_one_sample_mde_for_reference": 0.0073,
        "independent_no_allowance_mde": 0.0098,
        "by_assumed_rho": {
         "rho_0": {
-         "deff_spread": 0.99,
+         "deff_spread": 0.996,
          "mde_spread": 0.0097,
-         "power_at_effect": 0.822,
-         "deff_no_cross_covariance_bound": 1.077,
+         "power_at_effect": 0.821,
+         "deff_no_cross_covariance_bound": 1.08,
          "mde_no_cross_covariance_bound": 0.0101,
-         "power_no_cross_covariance_bound": 0.79
+         "power_no_cross_covariance_bound": 0.789
         },
         "rho_0.02": {
-         "deff_spread": 0.988,
+         "deff_spread": 0.996,
          "mde_spread": 0.0097,
-         "power_at_effect": 0.823,
-         "deff_no_cross_covariance_bound": 1.489,
+         "power_at_effect": 0.821,
+         "deff_no_cross_covariance_bound": 1.493,
          "mde_no_cross_covariance_bound": 0.0119,
-         "power_no_cross_covariance_bound": 0.653
+         "power_no_cross_covariance_bound": 0.652
         },
         "rho_0.05": {
-         "deff_spread": 0.984,
+         "deff_spread": 0.996,
          "mde_spread": 0.0097,
-         "power_at_effect": 0.825,
-         "deff_no_cross_covariance_bound": 2.106,
+         "power_at_effect": 0.82,
+         "deff_no_cross_covariance_bound": 2.113,
          "mde_no_cross_covariance_bound": 0.0142,
-         "power_no_cross_covariance_bound": 0.507
+         "power_no_cross_covariance_bound": 0.506
         },
         "rho_0.1": {
-         "deff_spread": 0.979,
+         "deff_spread": 0.996,
          "mde_spread": 0.0097,
-         "power_at_effect": 0.827,
-         "deff_no_cross_covariance_bound": 3.135,
+         "power_at_effect": 0.82,
+         "deff_no_cross_covariance_bound": 3.146,
          "mde_no_cross_covariance_bound": 0.0173,
          "power_no_cross_covariance_bound": 0.367
         }
@@ -1094,7 +1156,7 @@
        }
       },
       "long_share_0.7": {
-       "n_top": 1465,
+       "n_top": 1467,
        "n_bottom": 644,
        "written_rule_two_sample_mde": 0.0159,
        "written_rule_power_at_effect": 0.422,
@@ -1102,36 +1164,36 @@
        "independent_no_allowance_mde": 0.0106,
        "by_assumed_rho": {
         "rho_0": {
-         "deff_spread": 0.989,
-         "mde_spread": 0.0105,
-         "power_at_effect": 0.758,
-         "deff_no_cross_covariance_bound": 1.063,
+         "deff_spread": 0.998,
+         "mde_spread": 0.0106,
+         "power_at_effect": 0.754,
+         "deff_no_cross_covariance_bound": 1.068,
          "mde_no_cross_covariance_bound": 0.0109,
-         "power_no_cross_covariance_bound": 0.727
+         "power_no_cross_covariance_bound": 0.725
         },
         "rho_0.02": {
-         "deff_spread": 0.988,
-         "mde_spread": 0.0105,
-         "power_at_effect": 0.758,
-         "deff_no_cross_covariance_bound": 1.414,
+         "deff_spread": 1.001,
+         "mde_spread": 0.0106,
+         "power_at_effect": 0.753,
+         "deff_no_cross_covariance_bound": 1.425,
          "mde_no_cross_covariance_bound": 0.0126,
-         "power_no_cross_covariance_bound": 0.604
+         "power_no_cross_covariance_bound": 0.601
         },
         "rho_0.05": {
-         "deff_spread": 0.987,
-         "mde_spread": 0.0105,
-         "power_at_effect": 0.758,
-         "deff_no_cross_covariance_bound": 1.94,
+         "deff_spread": 1.005,
+         "mde_spread": 0.0106,
+         "power_at_effect": 0.751,
+         "deff_no_cross_covariance_bound": 1.96,
          "mde_no_cross_covariance_bound": 0.0148,
-         "power_no_cross_covariance_bound": 0.475
+         "power_no_cross_covariance_bound": 0.472
         },
         "rho_0.1": {
-         "deff_spread": 0.986,
-         "mde_spread": 0.0105,
-         "power_at_effect": 0.759,
-         "deff_no_cross_covariance_bound": 2.817,
-         "mde_no_cross_covariance_bound": 0.0178,
-         "power_no_cross_covariance_bound": 0.35
+         "deff_spread": 1.011,
+         "mde_spread": 0.0106,
+         "power_at_effect": 0.749,
+         "deff_no_cross_covariance_bound": 2.852,
+         "mde_no_cross_covariance_bound": 0.0179,
+         "power_no_cross_covariance_bound": 0.347
         }
        },
        "effect_for_power": 0.01,
@@ -1162,6 +1224,14 @@
     "triggering_event_2_04": {
      "mean_events": 43,
      "reaction_events": 42,
+     "mean_without_entry_bar": 1,
+     "mean_exit": {
+      "exit_bar": 43,
+      "ticker_change_followed": 0,
+      "late_exit_gap": 0,
+      "stopped_trading": 0,
+      "stopped_trading_spell_ended_in_window": 0
+     },
      "mean": {
       "events": 43,
       "written_rule_mde": 0.0512,
@@ -1344,34 +1414,42 @@
      }
     },
     "direct_obligation_2_03": {
-     "mean_events": 2118,
-     "reaction_events": 2067,
+     "mean_events": 2120,
+     "reaction_events": 2069,
+     "mean_without_entry_bar": 37,
+     "mean_exit": {
+      "exit_bar": 2118,
+      "ticker_change_followed": 1,
+      "late_exit_gap": 0,
+      "stopped_trading": 1,
+      "stopped_trading_spell_ended_in_window": 1
+     },
      "mean": {
-      "events": 2118,
+      "events": 2120,
       "written_rule_mde": 0.0073,
       "written_rule_power_at_effect": 0.97,
       "by_assumed_rho": {
        "rho_0": {
         "deff": 1.171,
-        "effective_n": 1809.0,
+        "effective_n": 1810.5,
         "mde": 0.0053,
         "power_at_effect": 1.0
        },
        "rho_0.02": {
-        "deff": 1.999,
-        "effective_n": 1059.6,
+        "deff": 2.0,
+        "effective_n": 1060.2,
         "mde": 0.0069,
         "power_at_effect": 0.983
        },
        "rho_0.05": {
-        "deff": 3.241,
-        "effective_n": 653.5,
+        "deff": 3.243,
+        "effective_n": 653.8,
         "mde": 0.0088,
         "power_at_effect": 0.892
        },
        "rho_0.1": {
-        "deff": 5.311,
-        "effective_n": 398.8,
+        "deff": 5.314,
+        "effective_n": 398.9,
         "mde": 0.0112,
         "power_at_effect": 0.704
        }
@@ -1402,43 +1480,43 @@
       "by_split": {
        "long_share_0.5": {
         "n_top": 1016,
-        "n_bottom": 1051,
+        "n_bottom": 1053,
         "written_rule_two_sample_mde": 0.0148,
         "written_rule_power_at_effect": 0.474,
         "c0_run_one_sample_mde_for_reference": 0.0074,
         "independent_no_allowance_mde": 0.0099,
         "by_assumed_rho": {
          "rho_0": {
-          "deff_spread": 0.995,
+          "deff_spread": 0.997,
           "mde_spread": 0.0098,
           "power_at_effect": 0.813,
-          "deff_no_cross_covariance_bound": 1.079,
+          "deff_no_cross_covariance_bound": 1.08,
           "mde_no_cross_covariance_bound": 0.0102,
           "power_no_cross_covariance_bound": 0.781
          },
          "rho_0.02": {
-          "deff_spread": 0.994,
+          "deff_spread": 0.997,
           "mde_spread": 0.0098,
-          "power_at_effect": 0.813,
-          "deff_no_cross_covariance_bound": 1.485,
+          "power_at_effect": 0.812,
+          "deff_no_cross_covariance_bound": 1.487,
           "mde_no_cross_covariance_bound": 0.012,
           "power_no_cross_covariance_bound": 0.645
          },
          "rho_0.05": {
-          "deff_spread": 0.993,
+          "deff_spread": 0.998,
           "mde_spread": 0.0098,
-          "power_at_effect": 0.813,
-          "deff_no_cross_covariance_bound": 2.096,
+          "power_at_effect": 0.812,
+          "deff_no_cross_covariance_bound": 2.099,
           "mde_no_cross_covariance_bound": 0.0143,
           "power_no_cross_covariance_bound": 0.501
          },
          "rho_0.1": {
-          "deff_spread": 0.992,
+          "deff_spread": 0.999,
           "mde_spread": 0.0098,
-          "power_at_effect": 0.814,
-          "deff_no_cross_covariance_bound": 3.112,
+          "power_at_effect": 0.812,
+          "deff_no_cross_covariance_bound": 3.118,
           "mde_no_cross_covariance_bound": 0.0174,
-          "power_no_cross_covariance_bound": 0.364
+          "power_no_cross_covariance_bound": 0.363
          }
         },
         "effect_for_power": 0.01,
@@ -1463,44 +1541,44 @@
         }
        },
        "long_share_0.7": {
-        "n_top": 1450,
+        "n_top": 1452,
         "n_bottom": 617,
-        "written_rule_two_sample_mde": 0.0162,
+        "written_rule_two_sample_mde": 0.0161,
         "written_rule_power_at_effect": 0.411,
         "c0_run_one_sample_mde_for_reference": 0.0074,
         "independent_no_allowance_mde": 0.0108,
         "by_assumed_rho": {
          "rho_0": {
-          "deff_spread": 0.993,
-          "mde_spread": 0.0107,
-          "power_at_effect": 0.742,
-          "deff_no_cross_covariance_bound": 1.066,
-          "mde_no_cross_covariance_bound": 0.0111,
-          "power_no_cross_covariance_bound": 0.712
-         },
-         "rho_0.02": {
-          "deff_spread": 0.988,
+          "deff_spread": 0.989,
           "mde_spread": 0.0107,
           "power_at_effect": 0.744,
-          "deff_no_cross_covariance_bound": 1.402,
+          "deff_no_cross_covariance_bound": 1.061,
+          "mde_no_cross_covariance_bound": 0.0111,
+          "power_no_cross_covariance_bound": 0.714
+         },
+         "rho_0.02": {
+          "deff_spread": 0.986,
+          "mde_spread": 0.0107,
+          "power_at_effect": 0.745,
+          "deff_no_cross_covariance_bound": 1.4,
           "mde_no_cross_covariance_bound": 0.0127,
-          "power_no_cross_covariance_bound": 0.593
+          "power_no_cross_covariance_bound": 0.594
          },
          "rho_0.05": {
-          "deff_spread": 0.98,
+          "deff_spread": 0.982,
           "mde_spread": 0.0107,
-          "power_at_effect": 0.748,
-          "deff_no_cross_covariance_bound": 1.907,
+          "power_at_effect": 0.747,
+          "deff_no_cross_covariance_bound": 1.909,
           "mde_no_cross_covariance_bound": 0.0149,
-          "power_no_cross_covariance_bound": 0.47
+          "power_no_cross_covariance_bound": 0.469
          },
          "rho_0.1": {
-          "deff_spread": 0.967,
+          "deff_spread": 0.976,
           "mde_spread": 0.0106,
-          "power_at_effect": 0.753,
-          "deff_no_cross_covariance_bound": 2.747,
-          "mde_no_cross_covariance_bound": 0.0178,
-          "power_no_cross_covariance_bound": 0.348
+          "power_at_effect": 0.75,
+          "deff_no_cross_covariance_bound": 2.756,
+          "mde_no_cross_covariance_bound": 0.0179,
+          "power_no_cross_covariance_bound": 0.347
          }
         },
         "effect_for_power": 0.01,
@@ -1508,19 +1586,19 @@
         "multiplicity_bonferroni_bound": {
          "k_1": {
           "z": 2.802,
-          "mde": 0.0162
+          "mde": 0.0161
          },
          "k_2": {
           "z": 3.083,
-          "mde": 0.0178
+          "mde": 0.0177
          },
          "k_3": {
           "z": 3.236,
-          "mde": 0.0187
+          "mde": 0.0186
          },
          "k_4": {
           "z": 3.339,
-          "mde": 0.0193
+          "mde": 0.0192
          }
         }
        }
@@ -1537,10 +1615,25 @@
     "expost_diagnostic_symmetric_exclusion_would_leave": 604,
     "after_earnings_exclusion": 615,
     "mean_after_window_ends_in_2021": 609,
-    "mean_after_price_bars": 595,
+    "mean_without_entry_bar": 14,
+    "mean_after_entry_bar": 595,
+    "mean_exit": {
+     "exit_bar": 595,
+     "ticker_change_followed": 0,
+     "late_exit_gap": 0,
+     "stopped_trading": 0,
+     "stopped_trading_spell_ended_in_window": 0
+    },
     "after_earnings_exclusion_reaction": 606,
     "reaction_after_window_ends_in_2021": 600,
-    "reaction_after_price_bars": 585
+    "reaction_without_entry_bars": 15,
+    "reaction_after_entry_bars": 585,
+    "reaction_exit": {
+     "exit_bar": 585,
+     "ticker_change_followed": 0,
+     "late_exit_gap": 0,
+     "stopped_trading": 0
+    }
    },
    "all_subtypes": {
     "mean": {
@@ -1728,6 +1821,14 @@
     "all": {
      "mean_events": 595,
      "reaction_events": 585,
+     "mean_without_entry_bar": 14,
+     "mean_exit": {
+      "exit_bar": 595,
+      "ticker_change_followed": 0,
+      "late_exit_gap": 0,
+      "stopped_trading": 0,
+      "stopped_trading_spell_ended_in_window": 0
+     },
      "mean": {
       "events": 595,
       "written_rule_mde": 0.0138,
@@ -1911,5 +2012,16 @@
     }
    }
   }
+ },
+ "c1_family_overlap": {
+  "h_e1_events": 1395,
+  "h_n2_events": 2120,
+  "shared_filings": 0,
+  "shared_issuer_sessions": 2,
+  "issuers_in_both": 348,
+  "h_e1_events_with_same_issuer_h_n2_window_overlap": 357,
+  "event_months_in_both": 60,
+  "event_month_count_correlation": 0.473,
+  "note": "core H-E1 excludes co-filed 2.03 by definition, so shared filings should be 0; dependence comes from shared issuers, overlapping windows and common calendar months"
  }
 }
