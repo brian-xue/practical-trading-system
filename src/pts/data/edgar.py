@@ -452,6 +452,88 @@ def reaction_window(
     )
 
 
+TIMELINE_COLUMNS = (
+    "announcement_timestamp",
+    "first_market_response_session",
+    "first_executable_open",
+    "reaction_window_start",
+    "reaction_window_end",
+    "signal_available_timestamp",
+    "portfolio_entry_session",
+    "portfolio_exit_session",
+)
+
+
+def event_timeline(
+    local: pd.Series,
+    sessions: pd.DatetimeIndex,
+    close_hours: pd.Series | None = None,
+    *,
+    estimand: str = "mean",
+    processing_minutes: float = 30.0,
+    reaction_after: int = 1,
+    hold: int = 21,
+    bar_latency_minutes: float = 60.0,
+) -> pd.DataFrame:
+    """One definition of every event time, shared by the historical feasibility counts, the C-1
+    run and the forward collectors (C-1 readiness, Brian 2026-12-18 05:31Z, item 4).
+
+    announcement_timestamp         acceptance time, naive New York wall clock
+    first_market_response_session  the first session that can trade on the news: the acceptance
+                                   day if accepted before its close (early closes included), else
+                                   the next session (:func:`first_tradable_session`)
+    first_executable_open          the first 09:30 open at or after acceptance plus the processing
+                                   delay (:func:`executable_session`)
+    reaction_window_start          the session whose CLOSE starts the reaction window: the one
+                                   before the first market response session
+    reaction_window_end            the session whose close ends it: ``reaction_after`` sessions
+                                   after the first market response session ([-1, +1] by default)
+    signal_available_timestamp     mean: acceptance plus the processing delay; reaction: the close
+                                   of the window's last session plus ``bar_latency_minutes`` (the
+                                   completed daily bar has to be downloaded)
+    portfolio_entry_session        the first open at or after the signal is available (mean: the
+                                   first executable open; reaction: the open after the window ends)
+    portfolio_exit_session         ``hold`` sessions counted from entry, inclusive; exit at its close
+
+    The reaction window is anchored to the market's first response, not to the first executable
+    open, so an intraday filing's reaction includes that afternoon's trading; the trade itself
+    still waits until the completed window is known."""
+    if estimand not in ("mean", "reaction"):
+        raise ValueError(f"unknown estimand {estimand}")
+    sessions = pd.DatetimeIndex(sessions).normalize()
+    local = pd.to_datetime(local)
+    fms = first_tradable_session(local, sessions, close_hours=close_hours)
+    exe = executable_session(local, sessions, processing_minutes)
+    start = shift_sessions(fms, sessions, -1)
+    end = shift_sessions(fms, sessions, reaction_after)
+    if estimand == "mean":
+        signal = local + pd.to_timedelta(processing_minutes, unit="min")
+        entry = exe
+    else:
+        ch = (
+            close_hours.reindex(sessions) if close_hours is not None else pd.Series(16.0, index=sessions)
+        ).fillna(16.0)
+        close_h = pd.Series(np.nan, index=end.index)
+        ok = end.notna()
+        close_h[ok] = ch.reindex(pd.DatetimeIndex(end[ok])).to_numpy()
+        signal = end + pd.to_timedelta(close_h, unit="h") + pd.to_timedelta(bar_latency_minutes, unit="min")
+        entry = first_open_after(signal, sessions)
+    exit_ = shift_sessions(entry, sessions, hold - 1)
+    return pd.DataFrame(
+        {
+            "announcement_timestamp": local,
+            "first_market_response_session": fms,
+            "first_executable_open": exe,
+            "reaction_window_start": start,
+            "reaction_window_end": end,
+            "signal_available_timestamp": signal,
+            "portfolio_entry_session": entry,
+            "portfolio_exit_session": exit_,
+        },
+        index=local.index,
+    )[list(TIMELINE_COLUMNS)]
+
+
 def date_only_executable(dates: pd.Series, sessions: pd.DatetimeIndex) -> pd.Series:
     """For information known only by its filing date (XBRL ``filed``, Form 4 filing dates): the
     first session strictly after that date. EDGAR gives a filing date of D only to filings accepted

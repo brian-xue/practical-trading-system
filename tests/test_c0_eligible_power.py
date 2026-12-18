@@ -299,3 +299,34 @@ def test_identity_swap_bars_before_the_takeover_of_the_ticker_are_absent():
     bars = pd.DataFrame({"symbol": "IR", "session": d, "close": 30.0})
     have = ep.bar_index(bars, cmap, SESSIONS)
     assert sorted(x[1] for x in have) == [x for x in d if x >= pd.Timestamp("2020-03-02")]
+
+
+def test_counts_use_the_shared_timeline_and_match_the_old_session_rules():
+    # C-1 readiness item 4: the historical counts, the C-1 run and the forward collector read the
+    # same edgar.event_timeline; switching to it must not move any session
+    stamps = [
+        "2019-03-04 07:00",
+        "2019-03-04 09:15",
+        "2019-03-04 11:00",
+        "2019-03-04 15:55",
+        "2019-03-04 16:30",
+        "2019-03-08 17:00",
+        "2019-03-09 12:00",
+        "2019-04-18 18:00",
+        "2019-11-29 12:30",
+        "2019-11-29 14:00",
+        "2019-03-11 02:00",
+    ]
+    rows = [[1, f"a{i}", s[:10], s, "1.01"] for i, s in enumerate(stamps)]
+    orig = frame(rows)
+    closes = edgar.session_close_hours(SESSIONS)
+    f, _ = ep.eligible_frame(orig, SESSIONS, closes)
+    acc = orig.set_index("accession")["acceptance_local"]
+    old_exe = edgar.executable_session(acc, SESSIONS, ep.PROCESSING_MINUTES)
+    old_fts = edgar.first_tradable_session(acc, SESSIONS, close_hours=closes)
+    old_rent = edgar.shift_sessions(old_fts, SESSIONS, ep.REACTION_SESSIONS)
+    g = f.set_index("accession")
+    for a in g.index:
+        assert g.at[a, "exec"] == old_exe[a]
+        assert g.at[a, "fts"] == old_fts[a]
+        assert g.at[a, "reaction_entry"] == old_rent[a]

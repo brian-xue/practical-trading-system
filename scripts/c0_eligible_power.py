@@ -71,7 +71,8 @@ GATE_MDE = 0.01
 ELIGIBLE = (2017, 2021)
 LAST_ELIGIBLE_DAY = pd.Timestamp("2021-12-31")
 PROCESSING_MINUTES = 30
-REACTION_SESSIONS = 2  # [-1, +1] around the first tradable session; entry at the next open
+REACTION_SESSIONS = 2  # [-1, +1] around the first market response session; entry at the next open
+# (kept as a check: event_timeline gives the same reaction entry, see tests/test_c0_eligible_power.py)
 SEED = 20261219
 SPLITS = (0.5, 0.7)
 K_TESTS = (1, 2, 3, 4)
@@ -126,12 +127,17 @@ def eligible_frame(
 ) -> tuple[pd.DataFrame, dict]:
     """Every original 8-K with its entry sessions, earnings-confounding flags and window checks.
     Returns the frame and the step-by-step counts of the shared filters."""
-    exe = edgar.executable_session(orig["acceptance_local"], sessions, PROCESSING_MINUTES)
-    fts = edgar.first_tradable_session(orig["acceptance_local"], sessions, close_hours=closes)
+    # one timeline for the counts, the C-1 run and the forward collectors (edgar.event_timeline)
+    tm = edgar.event_timeline(
+        orig["acceptance_local"], sessions, closes, estimand="mean", processing_minutes=PROCESSING_MINUTES
+    )
+    tr = edgar.event_timeline(
+        orig["acceptance_local"], sessions, closes, estimand="reaction", processing_minutes=PROCESSING_MINUTES
+    )
     f = orig.assign(
-        exec=exe,
-        fts=fts,
-        reaction_entry=edgar.shift_sessions(fts, sessions, REACTION_SESSIONS),
+        exec=tm["portfolio_entry_session"],
+        fts=tm["first_market_response_session"],
+        reaction_entry=tr["portfolio_entry_session"],
         earnings_within_1d_expost=eightk.earnings_within_days_expost(orig, 1),
     )
     f["earnings_known_mean"] = eightk.earnings_known_at_entry(

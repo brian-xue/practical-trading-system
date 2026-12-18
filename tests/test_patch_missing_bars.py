@@ -31,7 +31,7 @@ def test_only_missing_rows_added_with_member_label_and_spell_asof():
             return _bars("STI", ["2019-12-06", "2022-05-02"])
         return _bars(sym, ["2017-06-16"])
 
-    out, rep = pm.patch_bars(
+    out, rep, _prov = pm.patch_bars(
         bars,
         spells,
         ["STI", "AABA"],
@@ -60,7 +60,62 @@ def test_fetch_error_is_reported_not_raised():
     def fetch(*_):
         raise RuntimeError("boom")
 
-    out, rep = pm.patch_bars(
+    out, rep, _prov = pm.patch_bars(
         bars, spells, ["BK"], {}, fetch, pd.Timestamp("2016-01-01"), pd.Timestamp("2021-12-31")
     )
     assert len(out) == 1 and "error" in rep["BK"]["requests"][0]
+
+
+def test_rows_without_usable_close_are_replaced_and_recorded_usable_rows_never_change():
+    bars = pd.DataFrame(
+        {
+            "symbol": ["IP", "IP", "IP", "KO"],
+            "session": pd.to_datetime(["2019-01-02", "2019-01-03", "2026-12-07", "2019-01-02"]),
+            "close": [float("nan"), 0.0, 40.0, 50.0],
+        }
+    )
+    spells = pd.DataFrame({"symbol": ["IP"], "start": pd.to_datetime(["2016-01-01"]), "end": [pd.NaT]})
+
+    def fetch(sym, start, end, asof):
+        return pd.DataFrame(
+            {
+                "symbol": sym,
+                "session": pd.to_datetime(["2019-01-02", "2019-01-03", "2019-01-04", "2026-12-07"]),
+                "close": [30.0, 31.0, float("nan"), 99.0],
+            }
+        )
+
+    out, rep, prov = pm.patch_bars(
+        bars, spells, ["IP"], {}, fetch, pd.Timestamp("2016-01-01"), pd.Timestamp("2026-12-11")
+    )
+    ip = out[out["symbol"] == "IP"].set_index("session")["close"]
+    assert ip[pd.Timestamp("2019-01-02")] == 30.0 and ip[pd.Timestamp("2019-01-03")] == 31.0
+    assert ip[pd.Timestamp("2026-12-07")] == 40.0  # usable row kept, fetched value ignored
+    assert pd.Timestamp("2019-01-04") not in ip.index  # a fetched bar without a close is not written
+    assert len(out) == 4 and out["session"].duplicated(keep=False).sum() == 2  # IP and KO share a day
+    assert rep["IP"]["rows_added"] == 2 and rep["IP"]["rows_replaced"] == 2
+    assert rep["IP"]["unusable_rows_before"]["rows"] == 2
+    assert prov["replaced_unusable_row"].tolist() == [True, True]
+    assert out[out["symbol"] == "KO"]["close"].tolist() == [50.0]
+
+
+def test_keep_unusable_reproduces_patch_1():
+    bars = pd.DataFrame(
+        {"symbol": ["IP"], "session": pd.to_datetime(["2019-01-02"]), "close": [float("nan")]}
+    )
+    spells = pd.DataFrame({"symbol": ["IP"], "start": pd.to_datetime(["2016-01-01"]), "end": [pd.NaT]})
+
+    def fetch(sym, start, end, asof):
+        return pd.DataFrame({"symbol": sym, "session": pd.to_datetime(["2019-01-02"]), "close": [30.0]})
+
+    out, rep, _ = pm.patch_bars(
+        bars,
+        spells,
+        ["IP"],
+        {},
+        fetch,
+        pd.Timestamp("2016-01-01"),
+        pd.Timestamp("2026-12-11"),
+        replace_unusable=False,
+    )
+    assert rep["IP"]["rows_added"] == 0 and out["close"].isna().all()
