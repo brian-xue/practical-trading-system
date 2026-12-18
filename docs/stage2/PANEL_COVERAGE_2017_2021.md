@@ -182,3 +182,38 @@ and, with `--fetch`, what Alpaca returns now with `asof` set to the spell's last
 H-N2 counts slightly and needs one more power rerun before freezing. Earlier Stage 1 and Stage 2
 results used the same panel; they were all null or failed, and the missing names are ordinary
 large companies, so no conclusion changes (section 8).
+
+**Check result (2026-12-18, `reports/s2_review/missing_history__20261212-8e232d919190.json`).**
+The ticker-change hypothesis above is wrong for BK and MMC: Alpaca now returns all 1,259 sessions of
+2017-2021 for both, with `asof` on the last member day *and* with the default `asof`. Why the
+12 December download received nothing for them, with no error, is not established; the data
+exists at the source and the gap is in the snapshot. Per member:
+
+| Member | In snapshot, 2017-2021 | Alpaca now (asof = last member day / default) | Reading |
+|---|---|---|---|
+| BK, MMC, BLL, WLTW | 0 | 1,259 / 1,259 | missing from the download; data available |
+| IP | 0 (5 bars, all Dec 2026) | 1,259 / 1,259 | truncated download; data available |
+| JEC, BHGE | 0 | 739, 577 / same | missing from the download; data available |
+| STI | 0 (bars from 2022 are a different company) | 738 / 0 | reused ticker: only `asof` finds SunTrust |
+| AABA | 0 in spell (577 bars after it, dropped by the guard) | 0 / 0 | membership lists Altaba's later ticker; Yahoo traded as YHOO |
+| WYND | 0 in spell (682 bars after it, dropped by the guard) | 0 / 0 | membership lists the later ticker; Wyndham Worldwide traded as WYN |
+
+The reused-ticker guard behaved correctly for AABA and WYND (the bars it dropped are after the
+spell, from the renamed company). Ten of the thirteen uncovered spells are therefore recoverable
+from the free source, eight directly and two by asking for the old ticker. Missingness by Track C
+category is small: events dropped for having no entry bar are 2.5% of H-E1 core, 1.7% of H-N2,
+13% of completed acquisitions (2.01; 7 of 52) and 2.3% of departures. The 2.01 rate is the one
+category where the gap is concentrated, consistent with acquisitions and renames being linked;
+2.01 is not a C-1 hypothesis.
+
+**Recommendation (classified as sample selection, material for C-1 counts only).** One targeted
+patch before freezing: `scripts/patch_missing_bars.py` fetches the twelve members (the ten above
+plus ANDV and APTV, which miss the months before a rename) with `asof` on the last member day,
+asks for AABA as YHOO and WYND as WYN, adds only missing (symbol, session) pairs, changes no
+existing row, and writes a new snapshot named `sp500_daily_v1_patch1` that records its parent.
+The old snapshot and every result built on it stay as they are. Then one panel-coverage run and one
+power rerun on the patched snapshot. The removal-gap failure measured on the original snapshot
+stays on record whatever the patched run shows. Earlier Stage 1 and Stage 2 experiments are not
+rerun: the missing names are ordinary large companies, about 1% of member-days, and those results
+were null or failed by wide margins (section 8). IR stays excluded before 2020-03-02 (identity
+correction); its Trane history is a backlog item.

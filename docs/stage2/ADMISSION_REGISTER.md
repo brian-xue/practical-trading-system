@@ -87,10 +87,24 @@ Family decision (Brian, 2026-12-18 04:02Z), subject to final pre-registration:
 
 | Date | Candidate (estimand) | Decision | Basis |
 |---|---|---|---|
-| 2026-12-18 | H-E1, material agreements core, two-sided mean 21-session AR | primary C-1 hypothesis (k = 2); not comfortably powered | Brian; Amendment 6 counts, Amendment 7 rerun pending |
-| 2026-12-18 | H-N2, 2.03 without 2.04, two-sided mean 21-session AR | primary C-1 hypothesis (k = 2) | Brian |
+| 2026-12-18 | H-E1, material agreements core, two-sided mean 21-session AR | primary C-1 hypothesis (k = 2); not comfortably powered | Brian; Amendment 7: 1,395 / 0.90% (0.99% at k = 2) |
+| 2026-12-18 | H-N2, 2.03 without 2.04, two-sided mean 21-session AR | primary C-1 hypothesis (k = 2) | Brian; Amendment 7: 2,120 / 0.73% (0.80% at k = 2) |
 | 2026-12-18 | H-E2, material agreements reaction spread | forward confirmation only; specification frozen before historical returns are read | Brian |
 | 2026-12-18 | H-N1, 2.04 triggering events | parked, insufficient power; no one-sided test | Brian |
 | 2026-12-18 | H-N3, financing purpose from text | future exploratory, outside the family | Brian |
 | 2026-12-18 | 63-session horizon | exploratory only, not a formal hypothesis | Brian |
 | 2026-12-18 | Material agreements, all events, mean | descriptive only, no formal claim | Brian |
+
+Binding rows, C-0 Amendment 7 rerun (2026-12-18, main 4c9d4d7; eligible 2017-2021, entry bar only):
+
+| Date | Candidate (estimand) | Period | n | MDE (k = 2 bound) | Gate | Basis |
+|---|---|---|---|---|---|---|
+| 2026-12-18 | H-E1 material agreements core, mean | eligible 2017-2021 | 1,395 | 0.90% (0.99%) | pass, margin 29 events over the 1,366 needed | Amendment 7 |
+| 2026-12-18 | H-N2 2.03 without 2.04, mean | eligible 2017-2021 | 2,120 | 0.73% (0.80%) | pass | Amendment 7 |
+| 2026-12-18 | Material agreements, all subtypes, mean (descriptive only) | eligible 2017-2021 | 3,372 | 0.58% | outside the family | Amendment 7 |
+| 2026-12-18 | H-N1 2.04 triggering events, mean | eligible 2017-2021 | 43 | 5.12% | fail (parked) | Amendment 7 |
+| 2026-12-18 | Top-officer departures, mean | eligible 2017-2021 | 595 | 1.38% | fail | Amendment 7 |
+| 2026-12-18 | Reaction spreads (all families) | eligible 2017-2021 | - | 1.17% and above | fail (H-E2 forward only) | Amendment 7 |
+
+A targeted patch of members with missing bars (`scripts/patch_missing_bars.py`) can only add
+events; if Brian approves it, its rerun replaces these rows and both sets stay on record.

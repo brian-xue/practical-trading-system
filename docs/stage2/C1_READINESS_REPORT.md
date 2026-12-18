@@ -12,9 +12,9 @@ Answer to Brian's 04:02Z brief. No predictive return has been read. Code: commit
 | Earnings exclusion | Look-ahead confirmed earlier and fixed (Amendment 5); still in force | No change |
 | 2017-2021 removal gap | Failed (27.3 against 20), threshold unchanged | Retained with the caveat (PANEL_COVERAGE section 9) |
 | IR identity | Gardner Denver bars under IR before 2020-03-02 | Kept absent; IR events in that span are not entered |
-| BK, IP, MMC | BK and MMC returned no bars in the download; their membership spells end in 2026, which points to 2026 ticker changes and the download's default `asof`. IP has bars that the coverage run did not count. | Check script written; one Mac run decides (section 5) |
-| Missingness by category | Needs the rerun | Amendment 7 report gives events without an entry bar and exit classes per subtype |
-| H-E1 / H-N2 overlap | Shared filings are zero by construction (core excludes co-filed 2.03) | Rerun reports shared issuers, windows within 21 sessions and monthly correlation; the joint block bootstrap keeps the dependence |
+| BK, IP, MMC | Checked (2026-12-18): Alpaca returns full 2017-2021 history for BK, IP, MMC, BLL, WLTW, JEC and BHGE now; the snapshot lacks it. My ticker-change guess was wrong. STI needs `asof`; AABA and WYND are listed under later tickers | Targeted patch written (`scripts/patch_missing_bars.py`), new snapshot, no row changed; needs Brian's yes |
+| Missingness by category | No entry bar: H-E1 2.5%, H-N2 1.7%, departures 2.3%, completed acquisitions 13% (7 of 52) | Reported; only 2.01 is concentrated, and it is not a C-1 hypothesis |
+| H-E1 / H-N2 overlap | 0 shared filings; 348 shared issuers; 357 H-E1 events (26%) overlap an H-N2 window of the same issuer; monthly count correlation 0.47 | Joint block bootstrap keeps the dependence; Bonferroni planning bound stays valid |
 
 Points where my reading differs slightly from the brief: none that change the design. Two notes.
 The H-E1 and H-N2 counts quoted in the brief (1,389 and 2,118) are the Amendment 6 counts, which
@@ -27,10 +27,11 @@ the error has mean zero under the null, and a robustness check drops them.
 
 | Hypothesis | Amendment 6 (superseded) | Amendment 7 (binding) | Needed for 1.0% at k = 2 |
 |---|---|---|---|
-| H-E1 core mean | 1,389 / 0.90% (0.99%) | from the rerun, expected 1,389 to 1,431 | 1,366 |
-| H-N2 2.03 mean | 2,118 / 0.73% (0.80%) | from the rerun, expected 2,118 to 2,157 | 1,366 |
+| H-E1 core mean | 1,389 / 0.90% (0.99%) | **1,395 / 0.90% (0.99%)** | 1,366 |
+| H-N2 2.03 mean | 2,118 / 0.73% (0.80%) | **2,120 / 0.73% (0.80%)** | 1,366 |
 
-H-E1 passes at k = 2 by a thin margin and is not comfortably powered. H-N2 has room.
+H-E1 passes at k = 2 with a margin of 29 events and is not comfortably powered. H-N2 has room.
+The patch below can only add events.
 
 ## 3. Remaining material limitations
 
@@ -58,7 +59,7 @@ infrastructure and feasibility audit is closed. New issues are classified by wha
 | Exit-bar look-ahead | point-in-time validity, sample selection | yes | fixed (Amendment 7) |
 | Earnings look-ahead | point-in-time validity | yes | fixed (Amendment 5) |
 | IR wrong company | security identity | yes, for its events | fixed (Amendment 6) |
-| BK, MMC (and other renamed members) without bars | sample selection, identity | yes if confirmed | check, then at most one targeted re-download |
+| BK, MMC and eight other members without bars | sample selection | yes, for C-1 counts | one targeted patch, then one rerun (awaiting yes) |
 | Removal gap | sample selection | limitation | accepted with caveat |
 | Heuristic delisting returns | economic conclusions | limitation | sensitivity scenarios |
 | No acquirer link for stock mergers | interpretation | minor | robustness (f) |
@@ -72,19 +73,21 @@ forward 8-K collector.
 
 ## 6. Decisions and commands still needed from Brian
 
-Commands (Mac):
+Update 2026-12-18 05:30Z: the Amendment 7 rerun is in (4c9d4d7). Remaining:
+
+1. Yes or no to the targeted patch. If yes (Mac):
 
 ```
 git pull
-uv run python scripts/missing_history_check.py --fetch
-uv run python scripts/c0_eligible_power.py
-git add reports && git commit -m "Amendment 7 rerun and zero-bar check" && git push
+uv run python scripts/patch_missing_bars.py
+uv run python scripts/missing_history_check.py --snapshot latest:sp500_daily_v1_patch1
+uv run python scripts/panel_coverage.py --snapshot latest:sp500_daily_v1_patch1
+uv run python scripts/c0_eligible_power.py --panel latest:sp500_daily_v1_patch1
+git add reports && git commit -m "Bar patch and C-1 power rerun" && git push
 ```
 
-Decisions:
+2. Review `C1_PRIMARY_FAMILY.md` (counts now filled in) and `H_E2_FORWARD_SPEC.md` (activation
+   proposed for 2027-02-01).
+3. The B-0 hand read (27 of 30). The 5.02 blind read is optional.
 
-1. Review `C1_PRIMARY_FAMILY.md` (H-E1, H-N2) once the rerun counts are in.
-2. Review `H_E2_FORWARD_SPEC.md`, including the proposed activation on 2027-02-01.
-3. If the check confirms BK and MMC as ticker changes: approve one re-download of the zero-bar
-   members with `asof` inside their spells, followed by one power rerun.
-4. The B-0 hand read (27 of 30). The 5.02 blind read is optional.
+After item 1 the infrastructure audit is closed.

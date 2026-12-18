@@ -261,7 +261,7 @@ def test_entry_filter_is_a_step_after_the_window_check_and_exits_are_counted():
     exit_day = edgar.shift_sessions(g["exec"].iloc[:1], SESSIONS, ep.WINDOW - 1).iloc[0]
     have = {("AAA", d) for d in days} | {("CCC", d) for d in days if d < exit_day}
     out = ep.entry_and_exit(g, cmap, have, SESSIONS)
-    steps, mean, react = ep._steps(out)
+    steps, mean, _react = ep._steps(out)
     assert steps["mean_after_window_ends_in_2021"] == 4
     assert steps["mean_without_entry_bar"] == 2
     assert steps["mean_after_entry_bar"] == 2

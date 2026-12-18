@@ -103,11 +103,19 @@ Planning rule (unchanged): written-rule MDE = 0.336 / √n (z 2.8, sigma 8%, all
 
 | Hypothesis | Amendment 5 (no price check) | Amendment 6 (exit bar required, superseded) | Amendment 7 (binding) |
 |---|---|---|---|
-| H-E1 core mean | 1,431 / 0.89% (0.98%) | 1,389 / 0.90% (0.99%) | *from the rerun* |
-| H-N2 2.03 mean | 2,157 / 0.72% (0.79%) | 2,118 / 0.73% (0.80%) | *from the rerun* |
+| H-E1 core mean | 1,431 / 0.89% (0.98%) | 1,389 / 0.90% (0.99%) | **1,395 / 0.90% (0.99%)** |
+| H-N2 2.03 mean | 2,157 / 0.72% (0.79%) | 2,118 / 0.73% (0.80%) | **2,120 / 0.73% (0.80%)** |
 
-H-E1 needs at least 1,366 events to stay at or under 1.0% on the k = 2 bound, so its margin is
-narrow at any of these counts. It is not comfortably powered: a true effect of 1.0% has about 80%
+Amendment 7 rerun (main 4c9d4d7, report `reports/c0/eligible_power__20261216-5cad21be81a9.json`).
+Events dropped for having no entry bar: H-E1 36 of 1,431 (2.5%), H-N2 37 of 2,157 (1.7%). Exit
+classes of the entered events: H-E1 1,389 normal exit, 6 stopped trading (all at the end of a
+membership spell, i.e. the stock left the index during the window, mostly by merger); H-N2 2,118
+normal exit, 1 ticker change followed, 1 stopped trading. The six H-E1 events are exactly the ones
+the Amendment 6 filter had removed. Smaller subtypes, for the record: completed acquisitions (2.01)
+7 of 52 without an entry bar, routine compensation (5.02) 5 of 94.
+
+H-E1 needs at least 1,366 events to stay at or under 1.0% on the k = 2 bound, so at 1,395 its
+margin is 29 events. It is not comfortably powered: a true effect of 1.0% has about 80%
 power only under the planning sigma; if the realized cross-sectional sigma is higher (crisis months,
 small events), power is lower. The planning bound is not the test: inference uses the max-t
 procedure of section 5, whose realized critical value and standard errors are reported after the
@@ -117,7 +125,14 @@ run, with the realized MDE, and are not used to change anything.
 shared filings are zero. Dependence comes from shared issuers, overlapping windows and common
 months. The Amendment 7 rerun reports: shared filings and issuer-sessions, issuers in both, H-E1
 events with an H-N2 event of the same issuer within 21 sessions, and the correlation of monthly
-event counts. Those numbers are copied here before freezing.
+event counts. Result (Amendment 7 rerun): shared filings 0; shared issuer-sessions 2 (an H-E1 and an
+H-N2 filing by the same company on the same session, kept in both families because they are
+different filings); 348 issuers appear in both; 357 of 1,395 H-E1 events (26%) have an H-N2 event
+of the same issuer whose 21-session window overlaps; all 60 months contain events of both; the
+correlation of monthly event counts is 0.47. The two test statistics are therefore positively
+dependent. The joint 3-month block bootstrap of section 5 resamples both families' events together
+by calendar block, so the max-t critical value reflects this dependence; Bonferroni (the planning
+bound) stays valid under any dependence and is conservative here.
 
 ## 5. Abnormal return, inference and multiple testing
 
@@ -191,8 +206,11 @@ reported by category.
 
 ## 10. Before freezing
 
-1. Amendment 7 rerun on the Mac: counts, exit classes, missingness by category, overlap (section 4).
-2. BK, IP and MMC check (`scripts/missing_history_check.py`); if it restores events, a rerun.
+1. ~~Amendment 7 rerun on the Mac: counts, exit classes, missingness by category, overlap (section 4).~~
+   Done 2026-12-18 (4c9d4d7).
+2. BK, IP and MMC check: done. Alpaca returns the missing history now; one targeted patch
+   (`scripts/patch_missing_bars.py`, new snapshot `sp500_daily_v1_patch1`, no existing row changed)
+   and one coverage and power rerun on it, if Brian approves. The patch can only add events.
 3. Brian's review of this document and of `H_E2_FORWARD_SPEC.md`.
 4. The run script (`scripts/c1_primary.py`) written and tested on synthetic data before any return
    is read; its hash recorded with this document's.
