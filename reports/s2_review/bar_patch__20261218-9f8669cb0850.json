@@ -1,0 +1,268 @@
+{
+ "parent_snapshot": "20261212-8e232d919190",
+ "fetched_at": "2026-12-18T07:00:53.214571+00:00",
+ "rule": "asof = last member day; only (symbol, session) pairs without a usable close are written; a row with a usable close is never changed",
+ "rows_added": 12174,
+ "rows_replaced_unusable": 0,
+ "symbols": {
+  "BK": {
+   "asked_as": "BK",
+   "requests": [
+    {
+     "start": "2016-01-04",
+     "end": "2026-05-20",
+     "asof": "2026-05-20",
+     "returned": 2610,
+     "added": 2610,
+     "replaced_unusable": 0,
+     "first_last_added": [
+      "2016-01-04",
+      "2026-05-20"
+     ]
+    }
+   ],
+   "rows_returned": 2610,
+   "rows_added": 2610,
+   "rows_replaced": 0
+  },
+  "IP": {
+   "asked_as": "IP",
+   "requests": [
+    {
+     "start": "2016-01-04",
+     "end": "2026-12-11",
+     "asof": "2026-12-11",
+     "returned": 5,
+     "added": 0,
+     "replaced_unusable": 0,
+     "first_last_added": null
+    }
+   ],
+   "rows_returned": 5,
+   "rows_added": 0,
+   "rows_replaced": 0,
+   "unusable_rows_before": {
+    "rows": 2747,
+    "close_missing": 0,
+    "first_last": [
+     "2016-01-04",
+     "2026-12-04"
+    ],
+    "columns_with_values": [
+     "symbol",
+     "session",
+     "open",
+     "high",
+     "low",
+     "close",
+     "volume",
+     "vwap",
+     "trade_count",
+     "source",
+     "feed",
+     "adjustment",
+     "knowledge_time",
+     "fetched_at"
+    ]
+   }
+  },
+  "MMC": {
+   "asked_as": "MMC",
+   "requests": [
+    {
+     "start": "2016-01-04",
+     "end": "2026-01-13",
+     "asof": "2026-01-13",
+     "returned": 2522,
+     "added": 2522,
+     "replaced_unusable": 0,
+     "first_last_added": [
+      "2016-01-04",
+      "2026-01-13"
+     ]
+    }
+   ],
+   "rows_returned": 2522,
+   "rows_added": 2522,
+   "rows_replaced": 0
+  },
+  "BLL": {
+   "asked_as": "BLL",
+   "requests": [
+    {
+     "start": "2016-01-04",
+     "end": "2022-05-09",
+     "asof": "2022-05-09",
+     "returned": 1599,
+     "added": 1599,
+     "replaced_unusable": 0,
+     "first_last_added": [
+      "2016-01-04",
+      "2022-05-09"
+     ]
+    }
+   ],
+   "rows_returned": 1599,
+   "rows_added": 1599,
+   "rows_replaced": 0
+  },
+  "WLTW": {
+   "asked_as": "WLTW",
+   "requests": [
+    {
+     "start": "2016-01-05",
+     "end": "2022-01-09",
+     "asof": "2022-01-09",
+     "returned": 1515,
+     "added": 1515,
+     "replaced_unusable": 0,
+     "first_last_added": [
+      "2016-01-05",
+      "2022-01-07"
+     ]
+    }
+   ],
+   "rows_returned": 1515,
+   "rows_added": 1515,
+   "rows_replaced": 0
+  },
+  "JEC": {
+   "asked_as": "JEC",
+   "requests": [
+    {
+     "start": "2016-01-04",
+     "end": "2019-12-09",
+     "asof": "2019-12-09",
+     "returned": 991,
+     "added": 991,
+     "replaced_unusable": 0,
+     "first_last_added": [
+      "2016-01-04",
+      "2019-12-09"
+     ]
+    }
+   ],
+   "rows_returned": 991,
+   "rows_added": 991,
+   "rows_replaced": 0
+  },
+  "BHGE": {
+   "asked_as": "BHGE",
+   "requests": [
+    {
+     "start": "2016-01-04",
+     "end": "2019-10-17",
+     "asof": "2019-10-17",
+     "returned": 577,
+     "added": 577,
+     "replaced_unusable": 0,
+     "first_last_added": [
+      "2017-07-05",
+      "2019-10-17"
+     ]
+    }
+   ],
+   "rows_returned": 577,
+   "rows_added": 577,
+   "rows_replaced": 0
+  },
+  "STI": {
+   "asked_as": "STI",
+   "requests": [
+    {
+     "start": "2016-01-04",
+     "end": "2019-12-08",
+     "asof": "2019-12-08",
+     "returned": 990,
+     "added": 990,
+     "replaced_unusable": 0,
+     "first_last_added": [
+      "2016-01-04",
+      "2019-12-06"
+     ]
+    }
+   ],
+   "rows_returned": 990,
+   "rows_added": 990,
+   "rows_replaced": 0
+  },
+  "AABA": {
+   "asked_as": "YHOO",
+   "requests": [
+    {
+     "start": "2016-01-04",
+     "end": "2017-06-18",
+     "asof": "2017-06-18",
+     "returned": 367,
+     "added": 367,
+     "replaced_unusable": 0,
+     "first_last_added": [
+      "2016-01-04",
+      "2017-06-16"
+     ]
+    }
+   ],
+   "rows_returned": 367,
+   "rows_added": 367,
+   "rows_replaced": 0
+  },
+  "WYND": {
+   "asked_as": "WYN",
+   "requests": [
+    {
+     "start": "2016-01-04",
+     "end": "2018-05-30",
+     "asof": "2018-05-30",
+     "returned": 606,
+     "added": 606,
+     "replaced_unusable": 0,
+     "first_last_added": [
+      "2016-01-04",
+      "2018-05-30"
+     ]
+    }
+   ],
+   "rows_returned": 606,
+   "rows_added": 606,
+   "rows_replaced": 0
+  },
+  "ANDV": {
+   "asked_as": "ANDV",
+   "requests": [
+    {
+     "start": "2016-01-04",
+     "end": "2018-09-30",
+     "asof": "2018-09-30",
+     "returned": 691,
+     "added": 397,
+     "replaced_unusable": 0,
+     "first_last_added": [
+      "2016-01-04",
+      "2017-07-31"
+     ]
+    }
+   ],
+   "rows_returned": 691,
+   "rows_added": 397,
+   "rows_replaced": 0
+  },
+  "APTV": {
+   "asked_as": "APTV",
+   "requests": [
+    {
+     "start": "2016-01-04",
+     "end": "2026-12-11",
+     "asof": "2026-12-11",
+     "returned": 2278,
+     "added": 0,
+     "replaced_unusable": 0,
+     "first_last_added": null
+    }
+   ],
+   "rows_returned": 2278,
+   "rows_added": 0,
+   "rows_replaced": 0
+  }
+ },
+ "snapshot": "20261218-9f8669cb0850"
+}

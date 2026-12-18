@@ -1,0 +1,129 @@
+{
+ "snapshot": "20261218-9f8669cb0850",
+ "window": [
+  "2017-01-01",
+  "2021-12-31"
+ ],
+ "source": "research panel bars (Alpaca), same reuse guard as the experiments",
+ "reads": "bar presence per member session only; no prices, returns or results",
+ "spell_covered_rule": "real bars on >= 95% of the spell's member sessions",
+ "spells": 627,
+ "symbols": 625,
+ "reused_segments_dropped": 80,
+ "denominator": {
+  "calendar": "XNYS (exchange_calendars), independent of the panel",
+  "calendar_sessions": 1259,
+  "panel_sessions_with_any_bar": 1259,
+  "median_symbols_per_session": 670.0,
+  "calendar_sessions_with_no_bars": [],
+  "calendar_sessions_thin": {},
+  "panel_sessions_not_on_calendar": [],
+  "agrees": true
+ },
+ "by_year": {
+  "2017": {
+   "member_days": 126995,
+   "covered_share_of_member_days": 0.9945
+  },
+  "2018": {
+   "member_days": 126917,
+   "covered_share_of_member_days": 0.998
+  },
+  "2019": {
+   "member_days": 127260,
+   "covered_share_of_member_days": 0.9979
+  },
+  "2020": {
+   "member_days": 127767,
+   "covered_share_of_member_days": 0.9979
+  },
+  "2021": {
+   "member_days": 127260,
+   "covered_share_of_member_days": 0.998
+  }
+ },
+ "verdict": {
+  "missing_member_days_by_removal": {
+   "removed": {
+    "member_days": 70318,
+    "missing_member_days": 162,
+    "missing_share": 0.0023
+   },
+   "not_removed": {
+    "member_days": 565881,
+    "missing_member_days": 1573,
+    "missing_share": 0.0028
+   }
+  },
+  "section5": {
+   "member_days_whole_block": [
+    0.9973,
+    true
+   ],
+   "member_days_worst_year": [
+    0.9945,
+    true
+   ],
+   "removed_spells_covered": [
+    0.9918,
+    true
+   ],
+   "removal_gap_points": [
+    5.6,
+    true
+   ]
+  },
+  "section5_pass": true,
+  "probe_thresholds": {
+   "every_year": true,
+   "removed": true
+  },
+  "probe_pass": true,
+  "uncovered_spells": 4,
+  "removed_spells": 122,
+  "covered_removal_share": 0.1942,
+  "uncovered_removal_share": 0.25
+ },
+ "uncovered_examples": [
+  {
+   "symbol": "IP",
+   "a": "2017-01-01",
+   "b": "2022-01-01",
+   "removed": false,
+   "bar_share": 0.0,
+   "member_sessions": 1259,
+   "first_bar": null,
+   "last_bar": null
+  },
+  {
+   "symbol": "BHGE",
+   "a": "2017-01-01",
+   "b": "2019-10-18",
+   "removed": true,
+   "bar_share": 0.821,
+   "member_sessions": 703,
+   "first_bar": "2017-07-05",
+   "last_bar": "2019-10-17"
+  },
+  {
+   "symbol": "APTV",
+   "a": "2017-01-01",
+   "b": "2022-01-01",
+   "removed": false,
+   "bar_share": 0.824,
+   "member_sessions": 1259,
+   "first_bar": "2017-11-17",
+   "last_bar": "2021-12-31"
+  },
+  {
+   "symbol": "IR",
+   "a": "2017-01-01",
+   "b": "2022-01-01",
+   "removed": false,
+   "bar_share": 0.929,
+   "member_sessions": 1259,
+   "first_bar": "2017-05-12",
+   "last_bar": "2021-12-31"
+  }
+ ]
+}

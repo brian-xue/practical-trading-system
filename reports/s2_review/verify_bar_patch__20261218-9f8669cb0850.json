@@ -1,0 +1,452 @@
+{
+ "snapshot": "20261218-9f8669cb0850",
+ "parent_snapshot": "20261212-8e232d919190",
+ "patched_symbols": [
+  "AABA",
+  "ANDV",
+  "BHGE",
+  "BK",
+  "BLL",
+  "JEC",
+  "MMC",
+  "STI",
+  "WLTW",
+  "WYND"
+ ],
+ "immutability": {
+  "parent_rows_with_usable_close": 1779675,
+  "usable_parent_rows_missing_in_patched": 0,
+  "usable_parent_rows_changed": 0,
+  "rows_new_or_different": 12174,
+  "provenance_rows": 12174,
+  "new_or_different_without_provenance": 0,
+  "provenance_without_change": 0,
+  "pass": true
+ },
+ "conventions": {
+  "original": {
+   "all / sip / alpaca": 1782422
+  },
+  "patched": {
+   "all / sip / alpaca": 12174
+  },
+  "pass": true
+ },
+ "boundaries": {
+  "AABA": {
+   "boundaries": [
+    {
+     "session": "2017-06-19",
+     "into": "original",
+     "move": 0.0356
+    }
+   ],
+   "flagged": []
+  },
+  "ANDV": {
+   "boundaries": [
+    {
+     "session": "2017-08-01",
+     "into": "original",
+     "move": 0.0184
+    }
+   ],
+   "flagged": []
+  },
+  "BHGE": {
+   "boundaries": [],
+   "flagged": []
+  },
+  "BK": {
+   "boundaries": [],
+   "flagged": []
+  },
+  "BLL": {
+   "boundaries": [],
+   "flagged": []
+  },
+  "JEC": {
+   "boundaries": [],
+   "flagged": []
+  },
+  "MMC": {
+   "boundaries": [],
+   "flagged": []
+  },
+  "STI": {
+   "boundaries": [
+    {
+     "session": "2022-05-02",
+     "into": "original",
+     "move": -1.9498
+    }
+   ],
+   "flagged": [
+    {
+     "session": "2022-05-02",
+     "into": "original",
+     "move": -1.9498
+    }
+   ]
+  },
+  "WLTW": {
+   "boundaries": [],
+   "flagged": []
+  },
+  "WYND": {
+   "boundaries": [
+    {
+     "session": "2018-06-01",
+     "into": "original",
+     "move": -0.6005
+    }
+   ],
+   "flagged": [
+    {
+     "session": "2018-06-01",
+     "into": "original",
+     "move": -0.6005
+    }
+   ]
+  }
+ },
+ "jumps": {
+  "AABA": {
+   "largest_daily_moves": [
+    {
+     "session": "2017-06-08",
+     "move": 0.0974
+    },
+    {
+     "session": "2016-02-16",
+     "move": 0.0796
+    },
+    {
+     "session": "2016-01-07",
+     "move": -0.0642
+    }
+   ],
+   "flagged": []
+  },
+  "ANDV": {
+   "largest_daily_moves": [
+    {
+     "session": "2016-01-13",
+     "move": -0.1296
+    },
+    {
+     "session": "2018-04-30",
+     "move": 0.1224
+    },
+    {
+     "session": "2016-02-02",
+     "move": -0.0859
+    }
+   ],
+   "flagged": []
+  },
+  "BHGE": {
+   "largest_daily_moves": [
+    {
+     "session": "2017-11-06",
+     "move": 0.0841
+    },
+    {
+     "session": "2019-09-11",
+     "move": -0.0785
+    },
+    {
+     "session": "2019-04-30",
+     "move": -0.0779
+    }
+   ],
+   "flagged": []
+  },
+  "BK": {
+   "largest_daily_moves": [
+    {
+     "session": "2020-03-16",
+     "move": -0.1568
+    },
+    {
+     "session": "2020-03-12",
+     "move": -0.1474
+    },
+    {
+     "session": "2020-03-13",
+     "move": 0.1453
+    }
+   ],
+   "flagged": []
+  },
+  "BLL": {
+   "largest_daily_moves": [
+    {
+     "session": "2020-03-24",
+     "move": 0.1143
+    },
+    {
+     "session": "2016-08-04",
+     "move": 0.1132
+    },
+    {
+     "session": "2020-03-26",
+     "move": 0.1104
+    }
+   ],
+   "flagged": []
+  },
+  "JEC": {
+   "largest_daily_moves": [
+    {
+     "session": "2018-11-20",
+     "move": -0.1145
+    },
+    {
+     "session": "2016-11-09",
+     "move": 0.094
+    },
+    {
+     "session": "2018-05-08",
+     "move": 0.0906
+    }
+   ],
+   "flagged": []
+  },
+  "MMC": {
+   "largest_daily_moves": [
+    {
+     "session": "2020-03-18",
+     "move": -0.1285
+    },
+    {
+     "session": "2020-03-24",
+     "move": 0.1254
+    },
+    {
+     "session": "2020-03-16",
+     "move": -0.1158
+    }
+   ],
+   "flagged": []
+  },
+  "STI": {
+   "largest_daily_moves": [
+    {
+     "session": "2019-02-07",
+     "move": 0.0969
+    },
+    {
+     "session": "2016-06-27",
+     "move": -0.0689
+    },
+    {
+     "session": "2016-02-12",
+     "move": 0.0669
+    }
+   ],
+   "flagged": []
+  },
+  "WLTW": {
+   "largest_daily_moves": [
+    {
+     "session": "2020-03-24",
+     "move": 0.1407
+    },
+    {
+     "session": "2020-04-06",
+     "move": 0.1101
+    },
+    {
+     "session": "2020-03-18",
+     "move": -0.0967
+    }
+   ],
+   "flagged": []
+  },
+  "WYND": {
+   "largest_daily_moves": [
+    {
+     "session": "2016-07-27",
+     "move": -0.0888
+    },
+    {
+     "session": "2017-04-26",
+     "move": 0.0864
+    },
+    {
+     "session": "2016-04-26",
+     "move": -0.0777
+    }
+   ],
+   "flagged": []
+  }
+ },
+ "successors": {
+  "AABA": [
+   {
+    "spell_end": "2017-06-19",
+    "next_symbol": "ALGN",
+    "last_close": "2017-06-19",
+    "first_close": "2017-06-19",
+    "ratio": 10.0808
+   },
+   {
+    "spell_end": "2017-06-19",
+    "next_symbol": "ANSS",
+    "last_close": "2017-06-19",
+    "first_close": "2017-06-19",
+    "ratio": 8.2593
+   },
+   {
+    "spell_end": "2017-06-19",
+    "next_symbol": "HLT",
+    "last_close": "2017-06-19",
+    "first_close": "2017-06-19",
+    "ratio": 4.3488
+   },
+   {
+    "spell_end": "2017-06-19",
+    "next_symbol": "RE",
+    "last_close": "2017-06-19",
+    "first_close": "2017-06-19",
+    "ratio": 15.1118
+   }
+  ],
+  "ANDV": [
+   {
+    "spell_end": "2018-10-01",
+    "next_symbol": "ROL",
+    "last_close": "2018-09-28",
+    "first_close": "2018-10-01",
+    "ratio": 0.1536
+   }
+  ],
+  "BHGE": [
+   {
+    "spell_end": "2019-10-18",
+    "next_symbol": "BKR",
+    "last_close": "2019-10-17",
+    "first_close": "2019-10-18",
+    "ratio": 0.9863
+   }
+  ],
+  "BK": [
+   {
+    "spell_end": "2026-05-21",
+    "next_symbol": "BNY",
+    "last_close": "2026-05-20",
+    "first_close": "2026-05-21",
+    "ratio": 1.0133
+   }
+  ],
+  "BLL": [
+   {
+    "spell_end": "2022-05-10",
+    "next_symbol": "BALL",
+    "last_close": "2022-05-09",
+    "first_close": "2022-05-10",
+    "ratio": 0.9943
+   }
+  ],
+  "JEC": [
+   {
+    "spell_end": "2019-12-10",
+    "next_symbol": "J",
+    "last_close": "2019-12-09",
+    "first_close": "2019-12-10",
+    "ratio": 1.0152
+   }
+  ],
+  "MMC": [
+   {
+    "spell_end": "2026-01-14",
+    "next_symbol": "MRSH",
+    "last_close": "2026-01-13",
+    "first_close": "2026-01-14",
+    "ratio": 1.0031
+   }
+  ],
+  "STI": [
+   {
+    "spell_end": "2019-12-09",
+    "next_symbol": "J",
+    "last_close": "2019-12-06",
+    "first_close": "2019-12-10",
+    "ratio": 0.0185
+   },
+   {
+    "spell_end": "2019-12-09",
+    "next_symbol": "ODFL",
+    "last_close": "2019-12-06",
+    "first_close": "2019-12-09",
+    "ratio": 0.0172
+   },
+   {
+    "spell_end": "2019-12-09",
+    "next_symbol": "TFC",
+    "last_close": "2019-12-06",
+    "first_close": "2019-12-09",
+    "ratio": 0.0114
+   }
+  ],
+  "WLTW": [
+   {
+    "spell_end": "2022-01-10",
+    "next_symbol": "WTW",
+    "last_close": "2022-01-07",
+    "first_close": "2022-01-10",
+    "ratio": 1.0046
+   }
+  ],
+  "WYND": [
+   {
+    "spell_end": "2018-05-31",
+    "next_symbol": "ABMD",
+    "last_close": "2018-05-30",
+    "first_close": "2018-05-31",
+    "ratio": 4.7559
+   },
+   {
+    "spell_end": "2018-05-31",
+    "next_symbol": "EVRG",
+    "last_close": "2018-05-30",
+    "first_close": "2018-06-05",
+    "ratio": 0.4933
+   }
+  ]
+ },
+ "adjustment_check": {
+  "AAPL": {
+   "common_sessions": 1259,
+   "ratio_median": 1.0,
+   "ratio_max_over_min": 1.0,
+   "pass": true
+  },
+  "JPM": {
+   "common_sessions": 1259,
+   "ratio_median": 1.0,
+   "ratio_max_over_min": 1.0,
+   "pass": true
+  },
+  "KO": {
+   "common_sessions": 1259,
+   "ratio_median": 1.0,
+   "ratio_max_over_min": 1.0,
+   "pass": true
+  },
+  "XOM": {
+   "common_sessions": 1259,
+   "ratio_median": 1.0,
+   "ratio_max_over_min": 1.0,
+   "pass": true
+  },
+  "PG": {
+   "common_sessions": 1259,
+   "ratio_median": 1.0,
+   "ratio_max_over_min": 1.0,
+   "pass": true
+  },
+  "pass": true
+ }
+}
