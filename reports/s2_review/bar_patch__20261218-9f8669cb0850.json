@@ -1,6 +1,6 @@
 {
  "parent_snapshot": "20261212-8e232d919190",
- "fetched_at": "2026-12-18T07:00:53.214571+00:00",
+ "fetched_at": "2026-12-18T07:03:43.068508+00:00",
  "rule": "asof = last member day; only (symbol, session) pairs without a usable close are written; a row with a usable close is never changed",
  "rows_added": 12174,
  "rows_replaced_unusable": 0,

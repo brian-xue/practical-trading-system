@@ -1,0 +1,141 @@
+{
+ "experiment": "c1_primary",
+ "mode": "plan",
+ "config_sha256": "d13bc6738bd2e7a1629bcded3a577a76656937b54410626f36dd41e94de4f156",
+ "prereg_sha256_now": "9a33b23aa6ab5c5e20058a5eccdbfdbd25152df3064f32e87410068266d71fd6",
+ "git": {
+  "commit": "daac2c7ba203247531da3176a1c340389d839717",
+  "dirty": false,
+  "dirty_files": []
+ },
+ "source": "eligible_power__20261216-5cad21be81a9.json",
+ "price_panel": "20261218-9f8669cb0850",
+ "events": {
+  "H-E1": 1424,
+  "H-N2": 2144
+ },
+ "overlap": {
+  "h_e1_events": 1424,
+  "h_n2_events": 2144,
+  "shared_filings": 0,
+  "shared_issuer_sessions": 2,
+  "issuers_in_both": 353,
+  "h_e1_events_with_same_issuer_h_n2_window_overlap": 360,
+  "event_months_in_both": 60,
+  "event_month_count_correlation": 0.482,
+  "note": "core H-E1 excludes co-filed 2.03 by definition, so shared filings should be 0; dependence comes from shared issuers, overlapping windows and common calendar months"
+ },
+ "power_planning_sigma_with_allowance": {
+  "H-E1": {
+   "n": 1424,
+   "se": 0.00317999364001908,
+   "sigma": 0.08,
+   "allowance": 1.5,
+   "k": 2,
+   "critical_z": 2.241402727604947,
+   "by_true_effect": {
+    "0.0025": {
+     "power_reject_zero": 0.0740343947827992,
+     "prob_interval_beyond_margin": 0.0012326519291757055
+    },
+    "0.0050": {
+     "power_reject_zero": 0.2517930449061785,
+     "prob_interval_beyond_margin": 0.012499999999999947
+    },
+    "0.0075": {
+     "power_reject_zero": 0.546608758950452,
+     "prob_interval_beyond_margin": 0.0728017428536235
+    },
+    "0.0100": {
+     "power_reject_zero": 0.8168054522230737,
+     "prob_interval_beyond_margin": 0.2517246032076248
+    }
+   },
+   "prob_tost_pass_at_zero": 0.0
+  },
+  "H-N2": {
+   "n": 2144,
+   "se": 0.00259160527674408,
+   "sigma": 0.08,
+   "allowance": 1.5,
+   "k": 2,
+   "critical_z": 2.241402727604947,
+   "by_true_effect": {
+    "0.0025": {
+     "power_reject_zero": 0.1015181623035662,
+     "prob_interval_beyond_margin": 0.0006728394472371156
+    },
+    "0.0050": {
+     "power_reject_zero": 0.3774987465583997,
+     "prob_interval_beyond_margin": 0.012499999999999963
+    },
+    "0.0075": {
+     "power_reject_zero": 0.7429790216733558,
+     "prob_interval_beyond_margin": 0.10084532285632913
+    },
+    "0.0100": {
+     "power_reject_zero": 0.9470834752519158,
+     "prob_interval_beyond_margin": 0.37748356387939674
+    }
+   },
+   "prob_tost_pass_at_zero": 0.22393638739638444
+  }
+ },
+ "power_base_sigma_no_allowance": {
+  "H-E1": {
+   "n": 1424,
+   "se": 0.0021199957600127202,
+   "sigma": 0.08,
+   "allowance": 1.0,
+   "k": 2,
+   "critical_z": 2.241402727604947,
+   "by_true_effect": {
+    "0.0025": {
+     "power_reject_zero": 0.14439500084375084,
+     "prob_interval_beyond_margin": 0.00031235794643790415
+    },
+    "0.0050": {
+     "power_reject_zero": 0.546608758950452,
+     "prob_interval_beyond_margin": 0.012499999999999931
+    },
+    "0.0075": {
+     "power_reject_zero": 0.9025708509331684,
+     "prob_interval_beyond_margin": 0.14408264289731276
+    },
+    "0.0100": {
+     "power_reject_zero": 0.9933491481565516,
+     "prob_interval_beyond_margin": 0.5466066454612474
+    }
+   },
+   "prob_tost_pass_at_zero": 0.52455120772622
+  },
+  "H-N2": {
+   "n": 2144,
+   "se": 0.0017277368511627203,
+   "sigma": 0.08,
+   "allowance": 1.0,
+   "k": 2,
+   "critical_z": 2.241402727604947,
+   "by_true_effect": {
+    "0.0025": {
+     "power_reject_zero": 0.21358741821930302,
+     "prob_interval_beyond_margin": 0.00011284217292402646
+    },
+    "0.0050": {
+     "power_reject_zero": 0.7429790216733558,
+     "prob_interval_beyond_margin": 0.012499999999999947
+    },
+    "0.0075": {
+     "power_reject_zero": 0.982115166010696,
+     "prob_interval_beyond_margin": 0.21347457604637882
+    },
+    "0.0100": {
+     "power_reject_zero": 0.9998048192767756,
+     "prob_interval_beyond_margin": 0.742978880872595
+    }
+   },
+   "prob_tost_pass_at_zero": 0.7883735468613149
+  }
+ },
+ "note": "normal approximation, Bonferroni over two (conservative stand-in for max-t); no price or return read"
+}
