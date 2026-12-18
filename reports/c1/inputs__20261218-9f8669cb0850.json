@@ -2,9 +2,9 @@
  "experiment": "c1_primary",
  "mode": "inputs",
  "config_sha256": "d13bc6738bd2e7a1629bcded3a577a76656937b54410626f36dd41e94de4f156",
- "prereg_sha256_now": "9a33b23aa6ab5c5e20058a5eccdbfdbd25152df3064f32e87410068266d71fd6",
+ "prereg_sha256_now": "41cd8bf6fe1dd0c61ab818c894d7114db98db38846252ceda808c4cf76fa8e1c",
  "git": {
-  "commit": "daac2c7ba203247531da3176a1c340389d839717",
+  "commit": "fe32cb51835a6919e6667e05690773804607d160",
   "dirty": false,
   "dirty_files": []
  },
@@ -715,17 +715,16 @@
   "ZTS": "still_trading"
  },
  "sec_cash_resolutions_used": {
-  "ARNC": -0.09118448954862157,
-  "CDAY": -0.3298870381007084,
-  "CTLT": -0.5040224947277983,
-  "JWN": 0.23598369011213038,
-  "LM": 0.0002000400080015563,
-  "PDCO": 0.19474085365853666,
-  "SRCL": 0.039570757880617036,
-  "TECH": -0.42228553339664454,
-  "TGNA": 0.32370637785800227
+  "LM": 0.0002000400080015563
  },
- "price_corrections_applied": [],
+ "price_corrections_applied": [
+  {
+   "symbol": "WYND",
+   "before": "2018-06-01",
+   "factor": 0.548537,
+   "source": "Wyndham Destinations 8-K, exhibit 99.3 (SEC accession 0001104659-18-037818); verify_bar_patch__20261218-9f8669cb0850.json boundaries"
+  }
+ ],
  "events": {
   "H-E1": 1424,
   "H-N2": 2144
@@ -756,7 +755,7 @@
   "none": 0,
   "severe": 26,
   "uniform_minus30": 67,
-  "sec_cash_where_known": 35
+  "sec_cash_where_known": 27
  },
  "note": "no abnormal return, mean or test statistic computed"
 }
