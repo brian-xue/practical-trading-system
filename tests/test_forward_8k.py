@@ -45,6 +45,14 @@ def test_window_early_morning_still_on_time():
         f8.run_window(ny("2027-02-04 09:30"), SESS, CH)
 
 
+def test_window_allow_late_only_skips_the_open_check():
+    # Wednesday 11:00: the record for Wednesday is late, but a dry run may still look at Tuesday
+    with pytest.raises(f8.WindowError):
+        f8.run_window(ny("2027-02-03 11:00"), SESS, CH)
+    t, n = f8.run_window(ny("2027-02-03 11:00"), SESS, CH, allow_late=True)
+    assert (t.date().isoformat(), n.date().isoformat()) == ("2027-02-02", "2027-02-03")
+
+
 def test_window_weekend_and_holiday():
     t, n = f8.run_window(ny("2027-02-13 12:00"), SESS, CH)  # Saturday; Monday Feb 15 is a holiday
     assert (t, n) == (pd.Timestamp("2027-02-12"), pd.Timestamp("2027-02-16"))
@@ -176,6 +184,14 @@ def test_record_refuses_before_activation_without_dry_run(monkeypatch, capsys):
     monkeypatch.setattr(forward_8k, "datetime", _Fixed(ny("2027-01-20 18:00")))
     assert forward_8k.main(["record"]) == 2
     assert "dry-run" in capsys.readouterr().out
+
+
+def test_real_record_still_refuses_after_the_open(monkeypatch, capsys):
+    import forward_8k
+
+    monkeypatch.setattr(forward_8k, "datetime", _Fixed(ny("2027-02-03 11:00")))
+    assert forward_8k.main(["record"]) == 2
+    assert "too late" in capsys.readouterr().out
 
 
 class _Fixed:

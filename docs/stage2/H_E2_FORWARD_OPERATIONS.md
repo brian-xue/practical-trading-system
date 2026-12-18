@@ -11,7 +11,7 @@ This note is about running the collector. It changes nothing in the specificatio
 
 | When | What |
 |---|---|
-| Any evening before 2027-01-29 | `uv run python scripts/forward_8k.py record --dry-run`: shows the events it would record, writes nothing |
+| Any time before 2027-01-29 | `uv run python scripts/forward_8k.py record --dry-run`: shows the events for the latest finished trading day, writes nothing (dry runs skip the 17:00-09:30 time check; real runs keep it) |
 | Every trading evening from Friday 2027-01-29 | `uv run python scripts/forward_8k.py record`, then commit and push `ledger/forward_hashes.jsonl` the same evening |
 | Any time | `uv run python scripts/forward_8k.py verify` |
 

@@ -42,11 +42,16 @@ class WindowError(ValueError):
 
 
 def run_window(
-    now: datetime, sessions: pd.DatetimeIndex, close_hours: pd.Series
+    now: datetime,
+    sessions: pd.DatetimeIndex,
+    close_hours: pd.Series,
+    *,
+    allow_late: bool = False,
 ) -> tuple[pd.Timestamp, pd.Timestamp]:
     """(T, N) for a run at ``now``: T is the latest session whose close plus the bar latency has
     passed, N the next session. Raises if N's 09:30 open has already passed, because then the
-    events due for N can no longer be recorded on time."""
+    events due for N can no longer be recorded on time. ``allow_late`` skips that check; only a
+    dry run, which writes nothing, uses it."""
     local = pd.Timestamp(now).tz_convert(NY).tz_localize(None)
     sessions = pd.DatetimeIndex(sessions).normalize()
     ch = close_hours.reindex(sessions).fillna(16.0)
@@ -55,7 +60,7 @@ def run_window(
     if len(done) == 0 or done[-1] + 1 >= len(sessions):
         raise WindowError("the trading calendar does not cover this run time")
     t, n = sessions[done[-1]], sessions[done[-1] + 1]
-    if local >= n + pd.Timedelta(hours=OPEN_HOUR):
+    if not allow_late and local >= n + pd.Timedelta(hours=OPEN_HOUR):
         raise WindowError(
             f"too late: the record for {n.date()} had to be written before its 09:30 open; "
             f"the next window opens after {n.date()}'s close"

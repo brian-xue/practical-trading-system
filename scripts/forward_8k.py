@@ -1,7 +1,7 @@
 """H-E2 forward collector: material agreement reaction-continuation events, from 2027-02-01
 (docs/prereg/H_E2_FORWARD_SPEC.md, frozen; registry entry HE2 v1).
 
-    uv run python scripts/forward_8k.py record --dry-run   # any evening: show tonight's events, write nothing
+    uv run python scripts/forward_8k.py record --dry-run   # any time: latest finished day, writes nothing
     uv run python scripts/forward_8k.py record             # each trading evening from 2027-01-29 on
     uv run python scripts/forward_8k.py verify             # private records against the public hashes
 
@@ -127,10 +127,12 @@ def record(a: argparse.Namespace) -> int:
     sessions = expected_sessions(today - pd.Timedelta(days=90), today + pd.Timedelta(days=60))
     close_hours = edgar.session_close_hours(sessions)
     try:
-        t, n = f8.run_window(now, sessions, close_hours)
+        t, n = f8.run_window(now, sessions, close_hours, allow_late=a.dry_run)
     except f8.WindowError as exc:
         print(exc)
         return 2
+    if a.dry_run:
+        print(f"dry run: reaction windows ending {t.date()} (decision date {n.date()}); writes nothing")
     if n < activation and not a.dry_run:
         print(f"HE2 v1 activates {activation.date()}; until then use --dry-run (decision date {n.date()}).")
         return 2
