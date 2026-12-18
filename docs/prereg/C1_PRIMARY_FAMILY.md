@@ -67,8 +67,8 @@ A. M., *Journal of Finance* 52(5), 1997. Cameron, A. C., Gelbach, J. B. and Mill
 ## 2. Events, exclusions, membership and identity
 
 - **Source.** Original 8-K filings (no 8-K/A) of S&P 500 members from EDGAR submissions, item codes
-  as filed. Snapshots: filings `20261216-5cad21be81a9`; bars `sp500_daily_v1_patch2` (the id is
-  written here at freezing). The patch snapshots add rows only where the original snapshot had no
+  as filed. Snapshots: filings `20261216-5cad21be81a9`; bars `sp500_daily_v1_patch2`, snapshot
+  `20261218-9f8669cb0850` (benchmarks `20261217-ff24f0bcbaf4`). The patch snapshots add rows only where the original snapshot had no
   usable close; no existing observation is changed (`scripts/patch_missing_bars.py`, provenance of
   every added row in the snapshot's `bar_patch_provenance` dataset,
   `reports/s2_review/verify_bar_patch__<id>.json`).
@@ -139,11 +139,20 @@ count code for those cases (so the counts in section 4 do not change).
   the error need not have mean zero conditional on the merger. The rule is kept because the panel
   has no link from target to acquirer shares and the events are few. Its effect is bounded and
   reported: with k events valued this way among n, an error of x per event moves the mean by at
-  most k·x/n. On the patch 1 rerun H-E1 had about 6 stopped events in 1,424 (0.13% for a 30%
-  error per event), H-N2 1 stopped and 1 ticker change in 2,144. Sensitivity (section 7(f, g)):
+  most k·x/n. Sensitivity (section 7(f, g)):
   without stopped events, with delisting returns of none, severe and -30% for all classes, and with
-  the cash price from the S2-0 SEC resolution where one is known. The exact counts come from the
-  patch 2 rerun and are written in section 4 at freezing.
+  the cash price from the S2-0 SEC resolution where one is known and describes the same ending
+  (its last session within 5 calendar days of the panel's; a later deal of a renamed or reused
+  ticker is not used). Patch 2 counts, for the whole families that contain the two hypotheses (so
+  upper bounds for each): material agreements 8 stopped (all in a spell that ended inside the
+  window) and 2 ticker changes among 3,428 entered events; new obligations 1 stopped and 1 ticker
+  change among 2,188. Even if all 10 fell in H-E1, a 30% valuation error each would move its mean
+  by at most 0.21% (10 × 30% / 1,424); for H-N2 at most 0.03%. The run reports the exact counts
+  per hypothesis.
+- **Price corrections** (`configs/data/price_corrections.yaml`, verified entries only): WOLF and
+  FULC as before, and WYND before 2018-06-01, where the patched pre-spin-off WYN history meets the
+  original WYND rows (Wyndham Hotels spin-off): the seam is set to a zero holder return. The run
+  records the corrections applied.
 - **Overlapping events** of the same issuer are kept as separate events (each entry decision is
   made without knowing the next); robustness 7(e) keeps only the first event in any 21-session span.
 
@@ -154,20 +163,22 @@ Planning rule (unchanged): written-rule MDE = 0.336 / √n (z 2.8, sigma 8%, all
 
 | Hypothesis | Amendment 5 | Amendment 6 (superseded, look-ahead) | Amendment 7 | Patch 1 | Patch 2 (binding) |
 |---|---|---|---|---|---|
-| H-E1 core mean | 1,431 / 0.89% (0.98%) | 1,389 / 0.90% (0.99%) | 1,395 / 0.90% (0.99%) | 1,424 / 0.89% (0.98%) | written at freezing |
-| H-N2 2.03 mean | 2,157 / 0.72% (0.79%) | 2,118 / 0.73% (0.80%) | 2,120 / 0.73% (0.80%) | 2,144 / 0.73% (0.80%) | written at freezing |
+| H-E1 core mean | 1,431 / 0.89% (0.98%) | 1,389 / 0.90% (0.99%) | 1,395 / 0.90% (0.99%) | 1,424 / 0.89% (0.98%) | 1,424 / 0.89% (0.98%) |
+| H-N2 2.03 mean | 2,157 / 0.72% (0.79%) | 2,118 / 0.73% (0.80%) | 2,120 / 0.73% (0.80%) | 2,144 / 0.73% (0.80%) | 2,144 / 0.73% (0.80%) |
 
-The patch can only add events (it fills missing bars), so both hypotheses stay admitted; H-E1's
-margin over 1,366 is 58 events on patch 1. It is still not comfortably powered (table below).
+Patch 2 replaced no row (see section 9 on IP), so its counts equal patch 1's and are binding:
+both hypotheses are admitted; H-E1's margin over 1,366 is 58 events. The `inputs` check on the
+Mac (commit daac2c7, clean tree) built the same 1,424 and 2,144 events, every one with an entry
+open, 427 and 447 issuers, entries 2017-01-03 to 2021-12-02. It is still not comfortably powered (table below).
 
-**Overlap (patch 1, before any return is read).** Shared filings 0 (core H-E1 excludes co-filed
+**Overlap (patch 1 = patch 2, before any return is read).** Shared filings 0 (core H-E1 excludes co-filed
 2.03 by definition); shared issuer-sessions 2 (different filings, kept in both); 353 issuers in
 both; 360 of 1,424 H-E1 events (25%) have a same-issuer H-N2 event whose window overlaps; all 60
 months contain both; correlation of monthly event counts 0.48. The two statistics are positively
 dependent through shared issuers and shared months; section 5 keeps both.
 
 **Analytical power (planning; normal approximation, Bonferroni over two as a conservative
-stand-in for max-t, patch 1 counts; `scripts/c1_primary.py plan` recomputes it on the binding
+stand-in for max-t, binding patch 2 counts; `scripts/c1_primary.py plan` recomputes it on the binding
 counts).** Power to reject zero at family level 5% for each true mean, and in brackets the chance
 that the simultaneous interval lies wholly beyond ±0.5% (statistical evidence that the effect
 exceeds the economic margin):
@@ -311,9 +322,16 @@ Per hypothesis (`decide` in `c1_event.py` writes the outcome and level into the 
 20-point limit). That result stays on record and the threshold is unchanged. After the targeted
 patch the same test measured 5.6 points (patch 1, a new measurement, not a rewrite of the
 original); member-day coverage 99.73%, worst year 99.45%, removed spells covered 99.18%, missing
-share 0.23% for removed and 0.28% for other spells. Four spells stay partly uncovered on patch 1
-(IP no usable close, fixed in patch 2; BHGE before July 2017 is Baker Hughes Inc, correct; APTV
-and IR partly, identity). Mergers and acquisitions may relate directly to material agreements and
+share 0.23% for removed and 0.28% for other spells; patch 2 measured the same. Four spells stay
+partly uncovered: IP (none of its 2017-2021 bars has a usable close: International Paper spun off
+DS Smith on 2026-12-07 and the vendor's dividend-adjusted history before that date is not
+positive; Alpaca now returns only the 5 bars after it, so neither patch could add IP; it is left
+out, one issuer that was not removed, recorded as a limitation); BHGE before July 2017 (Baker
+Hughes Inc, correct); APTV and IR partly (identity, by design). The patch verification
+(`verify_bar_patch__20261218-9f8669cb0850.json`) passed: every usable parent row present and
+unchanged, every new row with provenance, one adjustment convention, five control symbols
+identical, no jump above 25% inside a spell; two seams flagged, STI in 2022 (outside the block and
+after its spell) and WYND on 2018-06-01 (spin-off, corrected as in section 3). Mergers and acquisitions may relate directly to material agreements and
 to financing, so remaining selection bias is not shown to be negligible; forward-only confirmation
 stays the route to any executable claim.
 
@@ -338,8 +356,8 @@ valued by approximation, bounds); dependence diagnostics.
 
 ## 11. Before freezing
 
-1. Patch 2 rerun on the Mac (coverage, verification, counts, overlap): numbers into sections 2, 4
-   and 9.
-2. `scripts/c1_primary.py inputs` on the Mac: event counts match C-0.
+1. Done: patch 2 rerun (coverage, verification, counts, overlap), numbers in sections 2, 4, 9.
+2. Done: `scripts/c1_primary.py inputs` on the Mac, counts match C-0 (rerun after the WYND
+   correction and the SEC-resolution date match, to record them).
 3. Brian's approval of this document and `H_E2_FORWARD_SPEC.md`.
 4. Freeze: status line, config hash, file SHA-256 in the ledger.

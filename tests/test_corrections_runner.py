@@ -43,7 +43,7 @@ def test_repo_configs_load():
     assert corrections.load_corporate_actions("configs/data/corporate_actions.yaml") == {}
     fixes = corrections.load_price_corrections("configs/data/price_corrections.yaml")
     assert all(f["factor"] > 0 and f["source"] for f in fixes)
-    assert {f["symbol"] for f in fixes} == {"WOLF", "FULC"}
+    assert {f["symbol"] for f in fixes} == {"WOLF", "FULC", "WYND"}
 
 
 def test_rule_panel_uses_sec_resolution(tmp_path):

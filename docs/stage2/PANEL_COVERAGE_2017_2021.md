@@ -253,8 +253,34 @@ This recovers IP. `scripts/verify_bar_patch.py` checks, per patched member: that
 usable row is unchanged; the provenance of every added row; the adjustment convention (the patched
 rows' splits and dividends against five reference symbols fetched both ways); the price ratio at
 each boundary between original and patched rows (flag above 15%); jumps above 25% inside the patched
-rows; and successor-ticker continuity. Brian's patch 2 run is pending; its numbers go here and into
-the C-1 pre-registration at freezing.
+rows; and successor-ticker continuity.
+
+**Patch 2 result** (snapshot `20261218-9f8669cb0850`, commit daac2c7). Rows added 12,174, rows
+replaced 0, so the bars equal patch 1's plus the provenance dataset; coverage is unchanged (member
+days 99.73%, worst year 99.45%, removed spells covered 99.18%, removal gap 5.6 points, section 5
+pass, 4 spells partly uncovered). Patch 2 did not recover IP, and the diagnosis in the patch 2 note
+was wrong in its cause: IP's 2,747 rows from 2016-01-04 to 2026-12-04 all have a close that is
+present but not positive. International Paper spun off DS Smith on 2026-12-07; under the
+split-and-dividend adjustment that every bar in the panel uses, the vendor's history before that
+date is no longer positive, and Alpaca now returns only the 5 bars from 2026-12-07 (patch 1 had
+received the 2,752 unusable rows). IP is left out of the 2017-2021 panel: one issuer, never removed
+from the index. Fetching it under another adjustment would mix conventions, which the patch rules
+forbid. The same hazard applies to any later snapshot after a large distribution; it goes to the
+backlog for the forward collector (check for non-positive adjusted closes after a spin-off).
+
+Verification (`reports/s2_review/verify_bar_patch__20261218-9f8669cb0850.json`) passed:
+1,779,675 parent rows with a usable close, none missing or changed; 12,174 new rows, each with a
+provenance row and none without; one convention (all / sip / alpaca); five control symbols (AAPL,
+JPM, KO, XOM, PG) identical over 1,259 sessions; no jump above 25% inside a member spell (largest
+-15.7%, BK on 2020-03-16). Two seams flagged: STI on 2022-05-02 (-195% log move, a different
+security reusing the ticker, outside the block and after STI's spell ended in 2019; never reached)
+and WYND on 2018-06-01 (-60% log move: Wyndham Worldwide spun off Wyndham Hotels; the patched WYN
+history is not adjusted for it while the original WYND rows start that day). WYND is corrected in
+`configs/data/price_corrections.yaml` (zero holder return on 2018-06-01, same method as FULC); it
+can only matter for windows that start in May 2018, WYND's last member weeks. The successor list
+in the report pairs each removal with the index's next addition and is informational only (for
+example AABA "followed" by ALGN); renames were checked by hand: BHGE to BKR, BLL to BALL, JEC to J,
+BK to BNY, MMC to MRSH, all with close ratios between 0.986 and 1.015 across the change.
 
 **Effect on C-1 counts.** Patch 1 raised H-E1 from 1,395 to 1,424 and H-N2 from 2,120 to 2,144;
 events without an entry bar fell from 82 to 26 across all material agreements and from 38 to 13
@@ -262,6 +288,7 @@ across all new obligations. The patch can only add events. Earlier Stage 1 and S
 rerun (section 9, item 5): the recovered names are ordinary large companies, about 1.2% of
 member-days, and those results were null or failed by wide margins, so no conclusion can change.
 
-The price infrastructure audit closes once the patch 2 verification passes. Remaining limitations
-go to the backlog: IR's Trane history before 2020-03-02 is not recovered; the 12 December download's
-silent zero-bar responses are not explained.
+The price infrastructure audit is closed (2026-12-18, after the patch 2 verification). Remaining
+limitations go to the backlog: IP left out (spin-off adjustment, above); IR's Trane history before
+2020-03-02 is not recovered; the 12 December download's silent zero-bar responses are not
+explained; forward snapshots should flag non-positive adjusted closes after any distribution.

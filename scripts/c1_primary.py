@@ -406,6 +406,29 @@ def synthetic_inputs(seed: int = 7, effects=(0.01, 0.0), n_symbols: int = 80) ->
 # ------------------------------------------------------------------------- real inputs
 
 
+def sec_cash_returns(
+    endings: pd.DataFrame, res_rows: list[dict], base: dict, max_days: int = 5
+) -> tuple[dict, dict]:
+    """Sensitivity scenario: value a stopped symbol at the unique cash price that the S2-0 SEC
+    resolution found, but only when that resolution describes the same ending. The resolution was
+    made on the full 2016-2026 panel, so a symbol can carry a later deal (Arconic's 2023 buy-out,
+    Bio-Techne's 2026 one) while its bars in the discovery panel end earlier for another reason
+    (a rename, a cut at 2021). A resolution is used only if its last session is within
+    ``max_days`` calendar days of the ending's last session (readiness check, 2026-12-18)."""
+    out, used = dict(base), {}
+    res = {r["symbol"]: r for r in res_rows}
+    for e in endings.itertuples(index=False):
+        r = res.get(e.symbol)
+        if not (r and r.get("cash_unique") and r.get("cash_per_share") and not r.get("stock_component")):
+            continue
+        gap = abs((pd.Timestamp(r["last_session"]) - pd.Timestamp(e.last_session)).days)
+        if gap > max_days:
+            continue
+        out[e.symbol] = float(r["cash_per_share"]) / float(e.last_close) - 1.0
+        used[e.symbol] = out[e.symbol]
+    return out, used
+
+
 def real_inputs(cfg: dict) -> tuple:
     """Events, prices cut at the end of discovery, SPY, delisting maps and factors."""
     import c0_eligible_power as ep
@@ -497,15 +520,9 @@ def real_inputs(cfg: dict) -> tuple:
         scen[s] = delisting.scenario_returns(endings, s)
     # Sensitivity only: where the S2-0 SEC resolution found a unique cash price for a symbol
     # that stopped trading, value it at that price (a different panel snapshot, so never primary).
-    sec_cash, sec_used = dict(scen["primary"]), {}
     res_file = ROOT / cfg.get("delisting_sec_resolution", "")
-    if res_file.is_file():
-        res = {r["symbol"]: r for r in json.loads(res_file.read_text())["rows"]}
-        for e in endings.itertuples(index=False):
-            r = res.get(e.symbol)
-            if r and r.get("cash_unique") and r.get("cash_per_share") and not r.get("stock_component"):
-                sec_cash[e.symbol] = float(r["cash_per_share"]) / float(e.last_close) - 1.0
-                sec_used[e.symbol] = sec_cash[e.symbol]
+    res_rows = json.loads(res_file.read_text())["rows"] if res_file.is_file() else []
+    sec_cash, sec_used = sec_cash_returns(endings, res_rows, scen["primary"])
     scen["sec_cash_where_known"] = sec_cash
     meta = {
         "filings_snapshot": ctx["fman"]["snapshot_id"],

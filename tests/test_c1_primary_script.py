@@ -88,3 +88,36 @@ def test_bootstrap_is_reproducible_through_the_script():
     a = cp.run_pipeline(events, px, bench, scen, cfg, draws=200)["inference"]["bootstrap_maxt"]
     b = cp.run_pipeline(events, px, bench, scen, cfg, draws=200)["inference"]["bootstrap_maxt"]
     assert a["crit_maxt"] == b["crit_maxt"] and a["p_maxt"] == b["p_maxt"]
+
+
+def test_sec_cash_used_only_for_the_same_ending():
+    import c1_primary as cp
+
+    endings = pd.DataFrame(
+        {
+            "symbol": ["LM", "ARNC"],
+            "last_session": [pd.Timestamp("2020-07-31"), pd.Timestamp("2020-03-31")],
+            "last_close": [49.99, 12.0],
+        }
+    )
+    rows = [
+        {"symbol": "LM", "last_session": "2020-07-31", "cash_unique": True, "cash_per_share": 50.0},
+        # a later deal of a reused ticker must not value the 2020 ending
+        {"symbol": "ARNC", "last_session": "2023-08-17", "cash_unique": True, "cash_per_share": 30.0},
+    ]
+    out, used = cp.sec_cash_returns(endings, rows, {"LM": 0.0, "ARNC": 0.0})
+    assert set(used) == {"LM"}
+    assert out["ARNC"] == 0.0
+    assert abs(out["LM"] - (50.0 / 49.99 - 1)) < 1e-12
+
+
+def test_wynd_spin_off_seam_is_corrected():
+    from pts.data import corrections
+
+    fixes = corrections.load_price_corrections(cp.ROOT / "configs/data/price_corrections.yaml")
+    w = [c for c in fixes if c["symbol"] == "WYND"]
+    assert len(w) == 1 and w[0]["before"] == pd.Timestamp("2018-06-01")
+    idx = pd.to_datetime(["2018-05-31", "2018-06-01"])
+    close = pd.DataFrame({"WYND": [100.0, 100.0 * 0.548537]}, index=idx)
+    out, applied = corrections.apply_price_corrections(close, w)
+    assert applied and abs(out["WYND"].iloc[1] / out["WYND"].iloc[0] - 1) < 1e-9

@@ -26,3 +26,17 @@ corrections:
     source: "Fulcrum Therapeutics special dividend release (8-K exhibit 99.1, accession 0001193125-26-479975) and 1-for-30 split release (8-K 2026-12-11); snapshot closes 2026-12-09 and 12-10"
     assumption: "zero holder return on 2026-12-10"
     status: verified
+  - symbol: WYND
+    before: 2018-06-01
+    # Wyndham Worldwide spun off Wyndham Hotels & Resorts (one WH share per share, completed
+    # 2018-05-31) and traded as Wyndham Destinations (WYND) from 2018-06-01. Bar patch 1/2 added
+    # the pre-spin history under the old ticker WYN (asof 2018-05-31), which is not adjusted for
+    # the spin-off, while the original WYND rows start on 2018-06-01. The seam shows a log move
+    # of -0.6005 that a holder never lost (verify_bar_patch, snapshot 20261218-9f8669cb0850).
+    # This factor sets the 2018-05-31 -> 06-01 holder return to zero (exp(-0.6005)); the true
+    # return that day, WH shares included, is unknown but small next to the artifact. Only
+    # windows that start in WYND's last member weeks (May 2018) can reach the seam.
+    factor: 0.548537
+    source: "Wyndham Destinations 8-K, exhibit 99.3 (SEC accession 0001104659-18-037818); verify_bar_patch__20261218-9f8669cb0850.json boundaries"
+    assumption: "zero holder return on 2018-06-01"
+    status: verified
