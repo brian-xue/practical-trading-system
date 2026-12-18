@@ -217,3 +217,51 @@ stays on record whatever the patched run shows. Earlier Stage 1 and Stage 2 expe
 rerun: the missing names are ordinary large companies, about 1% of member-days, and those results
 were null or failed by wide margins (section 8). IR stays excluded before 2020-03-02 (identity
 correction); its Trane history is a backlog item.
+
+## 10. Patched panel (Brian approved the patch, 2026-12-18 05:31Z)
+
+**Patch 1** (`sp500_daily_v1_patch1`, snapshot `20261218-79b47991a12e`, Brian's run, commit 139bada;
+`reports/s2_review/bar_patch__20261218-79b47991a12e.json`). 12,174 rows added (1,782,422 → 1,794,596),
+no existing row changed. Rows returned and added per member: BK 2,610 / 2,610, MMC 2,522 / 2,522,
+BLL 1,599 / 1,599, WLTW 1,515 / 1,515, JEC 991 / 991, STI 990 / 990 (asked with `asof` inside the
+SunTrust spell), BHGE 577 / 577, AABA (asked as YHOO) 367 / 367, WYND (asked as WYN) 606 / 606,
+ANDV 691 / 397, IP 2,752 / 0, APTV 2,278 / 0.
+
+These are new measurements on the patched snapshot; sections 1 and 5 (original snapshot) and the
+original failed removal-gap test stay as recorded.
+
+| Measure | Original snapshot | Patch 1 | Limit |
+|---|---|---|---|
+| Member-days covered, whole block | 98.52% | 99.73% | ≥ 98% |
+| Worst year | 97.76% (2017) | 99.45% (2017) | ≥ 97% |
+| Removed spells covered | 95.08% | 99.18% | ≥ 95% |
+| Removal-selection gap | 27.3 points, **fail** | 5.6 points, pass | ≤ 20 |
+| Missing share of member-days, removed / other spells | 4.02% / 1.17% | 0.23% / 0.28% | |
+| Uncovered spells | 13 | 4 | |
+
+Remaining uncovered spells on patch 1: IP (no usable close in 2017-2021: the patch added nothing
+because rows for those sessions already existed with an unusable close), BHGE 82% (the months
+before July 2017 belong to Baker Hughes Inc, a different security, correctly absent), APTV 82% and
+IR 93% (identity: before its rename APTV's ticker history is Delphi's, and IR before 2020-03-02 is
+Gardner Denver).
+
+**Patch 2** (`sp500_daily_v1_patch2`, written from the original snapshot, not on top of patch 1):
+the same fetch, but a row whose close is missing, non-finite or not positive also counts as missing
+and is replaced; the replaced original row is kept in the provenance dataset with
+`replaced_unusable_row = true`, so the change is auditable and the original snapshot is untouched.
+This recovers IP. `scripts/verify_bar_patch.py` checks, per patched member: that every original
+usable row is unchanged; the provenance of every added row; the adjustment convention (the patched
+rows' splits and dividends against five reference symbols fetched both ways); the price ratio at
+each boundary between original and patched rows (flag above 15%); jumps above 25% inside the patched
+rows; and successor-ticker continuity. Brian's patch 2 run is pending; its numbers go here and into
+the C-1 pre-registration at freezing.
+
+**Effect on C-1 counts.** Patch 1 raised H-E1 from 1,395 to 1,424 and H-N2 from 2,120 to 2,144;
+events without an entry bar fell from 82 to 26 across all material agreements and from 38 to 13
+across all new obligations. The patch can only add events. Earlier Stage 1 and Stage 2 experiments are not
+rerun (section 9, item 5): the recovered names are ordinary large companies, about 1.2% of
+member-days, and those results were null or failed by wide margins, so no conclusion can change.
+
+The price infrastructure audit closes once the patch 2 verification passes. Remaining limitations
+go to the backlog: IR's Trane history before 2020-03-02 is not recovered; the 12 December download's
+silent zero-bar responses are not explained.

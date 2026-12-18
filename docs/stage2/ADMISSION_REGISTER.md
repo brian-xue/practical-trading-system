@@ -108,3 +108,20 @@ Binding rows, C-0 Amendment 7 rerun (2026-12-18, main 4c9d4d7; eligible 2017-202
 
 A targeted patch of members with missing bars (`scripts/patch_missing_bars.py`) can only add
 events; if Brian approves it, its rerun replaces these rows and both sets stay on record.
+
+Patch 1 rerun (Brian approved the patch 2026-12-18 05:31Z; snapshot `20261218-79b47991a12e`,
+commit 139bada). These rows replace the Amendment 7 rows for admission until the patch 2 rerun:
+
+| Date | Candidate (estimand) | Period | n | MDE (k = 2 bound) | Gate | Basis |
+|---|---|---|---|---|---|---|
+| 2026-12-18 | H-E1 material agreements core, mean | eligible 2017-2021 | 1,424 | 0.89% (0.98%) | pass, margin 58 events over 1,366 | Amendment 7, patch 1 |
+| 2026-12-18 | H-N2 2.03 without 2.04, mean | eligible 2017-2021 | 2,144 | 0.73% (0.80%) | pass | Amendment 7, patch 1 |
+| 2026-12-18 | Material agreements, all subtypes, mean (descriptive only) | eligible 2017-2021 | 3,428 | 0.57% | outside the family | Amendment 7, patch 1 |
+| 2026-12-18 | H-N1 2.04 triggering events, mean | eligible 2017-2021 | 44 | 5.07% | fail (parked) | Amendment 7, patch 1 |
+| 2026-12-18 | Top-officer departures, mean | eligible 2017-2021 | 606 | 1.36% | fail | Amendment 7, patch 1 |
+| 2026-12-18 | Reaction spreads (all families) | eligible 2017-2021 | - | 1.16% and above | fail (H-E2 forward only) | Amendment 7, patch 1 |
+
+The patch 2 rerun (pending on the Mac) appends the binding rows; the C-1 pre-registration copies
+them at freezing. Power at true effects of 0.25-1.00% and the chance of passing equivalence at a
+true zero are in `docs/prereg/C1_PRIMARY_FAMILY.md` section 4; passing the 1.0% gate does not give
+power to show an effect exceeds the 0.5% economic margin.

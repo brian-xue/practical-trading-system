@@ -1,0 +1,37 @@
+# C-1 primary family (H-E1, H-N2). Pre-registration: docs/prereg/C1_PRIMARY_FAMILY.md.
+# Changing any value here after the pre-registration is frozen changes the config hash recorded
+# in the ledger; the run refuses a config whose hash differs from the one in the frozen document.
+experiment: c1_primary
+stage: 2
+prereg_file: docs/prereg/C1_PRIMARY_FAMILY.md
+snapshots:
+  filings: latest:xbrl_fundamentals_v1   # 8-K index travels with the facts snapshot (C-0)
+  prices: latest:sp500_daily_v1_patch2    # set to the snapshot id at freezing
+  benchmarks: latest:a3_benchmarks_v1     # SPY bars, Fama-French five factors, momentum
+discovery_end: "2021-12-31"
+window_sessions: 21
+late_exit_sessions: 10
+hypotheses:
+  H-E1: {family: material_agreements, subtype: core}
+  H-N2: {family: new_obligations, subtype: direct_obligation_2_03}
+inference:
+  bootstrap_draws: 10000
+  block_months: 3
+  seed: 20261218
+  alpha: 0.05
+  economic_margin: 0.005
+  nw_lag_months: 3
+delisting_scenario_primary: primary       # src/pts/data/delisting.py
+delisting_scenarios_sensitivity: [none, severe, uniform_minus30]
+delisting_sec_resolution: reports/s2_0/delisting_sec__20261213-352eb2bc9910.json  # sensitivity only
+price_corrections_file: configs/data/price_corrections.yaml
+costs:
+  stock_half_spread: 0.0003
+  impact_coef: 0.1
+  spy_side: 0.0001
+  borrow_annual: 0.003
+  notional: 25000
+  stress_flat_stock_side: [0.0010, 0.0025]
+market_model:
+  estimation_sessions: 252
+  gap_sessions: 30
