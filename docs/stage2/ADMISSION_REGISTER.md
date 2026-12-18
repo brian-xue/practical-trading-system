@@ -136,3 +136,10 @@ replaced no row, so the counts equal patch 1's. These rows are binding for C-1:
 The C-1 pre-registration carries these rows. Power at true effects of 0.25-1.00% and the chance of passing equivalence at a
 true zero are in `docs/prereg/C1_PRIMARY_FAMILY.md` section 4; passing the 1.0% gate does not give
 power to show an effect exceeds the 0.5% economic margin.
+
+## C-1 result (2026-12-18)
+
+Run once under the frozen pre-registration (commit f3a4877, ledger `C1-0001` / `C1-outcome-0001`).
+H-E1: mean -0.19%, adjusted p 0.61 (A) and 0.67 (B), TOST fails: inconclusive. H-N2: mean +0.12%,
+adjusted p 0.92 and 0.94, TOST fails: inconclusive. Details in `docs/results/C1_PRIMARY_RESULT.md`.
+No admission row changes; nothing is rerun.
