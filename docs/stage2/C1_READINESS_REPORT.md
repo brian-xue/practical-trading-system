@@ -11,6 +11,15 @@ Pre-registrations: `docs/prereg/C1_PRIMARY_FAMILY.md` revision 3 (run safeguards
 methodology is revision 2's) and `docs/prereg/H_E2_FORWARD_SPEC.md` revision 2. Both are final
 drafts, **not frozen**.
 
+## Freeze record (2026-12-18)
+
+Brian approved the freeze at 15:09Z, after his `inputs` run (commit 2f9c380) passed the preflight
+with no problems and gave event-set hash `7308332b…41acbf9b9`. Freeze commit 3927746:
+`C1_PRIMARY_FAMILY.md` revision 3 is FROZEN (SHA-256 `6edb89ca13ebde33c3d57ce9ecc58af05028a9421a59f1a52ba99176d30801b9`,
+config hash `11cc55e3…4d810709`), and the `H_E2_FORWARD_SPEC.md` text is frozen. The ledger row
+`C1-freeze-0001` records both file hashes, the config hash and the binding. No predictive return had
+been read. The H-E2 forward-registry entry and collector are not started.
+
 ## Recommendation
 
 **GO, after one `inputs` run on the Mac with the revision 3 code and Brian's approval to freeze.**
