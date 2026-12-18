@@ -60,3 +60,19 @@ Family size. Admission stays at z = 2.8 and the pre-registration states k. With 
 the only confirmatory C-1 hypotheses (k = 2), both stay under 1.0% on the Bonferroni bound (0.98%
 and 0.79%). A third confirmatory hypothesis, such as splitting new obligations into the H-N3
 categories or adding the all-events row to the family, would push H-E1 to 1.03%.
+
+Binding rerun with the price-bar filter (C-0 Amendment 6; Brian, 2026-12-18 03:57Z, commit 8fc8d30).
+These rows replace the Amendment 5 rows above for admission:
+
+| Date | Candidate (estimand) | Sample | Events | MDE (k = 2 bound) | Decision | Basis |
+|---|---|---|---|---|---|---|
+| 2026-12-18 | Material agreements, core subset, mean (H-E1) | eligible 2017-2021 | 1,389 | 0.90% (0.99%) | passes at k = 2, thin margin; waits for prereg review and the 2017-2021 caveat decision | Amendment 6 |
+| 2026-12-18 | Material agreements, mean (all), secondary row | eligible 2017-2021 | 3,362 | 0.58% (0.64%) | passes; descriptive row, proposed outside the family | Amendment 6 |
+| 2026-12-18 | Material agreements, reaction spread 50/50, core (H-E2) | eligible 2017-2021 | 1,359 | 1.82% | fails as a historical gate; forward confirmation only | Amendment 6 |
+| 2026-12-18 | New obligations, mean (all) | eligible 2017-2021 | 2,161 | 0.72% (0.79%) | passes | Amendment 6 |
+| 2026-12-18 | New obligations, direct obligation 2.03, mean (H-N2) | eligible 2017-2021 | 2,118 | 0.73% (0.80%) | passes; waits for the H-N2 or H-N3 choice | Amendment 6 |
+| 2026-12-18 | New obligations, triggering event 2.04, mean (H-N1) | eligible 2017-2021 | 43 | 5.12% | fails | Amendment 6 |
+| 2026-12-18 | Top-officer departures, mean | eligible 2017-2021 | 595 | 1.38% | insufficient power | Amendment 6 |
+
+With k = 2 both confirmatory candidates stay under 1.0% (0.99% and 0.80%). H-E1's margin is 0.01
+points, so k = 3 is not available.

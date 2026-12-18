@@ -130,6 +130,19 @@ C-1 family must stay at two confirmatory hypotheses (H-E1 and the new obligation
 at k = 3 the bound is 1.03%. The all-events mean is therefore proposed as a descriptive row outside
 the confirmatory family.
 
+Binding rerun with the price-bar filter (C-0 Amendment 6; Brian, 2026-12-18 03:57Z, commit 8fc8d30):
+
+| Estimand | events | MDE | MDE at k = 2 | gate |
+|---|---|---|---|---|
+| Mean, core subset (H-E1) | 1,389 | 0.90% | 0.99% | pass at k = 1 and k = 2 |
+| Mean, all (secondary, descriptive) | 3,362 | 0.58% | 0.64% | pass |
+| Spread 50/50, core (H-E2) | 1,359 | 1.82% | | fail as a historical gate; forward only |
+
+The filter dropped 42 core events (2.9%). H-E1 passes the 1.0% gate with k = 2 by 0.01 points, so
+the margin is thin: any further confirmatory hypothesis in the C-1 family, or any further filter
+that removes about 30 more core events, would take it over. The count is now final for the
+pre-registration unless the BK, IP or MMC check restores events.
+
 ### 5b. H-E2 forward specification (draft, to freeze before any historical return is read)
 
 - Event: original 8-K with item 1.01 from an S&P 500 member on the acceptance date, core subset
@@ -159,7 +172,8 @@ the confirmatory family.
 
 1. ~~Brian's choice of A, B or C.~~ Decided: A and C (section 5a).
 2. ~~The eligible-power rerun under the executable earnings rule (C-0 Amendment 5).~~ Done:
-   1,431 events, 0.89%. Still needed: the rerun with the price-bar filter (Amendment 6).
+   1,431 events, 0.89%. ~~The rerun with the price-bar filter (Amendment 6).~~ Done: 1,389 events,
+   0.90% (0.99% at k = 2).
 3. The Alpaca panel coverage decision for 2017-2021 (removal-gap test failed at 27.3 points).
 4. The C-1 family size k, once new obligations has a design.
 5. Brian's review of this pre-registration and of the H-E2 forward specification; then the

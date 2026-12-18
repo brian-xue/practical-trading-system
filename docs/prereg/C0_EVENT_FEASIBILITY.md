@@ -305,3 +305,18 @@ do not duplicate an event; bad closes are dropped; IR bars before 2020-03-02 are
 with two confirmatory hypotheses in the C-1 family (the material agreements core mean and the new
 obligations 2.03 mean), the Bonferroni bound on the core mean's MDE is 0.98%; with three it would
 be 1.03%, over the gate. The rerun with the price filter gives the binding numbers.
+
+**Binding rerun** (Brian, 2026-12-18 03:57Z, commit 8fc8d30):
+
+| Family / subtype | mean n | mean MDE | MDE at k = 2 | gate |
+|---|---|---|---|---|
+| Material agreements, all | 3,362 | 0.58% | 0.64% | pass |
+| Material agreements, core subset | 1,389 | 0.90% | 0.99% | pass |
+| New obligations, all | 2,161 | 0.72% | 0.79% | pass |
+| New obligations, 2.03 direct | 2,118 | 0.73% | 0.80% | pass |
+| New obligations, 2.04 triggering | 43 | 5.12% | | fail |
+| Top-officer departures | 595 | 1.38% | | fail |
+
+The filter removed 2.7% of material agreement events, 1.8% of new obligation events and 2.3% of
+departures, somewhat more than the 1.5% expected from member-day coverage, because an event needs
+two or four sessions priced. No balanced spread passes (core 1.82%, 2.03 1.48%).

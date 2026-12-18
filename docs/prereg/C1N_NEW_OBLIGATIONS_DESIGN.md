@@ -90,6 +90,11 @@ least two categories (k = 4: H-E1 at 1.06%, over the gate), and each category wo
 of the 2,157 events. So H-N2 alone keeps both hypotheses admissible; H-N3 is better treated as an
 exploratory split reported beside H-N2.
 
+Binding rerun with the price-bar filter (C-0 Amendment 6, commit 8fc8d30): all 2,161 at 0.72%;
+2.03 direct obligations 2,118 at 0.73% (0.80% at k = 2); 2.04 triggering events 43 at 5.12%
+(fail); spread 50/50, 2.03 1.48% (fail). H-E1 is now at 0.99% on the k = 2 bound, so the case for
+H-N2 alone is firmer.
+
 ## 6. Open design questions for Brian
 
 1. Is a one-sided test for H-N1 acceptable given the mechanism, with the 2.8 z kept for the gate?
