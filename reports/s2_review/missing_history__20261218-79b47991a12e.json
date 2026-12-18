@@ -1,0 +1,287 @@
+{
+ "snapshot": "20261218-79b47991a12e",
+ "symbols": {
+  "BK": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1996-01-02",
+     "end": "2026-05-21"
+    }
+   ],
+   "raw_bars": 2610,
+   "raw_first_last": [
+    "2016-01-04",
+    "2026-05-20"
+   ],
+   "raw_segments": [
+    {
+     "first": "2016-01-04",
+     "last": "2026-05-20",
+     "bars": 2610
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 1259,
+   "raw_bars_2017_2021": 1259,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 1259
+  },
+  "IP": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1996-01-02",
+     "end": null
+    }
+   ],
+   "raw_bars": 5,
+   "raw_first_last": [
+    "2026-12-07",
+    "2026-12-11"
+   ],
+   "raw_segments": [
+    {
+     "first": "2026-12-07",
+     "last": "2026-12-11",
+     "bars": 5
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 0,
+   "raw_bars_2017_2021": 0,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 0
+  },
+  "MMC": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1996-01-02",
+     "end": "2026-01-14"
+    }
+   ],
+   "raw_bars": 2522,
+   "raw_first_last": [
+    "2016-01-04",
+    "2026-01-13"
+   ],
+   "raw_segments": [
+    {
+     "first": "2016-01-04",
+     "last": "2026-01-13",
+     "bars": 2522
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 1259,
+   "raw_bars_2017_2021": 1259,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 1259
+  },
+  "AABA": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1999-12-08",
+     "end": "2017-06-19"
+    }
+   ],
+   "raw_bars": 944,
+   "raw_first_last": [
+    "2016-01-04",
+    "2019-10-02"
+   ],
+   "raw_segments": [
+    {
+     "first": "2016-01-04",
+     "last": "2019-10-02",
+     "bars": 944
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 692,
+   "raw_bars_2017_2021": 692,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 692
+  },
+  "BHGE": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1996-01-02",
+     "end": "2019-10-18"
+    }
+   ],
+   "raw_bars": 577,
+   "raw_first_last": [
+    "2017-07-05",
+    "2019-10-17"
+   ],
+   "raw_segments": [
+    {
+     "first": "2017-07-05",
+     "last": "2019-10-17",
+     "bars": 577
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 577,
+   "raw_bars_2017_2021": 577,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 577
+  },
+  "BLL": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1996-01-02",
+     "end": "2022-05-10"
+    }
+   ],
+   "raw_bars": 1599,
+   "raw_first_last": [
+    "2016-01-04",
+    "2022-05-09"
+   ],
+   "raw_segments": [
+    {
+     "first": "2016-01-04",
+     "last": "2022-05-09",
+     "bars": 1599
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 1259,
+   "raw_bars_2017_2021": 1259,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 1259
+  },
+  "JEC": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "2007-10-26",
+     "end": "2019-12-10"
+    }
+   ],
+   "raw_bars": 991,
+   "raw_first_last": [
+    "2016-01-04",
+    "2019-12-09"
+   ],
+   "raw_segments": [
+    {
+     "first": "2016-01-04",
+     "last": "2019-12-09",
+     "bars": 991
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 739,
+   "raw_bars_2017_2021": 739,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 739
+  },
+  "STI": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "1996-01-02",
+     "end": "2019-12-09"
+    }
+   ],
+   "raw_bars": 2149,
+   "raw_first_last": [
+    "2016-01-04",
+    "2026-12-11"
+   ],
+   "raw_segments": [
+    {
+     "first": "2016-01-04",
+     "last": "2019-12-06",
+     "bars": 990
+    },
+    {
+     "first": "2022-05-02",
+     "last": "2026-12-11",
+     "bars": 1159
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [
+    {
+     "symbol": "STI",
+     "first": "2022-05-02",
+     "last": "2026-12-11",
+     "bars": 1159
+    }
+   ],
+   "bars_2017_2021_after_guard": 738,
+   "raw_bars_2017_2021": 738,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 738
+  },
+  "WLTW": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "2016-01-05",
+     "end": "2022-01-10"
+    }
+   ],
+   "raw_bars": 1515,
+   "raw_first_last": [
+    "2016-01-05",
+    "2022-01-07"
+   ],
+   "raw_segments": [
+    {
+     "first": "2016-01-05",
+     "last": "2022-01-07",
+     "bars": 1515
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 1259,
+   "raw_bars_2017_2021": 1259,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 1259
+  },
+  "WYND": {
+   "manifest_failed": [],
+   "manifest_no_bars": false,
+   "spells": [
+    {
+     "start": "2006-08-01",
+     "end": "2018-05-31"
+    }
+   ],
+   "raw_bars": 1288,
+   "raw_first_last": [
+    "2016-01-04",
+    "2021-02-16"
+   ],
+   "raw_segments": [
+    {
+     "first": "2016-01-04",
+     "last": "2021-02-16",
+     "bars": 1288
+    }
+   ],
+   "segments_dropped_by_reuse_guard": [],
+   "bars_2017_2021_after_guard": 1036,
+   "raw_bars_2017_2021": 1036,
+   "panel_coverage_window_segments_dropped": [],
+   "panel_coverage_window_bars_2017_2021_after_guard": 1036
+  }
+ }
+}
