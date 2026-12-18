@@ -145,3 +145,40 @@ is close to zero rather than 1.2% a year. No earlier conclusion changes; nothing
 
 The alternative is to restrict 2017-2021 to exploratory use only, which would leave the material
 agreements mean (H-E1) with no historical test and only the forward record.
+
+## 9. Decision (Brian, 2026-12-18 04:02Z)
+
+1. 2017-2021 is retained for exploratory research and for the pre-registered C-1 historical
+   experiments, with an explicit data-quality caveat. The removal-selection gap test is recorded as
+   **failed** (27.3 points against 20), and the threshold is not changed. The original coverage
+   statistics in sections 1 and 5 stay as measured.
+2. Rationale: the uncovered spells are renames, mergers, a spin-off and an acquisition, not distress
+   exits, so the distress-related survivorship concern is reduced. Limitation: this does not show
+   the remaining selection bias is negligible. Mergers, acquisitions and restructurings may relate
+   directly to the Track C families (material agreements include merger agreements; financing often
+   accompanies acquisitions).
+3. The IR identity correction stays.
+4. BK, IP and MMC are investigated (below). Missing observations are reported per Track C category
+   by the Amendment 7 rerun (events without an entry bar, and exit classes).
+5. Forward-only confirmation stays. Earlier experiments are not rerun automatically; a targeted
+   rerun is recommended only if the investigation finds an issue that could change a conclusion.
+
+**BK, IP and MMC (first reading, from the snapshot's own download report).** The download report
+(`reports/h2/coverage__20261212-8e232d919190.json`) lists BK, MMC, BLL, WLTW, JEC, BHGE, FI and CCE
+as returning no bars at all, with no fetch failure. The membership source ends BK's spell on
+2026-05-20 and MMC's on 2026-01-13, while both companies kept trading. The download asks Alpaca for
+each historical ticker with the default `asof` (today), and Alpaca resolves a ticker to the company
+using it on the `asof` date. So the likely cause is the same as for BLL (now BALL), WLTW (WTW) and
+JEC (J): a 2026 ticker change, after which the old ticker resolves to nothing today. This is a
+hypothesis until checked. IP is different: the download report shows IP fully covered, yet the
+panel coverage run counts no IP bar in 2017-2021, so the reused-ticker guard or a segment split may
+have removed them. `scripts/missing_history_check.py` reports, for each zero-bar member, the raw
+bars, the segments the guard drops (in the experiments' window and in the coverage run's window),
+and, with `--fetch`, what Alpaca returns now with `asof` set to the spell's last day.
+
+**Consequence if confirmed.** BK and MMC are large S&P 500 members for all of 2017-2021, so their
+8-K events are currently not entered (no entry bar). The fix would be to download such members with
+`asof` inside their spell, a data correction rather than a design change. It would raise H-E1 and
+H-N2 counts slightly and needs one more power rerun before freezing. Earlier Stage 1 and Stage 2
+results used the same panel; they were all null or failed, and the missing names are ordinary
+large companies, so no conclusion changes (section 8).

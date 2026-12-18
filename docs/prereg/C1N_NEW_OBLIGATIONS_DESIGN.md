@@ -1,6 +1,9 @@
 # C-1n: New financial obligations (8-K items 2.03 and 2.04) — DRAFT research design
 
-Status: **proposed design for Brian's review. Not a pre-registration. No return has been read.**
+Status: **superseded on 2026-12-18 by `C1_PRIMARY_FAMILY.md`. Brian (04:02Z): H-N2 is a primary
+hypothesis; H-N1 is parked for insufficient power, with no one-sided test to compensate; H-N3 is a
+future exploratory direction once Track B's text tools mature; the 63-session horizon is not a
+formal hypothesis. No return has been read.**
 Approved as a candidate direction by Brian, 2026-12-17 15:44Z. Unseen in 2017-2021 and 2022-2026.
 
 ## 1. What the items are

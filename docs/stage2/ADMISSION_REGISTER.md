@@ -76,3 +76,21 @@ These rows replace the Amendment 5 rows above for admission:
 
 With k = 2 both confirmatory candidates stay under 1.0% (0.99% and 0.80%). H-E1's margin is 0.01
 points, so k = 3 is not available.
+
+C-0 Amendment 7 (2026-12-18). The Amendment 6 price filter required a bar on the exit session,
+which is look-ahead (Brian's 04:02Z brief; confirmed). The Amendment 6 rows above stay as the
+record but no longer decide admission. Entry eligibility now needs only the entry bar; a missing
+exit keeps the event and is valued by the exit rules in `docs/prereg/C1_PRIMARY_FAMILY.md`. The
+Amendment 7 rerun appends the binding rows below.
+
+Family decision (Brian, 2026-12-18 04:02Z), subject to final pre-registration:
+
+| Date | Candidate (estimand) | Decision | Basis |
+|---|---|---|---|
+| 2026-12-18 | H-E1, material agreements core, two-sided mean 21-session AR | primary C-1 hypothesis (k = 2); not comfortably powered | Brian; Amendment 6 counts, Amendment 7 rerun pending |
+| 2026-12-18 | H-N2, 2.03 without 2.04, two-sided mean 21-session AR | primary C-1 hypothesis (k = 2) | Brian |
+| 2026-12-18 | H-E2, material agreements reaction spread | forward confirmation only; specification frozen before historical returns are read | Brian |
+| 2026-12-18 | H-N1, 2.04 triggering events | parked, insufficient power; no one-sided test | Brian |
+| 2026-12-18 | H-N3, financing purpose from text | future exploratory, outside the family | Brian |
+| 2026-12-18 | 63-session horizon | exploratory only, not a formal hypothesis | Brian |
+| 2026-12-18 | Material agreements, all events, mean | descriptive only, no formal claim | Brian |

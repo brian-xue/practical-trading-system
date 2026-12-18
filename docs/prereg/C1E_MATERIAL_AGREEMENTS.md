@@ -1,6 +1,7 @@
 # C-1e: Material definitive agreements (8-K item 1.01) — DRAFT pre-registration
 
-Status: **draft for Brian's review. Not frozen. No return has been read for this family.**
+Status: **superseded on 2026-12-18 by `C1_PRIMARY_FAMILY.md` (H-E1) and `H_E2_FORWARD_SPEC.md`
+(H-E2). Kept as the record of how the design was reached. No return has been read for this family.**
 Written 2026-12-17 under C-0 Amendment 4; updated 2026-12-18 with Brian's estimand decision
 and the executable earnings exclusion (C-0 Amendment 5). Stage 1 H-4 used only item 2.02 and Form 4, so
 material agreements are unseen in both 2017-2021 and 2022-2026 (period registry).

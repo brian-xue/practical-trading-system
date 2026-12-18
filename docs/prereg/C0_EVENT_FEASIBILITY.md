@@ -320,3 +320,40 @@ be 1.03%, over the gate. The rerun with the price filter gives the binding numbe
 The filter removed 2.7% of material agreement events, 1.8% of new obligation events and 2.3% of
 departures, somewhat more than the 1.5% expected from member-day coverage, because an event needs
 two or four sessions priced. No balanced spread passes (core 1.82%, 2.03 1.48%).
+
+## Amendment 7 (2026-12-18): entry eligibility is ex ante; a missing exit never removes an event (no returns read)
+
+**Why.** Brian's 04:02Z brief: Amendment 6 required a bar on the exit session (and, for the
+spread, 20 sessions after entry). At the entry open the strategy cannot know whether the stock will
+still trade 21 sessions later, so that filter is look-ahead. It also removes exactly the events
+whose stock disappears during the window, which for material agreements is often the merger the
+agreement announced. Confirmed: the Amendment 6 rule used the exit session in the eligibility test.
+
+**Four separate questions.**
+
+| Question | Rule from now on |
+|---|---|
+| Ex-ante trading eligibility (may the event be entered?) | Only information available at the entry open: the event's timing rules (Amendment 5) and a real bar on the entry session (mean) or on the sessions the reaction needs plus the entry session (spread). No bar at the entry open means no fill, which is known at that moment; a data gap there is independent of the future. |
+| Ex-post outcome observability (can the outcome be valued?) | Every entered event is kept. Its exit is classified: `exit_bar` (bar on the exit session); `ticker_change_followed` (another symbol of the same CIK has the exit bar); `late_exit_gap` (first bar within 10 sessions after the exit session); `stopped_trading` (no bar by then). |
+| Power estimation | Counts every entered event, whatever its exit class, because each one contributes an outcome under the valuation rules below. |
+| Portfolio accounting | `stopped_trading` positions are valued at the last close plus the delisting return of `src/pts/data/delisting.py` (primary scenario; severe, uniform -30% and none as sensitivities); proceeds then earn the benchmark (abnormal return 0) to the scheduled exit. Never silently dropped. |
+
+**Identity.** The IR segment before 2020-03-02 (Gardner Denver bars) stays absent (Amendment 6), so
+IR events in that segment are not entered. That is an identity rule known at any time, not a
+look-ahead filter. The reused-ticker guard is unchanged.
+
+**What the report adds.** Per family and subtype: events without an entry bar, and exit classes
+(including how many `stopped_trading` events had their index spell end inside the window). This is
+the per-category missingness Brian asked for. It also reports the overlap between H-E1 (material
+agreements core) and H-N2 (2.03 without 2.04): shared filings, shared issuer-sessions, issuers in
+both, H-E1 events with an H-N2 event of the same issuer within 21 sessions, and the correlation of
+monthly event counts.
+
+**Tests.** A regression test removes the bars after the entry session one at a time (exit session,
+days in between, sessions after the exit) and checks the entry decision never changes. Others check
+that a missing exit bar keeps the event and classifies it, that a ticker change is followed through
+the CIK, and that the overlap counts are right.
+
+**Expected effect on counts.** Between the Amendment 6 counts (exit required) and the Amendment 5
+counts (no price check): H-E1 between 1,389 and 1,431 events. The rerun gives the binding numbers.
+Amendment 6 rows stay in the register as the record.
