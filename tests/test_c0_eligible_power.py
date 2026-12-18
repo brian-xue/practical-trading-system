@@ -190,33 +190,95 @@ def _priced_frame():
     return g, cmap
 
 
-def test_price_filter_needs_bars_on_entry_and_exit_and_any_share_class():
+def _days():
+    return SESSIONS[(SESSIONS >= "2019-01-02") & (SESSIONS <= "2019-12-31")]
+
+
+def test_entry_needs_only_the_entry_bar_and_any_share_class():
     g, cmap = _priced_frame()
-    days = SESSIONS[(SESSIONS >= "2019-01-02") & (SESSIONS <= "2019-12-31")]
-    exe = g["exec"].iloc[0]
+    days = _days()
     exit_day = edgar.shift_sessions(g["exec"].iloc[:1], SESSIONS, ep.WINDOW - 1).iloc[0]
     have = {("AAA", d) for d in days} | {("DDDA", d) for d in days}
     have |= {("CCC", d) for d in days if d != exit_day}
-    out = ep.price_bars_available(g, cmap, have, SESSIONS)
-    ok = dict(zip(out["accession"], out["price_ok_mean"], strict=False))
-    assert exe in days
-    assert ok == {"a1": True, "a2": False, "a3": False, "a4": True}
-    # CCC lacks only the mean's exit bar; the spread exits two sessions later, so it is priced.
-    assert out["price_ok_reaction"].tolist() == [True, False, True, True]
+    out = ep.entry_and_exit(g, cmap, have, SESSIONS)
+    assert dict(zip(out["accession"], out["entry_ok_mean"], strict=False)) == {
+        "a1": True,
+        "a2": False,  # no bars at all: no fill, known at the entry open
+        "a3": True,  # exit bar missing: still entered (Amendment 7)
+        "a4": True,
+    }
+    assert out.set_index("accession").loc["a3", "exit_mean"] == "late_exit_gap"
+    assert out.set_index("accession").loc["a1", "exit_mean"] == "exit_bar"
+    assert pd.isna(out.set_index("accession").loc["a2", "exit_mean"])
     assert len(out) == len(g)  # two share classes do not duplicate an event
 
 
-def test_price_filter_is_a_step_after_the_window_check():
+def test_removing_a_future_exit_bar_never_changes_the_entry_decision():
+    """Regression (Brian, 2026-12-18 04:02Z): the entry decision may use only what is known at
+    the entry timestamp, so deleting any bar after entry leaves it unchanged."""
     g, cmap = _priced_frame()
-    days = SESSIONS[(SESSIONS >= "2019-01-02") & (SESSIONS <= "2019-12-31")]
-    have = {("AAA", d) for d in days}
-    out = ep.price_bars_available(g, cmap, have, SESSIONS)
+    days = _days()
+    full = {(s, d) for s in ("AAA", "BBB", "CCC", "DDD", "DDDA") for d in days}
+    before = ep.entry_and_exit(g, cmap, full, SESSIONS)
+    for k in range(1, ep.WINDOW + 5):
+        cut = {d for d in days if d >= edgar.shift_sessions(g["exec"].iloc[:1], SESSIONS, k).iloc[0]}
+        after = ep.entry_and_exit(g, cmap, {x for x in full if x[1] not in cut}, SESSIONS)
+        assert after["entry_ok_mean"].tolist() == before["entry_ok_mean"].tolist()
+    # the reaction entry is two sessions later; bars after it do not matter either
+    cut = {d for d in days if d > g["reaction_entry"].iloc[0]}
+    after = ep.entry_and_exit(g, cmap, {x for x in full if x[1] not in cut}, SESSIONS)
+    assert after["entry_ok_reaction"].tolist() == before["entry_ok_reaction"].tolist()
+    assert set(after["exit_reaction"]) == {"stopped_trading"}
+
+
+def test_exit_classes_ticker_change_gap_and_stopped():
+    f = frame([(5, "t1", "2019-03-04", "2019-03-04 16:30", "1.01")])
+    g, _ = ep.eligible_frame(f, SESSIONS)
+    cmap = pd.DataFrame(
+        {
+            "symbol": ["OLD", "NEW"],
+            "start": pd.to_datetime(["2010-01-01", "2019-03-20"]),
+            "end": pd.to_datetime(["2019-03-19", None]),
+            "cik": [5, 5],
+        }
+    )
+    days = _days()
+    xd = edgar.shift_sessions(g["exec"], SESSIONS, ep.WINDOW - 1).iloc[0]
+    old = {("OLD", d) for d in days if d < pd.Timestamp("2019-03-20")}
+    new = {("NEW", d) for d in days if d >= pd.Timestamp("2019-03-20")}
+    assert ep.entry_and_exit(g, cmap, old | new, SESSIONS)["exit_mean"].iloc[0] == "ticker_change_followed"
+    out = ep.entry_and_exit(g, cmap, old, SESSIONS)
+    assert out["exit_mean"].iloc[0] == "stopped_trading"
+    assert bool(out["stopped_removed_mean"].iloc[0])  # OLD's spell ended inside the window
+    gap = {("OLD", d) for d in days if d != xd}
+    cm2 = cmap.iloc[:1].assign(end=pd.NaT)
+    assert ep.entry_and_exit(g, cm2, gap, SESSIONS)["exit_mean"].iloc[0] == "late_exit_gap"
+
+
+def test_entry_filter_is_a_step_after_the_window_check_and_exits_are_counted():
+    g, cmap = _priced_frame()
+    days = _days()
+    exit_day = edgar.shift_sessions(g["exec"].iloc[:1], SESSIONS, ep.WINDOW - 1).iloc[0]
+    have = {("AAA", d) for d in days} | {("CCC", d) for d in days if d < exit_day}
+    out = ep.entry_and_exit(g, cmap, have, SESSIONS)
     steps, mean, react = ep._steps(out)
     assert steps["mean_after_window_ends_in_2021"] == 4
-    assert steps["mean_after_price_bars"] == 1
-    assert steps["reaction_after_price_bars"] == 1
-    assert mean["accession"].tolist() == ["a1"]
-    assert react["accession"].tolist() == ["a1"]
+    assert steps["mean_without_entry_bar"] == 2
+    assert steps["mean_after_entry_bar"] == 2
+    assert steps["mean_exit"]["exit_bar"] == 1
+    assert steps["mean_exit"]["stopped_trading"] == 1
+    assert mean["accession"].tolist() == ["a1", "a3"]
+
+
+def test_overlap_report_counts_shared_issuers_and_windows():
+    sess = SESSIONS
+    d = sess[sess >= "2019-03-01"]
+    a = pd.DataFrame({"cik": [1, 2, 3], "accession": ["x", "y", "z"], "exec": [d[0], d[0], d[100]]})
+    b = pd.DataFrame({"cik": [1, 2, 4], "accession": ["p", "q", "r"], "exec": [d[10], d[40], d[100]]})
+    r = ep.overlap_report(a, b, sess)
+    assert r["shared_filings"] == 0
+    assert r["issuers_in_both"] == 2
+    assert r["h_e1_events_with_same_issuer_h_n2_window_overlap"] == 1  # cik 1 within 20 sessions
 
 
 def test_bar_index_drops_bad_closes_and_keeps_presence_only():

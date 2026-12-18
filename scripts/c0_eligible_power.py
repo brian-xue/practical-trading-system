@@ -16,8 +16,10 @@ before the locked 2022-2026 window), after every filter the experiment itself wo
   decision. The first version used +/- one calendar day of filing dates, which let a later
   announcement remove an earlier trade (look-ahead); it is kept only as an ex-post diagnostic;
 - the subtype taxonomy below (fixed before any return is read);
-- price bars (Amendment 6): the member symbol has a bar on every session the estimand's return
-  needs (entry and exit; for the spread also the reaction closes);
+- entry bars (Amendment 7, replacing Amendment 6's entry-and-exit rule): the member symbol has a
+  bar on the entry session (for the spread also the two reaction closes, known before entry). A
+  missing EXIT bar never removes an entered event: it is classified (ticker change followed by
+  CIK, late exit after a gap, or stopped trading valued by the delisting rule) and counted;
 - timing: the 21-session holding window, counted from the first session the estimand can trade,
   must end on or before the last 2021 session, so no outcome would come from 2022-2026.
 
@@ -162,47 +164,100 @@ def bar_index(bars: pd.DataFrame, cmap: pd.DataFrame, sessions: pd.DatetimeIndex
     return set(zip(b["symbol"], b["session"], strict=False))
 
 
-def price_bars_available(
+LATE_EXIT_SESSIONS = 10  # a suspension or gap: exit at the first bar within this many sessions
+EXIT_CLASSES = ("exit_bar", "ticker_change_followed", "late_exit_gap", "stopped_trading")
+
+
+def entry_and_exit(
     f: pd.DataFrame, cmap: pd.DataFrame, have: set, sessions: pd.DatetimeIndex
 ) -> pd.DataFrame:
-    """Adds ``price_ok_mean`` and ``price_ok_reaction``: the event's member symbol (the spell
-    covering its filing date; any share class) has a bar on every session its return needs.
+    """Ex-ante entry eligibility and ex-post exit observability, kept apart (Amendment 7).
 
-    Mean: entry session and the session 20 later (exit close). Reaction spread: the close before
-    the first tradable session, the close one session after it, the entry session and its exit."""
-    need_mean = {
-        "a": f["exec"],
-        "b": edgar.shift_sessions(f["exec"], sessions, WINDOW - 1),
-    }
-    need_react = {
-        "c": edgar.shift_sessions(f["fts"], sessions, -1),
-        "d": edgar.shift_sessions(f["fts"], sessions, 1),
-        "e": f["reaction_entry"],
-        "g": edgar.shift_sessions(f["reaction_entry"], sessions, WINDOW - 1),
-    }
-    days = pd.DataFrame({**need_mean, **need_react}, index=f.index)
-    days["cik"] = f["cik"].astype("int64")
-    days["filing_date"] = f["filing_date"]
-    days["row"] = np.arange(len(f))
+    Entry (decided at the entry timestamp, no later information):
+      mean      a bar on the entry session (the order fills at the open);
+      reaction  bars on the close before the first tradable session, the close one session
+                after it (the reaction, known before entry) and the entry session.
+    The event's member symbol is the spell covering its filing date; any share class.
+
+    Exit (what happens to an ENTERED position; never removes it):
+      exit_bar                a bar on the scheduled exit session (entry + 20);
+      ticker_change_followed  no bar under the entry symbol, but another symbol of the same CIK
+                              has one (the company is followed through the ticker change);
+      late_exit_gap           no bar on the exit session but one within LATE_EXIT_SESSIONS after
+                              it (suspension or provider gap): exit at that bar;
+      stopped_trading         none of the above: the security ceased trading in the window
+                              (merger, acquisition, delisting); valued at its last close plus the
+                              pre-set delisting return (src/pts/data/delisting.py).
+    Adds entry_ok_mean, exit_mean, entry_ok_reaction, exit_reaction (exit is None if not entered)
+    and stopped_removed_mean (True when a stopped position's spell ended inside the window)."""
+    sess = pd.DatetimeIndex(sessions).normalize()
+    pos_of = {d: i for i, d in enumerate(sess)}
+    bars: dict[str, set[int]] = {}
+    for sym, d in have:
+        i = pos_of.get(pd.Timestamp(d).normalize())
+        if i is not None:
+            bars.setdefault(sym, set()).add(i)
+
+    def p(series: pd.Series) -> np.ndarray:
+        idx = sess.get_indexer(pd.to_datetime(series).dt.normalize())
+        return np.where(pd.isna(series), -1, idx)
+
+    exe, fts, rent = p(f["exec"]), p(f["fts"]), p(f["reaction_entry"])
     m = cmap[["symbol", "start", "end", "cik"]].copy()
     m["cik"] = m["cik"].astype("int64")
-    j = days.merge(m, on="cik", how="inner")
-    inside = (j["filing_date"] >= j["start"]) & (j["end"].isna() | (j["filing_date"] <= j["end"]))
-    j = j[inside]
+    by_cik = {c: g for c, g in m.groupby("cik")}
+    n = len(f)
+    out = {k: [None] * n for k in ("entry_ok_mean", "exit_mean", "entry_ok_reaction", "exit_reaction")}
+    removed = [False] * n
 
-    def ok(cols: tuple[str, ...]) -> pd.Series:
-        hit = np.ones(len(j), dtype=bool)
-        for c in cols:
-            hit &= np.array(
-                [pd.notna(d) and (s, d) in have for s, d in zip(j["symbol"], j[c], strict=False)], dtype=bool
-            )
-        return pd.Series(hit, index=j.index).groupby(j["row"]).any()
+    def exit_class(entering: list, all_syms: list, xpos: int) -> str:
+        if any(xpos in bars.get(s, ()) for s in entering):
+            return "exit_bar"
+        if any(xpos in bars.get(s, ()) for s in all_syms if s not in entering):
+            return "ticker_change_followed"
+        late = range(xpos + 1, xpos + 1 + LATE_EXIT_SESSIONS)
+        if any(any(j in bars.get(s, ()) for j in late) for s in entering):
+            return "late_exit_gap"
+        return "stopped_trading"
 
-    out = f.copy()
-    pos = pd.Series(np.arange(len(f)), index=f.index)
-    for name, cols in (("price_ok_mean", tuple(need_mean)), ("price_ok_reaction", tuple(need_react))):
-        hit = ok(cols)
-        out[name] = pos.map(hit).fillna(False).astype(bool).to_numpy()
+    for r, (cik, fd) in enumerate(zip(f["cik"].astype("int64"), f["filing_date"], strict=False)):
+        g = by_cik.get(cik)
+        if g is None:
+            out["entry_ok_mean"][r] = out["entry_ok_reaction"][r] = False
+            continue
+        cover = g[(g["start"] <= fd) & (g["end"].isna() | (fd <= g["end"]))]
+        syms, all_syms = sorted(set(cover["symbol"])), sorted(set(g["symbol"]))
+        for est, need, entry in (
+            ("mean", (exe[r],), exe[r]),
+            ("reaction", (fts[r] - 1, fts[r] + 1, rent[r]), rent[r]),
+        ):
+            if entry < 0 or fts[r] < 0:
+                out[f"entry_ok_{est}"][r] = False
+                continue
+            entering = [s for s in syms if all(i in bars.get(s, ()) for i in need)]
+            out[f"entry_ok_{est}"][r] = bool(entering)
+            if entering:
+                xpos = entry + WINDOW - 1
+                cls = exit_class(entering, all_syms, xpos)
+                out[f"exit_{est}"][r] = cls
+                if est == "mean" and cls == "stopped_trading" and xpos < len(sess):
+                    ends = cover[cover["symbol"].isin(entering)]["end"]
+                    removed[r] = bool(ends.notna().any() and (ends.dropna() <= sess[xpos]).any())
+    res = f.copy()
+    for k, v in out.items():
+        res[k] = v
+    res["entry_ok_mean"] = res["entry_ok_mean"].astype(bool)
+    res["entry_ok_reaction"] = res["entry_ok_reaction"].astype(bool)
+    res["stopped_removed_mean"] = removed
+    return res
+
+
+def exit_counts(g: pd.DataFrame, col: str) -> dict:
+    out = {c: int((g[col] == c).sum()) for c in EXIT_CLASSES}
+    if col == "exit_mean" and "stopped_removed_mean" in g:
+        out["stopped_trading_spell_ended_in_window"] = int(
+            ((g[col] == "stopped_trading") & g["stopped_removed_mean"]).sum()
+        )
     return out
 
 
@@ -215,16 +270,20 @@ def _steps(g: pd.DataFrame) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
     steps["after_earnings_exclusion"] = len(gm)
     mean = gm[gm["mean_window_fits"]]
     steps["mean_after_window_ends_in_2021"] = len(mean)
-    if "price_ok_mean" in mean:
-        mean = mean[mean["price_ok_mean"]]
-        steps["mean_after_price_bars"] = len(mean)
+    if "entry_ok_mean" in mean:
+        steps["mean_without_entry_bar"] = int((~mean["entry_ok_mean"]).sum())
+        mean = mean[mean["entry_ok_mean"]]
+        steps["mean_after_entry_bar"] = len(mean)
+        steps["mean_exit"] = exit_counts(mean, "exit_mean")
     gr = g[~g["confounded_reaction"]]
     steps["after_earnings_exclusion_reaction"] = len(gr)
     react = gr[gr["reaction_window_fits"]].dropna(subset=["reaction_entry"])
     steps["reaction_after_window_ends_in_2021"] = len(react)
-    if "price_ok_reaction" in react:
-        react = react[react["price_ok_reaction"]]
-        steps["reaction_after_price_bars"] = len(react)
+    if "entry_ok_reaction" in react:
+        steps["reaction_without_entry_bars"] = int((~react["entry_ok_reaction"]).sum())
+        react = react[react["entry_ok_reaction"]]
+        steps["reaction_after_entry_bars"] = len(react)
+        steps["reaction_exit"] = exit_counts(react, "exit_reaction")
     return steps, mean, react
 
 
@@ -280,12 +339,61 @@ def family_report(f: pd.DataFrame, mask: pd.Series, table, sessions, seed: int) 
     rep = {"filters": steps, "all_subtypes": estimand_report(mean, react, sessions, seed), "subtypes": {}}
     for i, (name, _rule) in enumerate(table):
         s_mean, s_react = mean[mean["subtype"] == name], react[react["subtype"] == name]
+        miss = g[(g["subtype"] == name) & ~g["confounded_mean"] & g["mean_window_fits"]]
+        miss = miss.dropna(subset=["exec"]).drop_duplicates(["cik", "exec"])
         rep["subtypes"][name] = {
             "mean_events": len(s_mean),
             "reaction_events": len(s_react),
+            "mean_without_entry_bar": (
+                int((~miss["entry_ok_mean"]).sum()) if "entry_ok_mean" in miss else None
+            ),
+            "mean_exit": exit_counts(s_mean, "exit_mean") if "exit_mean" in s_mean else None,
             **estimand_report(s_mean, s_react, sessions, seed + 10 * (i + 1)),
         }
     return rep
+
+
+def final_mean_sample(f: pd.DataFrame, mask: pd.Series, table, name: str) -> pd.DataFrame:
+    g = f[mask].copy()
+    g["subtype"] = [subtype(x, table) for x in g["items"]]
+    mean = _steps(g)[1]
+    return mean[mean["subtype"] == name]
+
+
+def overlap_report(a: pd.DataFrame, b: pd.DataFrame, sessions: pd.DatetimeIndex) -> dict:
+    """Overlap of two final mean samples (H-E1 and H-N2): shared filings, shared issuer-sessions,
+    and same-issuer events whose 21-session holding windows overlap. Counts only."""
+    sess = pd.DatetimeIndex(sessions).normalize()
+    pa = sess.get_indexer(a["exec"].dt.normalize())
+    pb = sess.get_indexer(b["exec"].dt.normalize())
+    b_by_cik: dict[int, np.ndarray] = {}
+    for c, i in zip(b["cik"].astype("int64"), pb, strict=False):
+        b_by_cik.setdefault(c, []).append(i)
+    b_by_cik = {c: np.array(v) for c, v in b_by_cik.items()}
+    a_overlap = 0
+    for c, i in zip(a["cik"].astype("int64"), pa, strict=False):
+        v = b_by_cik.get(c)
+        if v is not None and (np.abs(v - i) < WINDOW).any():
+            a_overlap += 1
+    a_cal = pd.Series(1, index=a["exec"].dt.to_period("M")).groupby(level=0).sum()
+    b_cal = pd.Series(1, index=b["exec"].dt.to_period("M")).groupby(level=0).sum()
+    both = a_cal.index.intersection(b_cal.index)
+    return {
+        "h_e1_events": len(a),
+        "h_n2_events": len(b),
+        "shared_filings": len(set(a["accession"]) & set(b["accession"])),
+        "shared_issuer_sessions": len(
+            set(zip(a["cik"], a["exec"], strict=False)) & set(zip(b["cik"], b["exec"], strict=False))
+        ),
+        "issuers_in_both": len(set(a["cik"]) & set(b["cik"])),
+        "h_e1_events_with_same_issuer_h_n2_window_overlap": a_overlap,
+        "event_months_in_both": len(both),
+        "event_month_count_correlation": round(float(np.corrcoef(a_cal[both], b_cal[both])[0, 1]), 3)
+        if len(both) > 2
+        else None,
+        "note": "core H-E1 excludes co-filed 2.03 by definition, so shared filings should be 0; "
+        "dependence comes from shared issuers, overlapping windows and common calendar months",
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -311,14 +419,14 @@ def main(argv: list[str] | None = None) -> int:
         pman, pdata = load_snapshot(resolve_snapshot(a.panel))
         panel_id = pman["snapshot_id"]
         have = bar_index(pdata["bars"], ctx["cmap"], sessions)
-        f = price_bars_available(f, ctx["cmap"], have, sessions)
+        f = entry_and_exit(f, ctx["cmap"], have, sessions)
         base["price_panel"] = panel_id
-        base["mean_events_without_bars_share"] = round(float((~f["price_ok_mean"]).mean()), 4)
+        base["events_without_entry_bar_share"] = round(float((~f["entry_ok_mean"]).mean()), 4)
     print(f"{base['original_8ks_in_years']} original 8-Ks of members, 2017-2021; reading {reading['used']}")
 
     report = {
         "purpose": "final eligible-sample power for C-1 (no prices or returns read; not a trial)",
-        "prereg": "docs/prereg/C0_EVENT_FEASIBILITY.md, Amendments 4-6",
+        "prereg": "docs/prereg/C0_EVENT_FEASIBILITY.md, Amendments 4-7",
         "facts_snapshot": snap,
         "eligible_years": list(ELIGIBLE),
         "gate": {
@@ -340,6 +448,10 @@ def main(argv: list[str] | None = None) -> int:
         },
     }
 
+    he1 = final_mean_sample(f, f["material_agreement"], MA_SUBTYPES, "core")
+    hn2 = final_mean_sample(f, f["new_obligation"], NO_SUBTYPES, "direct_obligation_2_03")
+    report["c1_family_overlap"] = overlap_report(he1, hn2, sessions)
+
     labels = OUT / f"item502_all_labels__{snap}.csv"
     if labels.exists():
         lab = pd.read_csv(labels)
@@ -359,6 +471,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def summary(rep: dict) -> None:
+    print(f"H-E1 / H-N2 overlap: {rep.get('c1_family_overlap')}")
     print("family / subtype | mean n, MDE, pass, MDE at k=2 | spread 50/50 n, MDE, pass | spread 70/30 MDE")
     for fam, r in rep["families"].items():
         print(f"{fam}: filters {r['filters']}")
