@@ -40,3 +40,23 @@ executable filters; the reaction spread is a separate hypothesis whose specifica
 before any historical return is read and which is confirmed only on the forward record. Any
 historical spread analysis is exploratory and may not tune the frozen forward specification.
 Failure of one does not reject the other.
+
+Executable-rule rerun (Brian, 2026-12-18 03:26Z, commit d17fab5). These rows replace the symmetric
+ones. They do not yet drop events the panel cannot price (C-0 Amendment 6); the rerun with that
+filter gives the binding counts, expected about 1.5% lower.
+
+| Date | Candidate (estimand) | Sample | Events | MDE (k = 2 bound) | Decision | Basis |
+|---|---|---|---|---|---|---|
+| 2026-12-18 | Material agreements, core subset, mean (H-E1) | eligible 2017-2021 | 1,431 | 0.89% (0.98%) | passes at z = 2.8; admission confirmed by the price-filtered rerun | Amendment 5 |
+| 2026-12-18 | Material agreements, mean (all), secondary row | eligible 2017-2021 | 3,454 | 0.57% (0.63%) | passes; descriptive row, proposed outside the confirmatory family | Amendment 5 |
+| 2026-12-18 | Material agreements, reaction spread 50/50, core (H-E2) | eligible 2017-2021 | 1,401 | 1.80% | fails as a historical gate; forward confirmation only (Brian) | Amendment 5 |
+| 2026-12-18 | New obligations, mean (all) | eligible 2017-2021 | 2,201 | 0.72% (0.79%) | passes | Amendment 5 |
+| 2026-12-18 | New obligations, direct obligation 2.03, mean (H-N2) | eligible 2017-2021 | 2,157 | 0.72% (0.79%) | passes; waits for Brian's H-N2 or H-N3 choice | Amendment 5 |
+| 2026-12-18 | New obligations, triggering event 2.04, mean (H-N1) | eligible 2017-2021 | 44 | 5.07% | fails (under 300 events) | Amendment 5 |
+| 2026-12-18 | Top-officer departures, mean | eligible 2017-2021 | 609 | 1.36% | insufficient power; blind read continues for data-quality value only | Amendment 5 |
+| 2026-12-18 | Restructuring and impairment, executable set E, mean | eligible 2017-2021 | 158 | 2.67% | exploratory, low priority | Amendment 5 (power audit) |
+
+Family size. Admission stays at z = 2.8 and the pre-registration states k. With H-E1 and H-N2 as
+the only confirmatory C-1 hypotheses (k = 2), both stay under 1.0% on the Bonferroni bound (0.98%
+and 0.79%). A third confirmatory hypothesis, such as splitting new obligations into the H-N3
+categories or adding the all-events row to the family, would push H-E1 to 1.03%.

@@ -1,7 +1,10 @@
 """Final eligible-sample power for the C-1 candidates (C-0 Amendment 4, Brian 2026-12-17 15:44Z).
 
-No price or return is read: counts, dates, a trading calendar and assumed variances only, so
-nothing here is a trial. The binding sample is 2017-2021 (the only eligible stock-level block
+No return is read: counts, dates, a trading calendar and assumed variances only, so nothing
+here is a trial. Since Amendment 6 the research price panel is opened only to check which
+(symbol, session) pairs have a bar, so events the experiment could not price are not counted.
+
+The binding sample is 2017-2021 (the only eligible stock-level block
 before the locked 2022-2026 window), after every filter the experiment itself would apply:
 
 - original 8-Ks only (8-K/A dropped), S&P 500 members on the filing date;
@@ -13,6 +16,8 @@ before the locked 2022-2026 window), after every filter the experiment itself wo
   decision. The first version used +/- one calendar day of filing dates, which let a later
   announcement remove an earlier trade (look-ahead); it is kept only as an ex-post diagnostic;
 - the subtype taxonomy below (fixed before any return is read);
+- price bars (Amendment 6): the member symbol has a bar on every session the estimand's return
+  needs (entry and exit; for the spread also the reaction closes);
 - timing: the 21-session holding window, counted from the first session the estimand can trade,
   must end on or before the last 2021 session, so no outcome would come from 2022-2026.
 
@@ -49,6 +54,8 @@ import pandas as pd
 
 from pts.data import edgar, eightk
 from pts.data.checks import expected_sessions
+from pts.data.panel import drop_reused_segments
+from pts.data.store import load_snapshot, resolve_snapshot
 from pts.features import power
 
 ROOT = c0.ROOT
@@ -66,6 +73,12 @@ REACTION_SESSIONS = 2  # [-1, +1] around the first tradable session; entry at th
 SEED = 20261219
 SPLITS = (0.5, 0.7)
 K_TESTS = (1, 2, 3, 4)
+GAP_SESSIONS = 20  # same reuse guard as the research panel and panel_coverage.py
+# Ticker held by a different company inside a member spell (Amendment 6). The panel's IR bars
+# start 2017-05-12, Gardner Denver's first NYSE day (ticker GDI); Gardner Denver took the name and
+# ticker IR on 2020-03-02, when the member Ingersoll-Rand plc became Trane Technologies (TT). Bars
+# before that date belong to the wrong company and are treated as absent.
+IDENTITY_SWAPS = (("IR", pd.Timestamp("2020-03-02")),)
 
 # Subtypes fixed before any return is read (Amendment 4). Order matters: the first match wins.
 MA_SUBTYPES = (
@@ -135,6 +148,64 @@ def eligible_frame(
     return f, {"original_8ks_in_years": len(f)}
 
 
+def bar_index(bars: pd.DataFrame, cmap: pd.DataFrame, sessions: pd.DatetimeIndex) -> set:
+    """(symbol, session) pairs with a usable close in the research panel, after the same
+    reused-ticker guard as the research panel. Only presence is kept: no price or return is read
+    into the report (Amendment 6)."""
+    b = bars[np.isfinite(bars["close"]) & (bars["close"] > 0)][["symbol", "session"]].copy()
+    b["session"] = pd.to_datetime(b["session"]).dt.normalize()
+    b = b[b["symbol"].isin(set(cmap["symbol"])) & b["session"].isin(sessions)]
+    spells = cmap[["symbol", "start", "end"]].drop_duplicates()
+    b, _dropped = drop_reused_segments(b.assign(close=1.0), spells, sessions, GAP_SESSIONS)
+    for sym, first_valid in IDENTITY_SWAPS:
+        b = b[~((b["symbol"] == sym) & (b["session"] < first_valid))]
+    return set(zip(b["symbol"], b["session"], strict=False))
+
+
+def price_bars_available(
+    f: pd.DataFrame, cmap: pd.DataFrame, have: set, sessions: pd.DatetimeIndex
+) -> pd.DataFrame:
+    """Adds ``price_ok_mean`` and ``price_ok_reaction``: the event's member symbol (the spell
+    covering its filing date; any share class) has a bar on every session its return needs.
+
+    Mean: entry session and the session 20 later (exit close). Reaction spread: the close before
+    the first tradable session, the close one session after it, the entry session and its exit."""
+    need_mean = {
+        "a": f["exec"],
+        "b": edgar.shift_sessions(f["exec"], sessions, WINDOW - 1),
+    }
+    need_react = {
+        "c": edgar.shift_sessions(f["fts"], sessions, -1),
+        "d": edgar.shift_sessions(f["fts"], sessions, 1),
+        "e": f["reaction_entry"],
+        "g": edgar.shift_sessions(f["reaction_entry"], sessions, WINDOW - 1),
+    }
+    days = pd.DataFrame({**need_mean, **need_react}, index=f.index)
+    days["cik"] = f["cik"].astype("int64")
+    days["filing_date"] = f["filing_date"]
+    days["row"] = np.arange(len(f))
+    m = cmap[["symbol", "start", "end", "cik"]].copy()
+    m["cik"] = m["cik"].astype("int64")
+    j = days.merge(m, on="cik", how="inner")
+    inside = (j["filing_date"] >= j["start"]) & (j["end"].isna() | (j["filing_date"] <= j["end"]))
+    j = j[inside]
+
+    def ok(cols: tuple[str, ...]) -> pd.Series:
+        hit = np.ones(len(j), dtype=bool)
+        for c in cols:
+            hit &= np.array(
+                [pd.notna(d) and (s, d) in have for s, d in zip(j["symbol"], j[c], strict=False)], dtype=bool
+            )
+        return pd.Series(hit, index=j.index).groupby(j["row"]).any()
+
+    out = f.copy()
+    pos = pd.Series(np.arange(len(f)), index=f.index)
+    for name, cols in (("price_ok_mean", tuple(need_mean)), ("price_ok_reaction", tuple(need_react))):
+        hit = ok(cols)
+        out[name] = pos.map(hit).fillna(False).astype(bool).to_numpy()
+    return out
+
+
 def _steps(g: pd.DataFrame) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
     steps = {"family_filings": len(g)}
     g = g.dropna(subset=["exec"]).drop_duplicates(["cik", "exec"])
@@ -144,10 +215,16 @@ def _steps(g: pd.DataFrame) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
     steps["after_earnings_exclusion"] = len(gm)
     mean = gm[gm["mean_window_fits"]]
     steps["mean_after_window_ends_in_2021"] = len(mean)
+    if "price_ok_mean" in mean:
+        mean = mean[mean["price_ok_mean"]]
+        steps["mean_after_price_bars"] = len(mean)
     gr = g[~g["confounded_reaction"]]
     steps["after_earnings_exclusion_reaction"] = len(gr)
     react = gr[gr["reaction_window_fits"]].dropna(subset=["reaction_entry"])
     steps["reaction_after_window_ends_in_2021"] = len(react)
+    if "price_ok_reaction" in react:
+        react = react[react["price_ok_reaction"]]
+        steps["reaction_after_price_bars"] = len(react)
     return steps, mean, react
 
 
@@ -215,6 +292,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--facts-snapshot", default="latest:xbrl_fundamentals_v1")
     ap.add_argument("--report-dir", default=str(OUT))
+    ap.add_argument(
+        "--panel",
+        default="latest:sp500_daily_v1",
+        help="research price panel, read for bar presence only (Amendment 6); 'none' skips the filter",
+    )
     a = ap.parse_args(argv)
     ctx = c0.load_context(a.facts_snapshot)
     # Calendar only (no prices): long enough to see whether a window would run into 2022.
@@ -224,11 +306,19 @@ def main(argv: list[str] | None = None) -> int:
     ev, _fails, _sic, reading = c0.load_8k(ctx)
     orig = ev[~ev["is_amendment"]].copy()
     f, base = eligible_frame(orig, sessions, closes)
+    panel_id = None
+    if a.panel.lower() != "none":
+        pman, pdata = load_snapshot(resolve_snapshot(a.panel))
+        panel_id = pman["snapshot_id"]
+        have = bar_index(pdata["bars"], ctx["cmap"], sessions)
+        f = price_bars_available(f, ctx["cmap"], have, sessions)
+        base["price_panel"] = panel_id
+        base["mean_events_without_bars_share"] = round(float((~f["price_ok_mean"]).mean()), 4)
     print(f"{base['original_8ks_in_years']} original 8-Ks of members, 2017-2021; reading {reading['used']}")
 
     report = {
         "purpose": "final eligible-sample power for C-1 (no prices or returns read; not a trial)",
-        "prereg": "docs/prereg/C0_EVENT_FEASIBILITY.md, Amendment 4",
+        "prereg": "docs/prereg/C0_EVENT_FEASIBILITY.md, Amendments 4-6",
         "facts_snapshot": snap,
         "eligible_years": list(ELIGIBLE),
         "gate": {
@@ -261,7 +351,7 @@ def main(argv: list[str] | None = None) -> int:
 
     out = Path(a.report_dir)
     out.mkdir(parents=True, exist_ok=True)
-    path = out / f"eligible_power__{snap}.json"
+    path = out / (f"eligible_power__{snap}.json" if panel_id else f"eligible_power__{snap}__no_panel.json")
     path.write_text(json.dumps(report, indent=1, default=str))
     summary(report)
     print(f"wrote {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path.name}")
@@ -269,7 +359,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def summary(rep: dict) -> None:
-    print("family / subtype | mean n, MDE, pass | spread 50/50 n, MDE, pass | spread 70/30 MDE")
+    print("family / subtype | mean n, MDE, pass, MDE at k=2 | spread 50/50 n, MDE, pass | spread 70/30 MDE")
     for fam, r in rep["families"].items():
         print(f"{fam}: filters {r['filters']}")
         rows = [("ALL", r["all_subtypes"]), *list(r["subtypes"].items())]
@@ -280,6 +370,7 @@ def summary(rep: dict) -> None:
             n_r = s5.get("n_top", 0) + s5.get("n_bottom", 0)
             print(
                 f"  {name:30s} {m.get('events', 0):5d} {m.get('written_rule_mde')} {m.get('gate_passes')}"
+                f" {m.get('multiplicity_bonferroni_bound', {}).get('k_2', {}).get('mde')}"
                 f" | {n_r:5d} {s5.get('written_rule_two_sample_mde')} {s5.get('gate_passes')}"
                 f" | {s7.get('written_rule_two_sample_mde')}"
             )

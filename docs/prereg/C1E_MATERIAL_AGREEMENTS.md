@@ -116,7 +116,19 @@ exclusion looked one day past entry (C-0 Amendment 5); kept as the record:
 | Spread 50/50, all | 3,406 | 1.15% | fail |
 | Spread 50/50, core | 1,405 | 1.79% | fail |
 
-The rerun under the executable rule decides H-E1.
+Rerun under the executable rule (2026-12-18, commit d17fab5):
+
+| Estimand | events | MDE | MDE at k = 2 / 3 | gate |
+|---|---|---|---|---|
+| Mean, core subset (H-E1) | 1,431 | 0.89% | 0.98% / 1.03% | pass |
+| Mean, all (secondary, descriptive) | 3,454 | 0.57% | 0.63% / 0.66% | pass |
+| Spread 50/50, core (H-E2) | 1,401 | 1.80% | | fail as a historical gate; forward only |
+
+H-E1 passes at z = 2.8. Two conditions remain before the pre-registration is frozen: the rerun with
+the price-bar filter (C-0 Amendment 6), expected about 1.5% fewer events, must still pass; and the
+C-1 family must stay at two confirmatory hypotheses (H-E1 and the new obligations mean), because
+at k = 3 the bound is 1.03%. The all-events mean is therefore proposed as a descriptive row outside
+the confirmatory family.
 
 ### 5b. H-E2 forward specification (draft, to freeze before any historical return is read)
 
@@ -146,7 +158,8 @@ The rerun under the executable rule decides H-E1.
 ## 7. Still needed before freezing
 
 1. ~~Brian's choice of A, B or C.~~ Decided: A and C (section 5a).
-2. The eligible-power rerun under the executable earnings rule (C-0 Amendment 5).
+2. ~~The eligible-power rerun under the executable earnings rule (C-0 Amendment 5).~~ Done:
+   1,431 events, 0.89%. Still needed: the rerun with the price-bar filter (Amendment 6).
 3. The Alpaca panel coverage decision for 2017-2021 (removal-gap test failed at 27.3 points).
 4. The C-1 family size k, once new obligations has a design.
 5. Brian's review of this pre-registration and of the H-E2 forward specification; then the

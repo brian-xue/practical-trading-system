@@ -77,6 +77,19 @@ mechanisms to cancel. Before this becomes a pre-registration Brian chooses wheth
 2.03 mean) is worth a confirmatory slot on its own, or whether the family waits for the H-N3 text
 split. The rerun under the executable rule replaces these numbers.
 
+## 5b. Rerun under the executable earnings rule (2026-12-18, commit d17fab5)
+
+2,323 family filings, 2,320 after dedup, 2,245 after the executable earnings exclusion, 2,201
+with windows ending in 2021. Means: all 2,201 at 0.72%; 2.03 direct obligations 2,157 at 0.72%
+(0.79% at k = 2); 2.04 triggering events 44 at 5.07% (fail). Spread 50/50, 2.03: 1.46% (fail).
+These counts do not yet drop events the panel cannot price (C-0 Amendment 6).
+
+**Family size bears on the choice in question 2.** With H-E1 and H-N2 as the only confirmatory C-1
+hypotheses, the material agreements core mean stays at 0.98% on the k = 2 bound. H-N3 would add at
+least two categories (k = 4: H-E1 at 1.06%, over the gate), and each category would be a fraction
+of the 2,157 events. So H-N2 alone keeps both hypotheses admissible; H-N3 is better treated as an
+exploratory split reported beside H-N2.
+
 ## 6. Open design questions for Brian
 
 1. Is a one-sided test for H-N1 acceptable given the mechanism, with the 2.8 z kept for the gate?

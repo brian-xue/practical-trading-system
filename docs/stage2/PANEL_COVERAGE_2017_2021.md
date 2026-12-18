@@ -1,7 +1,8 @@
 # Alpaca research panel coverage, 2017-2021: result and implications
 
-Status: first run recorded; denominator check and per-spell list pending the rerun.
-No price, return or strategy result was read for this note.
+Status: rerun on the exchange calendar recorded (2026-12-18); causes of the 13 uncovered spells
+checked; decision proposed to Brian (section 8). No return or strategy result was read for this
+note: only which (symbol, session) pairs have a bar.
 
 ## 1. Result as run (Brian, 2026-12-17; snapshot 20261212-8e232d919190)
 
@@ -67,9 +68,80 @@ failed, and removing a flattering bias does not turn a null into an edge; for lo
 the sign depends on which leg would have held the names. For C-1 events, the missing names'
 8-Ks simply drop out of the event sample, a small survivor tilt.
 
-## 5. Next
+## 5. Rerun on the exchange calendar (Brian, 2026-12-18 03:26Z; commit d17fab5)
 
-1. Brian reruns `scripts/panel_coverage.py` (calendar denominator, per-spell list).
-2. The 6 removed and 7 other uncovered spells are checked by hand against the S&P change list.
-3. Then a proposed decision goes to Brian: keep 2017-2021 eligible with a stated survivor caveat,
-   or restrict which designs may use it. Nothing earlier is discarded or rerun automatically.
+- The XNYS calendar agrees with the panel: no calendar session without bars, none thin, none extra.
+  The SPY-based denominator happened not to hide anything; the flaw is fixed regardless.
+- Every number in section 1 is unchanged: 98.52% whole block, 97.76% worst year, 95.08% of removed
+  spells covered, removal gap 27.3 points (**fail**, as written).
+- Missing member-days: 4.02% for spells that were removed before 2022 (2,830 of 70,318) against
+  1.17% for the rest (6,609 of 565,881).
+
+## 6. Why each uncovered spell is missing
+
+Bars are keyed by today's ticker, while the membership file names the ticker in force at the time.
+Facts marked (verified) were checked against the company's or the SEC's own pages on 2026-12-18;
+the rest are public record that was not re-checked here.
+
+| Spell | Removed | Bars | Cause | Distress exit? |
+|---|---|---|---|---|
+| BHGE 2017-01 to 2019-10-18 | yes* | none | renamed Baker Hughes, ticker BKR from 2019-10-18 (verified) | no |
+| JEC 2017-01 to 2019-12-10 | yes* | none | Jacobs changed ticker to J in December 2019 (verified) | no |
+| AABA 2017-01 to 2017-06-19 | yes | none | Yahoo, traded as YHOO until it became Altaba and left the index | no |
+| STI 2017-01 to 2019-12-09 | yes | none | SunTrust merged with BB&T to form Truist (TFC) | no |
+| WYND 2017-01 to 2018-05-31 | yes | none | Wyndham Worldwide; spin-off and rename in June 2018; later WYND bars dropped by the reuse guard | no |
+| ANDV 2017-01 to 2018-10-01 | yes | 67%, from 2017-08-01 | Tesoro until its rename to Andeavor; acquired by Marathon Petroleum in 2018 | no |
+| WLTW 2017-01 to 2022 | no | none | ticker changed to WTW in January 2022 (verified) | n/a |
+| BLL 2017-01 to 2022 | no | none | ticker changed to BALL (verified) | n/a |
+| APTV 2017-01 to 2022 | no | 82%, from 2017-11-17 | Delphi Automotive before its rename to Aptiv | n/a |
+| IR 2017-01 to 2022 | no | 93%, from 2017-05-12 | **wrong company**, see section 7 | n/a |
+| BK, IP, MMC 2017-01 to 2022 | no | none | not found; the tickers should have bars. Needs a check of the download on the Mac | n/a |
+
+*The membership file ends a spell when the ticker changes, so a rename reads as a removal.
+
+**What this means for the failed test.** None of the 13 is a bankruptcy or a distress delisting.
+Two of the six "removed" uncovered spells are renames, not exits. The remaining four left through a
+rename, a merger, a spin-off and an acquisition, all at market prices. The test failed as written,
+and that stands. Reclassifying renames would change the measured gap, but it would also need the
+covered side reclassified the same way, and it is a change of definition after the result, so it
+is not applied.
+
+## 7. A wrong-company segment the coverage test cannot see (IR)
+
+The panel's IR bars start on 2017-05-12, Gardner Denver's first day of trading on the NYSE (ticker
+GDI) (verified). Gardner Denver merged with Ingersoll-Rand's industrial business and took the name
+and ticker IR on 2020-03-02, when the S&P 500 member Ingersoll-Rand plc became Trane Technologies,
+ticker TT (verified). So from 2017-05-12 to 2020-02-28 the panel prices a company that was not in
+the index under a member's ticker, and the coverage test counts those days as covered.
+
+The same ticker problem was visible earlier: the H-4 coverage report (2026-12-13) listed IR among
+13 spells whose Form 3/4/5 filings name more than one company (CIK share 0.55). The other twelve
+are holding-company reorganizations and mergers that kept the business and the price history
+(for example Disney, Cigna, Broadcom, Fox, WestRock, Xerox, L3). IR is the one where the ticker
+moved to a different business.
+
+**Size.** One name of about 505, roughly 0.2% of an equal-weight portfolio, for 2.8 years. Every
+result that used these years was null or failed (section 3), so it cannot change a conclusion.
+
+**Fix for C-1 (before any return is read).** C-0 Amendment 6 treats IR bars before 2020-03-02 as
+absent, so no event in that segment is priced. Forward work uses current tickers and is not
+affected.
+
+## 8. Implications and proposed decision
+
+**Implications for earlier results.** The worst-case bound in section 4 assumed the six missing
+removed names went to zero while held. The measured causes are renames, a merger, a spin-off and an
+acquisition, so their missing returns are those of ordinary large companies and the expected bias
+is close to zero rather than 1.2% a year. No earlier conclusion changes; nothing is rerun.
+
+**Proposal for Brian.**
+1. Record the removal-gap test as failed, with the threshold unchanged.
+2. Keep 2017-2021 eligible for exploratory work and for the pre-registered C-1 historical
+   experiments, with this caveat: about 1.5% of member-days are missing, almost all through ticker
+   changes, and none through distress exits.
+3. Exclude rather than fill: an event or position without bars is dropped (C-0 Amendment 6 does
+   this for C-1), and the IR segment before 2020-03-02 is treated as absent.
+4. Check BK, IP and MMC on the Mac before the C-1 run, since their tickers should have bars.
+
+The alternative is to restrict 2017-2021 to exploratory use only, which would leave the material
+agreements mean (H-E1) with no historical test and only the forward record.

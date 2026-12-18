@@ -167,3 +167,73 @@ def test_balanced_split_spread_is_about_twice_the_mean_mde():
     mean_mde = rep["all_subtypes"]["mean"]["written_rule_mde"]
     sp = rep["all_subtypes"]["reaction_spread"]["by_split"]["long_share_0.5"]["written_rule_two_sample_mde"]
     assert 1.8 < sp / mean_mde < 2.2
+
+
+def _priced_frame():
+    f = frame(
+        [
+            (1, "a1", "2019-03-04", "2019-03-04 16:30", "1.01"),  # priced symbol
+            (2, "a2", "2019-03-04", "2019-03-04 16:30", "1.01"),  # symbol with no bars
+            (3, "a3", "2019-03-04", "2019-03-04 16:30", "1.01"),  # exit bar missing
+            (4, "a4", "2019-03-04", "2019-03-04 16:30", "1.01"),  # two share classes, one priced
+        ]
+    )
+    g, _ = ep.eligible_frame(f, SESSIONS)
+    cmap = pd.DataFrame(
+        {
+            "symbol": ["AAA", "BBB", "CCC", "DDD", "DDDA"],
+            "start": pd.to_datetime(["2010-01-01"] * 5),
+            "end": pd.NaT,
+            "cik": [1, 2, 3, 4, 4],
+        }
+    )
+    return g, cmap
+
+
+def test_price_filter_needs_bars_on_entry_and_exit_and_any_share_class():
+    g, cmap = _priced_frame()
+    days = SESSIONS[(SESSIONS >= "2019-01-02") & (SESSIONS <= "2019-12-31")]
+    exe = g["exec"].iloc[0]
+    exit_day = edgar.shift_sessions(g["exec"].iloc[:1], SESSIONS, ep.WINDOW - 1).iloc[0]
+    have = {("AAA", d) for d in days} | {("DDDA", d) for d in days}
+    have |= {("CCC", d) for d in days if d != exit_day}
+    out = ep.price_bars_available(g, cmap, have, SESSIONS)
+    ok = dict(zip(out["accession"], out["price_ok_mean"], strict=False))
+    assert exe in days
+    assert ok == {"a1": True, "a2": False, "a3": False, "a4": True}
+    # CCC lacks only the mean's exit bar; the spread exits two sessions later, so it is priced.
+    assert out["price_ok_reaction"].tolist() == [True, False, True, True]
+    assert len(out) == len(g)  # two share classes do not duplicate an event
+
+
+def test_price_filter_is_a_step_after_the_window_check():
+    g, cmap = _priced_frame()
+    days = SESSIONS[(SESSIONS >= "2019-01-02") & (SESSIONS <= "2019-12-31")]
+    have = {("AAA", d) for d in days}
+    out = ep.price_bars_available(g, cmap, have, SESSIONS)
+    steps, mean, react = ep._steps(out)
+    assert steps["mean_after_window_ends_in_2021"] == 4
+    assert steps["mean_after_price_bars"] == 1
+    assert steps["reaction_after_price_bars"] == 1
+    assert mean["accession"].tolist() == ["a1"]
+    assert react["accession"].tolist() == ["a1"]
+
+
+def test_bar_index_drops_bad_closes_and_keeps_presence_only():
+    cmap = pd.DataFrame(
+        {"symbol": ["AAA"], "start": pd.to_datetime(["2010-01-01"]), "end": pd.NaT, "cik": [1]}
+    )
+    d = SESSIONS[(SESSIONS >= "2019-03-01") & (SESSIONS <= "2019-03-08")]
+    bars = pd.DataFrame({"symbol": "AAA", "session": d, "close": [10.0, float("nan"), 0.0, 11.0, 12.0, 13.0]})
+    have = ep.bar_index(bars, cmap, SESSIONS)
+    assert have == {("AAA", d[0]), ("AAA", d[3]), ("AAA", d[4]), ("AAA", d[5])}
+
+
+def test_identity_swap_bars_before_the_takeover_of_the_ticker_are_absent():
+    cmap = pd.DataFrame(
+        {"symbol": ["IR"], "start": pd.to_datetime(["2010-01-01"]), "end": pd.NaT, "cik": [9]}
+    )
+    d = SESSIONS[(SESSIONS >= "2020-02-26") & (SESSIONS <= "2020-03-04")]
+    bars = pd.DataFrame({"symbol": "IR", "session": d, "close": 30.0})
+    have = ep.bar_index(bars, cmap, SESSIONS)
+    assert sorted(x[1] for x in have) == [x for x in d if x >= pd.Timestamp("2020-03-02")]

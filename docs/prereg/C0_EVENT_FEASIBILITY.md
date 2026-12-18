@@ -263,3 +263,45 @@ taxonomy and the 2017-2021 window are unchanged. The first eligible-power run (s
 | Top-officer departures | 604 | 598 | 1.37% |
 
 The corrected counts and MDEs come from the rerun and are recorded in the admission register.
+
+**Rerun under the executable rule** (Brian, 2026-12-18 03:26Z, commit d17fab5; snapshot
+20261216-5cad21be81a9). Recorded in the admission register:
+
+| Family / subtype | mean n | mean MDE | MDE at k = 2 | gate |
+|---|---|---|---|---|
+| Material agreements, all | 3,454 | 0.57% | 0.63% | pass |
+| Material agreements, core subset | 1,431 | 0.89% | 0.98% | pass |
+| New obligations, all | 2,201 | 0.72% | 0.79% | pass |
+| New obligations, 2.03 direct | 2,157 | 0.72% | 0.79% | pass |
+| New obligations, 2.04 triggering | 44 | 5.07% | | fail |
+| Top-officer departures | 609 | 1.36% | | fail |
+
+The executable rule keeps slightly more events than the symmetric one (it no longer removes events
+for announcements made after entry). No balanced spread passes (core 1.80%, 2.03 1.46%).
+
+## Amendment 6 (2026-12-18): price-bar availability and one wrong-company segment (no returns read)
+
+**Why.** Brian's 15:44Z brief asks for power on the sample left "after all required filters,
+exclusions, deduplication, feature availability, and timing restrictions." The counts above did
+not check that the research panel can price each event. About 1.5% of member-days in 2017-2021
+have no bars, almost all because of ticker changes (docs/stage2/PANEL_COVERAGE_2017_2021.md), so
+events of those companies could not be traded in the experiment and should not count toward power.
+
+**Rule.** An event counts only if its member symbol (the spell covering the filing date; any
+share class) has a bar with a positive close on every session its return needs: for the mean, the
+entry session and the session 20 later; for the reaction spread, the close before the first
+tradable session, the close one session after it, the entry session and the session 20 after
+entry. The same reused-ticker guard as the research panel applies. The panel is read for bar
+presence only; no price level or return enters the report.
+
+**Wrong-company segment.** The panel's IR bars from 2017-05-12 to 2020-02-28 are Gardner Denver's,
+not the member Ingersoll-Rand plc's (Gardner Denver took the IR ticker on 2020-03-02). Those bars
+are treated as absent (`IDENTITY_SWAPS` in `scripts/c0_eligible_power.py`).
+
+**Tests.** Entry and exit bars both required; the spread needs its own sessions; two share classes
+do not duplicate an event; bad closes are dropped; IR bars before 2020-03-02 are absent.
+
+**Multiple testing (no rule change).** Admission still uses z = 2.8. The pre-registration states k:
+with two confirmatory hypotheses in the C-1 family (the material agreements core mean and the new
+obligations 2.03 mean), the Bonferroni bound on the core mean's MDE is 0.98%; with three it would
+be 1.03%, over the gate. The rerun with the price filter gives the binding numbers.
