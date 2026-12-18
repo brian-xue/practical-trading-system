@@ -150,6 +150,12 @@ def record(a: argparse.Namespace) -> int:
         return 1
     try:
         cik_symbols, minfo = membership()
+        print(
+            f"  members {minfo['members']} tickers -> {len(cik_symbols)} companies; "
+            f"no SEC CIK for {minfo['unmapped_tickers'] or 'none'}; "
+            f"only in Wikipedia {minfo.get('only_in_wikipedia', '?')}, "
+            f"only in fja05680 {minfo.get('only_in_fja05680', '?')}"
+        )
         client = edgar.SecClient(os.getenv("SEC_USER_AGENT", ""), RAW, per_second=5.0)
         frames, fails = [], []
         since = today - pd.Timedelta(days=f8.LOOKBACK_DAYS)
