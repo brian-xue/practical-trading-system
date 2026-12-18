@@ -1,0 +1,887 @@
+{
+ "purpose": "B-0 parser regression, v1 vs v2, on the 30 spot-check sections (development fixtures; not evidence of generalisation). No prices or returns read.",
+ "parser_v2": "sections-v2",
+ "reference": "independent boundaries from scripts/b0_ai_boundary_check.py; compared on letters and digits, first/last 200 characters",
+ "v1_pass_ai_review": 28,
+ "v2_pass_vs_reference": 30,
+ "v1_identical_to_reference": 28,
+ "v2_identical_to_reference": 30,
+ "classification_changed": [
+  17,
+  19
+ ],
+ "rows": [
+  {
+   "n": 1,
+   "cik": "34088",
+   "accession": "0000034088-21-000064",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 3872,
+   "words_v2": 3871,
+   "words_reference": 3871,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 2,
+   "cik": "59478",
+   "accession": "0000950137-08-010281",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 7434,
+   "words_v2": 7430,
+   "words_reference": 7430,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 3,
+   "cik": "78814",
+   "accession": "0000078814-15-000006",
+   "form": "10-K",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 8088,
+   "words_v2": 8088,
+   "words_reference": 8088,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 4,
+   "cik": "97210",
+   "accession": "0001193125-14-077218",
+   "form": "10-K",
+   "section": "risk_factors",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 4556,
+   "words_v2": 4556,
+   "words_reference": 4556,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 5,
+   "cik": "277135",
+   "accession": "0000277135-13-000009",
+   "form": "10-K",
+   "section": "risk_factors",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 1588,
+   "words_v2": 1588,
+   "words_reference": 1588,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 6,
+   "cik": "702165",
+   "accession": "0000702165-20-000042",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 3305,
+   "words_v2": 3305,
+   "words_reference": 3305,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 7,
+   "cik": "712515",
+   "accession": "0001193125-09-116895",
+   "form": "10-K",
+   "section": "risk_factors",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 6730,
+   "words_v2": 6730,
+   "words_reference": 6730,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 8,
+   "cik": "743988",
+   "accession": "0000743988-13-000005",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 4546,
+   "words_v2": 4546,
+   "words_reference": 4546,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 9,
+   "cik": "743988",
+   "accession": "0000743988-21-000016",
+   "form": "10-K",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 7099,
+   "words_v2": 7099,
+   "words_reference": 7099,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 10,
+   "cik": "779152",
+   "accession": "0000926236-11-000032",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 4035,
+   "words_v2": 4035,
+   "words_reference": 4035,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 11,
+   "cik": "816761",
+   "accession": "0001193125-08-045270",
+   "form": "10-K",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 7123,
+   "words_v2": 7123,
+   "words_reference": 7123,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 12,
+   "cik": "832988",
+   "accession": "0000832988-20-000018",
+   "form": "10-K",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 12813,
+   "words_v2": 12811,
+   "words_reference": 12811,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 13,
+   "cik": "858470",
+   "accession": "0000858470-20-000019",
+   "form": "10-Q",
+   "section": "risk_factors",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 809,
+   "words_v2": 809,
+   "words_reference": 809,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 14,
+   "cik": "915913",
+   "accession": "0001193125-10-042722",
+   "form": "10-K",
+   "section": "risk_factors",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 6683,
+   "words_v2": 6683,
+   "words_reference": 6683,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 15,
+   "cik": "915913",
+   "accession": "0001193125-13-295546",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 8610,
+   "words_v2": 8610,
+   "words_reference": 8610,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 16,
+   "cik": "1002910",
+   "accession": "0001002910-21-000113",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 18971,
+   "words_v2": 18967,
+   "words_reference": 18967,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 17,
+   "cik": "1013871",
+   "accession": "0000950123-09-002616",
+   "form": "10-K",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "no"
+   },
+   "words_v1": 2267,
+   "words_v2": 24872,
+   "words_reference": 24872,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": false,
+    "identical": false,
+    "end_offset_chars": -134934
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 18,
+   "cik": "1020569",
+   "accession": "0001020569-20-000130",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 12248,
+   "words_v2": 12248,
+   "words_reference": 12248,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 19,
+   "cik": "1070750",
+   "accession": "0001564590-16-012990",
+   "form": "10-K",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "no"
+   },
+   "words_v1": 26585,
+   "words_v2": 25102,
+   "words_reference": 25103,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": false,
+    "identical": false,
+    "end_offset_chars": 8551
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 20,
+   "cik": "1093557",
+   "accession": "0001093557-17-000171",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 4675,
+   "words_v2": 4676,
+   "words_reference": 4676,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 21,
+   "cik": "1109357",
+   "accession": "0001628280-17-010625",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 37794,
+   "words_v2": 37794,
+   "words_reference": 37794,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 22,
+   "cik": "1122304",
+   "accession": "0001122304-11-000051",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 5574,
+   "words_v2": 5573,
+   "words_reference": 5573,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 23,
+   "cik": "1174922",
+   "accession": "0001174922-16-000181",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 6382,
+   "words_v2": 6382,
+   "words_reference": 6382,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 24,
+   "cik": "1174922",
+   "accession": "0001174922-17-000027",
+   "form": "10-K",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 13983,
+   "words_v2": 13983,
+   "words_reference": 13983,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 25,
+   "cik": "1373835",
+   "accession": "0001373835-15-000011",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 5146,
+   "words_v2": 5146,
+   "words_reference": 5146,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 26,
+   "cik": "1410636",
+   "accession": "0001564590-16-013247",
+   "form": "10-K",
+   "section": "risk_factors",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 10269,
+   "words_v2": 10258,
+   "words_reference": 10258,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 27,
+   "cik": "1418091",
+   "accession": "0001564590-14-003474",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 5623,
+   "words_v2": 5623,
+   "words_reference": 5623,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 28,
+   "cik": "1418091",
+   "accession": "0001564590-14-005159",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 6006,
+   "words_v2": 6006,
+   "words_reference": 6006,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 29,
+   "cik": "1510295",
+   "accession": "0001193125-12-344150",
+   "form": "10-Q",
+   "section": "mdna",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 8229,
+   "words_v2": 8229,
+   "words_reference": 8229,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  },
+  {
+   "n": 30,
+   "cik": "1593034",
+   "accession": "0001593034-15-000011",
+   "form": "10-Q",
+   "section": "risk_factors",
+   "ai_review_v1": {
+    "start_ok": "yes",
+    "end_ok": "yes"
+   },
+   "words_v1": 575,
+   "words_v2": 575,
+   "words_reference": 575,
+   "status_v1": "ok",
+   "status_v2": "ok",
+   "end_rule_v2": "heading",
+   "v1_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_vs_reference": {
+    "start_match": true,
+    "end_match": true,
+    "identical": true
+   },
+   "v2_start_ok": true,
+   "v2_end_ok": true
+  }
+ ]
+}

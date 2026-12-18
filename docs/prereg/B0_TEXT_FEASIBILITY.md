@@ -118,3 +118,99 @@ A boilerplate scale check at 150 companies, fixed before it runs. No earlier cri
 - **What it does not change.** The 30-section hand read (27 of 30) belongs to the pilot run; the
   extended run never writes or replaces that label file. Its report is
   `reports/b0/text_audit__<snapshot>__n150.json`.
+
+## Amendment 5 (2026-12-18, adopted by Brian): AI-assisted validation, targeted human verification
+Adopted in writing by Brian on 2026-12-18 ("Adopt the AI-assisted validation workflow through a
+documented methodological amendment, preserving the original criteria and explaining the
+change"). The proposal it adopts, with the changes below, is
+`docs/prereg/B0_AMENDMENT5_AI_ASSISTED_VALIDATION_PROPOSAL.md` (kept as written). No price or
+return is read.
+- **What happened first.** An AI review of the 30 pilot spot-check sections (parser version 1)
+  found 28 of 30 correct (`reports/b0/ai_review/ai_review__20261216-5cad21be81a9.md`). Its two
+  failures (sample 17, NRG 10-K 2008 MD&A, cut short by a wrapped cross-reference; sample 19, Host
+  Hotels 10-K 2015 MD&A, running through Item 7A because its heading is split by formatting tags)
+  were read in the original filings and confirmed by Brian on 2026-12-18
+  (`reports/b0/ai_review/human_confirmation__20261216-5cad21be81a9.csv`). Nobody has read the other
+  28 by hand. That review is preserved as an AI read of version 1; it is never called a human
+  validation, and the human label sheet `reports/b0/spot_check_labels__20261216-5cad21be81a9.csv`
+  stays blank and unwritten by any AI process.
+- **Departure from the original criterion, recorded as such.** The original pass criterion was a
+  hand read of 30 sections with at least 27 correct. Because the two failures led to a parser fix
+  (Amendment 6), the 30 pilot sections are now development and regression fixtures and cannot
+  validate the fixed parser. By Brian's instruction, B-0's spot-check criterion is instead decided
+  on a fresh sample of 30 sections under the workflow below, with the same threshold (27 of 30).
+  This replaces the full hand read with an AI read plus targeted human verification; it is a
+  change made after the first AI result was known, and every report of the B-0 result says so.
+- **Workflow (as proposed, W1-W7), with these changes.**
+  1. Sample: 30 sections, stratified (Amendment 6), drawn by a fixed seed before any review.
+  2. Human verification covers every section the AI marks failed, uncertain, low or medium
+     confidence, or flags (severe truncation, substantial overrun, uncertain boundary, systematic
+     pattern), and nothing else. A blind audit subset of 5 is drawn with the sample and recorded;
+     it is optional. If a human labels it, the void rule applies (any audited section the AI
+     passed and the human failed voids the AI read; every section then gets a hand read).
+  3. The gate (at least 27 of 30 final passes) is decided once every row needing a human has
+     human labels, or earlier if no outcome of the rows still pending could change it.
+  4. Pass rates are reported per stratum because the sample is stratified.
+  5. Scoring: `scripts/b0_score_spot_check.py --amended` (rows carry ai_* and human_* labels,
+     reviewer_type `ai_assisted`). The original human and AI modes are unchanged.
+- **GO for B-1 also needs.** No material extraction problem left open: a severe truncation (more
+  than half the section missing), a substantial overrun (more than about 1,000 words of another
+  item) or a failure pattern seen in two or more sections is reported with a bounded corrective
+  action even if the gate passes, and B-1 does not use the affected form and section until it is
+  resolved.
+- **Limitations** (detailed in the proposal): the AI reviewer and the extractor may share blind
+  spots; with no blind audit, nothing measures the AI's false-pass rate on this task; 30 sections
+  bound the failure rate only loosely (27 of 30 is consistent with a true rate up to about 26%);
+  absence judgements (an item that does not exist) rest on a search finding nothing.
+
+## Amendment 6 (2026-12-18, before the fresh sample is drawn): parser version 2
+- **Parser.** `pts.text.sections` becomes version 2 (`sections-v2`). Version 1 is kept unchanged as
+  `pts.text.sections_v1` so earlier results reproduce; C-0 and C-1 stay pinned to it. Version 2
+  changes two things only, both traced to the confirmed failures:
+  1. HTML normalisation: formatting tags inside a block (font, span, b, i, inline XBRL) no longer
+     break a line or a word; paragraphs, divs, line breaks and table rows still do, and table cells
+     are separated by a space. Source line breaks inside a paragraph are spaces. Plain-text filings
+     keep their lines.
+  2. End headings: a line starting with the next item's number ends the section unless there is
+     positive evidence it is a reference: the previous line is unfinished and ends in a comma or a
+     connecting word ("see", "and", "in", ...), the heading line carries cross-reference wording
+     ("see", "for further discussion", "of this report", ...), or it is a long line without the
+     item's expected title. Expected titles count as support, not as a requirement, so an unusual
+     title still ends the section. If no end is accepted, version 1's rule is the fallback.
+  No company, accession or year appears in the parser. Development used only the 30 pilot
+  sections and synthetic fixtures (`tests/test_sections_v2.py`).
+- **Freeze.** Version 2 is frozen at the commit recorded in
+  `reports/b0/parser_v2_freeze.json` (commit id and SHA-256 of the module) before the fresh sample
+  is drawn. It is not changed in response to the fresh sample. A material new failure there is
+  documented with a proposed bounded correction, which would need its own amendment and a new
+  sample.
+- **Regression on the 30 pilot sections.** Reported in
+  `reports/b0/parser_regression__20261216-5cad21be81a9.json`. These are development fixtures; their
+  post-fix accuracy is not evidence that the fix generalises.
+- **Fresh sample (fixed now, before it is drawn).** Script `scripts/b0_fresh_validation.py`.
+  - Frame: original (non-amendment) 10-K and 10-Q filings of the 150 B-0 companies (Amendment 4),
+    filed 2008-2021, cached in the local store, whose version 2 section status is ok (the frame of
+    the original spot check). Every accession of the 30 pilot samples is excluded.
+  - Strata: 15 10-K MD&A; 8 10-Q MD&A; 7 risk factors (5 10-K Item 1A, 2 10-Q Part II Item 1A).
+  - Draw: the frame is sorted by (stratum, accession) and each stratum is permuted with
+    `numpy.random.default_rng(20261219)` (one generator, strata in the order above). Candidates are
+    taken in permuted order, skipping any whose company is already in the sample (30 distinct
+    companies), any whose filing year already has its stratum's cap (2 a year for the 15, 1 a year
+    for the others), and any that would put more than 40% of a stratum in one SIC division. If a
+    stratum cannot be filled under the caps, the caps are relaxed in the order year, industry,
+    and the relaxation is recorded.
+  - Blind audit subset: 5 of the 30, `numpy.random.default_rng(20261220)`, recorded at the draw.
+  - Format mix (htm or txt, inline XBRL or not) and year and industry spread are reported, not
+    forced.
+- **Review.** As in Amendment 5, with the evidence script generalised to any sample list
+  (independent stdlib HTML conversion, word-count cross-check). Severe truncations, substantial
+  overruns, uncertain boundaries and systematic patterns are flagged regardless of the pass rate.
+- **Corpus impact.** `scripts/b0_parser_impact.py` parses every cached document of the 150
+  companies with both versions and compares coverage, word counts, extreme length changes, change
+  measures and rankings, missing rates and quality flags. Text only. Version 1 outputs are kept;
+  version 2 outputs are written beside them.
+- **Quality flags.** `pts.text.quality` adds diagnostic flags (abrupt length change, short against
+  the issuer's own history, incomplete last sentence, embedded next heading, possible
+  cross-reference stop, disagreement between parses). They never exclude a section. The history
+  flags use only filings available before the one flagged. Any later use of a flag to exclude data
+  needs its own amendment and a report of what it removes.

@@ -40,7 +40,8 @@ from pts.data.sec_events import submissions_frame
 from pts.data.store import load_snapshot, resolve_snapshot
 from pts.features import event_dependence as dep
 from pts.features import power, surprise
-from pts.text import filings, sections
+from pts.text import filings
+from pts.text import sections_v1 as sections  # pinned: C-0/C-1 used parser v1 (B-0 Amendment 6)
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw" / "edgar"

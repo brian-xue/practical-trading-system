@@ -1,0 +1,42 @@
+{
+ "sections": 30,
+ "blank": 0,
+ "start_fail": 0,
+ "end_fail": 2,
+ "pass": 28,
+ "gate": "at least 27 of 30 pass (pre-registered; a blank counts as a fail)",
+ "passes": true,
+ "by_section": {
+  "mdna": {
+   "sections": 23,
+   "pass": 21
+  },
+  "risk_factors": {
+   "sections": 7,
+   "pass": 7
+  }
+ },
+ "failures": [
+  {
+   "n": "17",
+   "accession": "0000950123-09-002616",
+   "section": "mdna",
+   "start_ok": "yes",
+   "end_ok": "no",
+   "notes": "extract 2,359 words against 29,212 in the true MD&A: about 26,850 words (~92%) missing; extract ends '... See also Part II, Item 7 \u2014 Liquidity and Capital Resources, and'"
+  },
+  {
+   "n": "19",
+   "accession": "0001564590-16-012990",
+   "section": "mdna",
+   "start_ok": "yes",
+   "end_ok": "no",
+   "notes": "last 1,866 of 30,927 words (6%) are Item 7A market-risk text (net-investment hedge table). The body 7A heading is split across tags in the HTML ('Ite</font><font>m 7A.'), so the converted text reads 'Ite' / 'm 7A.' and the end pattern misses it"
+  }
+ ],
+ "snapshot": "20261216-5cad21be81a9",
+ "labels_file": "spot_check_ai_labels__20261216-5cad21be81a9.csv",
+ "review_kind": "ai",
+ "passes_gate": null,
+ "note": "AI review: reported for comparison only; the gate needs an independent human read"
+}

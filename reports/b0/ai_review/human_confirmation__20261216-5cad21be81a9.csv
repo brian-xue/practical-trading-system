@@ -1,0 +1,3 @@
+n,cik,accession,section,finding,confirmed,reviewer,reviewer_type,date,basis
+17,1013871,0000950123-09-002616,mdna,"end too early: stops at the wrapped cross-reference 'Part II, Item 7a' (about 92% of the MD&A missing)",yes,Brian,human,2026-12-18,read in the original filing via data/b0_audit/ai_review/filings/17_*.txt
+19,1070750,0001564590-16-012990,mdna,"end too late: runs through Item 7A (about 1,866 words) because its heading is split by formatting tags",yes,Brian,human,2026-12-18,read in the original filing via data/b0_audit/ai_review/filings/19_*.txt
