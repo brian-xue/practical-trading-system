@@ -1,16 +1,22 @@
-# C-1 primary historical family: H-E1 and H-N2 — pre-registration, revision 2
+# C-1 primary historical family: H-E1 and H-N2 — pre-registration, revision 3
 
 Status: **final draft for Brian's approval. NOT FROZEN. No predictive return of either family has
-been read.** Revision 2 (2026-12-18) answers Brian's 05:31Z brief: direction selection (section 6),
+been read.** Revision 3 (2026-12-18, after Brian's 07:23Z brief) changes only the run safeguards in
+sections 10 and 11 and the freezing procedure below: exact snapshot ids, a binding C-0 report with
+its SHA-256, an event-set hash, mandatory preflight checks in real mode, no parameter overrides on
+the command line, and ledger attempt and outcome rows. Hypotheses, estimands, inference, thresholds
+and costs are unchanged from revision 2. Revision 2 (2026-12-18) answered Brian's 05:31Z brief: direction selection (section 6),
 market-response versus executable timing (section 3), missing-exit valuation (section 3), the
 inference procedure and its calibration (section 5), the power table (section 4) and the run
 script (section 10). Revision 1 (same day, main cf63d78) is kept in git history and on Drive as
 `C1_PRIMARY_FAMILY_v1_superseded.md`. The earlier drafts `C1E_MATERIAL_AGREEMENTS.md` and
 `C1N_NEW_OBLIGATIONS_DESIGN.md` stay as the record of how the design was reached.
 
-Freezing: on Brian's approval the status line becomes `Status: FROZEN <date>`, the config hash
-below is filled in, and the file's SHA-256 is recorded in the ledger. `scripts/c1_primary.py real`
-refuses to run unless all three agree.
+Freezing (section 11 has the exact steps): on Brian's approval, `binding.event_set_sha256` in the
+config is filled in from his latest `inputs` report, the status line becomes `Status: FROZEN <date>`,
+the config hash below is filled in, and the file's SHA-256 is recorded in the ledger (a `C1-freeze`
+row). `scripts/c1_primary.py real` refuses to run unless the status, the file SHA-256 given on the
+command line and the config hash all agree.
 
 config sha256: (filled in at freezing; `uv run python -c "import sys; sys.path.insert(0,'scripts'); import c1_primary as c; print(c.config_sha256(c.load_config()))"`)
 
@@ -340,24 +346,75 @@ stays the route to any executable claim.
 `scripts/c1_primary.py` with `configs/experiments/c1_primary.yaml` (seed 20261218, 10,000 draws,
 3-month blocks). Modes:
 
-- `plan`: counts, overlap and the power table from the C-0 report. No prices.
+- `plan`: counts, overlap and the power table from the binding C-0 report. No prices.
 - `synthetic`: the full pipeline on a generated panel with planted effects. No market data.
-- `inputs`: builds the real events and price panel and checks the counts against C-0. Computes no
-  abnormal return, mean or test. Safe before approval.
-- `real --prereg-sha256 <sha>`: the pre-registered run. Refuses unless this file says FROZEN, the
-  SHA matches, and the config hash above matches. Appends one ledger trial (hypothesis `C1`).
+  `--draws`, `--seed`, `--config` and `--out` are allowed here only.
+- `inputs`: builds the real events and price panel and runs the same preflight as real mode (list
+  below), then stops. Computes no abnormal return, mean or test. Exits non-zero on any problem. Its
+  report carries the event-set hash that is bound into the config at freezing.
+- `real --prereg-sha256 <sha>`: the pre-registered run.
 
-Output schema (`reports/c1/c1_primary__<prices snapshot>__<prereg sha12>.json`): events per
-hypothesis; per-hypothesis mean, median, share positive, sign test, two-way t; inference (procedure
-A in full, procedure B, issuer / month / two-way clustered t, decision with outcome and evidence
-level); portfolio (both conventions, cost stresses, the labelled direction-selected diagnostic,
-factor sensitivity, SPY beta); robustness (a)–(i); missing-exit sensitivity (exit classes, events
-valued by approximation, bounds); dependence diagnostics.
+Binding inputs (all in the config, so all inside the config hash):
+
+- snapshots by exact id: filings 20261216-5cad21be81a9, prices 20261218-9f8669cb0850 (patch 2),
+  benchmarks 20261217-ff24f0bcbaf4. A `latest` alias is refused in real mode. Each loaded manifest
+  must carry the configured id, and the id must match the manifest's content hashes (a snapshot id
+  ends in the hash of its datasets' content hashes; `load_snapshot` checks each dataset against its
+  hash, so the id pins the data);
+- the C-0 report `reports/c0/eligible_power__20261216-5cad21be81a9.json`, SHA-256 f09aac92…7954,
+  named in the config (never the newest file on disk); its embedded facts snapshot, price panel and
+  counts (H-E1 1,424, H-N2 2,144) must agree with the config;
+- `configs/data/price_corrections.yaml` (SHA-256 6f7fc6ce…fc77), with WYND the one verified
+  correction that must be applied; the S2-0 SEC resolution used by one sensitivity scenario (SHA-256
+  b4a9d155…fd10);
+- the event-set hash: SHA-256 over the sorted (hypothesis, accession, CIK, entry symbol, successor
+  symbols, entry date) rows, so two event sets with the same counts cannot pass as one. The 8-K
+  filings come from the cached SEC submissions rather than a snapshot; this hash is what pins them.
+
+Real mode refuses, before any return is computed, unless all of these hold:
+
+1. no `--draws`, `--seed`, `--config` or `--out` on the command line (even a value equal to the
+   config's); draws, seed, blocks, alpha, margins, costs and the output path come from the frozen
+   config only, and the report records the effective parameters;
+2. the git tree is a clean commit (ledger and reports excepted, as in `pts.ledger`);
+3. this file says FROZEN, its SHA-256 equals `--prereg-sha256`, and the config hash above matches;
+4. every snapshot is an exact id and every binding hash is filled in;
+5. the binding C-0 report is present, unmodified and consistent;
+6. the ledger holds no completed C-1 attempt, and no unfinished one unless the command names it with
+   `--repeat-after-failed-attempt <trial id>` (the repeat is recorded);
+7. no result file exists at the output path (a result is never overwritten);
+8. the preflight passes: counts equal the frozen C-0 counts; the event-set hash equals the bound
+   one; every event has a finite positive entry open; entries lie in 2017-2021; no price or SPY bar
+   after 2021-12-31; SPY open and close exist on every session from the first entry to the end;
+   the loaded snapshots match; the corrections file and SEC resolution match their hashes; the
+   required corrections were applied. Exit prices are not checked: under Amendment 7 a missing exit
+   is valued by the registered outcome rules, never a reason to drop an entered event.
+
+Ledger: when the preflight passes, one attempt row (`hypothesis: C1`, status `started`, with the
+pre-registration, config and event-set hashes, snapshots, git commit and the report path) is
+appended before the first return is computed. After the run one outcome row (`C1-outcome`) is
+appended: `completed` with the report's SHA-256 and the decision, or `failed` with the error. Only
+attempt rows count as C-1 trials, so a crash after returns were read still counts as a look.
+
+Output schema (`reports/c1/c1_primary__<prices snapshot>__<prereg sha12>.json`, written once with
+exclusive create): attempt trial id, pre-registration and config hashes, git commit, the binding
+block, snapshot identities with dataset hashes, artifact hashes, the preflight result, effective
+parameters; events per hypothesis; per-hypothesis mean, median, share positive, sign test, two-way
+t; inference (procedure A in full, procedure B, issuer / month / two-way clustered t, decision with
+outcome and evidence level); portfolio (both conventions, cost stresses, the labelled
+direction-selected diagnostic, factor sensitivity, SPY beta); robustness (a)–(i); missing-exit
+sensitivity (exit classes, events valued by approximation, bounds); dependence diagnostics.
 
 ## 11. Before freezing
 
 1. Done: patch 2 rerun (coverage, verification, counts, overlap), numbers in sections 2, 4, 9.
-2. Done: `scripts/c1_primary.py inputs` on the Mac, counts match C-0 (rerun after the WYND
-   correction and the SEC-resolution date match, to record them).
-3. Brian's approval of this document and `H_E2_FORWARD_SPEC.md`.
-4. Freeze: status line, config hash, file SHA-256 in the ledger.
+2. Done: `scripts/c1_primary.py inputs` on the Mac after the WYND correction (main 00687e5): counts
+   match C-0, all entries have an open.
+3. To do on the Mac (no returns): one `inputs` run with the revision 3 code, to record the
+   preflight and the event-set hash, and one `synthetic` run to record the output schema.
+4. Brian's approval of this document and `H_E2_FORWARD_SPEC.md`.
+5. Freeze (one commit, by Claude, only after 4): copy `event_set_sha256` from
+   `reports/c1/inputs__20261218-9f8669cb0850.json` into the config; set this file's status to
+   `FROZEN <date>` and fill in the config hash; mark the H-E2 spec frozen; append a `C1-freeze`
+   ledger row with both files' SHA-256 and the config hash; push. The real command is then given
+   with this file's SHA-256 written out.

@@ -4,15 +4,21 @@ Pre-registration: docs/prereg/C1_PRIMARY_FAMILY.md. Config: configs/experiments/
 
 Three modes:
 
-  plan        counts, overlap and the analytical power table from the latest C-0 eligible-power
-              report. Reads no prices and no returns.
+  plan        counts, overlap and the analytical power table from the binding C-0 eligible-power
+              report named in the config (SHA-256 and snapshot ids checked). Reads no prices and
+              no returns.
   synthetic   the whole pipeline on a generated panel with planted effects (smoke test and the
               output schema). Reads no market data.
-  inputs      builds the real event list and price panel and checks them against the C-0 counts,
-              then stops: no abnormal return, mean or test is computed. Safe to run before approval.
-  real        the pre-registered run on real returns. Refuses unless the pre-registration says
-              FROZEN, --prereg-sha256 matches the file, and the config hash matches the one
-              written in it. Everything after 2021-12-31 is cut before any price is read.
+  inputs      builds the real event list and price panel and runs the same preflight checks as
+              real mode (counts, event-set hash, entry opens, SPY, snapshots, corrections), then
+              stops: no abnormal return, mean or test is computed. Exits non-zero on any problem.
+  real        the pre-registered run on real returns. Refuses unless: the git tree is clean, the
+              pre-registration says FROZEN, --prereg-sha256 matches the file, the config hash
+              matches the one written in it, every snapshot is an exact id, no earlier attempt is
+              in the ledger, and the preflight passes. Takes no --draws, --seed, --config or --out:
+              the frozen config fixes every parameter. Everything after 2021-12-31 is cut before
+              any price is read. The ledger gets an attempt row before the first return is computed
+              and an outcome row (completed or failed) after.
 
   uv run python scripts/c1_primary.py plan
   uv run python scripts/c1_primary.py synthetic --draws 2000
@@ -46,6 +52,10 @@ from pts.methods import c1_event as c1  # noqa: E402
 
 CONFIG = ROOT / "configs" / "experiments" / "c1_primary.yaml"
 OUT = ROOT / "reports" / "c1"
+LEDGER = ROOT / "ledger" / "trials.jsonl"
+REAL_FORBIDDEN_ARGS = ("config", "draws", "seed", "out")
+ATTEMPT = {"hypothesis": "C1", "purpose": "historical_primary_family"}
+OUTCOME = "C1-outcome"
 SCHEMA_VERSION = 1
 HYPS = ("H-E1", "H-N2")
 
@@ -84,6 +94,172 @@ def check_real_run_allowed(prereg: Path, given_sha: str | None, cfg: dict) -> st
     if not m or m.group(1) != config_sha256(cfg):
         raise SystemExit("refused: the config hash written in the pre-registration does not match the config")
     return sha
+
+
+def is_mutable_ref(ref) -> bool:
+    return str(ref).strip().startswith("latest")
+
+
+def snapshot_identity(manifest: dict) -> dict:
+    """The snapshot id and its per-dataset content hashes. A snapshot id ends in the first 12 hex
+    digits of the hash of those content hashes (pts.data.store.write_snapshot), and load_snapshot
+    checks each dataset against its hash, so a matching id pins the data."""
+    hashes = {n: i["content_sha256"] for n, i in sorted(manifest["datasets"].items())}
+    combined = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:12]
+    sid = str(manifest["snapshot_id"])
+    return {"snapshot_id": sid, "dataset_sha256": hashes, "id_matches_content": sid.endswith("-" + combined)}
+
+
+def event_set_sha256(events: pd.DataFrame) -> str:
+    """Hash of the event set itself: two sets with equal counts but different events differ."""
+    rows = sorted(
+        [
+            str(r.hypothesis),
+            str(r.event_id),
+            str(r.issuer),
+            str(r.symbol),
+            sorted(map(str, r.successors)),
+            pd.Timestamp(r.entry).strftime("%Y-%m-%d"),
+        ]
+        for r in events.itertuples(index=False)
+    )
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+
+def c0_counts_from_report(rep: dict) -> dict:
+    fam = rep["families"]
+    return {
+        "H-E1": fam["material_agreements"]["subtypes"]["core"]["mean"]["events"],
+        "H-N2": fam["new_obligations"]["subtypes"]["direct_obligation_2_03"]["mean"]["events"],
+    }
+
+
+def load_binding_report(cfg: dict) -> tuple[dict, dict, Path]:
+    """The C-0 eligible-power report named in the config, never the newest file on disk. Refuses
+    a missing or modified report, one built on other snapshots, or one with other counts."""
+    b = cfg.get("binding") or {}
+    rel, want = b.get("c0_report"), b.get("c0_report_sha256")
+    if not rel or not want:
+        raise SystemExit("refused: the config names no binding C-0 report and SHA-256")
+    p = ROOT / rel
+    if not p.is_file():
+        raise SystemExit(f"refused: binding C-0 report missing: {rel}")
+    got = file_sha256(p)
+    if got != want:
+        raise SystemExit(
+            f"refused: binding C-0 report {rel} was modified (sha256 {got[:12]}, config {want[:12]})"
+        )
+    rep = json.loads(p.read_text())
+    snaps, problems = cfg["snapshots"], []
+    if rep.get("facts_snapshot") != snaps["filings"]:
+        problems.append(f"report facts snapshot {rep.get('facts_snapshot')} != config {snaps['filings']}")
+    panel = (rep.get("base") or {}).get("price_panel")
+    if panel != snaps["prices"]:
+        problems.append(f"report price panel {panel} != config {snaps['prices']}")
+    n = c0_counts_from_report(rep)
+    if n != b.get("expected_events"):
+        problems.append(f"report counts {n} != expected {b.get('expected_events')}")
+    if problems:
+        raise SystemExit("refused: binding C-0 report inconsistent: " + "; ".join(problems))
+    return rep, n, p
+
+
+def preflight(events, px, bench, cfg: dict, meta: dict, *, require_bound: bool) -> dict:
+    """Input checks that read no return. ``problems`` stop a real run (and make inputs exit
+    non-zero); ``pending`` lists bindings not yet filled in before freezing. Missing exit prices
+    are not checked here: Amendment 7 values them by the registered outcome rules."""
+    b = cfg.get("binding") or {}
+    problems, pending = [], []
+    n = {h: int((events["hypothesis"] == h).sum()) for h in HYPS}
+    if n != b.get("expected_events"):
+        problems.append(f"event counts {n} != frozen C-0 counts {b.get('expected_events')}")
+    if set(events["hypothesis"]) - set(HYPS):
+        problems.append(f"unknown hypotheses {sorted(set(events['hypothesis']) - set(HYPS))}")
+    if events.duplicated(["hypothesis", "event_id"]).any():
+        problems.append("duplicate event ids within a hypothesis")
+    es = event_set_sha256(events)
+    want = b.get("event_set_sha256")
+    if not want:
+        (problems if require_bound else pending).append("event_set_sha256 not bound in the config")
+    elif es != want:
+        problems.append(f"event set {es[:12]} != frozen {str(want)[:12]}")
+    entries = pd.to_datetime(events["entry"])
+    if len(entries) and (entries.min() < pd.Timestamp("2017-01-01") or entries.max() > DISCOVERY_END):
+        problems.append(f"entries {entries.min().date()}..{entries.max().date()} outside 2017-2021")
+    try:
+        guard_discovery(px, bench)
+    except RuntimeError as exc:
+        problems.append(str(exc))
+    bad = []
+    for r in events.itertuples(index=False):
+        known = r.entry in px.open.index and r.symbol in px.open.columns
+        v = px.open.at[r.entry, r.symbol] if known else np.nan
+        if not (np.isfinite(v) and v > 0):
+            bad.append(f"{r.hypothesis}:{r.event_id}")
+    if bad:
+        problems.append(f"{len(bad)} events without a finite positive entry open, e.g. {bad[:5]}")
+    if len(entries):
+        bi = bench.close.index
+        span = bi[(bi >= entries.min()) & (bi <= px.close.index.max())]
+        o = bench.open.iloc[:, 0].reindex(span)
+        c = bench.close.iloc[:, 0].reindex(span)
+        miss = int((~(np.isfinite(o) & (o > 0) & np.isfinite(c) & (c > 0))).sum())
+        if miss:
+            problems.append(f"SPY open or close missing on {miss} sessions from the first entry to the end")
+    for k, ref in cfg["snapshots"].items():
+        ident = (meta.get("snapshot_identity") or {}).get(k)
+        if is_mutable_ref(ref):
+            (problems if require_bound else pending).append(f"snapshot {k} is a mutable alias ({ref})")
+        if ident is None:
+            problems.append(f"snapshot {k}: no identity recorded")
+            continue
+        if not is_mutable_ref(ref) and ident["snapshot_id"] != ref:
+            problems.append(f"snapshot {k}: loaded {ident['snapshot_id']} != config {ref}")
+        if not ident["id_matches_content"]:
+            problems.append(f"snapshot {k}: id {ident['snapshot_id']} does not match its content hashes")
+    for key, rel in (
+        ("price_corrections_sha256", cfg.get("price_corrections_file")),
+        ("delisting_sec_resolution_sha256", cfg.get("delisting_sec_resolution")),
+    ):
+        p = ROOT / rel if rel else None
+        got = file_sha256(p) if p and p.is_file() else None
+        if not b.get(key):
+            (problems if require_bound else pending).append(f"{key} not bound in the config")
+        elif got != b[key]:
+            problems.append(f"{rel}: sha256 {str(got)[:12]} != config {b[key][:12]}")
+    applied = sorted(c["symbol"] for c in meta.get("price_corrections_applied", []))
+    if applied != sorted(b.get("required_price_corrections", [])):
+        need = b.get("required_price_corrections")
+        problems.append(f"price corrections applied {applied} != required {need}")
+    return {
+        "ok": not problems,
+        "problems": problems,
+        "pending": pending,
+        "event_set_sha256": es,
+        "events": n,
+        "note": "reads prices at entry only; no abnormal return, mean or test statistic computed",
+    }
+
+
+def check_prior_attempts(trials: list[dict], repeat_of: str | None) -> None:
+    """One predictive look per pre-registration. A completed attempt blocks any further run. An
+    attempt with no outcome row, or a failed one, may have read returns: a new run needs
+    --repeat-after-failed-attempt naming it, and the ledger records the repeat."""
+    attempts = [t for t in trials if all(t.get(k) == v for k, v in ATTEMPT.items())]
+    outcome = {t.get("attempt"): t.get("status") for t in trials if t.get("hypothesis") == OUTCOME}
+    done = [t["trial_id"] for t in attempts if outcome.get(t["trial_id"]) == "completed"]
+    if done:
+        raise SystemExit(
+            f"refused: C-1 already completed ({done[0]}); a further look needs a new pre-registration"
+        )
+    unfinished = [t["trial_id"] for t in attempts if outcome.get(t["trial_id"]) != "completed"]
+    if repeat_of is None and unfinished:
+        raise SystemExit(
+            f"refused: earlier attempt {unfinished[-1]} did not complete and may have read returns; "
+            f"to run again pass --repeat-after-failed-attempt {unfinished[-1]} (recorded in the ledger)"
+        )
+    if repeat_of is not None and repeat_of not in unfinished:
+        raise SystemExit(f"refused: {repeat_of} is not an unfinished C-1 attempt in the ledger")
 
 
 # ------------------------------------------------------------------------- the pipeline
@@ -217,6 +393,18 @@ def run_pipeline(
     inf = cfg["inference"]
     w, late = cfg["window_sessions"], cfg["late_exit_sessions"]
     t0 = time.time()
+    n_draws = draws or inf["bootstrap_draws"]
+    effective = {
+        "bootstrap_draws": n_draws,
+        "block_months": inf["block_months"],
+        "seed": inf["seed"],
+        "alpha": inf["alpha"],
+        "economic_margin": inf["economic_margin"],
+        "nw_lag_months": inf["nw_lag_months"],
+        "window_sessions": w,
+        "late_exit_sessions": late,
+        "costs": dict(cfg["costs"]),
+    }
     valued = c1.value_events(events, px, bench, delist_by_scen["primary"], window=w, late=late)
     valued["ar_market_model"] = market_model_ar(valued, px, bench, cfg).to_numpy()
     months = pd.period_range("2017-01", "2021-12", freq="M")
@@ -224,7 +412,7 @@ def run_pipeline(
         valued[["hypothesis", "month", "issuer", "ar"]],
         months=months,
         block_months=inf["block_months"],
-        draws=draws or inf["bootstrap_draws"],
+        draws=n_draws,
         seed=inf["seed"],
         margin=inf["economic_margin"],
         alpha=inf["alpha"],
@@ -283,6 +471,7 @@ def run_pipeline(
     }
     rep = {
         "schema_version": SCHEMA_VERSION,
+        "effective_parameters": effective,
         "events": {h: int((valued["hypothesis"] == h).sum()) for h in HYPS},
         "per_hypothesis": {h: describe(valued[valued["hypothesis"] == h]) for h in HYPS},
         "inference": {
@@ -440,12 +629,14 @@ def real_inputs(cfg: dict) -> tuple:
     from pts.data.store import load_snapshot, pivot_field, resolve_snapshot
 
     ctx = c0.load_context(cfg["snapshots"]["filings"])
+    ident = {"filings": snapshot_identity(ctx["fman"])}
     sessions = expected_sessions(c0.HISTORY_START, pd.Timestamp("2022-03-31"))
     closes = edgar.session_close_hours(sessions)
     evs, _f, _s, _r = c0.load_8k(ctx)
     orig = evs[~evs["is_amendment"]].copy()
     f, _ = ep.eligible_frame(orig, sessions, closes)
     pman, pdata = load_snapshot(resolve_snapshot(cfg["snapshots"]["prices"]))
+    ident["prices"] = snapshot_identity(pman)
     bars = pdata["bars"].copy()
     bars["session"] = pd.to_datetime(bars["session"]).dt.normalize()
     bars = bars[bars["session"] <= DISCOVERY_END]  # nothing from 2022-2026 goes further
@@ -466,6 +657,7 @@ def real_inputs(cfg: dict) -> tuple:
     px = c1.Prices(open=OP, close=C, volume=V)
 
     bman, bdata = load_snapshot(resolve_snapshot(cfg["snapshots"]["benchmarks"]))
+    ident["benchmarks"] = snapshot_identity(bman)
     sb = bdata["bars"][bdata["bars"]["symbol"] == "SPY"].copy()
     sb["session"] = pd.to_datetime(sb["session"]).dt.normalize()
     sb = sb[sb["session"] <= DISCOVERY_END].set_index("session").reindex(hist)
@@ -528,6 +720,11 @@ def real_inputs(cfg: dict) -> tuple:
         "filings_snapshot": ctx["fman"]["snapshot_id"],
         "prices_snapshot": pman["snapshot_id"],
         "benchmarks_snapshot": bman["snapshot_id"],
+        "snapshot_identity": ident,
+        "artifact_sha256": {
+            "price_corrections_file": file_sha256(ROOT / cfg["price_corrections_file"]),
+            "delisting_sec_resolution": file_sha256(res_file) if res_file.is_file() else None,
+        },
         "sample_steps": steps,
         "ending_classes": endings.set_index("symbol")["cls"].to_dict(),
         "sec_cash_resolutions_used": sec_used,
@@ -572,16 +769,10 @@ def inputs_check(events, px, bench, scen, factors, c0_counts: dict) -> dict:
 
 
 def plan(cfg: dict) -> dict:
-    reps = sorted((ROOT / "reports" / "c0").glob("eligible_power__*.json"), key=lambda p: p.stat().st_mtime)
-    if not reps:
-        raise SystemExit("no C-0 eligible-power report found")
-    rep = json.loads(reps[-1].read_text())
-    n = {
-        "H-E1": rep["families"]["material_agreements"]["subtypes"]["core"]["mean"]["events"],
-        "H-N2": rep["families"]["new_obligations"]["subtypes"]["direct_obligation_2_03"]["mean"]["events"],
-    }
+    rep, n, p = load_binding_report(cfg)
     out = {
-        "source": reps[-1].name,
+        "source": str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name,
+        "source_sha256": cfg["binding"]["c0_report_sha256"],
         "price_panel": rep["base"].get("price_panel"),
         "events": n,
         "overlap": rep.get("c1_family_overlap"),
@@ -593,21 +784,120 @@ def plan(cfg: dict) -> dict:
     return out
 
 
+# ------------------------------------------------------------------------- real run
+
+
+def run_real(cfg: dict, prereg_sha_given: str | None, repeat_of: str | None = None) -> tuple[dict, Path]:
+    """Every check that can refuse runs before the first return is computed."""
+    git = ledger.git_info(ROOT)
+    if git.get("dirty") or git.get("commit") in (None, "", "unknown"):
+        raise SystemExit(
+            f"refused: the git tree must be a clean commit (dirty files: {git.get('dirty_files')})"
+        )
+    sha = check_real_run_allowed(ROOT / cfg["prereg_file"], prereg_sha_given, cfg)
+    mutable = {k: v for k, v in cfg["snapshots"].items() if is_mutable_ref(v)}
+    if mutable:
+        raise SystemExit(f"refused: mutable snapshot aliases in a frozen run: {mutable}")
+    b = cfg.get("binding") or {}
+    for key in ("event_set_sha256", "price_corrections_sha256", "delisting_sec_resolution_sha256"):
+        if not b.get(key):
+            raise SystemExit(f"refused: binding.{key} is not set in the config")
+    load_binding_report(cfg)
+    check_prior_attempts(ledger.read_trials(LEDGER), repeat_of)
+    path = OUT / f"c1_primary__{cfg['snapshots']['prices']}__{sha[:12]}.json"
+    if path.exists():
+        raise SystemExit(f"refused: {path.name} already exists; a result is never overwritten")
+
+    events, px, bench, scen, factors, m = real_inputs(cfg)
+    pf = preflight(events, px, bench, cfg, m, require_bound=True)
+    if pf["problems"]:
+        raise SystemExit("refused before any return was computed:\n  " + "\n  ".join(pf["problems"]))
+
+    record = {
+        **ATTEMPT,
+        "status": "started",
+        "prereg_sha256": sha,
+        "config_sha256": config_sha256(cfg),
+        "event_set_sha256": pf["event_set_sha256"],
+        "snapshots": {k: m[k] for k in ("filings_snapshot", "prices_snapshot", "benchmarks_snapshot")},
+        "report": str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path),
+        "repeat_of": repeat_of,
+        "git": git,
+    }
+    attempt = ledger.append_trial(record, path=LEDGER)
+    try:
+        res = run_pipeline(events, px, bench, scen, cfg, factors=factors)
+        eff, inf = res["effective_parameters"], cfg["inference"]
+        if eff["bootstrap_draws"] != inf["bootstrap_draws"] or eff["seed"] != inf["seed"]:
+            raise RuntimeError("effective parameters differ from the frozen config")
+        rep = {
+            "experiment": "c1_primary",
+            "mode": "real",
+            "attempt_trial_id": attempt["trial_id"],
+            "prereg_sha256": sha,
+            "config_sha256": config_sha256(cfg),
+            "git": git,
+            "binding": b,
+            "preflight": pf,
+            **m,
+            **res,
+        }
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("x") as fh:
+            fh.write(json.dumps(rep, indent=1, default=_json_default))
+    except BaseException as exc:
+        ledger.append_trial(
+            {
+                "hypothesis": OUTCOME,
+                "attempt": attempt["trial_id"],
+                "status": "failed",
+                "error": f"{type(exc).__name__}: {str(exc)[:300]}",
+            },
+            path=LEDGER,
+        )
+        raise
+    ledger.append_trial(
+        {
+            "hypothesis": OUTCOME,
+            "attempt": attempt["trial_id"],
+            "status": "completed",
+            "report": record["report"],
+            "report_sha256": file_sha256(path),
+            "decision": rep["inference"]["decision"],
+        },
+        path=LEDGER,
+    )
+    return rep, path
+
+
 # ------------------------------------------------------------------------- main
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["plan", "synthetic", "inputs", "real"])
-    ap.add_argument("--config", default=str(CONFIG))
-    ap.add_argument("--draws", type=int, default=None, help="bootstrap draws (default from config)")
-    ap.add_argument("--seed", type=int, default=7, help="synthetic panel seed")
+    ap.add_argument("--config", default=None, help="config file (not in real mode)")
+    ap.add_argument("--draws", type=int, default=None, help="bootstrap draws, synthetic only")
+    ap.add_argument("--seed", type=int, default=None, help="synthetic panel seed (default 7)")
     ap.add_argument("--prereg-sha256", default=None)
-    ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--repeat-after-failed-attempt", default=None, help="real mode only")
+    ap.add_argument("--out", default=None, help="output folder (not in real mode)")
     a = ap.parse_args(argv)
-    cfg = load_config(Path(a.config))
-    out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
+    if a.mode == "real":
+        given = [f"--{n}" for n in REAL_FORBIDDEN_ARGS if getattr(a, n) is not None]
+        if given:
+            raise SystemExit(
+                f"refused: {', '.join(given)} cannot be used in real mode; the frozen config fixes "
+                "every parameter and the output path"
+            )
+    else:
+        if a.repeat_after_failed_attempt is not None:
+            raise SystemExit("refused: --repeat-after-failed-attempt is for real mode only")
+        if a.draws is not None and a.mode != "synthetic":
+            raise SystemExit("refused: --draws is for synthetic mode only")
+    cfg = load_config(Path(a.config) if a.config else CONFIG)
+    out = Path(a.out) if a.out else OUT
+    seed = 7 if a.seed is None else a.seed
     meta = {
         "experiment": "c1_primary",
         "mode": a.mode,
@@ -615,53 +905,40 @@ def main(argv: list[str] | None = None) -> int:
         "prereg_sha256_now": file_sha256(ROOT / cfg["prereg_file"]),
         "git": ledger.git_info(ROOT),
     }
-    if a.mode == "plan":
-        rep = {**meta, **plan(cfg)}
-        path = out / "plan.json"
-    elif a.mode == "synthetic":
-        events, px, bench, scen = synthetic_inputs(a.seed)
-        rep = {
-            **meta,
-            "synthetic_seed": a.seed,
-            "planted_per_event": {"H-E1": 0.01, "H-N2": 0.0},
-            "planted_mean_in_windows": events.attrs["planted_mean_in_windows"],
-        }
-        rep.update(run_pipeline(events, px, bench, scen, cfg, draws=a.draws or 2000))
-        path = out / "synthetic" / f"c1_primary__synthetic__seed{a.seed}.json"
-    elif a.mode == "inputs":
-        events, px, bench, scen, factors, m = real_inputs(cfg)
-        rep = {**meta, **m, **inputs_check(events, px, bench, scen, factors, plan(cfg)["events"])}
-        path = out / f"inputs__{m['prices_snapshot']}.json"
+    status = 0
+    if a.mode == "real":
+        rep, path = run_real(cfg, a.prereg_sha256, a.repeat_after_failed_attempt)
+        print(f"wrote {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}")
     else:
-        sha = check_real_run_allowed(ROOT / cfg["prereg_file"], a.prereg_sha256, cfg)
-        events, px, bench, scen, factors, m = real_inputs(cfg)
-        rep = {**meta, **m, "prereg_sha256": sha}
-        rep.update(run_pipeline(events, px, bench, scen, cfg, factors=factors, draws=a.draws))
-        path = out / f"c1_primary__{m['prices_snapshot']}__{sha[:12]}.json"
-        ledger.append_trial(
-            {
-                "hypothesis": "C1",
-                "purpose": "historical_primary_family",
-                "prereg_sha256": sha,
-                "config_sha256": meta["config_sha256"],
-                "snapshots": {
-                    k: m[k] for k in ("filings_snapshot", "prices_snapshot", "benchmarks_snapshot")
-                },
-                "decision": rep["inference"]["decision"],
-                "report": str(path.relative_to(ROOT)),
-                "git": meta["git"],
+        if a.mode == "plan":
+            rep = {**meta, **plan(cfg)}
+            path = out / "plan.json"
+        elif a.mode == "synthetic":
+            events, px, bench, scen = synthetic_inputs(seed)
+            rep = {
+                **meta,
+                "synthetic_seed": seed,
+                "planted_per_event": {"H-E1": 0.01, "H-N2": 0.0},
+                "planted_mean_in_windows": events.attrs["planted_mean_in_windows"],
             }
-        )
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(rep, indent=1, default=_json_default))
-    print(f"wrote {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}")
+            rep.update(run_pipeline(events, px, bench, scen, cfg, draws=a.draws or 2000))
+            path = out / "synthetic" / f"c1_primary__synthetic__seed{seed}.json"
+        else:
+            c0_counts = plan(cfg)["events"]
+            events, px, bench, scen, factors, m = real_inputs(cfg)
+            pf = preflight(events, px, bench, cfg, m, require_bound=False)
+            rep = {**meta, **m, **inputs_check(events, px, bench, scen, factors, c0_counts), "preflight": pf}
+            path = out / f"inputs__{m['prices_snapshot']}.json"
+            status = 0 if (rep["matches_c0_counts"] and pf["ok"]) else 1
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(rep, indent=1, default=_json_default))
+        print(f"wrote {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}")
     if a.mode == "inputs":
-        print(
-            json.dumps(
-                {k: rep[k] for k in ("events", "matches_c0_counts", "stopped_symbol_classes")}, indent=1
-            )
-        )
-        return 0 if rep["matches_c0_counts"] else 1
+        show = {k: rep[k] for k in ("events", "matches_c0_counts", "stopped_symbol_classes")}
+        keys = ("ok", "problems", "pending", "event_set_sha256")
+        show["preflight"] = {k: rep["preflight"][k] for k in keys}
+        print(json.dumps(show, indent=1))
+        return status
     if a.mode == "synthetic":
         print(
             "planted mean inside windows (incl. overlapping same-issuer events):",
@@ -680,7 +957,7 @@ def main(argv: list[str] | None = None) -> int:
         for h, p in rep["power_planning_sigma_with_allowance"].items():
             row = " ".join(f"{k}:{v['power_reject_zero']:.2f}" for k, v in p["by_true_effect"].items())
             print(f"{h}: n {p['n']}, power {row}, TOST pass at zero {p['prob_tost_pass_at_zero']:.2f}")
-    return 0
+    return status
 
 
 if __name__ == "__main__":

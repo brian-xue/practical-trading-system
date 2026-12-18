@@ -1,22 +1,55 @@
-# C-1 readiness report, revision 3 (2026-12-18)
+# C-1 readiness report, revision 4 (2026-12-18)
 
-Final readiness report for Brian's 05:31Z brief ("final readiness round before C-1"). No predictive
-return of H-E1, H-N2 or H-E2 has been read; the synthetic panel is the only return series the C-1
-code has seen. Revision 1 (answer to the 04:02Z brief) is in git history at f05045c and on Drive as
-`C1_READINESS_REPORT_v1_superseded.md`; revision 2 (before Brian's patch 2 run) is at 86114bb and
-`C1_READINESS_REPORT_v2_superseded.md`. Revision 3 adds the patch 2 results, the IP cause, the WYND
-seam correction and a fix to one sensitivity scenario.
+Final readiness report before C-1. No predictive return of H-E1, H-N2 or H-E2 has been read; the
+synthetic panel is the only return series the C-1 code has seen. Earlier revisions: 1 at f05045c
+(`C1_READINESS_REPORT_v1_superseded.md`), 2 at 86114bb (`_v2_superseded`), 3 at fe32cb5
+(`_v3_superseded`). Revision 4 answers Brian's 07:23Z brief: run safeguards in `real` mode, a
+binding artifact manifest, and the freeze package. Methodology, hypotheses and thresholds are
+unchanged.
 
-Pre-registrations: `docs/prereg/C1_PRIMARY_FAMILY.md` revision 2 (H-E1, H-N2) and
-`docs/prereg/H_E2_FORWARD_SPEC.md` revision 2. Both are final drafts, **not frozen**.
+Pre-registrations: `docs/prereg/C1_PRIMARY_FAMILY.md` revision 3 (run safeguards only; the
+methodology is revision 2's) and `docs/prereg/H_E2_FORWARD_SPEC.md` revision 2. Both are final
+drafts, **not frozen**.
 
 ## Recommendation
 
-**GO for the first predictive run once Brian approves and the two pre-registrations are frozen.**
-The patch 2 rerun and its verification passed on the Mac (commit daac2c7), and the `inputs` check
-built exactly the C-0 counts (1,424 and 2,144 events, each with an entry open). Two small fixes came
-out of reading those results and are in this revision (section 3, items 7 and 8); a rerun of
-`inputs` records them and changes no count. The price infrastructure audit is closed.
+**GO, after one `inputs` run on the Mac with the revision 3 code and Brian's approval to freeze.**
+That run fills in the event-set hash that `real` mode checks; it computes no return. Everything
+else is done: patch 2 verified, counts 1,424 and 2,144, the price audit closed, the safeguards
+below in place and tested (413 passed, 1 skipped).
+
+## 0. Run safeguards (07:23Z brief)
+
+All five problems Brian named were real in the code at fe32cb5. Each is fixed in
+`scripts/c1_primary.py` and covered by `tests/test_c1_real_guards.py` (22 tests).
+
+| # | Problem confirmed | Fix |
+|---|---|---|
+| 1 | `real` accepted `--draws` and passed it to the pipeline; `--config`, `--seed` and `--out` could also change the run without changing the recorded hash | `real` refuses all four, even with a matching value. Draws, seed, blocks, alpha, margin, costs come from the config only; the report records them as `effective_parameters` and the run checks they equal the config. `--draws` is synthetic-only. |
+| 2 | `plan` picked the newest `eligible_power__*.json` by modification time | The config names the C-0 report and its SHA-256. The script checks the hash, that the report's facts and price snapshots are the configured ones, and that its counts are 1,424 / 2,144. Missing, changed or mismatched reports are refused. A test plants a decoy with the newest mtime and the result does not change. |
+| 3 | The config used `latest*` aliases | The config holds exact ids. `real` refuses any `latest` alias, a loaded snapshot whose id differs from the config, or a snapshot whose id does not match its own dataset hashes. The SHA-256 of `price_corrections.yaml` and of the SEC delisting-resolution file are pinned, and WYND must be among the corrections actually applied. |
+| 4 | `real` went straight from loading inputs to the pipeline; `inputs` checked counts only | One `preflight` runs inside `real` before any return is computed and is also what `inputs` prints: counts, unknown hypotheses, duplicate ids, the event-set hash, entries inside 2017-2021, the locked-period guard, a finite positive entry open for every event, SPY open and close on every session needed, snapshot identity, pinned file hashes, corrections applied. `inputs` exits 1 on any problem. Exit bars are not checked: a missing exit follows the registered outcome rules (Amendment 7), and a test shows such an event stays in. |
+| 5 | A failure could leave no trace; a second run could overwrite the result or add an unrecorded look | The ledger gets an attempt row (`hypothesis: C1`) before the pipeline and an outcome row (`C1-outcome`, `completed` or `failed`) after. A failed preflight writes nothing. `real` refuses after any completed attempt, and after an unfinished or failed one unless `--repeat-after-failed-attempt <id>` names it (recorded). The report is written with exclusive create, never over an existing file. A dirty working tree is refused. The report records its own SHA-256 in the outcome row, plus config hash, prereg hash, git commit, snapshot identities and effective parameters. |
+
+The event-set hash is needed because the 8-K events are rebuilt from the cached SEC submissions,
+which are not a content-hashed snapshot; the hash is over sorted (hypothesis, event id, issuer,
+symbol, successors, entry date) rows, so two different sets with equal counts cannot pass. The C-0
+report path is rewritten by every C-0 rerun, so its SHA-256, not its name, identifies it. The
+benchmark snapshot does not appear in the C-0 report; it is checked through its own manifest.
+
+**Binding manifest** (`configs/experiments/c1_primary.yaml`):
+
+| Input | Value |
+|---|---|
+| Filings (facts) snapshot | 20261216-5cad21be81a9 |
+| Price snapshot (patch 2) | 20261218-9f8669cb0850 |
+| Benchmark snapshot | 20261217-ff24f0bcbaf4 |
+| C-0 report | reports/c0/eligible_power__20261216-5cad21be81a9.json, sha256 f09aac92…3827954 |
+| Expected events | H-E1 1,424; H-N2 2,144 |
+| price_corrections.yaml | sha256 6f7fc6ce…a443fe3fc77; required: WYND |
+| SEC delisting resolution | sha256 b4a9d155…3ee4efd10 |
+| Event-set hash | filled in at freezing from the next `inputs` report |
+| Seed, draws, blocks | 20261218, 10,000, 3 months |
 
 ## 1. Patched panel: coverage and identity
 
@@ -164,8 +197,10 @@ entries, 2,186, 1 and 1. No entered position is dropped.
   planted effects, correlated families, repeated issuers, overlapping windows, missing entry and
   exit bars, a merger stop, a suspension gap, a ticker change, costs, benchmark alignment, bootstrap
   reproducibility, the direction safeguards, calendar-time accounting and the locked-period guard.
-  Full suite: 388 passed, 1 skipped; revision 3 adds 2 tests (WYND correction, SEC-resolution
-  date match).
+  Revision 3 added 2 tests (WYND correction, SEC-resolution date match); revision 4 adds 22 run-
+  safeguard tests. Full suite: 413 passed, 1 skipped.
+- Synthetic rerun with the revision 4 code (2,000 draws): estimates, max-t p-values and decisions
+  identical to the committed synthetic report (H-E1 continue, p 0.0015; H-N2 inconclusive, p 0.147).
 - Synthetic runs (seeds 7, 8, 9; planted 1.0% on H-E1 and 0 on H-N2; about 4 seconds each at 500
   draws): H-E1 reaches "continue" (level 2b) each time with estimates near the planted in-window
   truth; H-N2 ends inconclusive twice and passes equivalence once. That is the expected behaviour
@@ -173,30 +208,38 @@ entries, 2,186, 1 and 1. No entered position is dropped.
 
 ## 5. Commands
 
-**Done on the Mac (commits daac2c7, 1e62242):** patch 2, verification, missing-history, coverage,
-C-0 power, `plan`, `synthetic`, `inputs`.
-
-**Can run now (no predictive returns):** one `inputs` rerun, to record the WYND correction and the
-SEC-resolution fix in its report.
+**Can run now (no predictive returns), one sequence on the Mac:**
 
 ```
 git pull
 uv run python scripts/c1_primary.py inputs
-git add reports && git commit -m "C-1 inputs check after WYND correction" && git push
+uv run python scripts/c1_primary.py synthetic
+git add reports && git commit -m "C-1 inputs and synthetic with run safeguards" && git push
 ```
 
-`inputs` builds the real event list and price panel and compares counts with C-0. It computes no
-abnormal return, mean or test statistic.
+`inputs` builds the real event list and price panel and runs the preflight. It computes no
+abnormal return, mean or test statistic. It should print `preflight ok: true`, one pending item
+(the event-set hash, not yet in the config) and the hash itself, and exit 0. Any other problem
+exits 1. `synthetic` should match the committed synthetic report.
 
-**Reads predictive returns (only after Brian's approval and the freeze):**
+**Freeze (one commit by Claude, only after Brian approves):**
 
-The exact command, with the frozen file's SHA-256 written out, comes with the freeze commit. It is
-not runnable before then: the script refuses while the pre-registration says NOT FROZEN.
+1. Copy `event_set_sha256` from `reports/c1/inputs__20261218-9f8669cb0850.json` into the config.
+2. Set `Status: FROZEN <date>` in `C1_PRIMARY_FAMILY.md` and fill in the config hash.
+3. Mark `H_E2_FORWARD_SPEC.md` frozen (registry entry and collector still wait for activation).
+4. Append a `C1-freeze` ledger row with both files' SHA-256 and the config hash, and push.
+5. Give Brian the real command with the SHA-256 written out in full.
+
+**Reads predictive returns (only after the freeze commit):**
+
+`uv run python scripts/c1_primary.py real --prereg-sha256` followed by the 64-character SHA-256
+from the freeze message, then `git add ledger reports && git commit && git push`. No other flag is
+accepted. Before then the script refuses because the pre-registration says NOT FROZEN.
 
 ## 6. Remaining limitations and blockers
 
-Blocker: Brian's approval and the freeze. (The patch 2 rerun, verification and `inputs` check are
-done.) H-E2 additionally needs `scripts/forward_8k.py` (built on `event_timeline`) before its
+Blocker: one `inputs` run with the revision 3 code (for the event-set hash), then Brian's approval
+and the freeze. H-E2 additionally needs `scripts/forward_8k.py` (built on `event_timeline`) before its
 proposed 2027-02-01 activation; nothing is frozen in the forward registry and no collector runs
 until Brian says so.
 
