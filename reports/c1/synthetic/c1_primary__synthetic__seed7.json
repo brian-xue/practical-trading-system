@@ -1,10 +1,10 @@
 {
  "experiment": "c1_primary",
  "mode": "synthetic",
- "config_sha256": "d13bc6738bd2e7a1629bcded3a577a76656937b54410626f36dd41e94de4f156",
- "prereg_sha256_now": "9a33b23aa6ab5c5e20058a5eccdbfdbd25152df3064f32e87410068266d71fd6",
+ "config_sha256": "31fea3bce0db4993b8d9a829e95144e5874628df63df6c315a74376ed03d5c1a",
+ "prereg_sha256_now": "18200700f4827b9d766dd7a89a9515d74740c097e556bccd947cffb13f46aa10",
  "git": {
-  "commit": "daac2c7ba203247531da3176a1c340389d839717",
+  "commit": "785925e7f878d16ebe3e0c5927ac619897756d6b",
   "dirty": false,
   "dirty_files": []
  },
@@ -18,6 +18,27 @@
   "H-N2": 0.0009373015873015873
  },
  "schema_version": 1,
+ "effective_parameters": {
+  "bootstrap_draws": 2000,
+  "block_months": 3,
+  "seed": 20261218,
+  "alpha": 0.05,
+  "economic_margin": 0.005,
+  "nw_lag_months": 3,
+  "window_sessions": 21,
+  "late_exit_sessions": 10,
+  "costs": {
+   "stock_half_spread": 0.0003,
+   "impact_coef": 0.1,
+   "spy_side": 0.0001,
+   "borrow_annual": 0.003,
+   "notional": 25000,
+   "stress_flat_stock_side": [
+    0.001,
+    0.0025
+   ]
+  }
+ },
  "events": {
   "H-E1": 400,
   "H-N2": 600

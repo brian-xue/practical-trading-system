@@ -1,16 +1,51 @@
 {
  "experiment": "c1_primary",
  "mode": "inputs",
- "config_sha256": "d13bc6738bd2e7a1629bcded3a577a76656937b54410626f36dd41e94de4f156",
- "prereg_sha256_now": "41cd8bf6fe1dd0c61ab818c894d7114db98db38846252ceda808c4cf76fa8e1c",
+ "config_sha256": "31fea3bce0db4993b8d9a829e95144e5874628df63df6c315a74376ed03d5c1a",
+ "prereg_sha256_now": "18200700f4827b9d766dd7a89a9515d74740c097e556bccd947cffb13f46aa10",
  "git": {
-  "commit": "fe32cb51835a6919e6667e05690773804607d160",
+  "commit": "785925e7f878d16ebe3e0c5927ac619897756d6b",
   "dirty": false,
   "dirty_files": []
  },
  "filings_snapshot": "20261216-5cad21be81a9",
  "prices_snapshot": "20261218-9f8669cb0850",
  "benchmarks_snapshot": "20261217-ff24f0bcbaf4",
+ "snapshot_identity": {
+  "filings": {
+   "snapshot_id": "20261216-5cad21be81a9",
+   "dataset_sha256": {
+    "xbrl_cik_map": "b92d89803bc81d2b115c6f310404fabe3a20f0f950918d7ca7ee24aa5372a17a",
+    "xbrl_facts": "46f08ae175b40ed9c408746923372ab0c13115225d8a29915096173cdced5e13"
+   },
+   "id_matches_content": true
+  },
+  "prices": {
+   "snapshot_id": "20261218-9f8669cb0850",
+   "dataset_sha256": {
+    "bar_patch_provenance": "9c098b2624324786fd6bb21914b43927eefee98ae3a69f90a324a36169ad5425",
+    "bars": "27d593156a16f4938a489d70d940c4a9bd480f7dd4b19d49595c825f20f3ee3f",
+    "factors": "1efb411821cab47d43bc8ede7f7ec25d40d13b5c87f8f8229d7bc8d8a24310af",
+    "membership": "f9c9f6ee560613d1117cf10e26f08d8a5db418044212e87c0c44dbee4bfa4997",
+    "momentum_factor": "8aa43079b039f4663ad6096ec67a5657f6f05b7e4a4afa9d77ceccdf4e0e8361"
+   },
+   "id_matches_content": true
+  },
+  "benchmarks": {
+   "snapshot_id": "20261217-ff24f0bcbaf4",
+   "dataset_sha256": {
+    "bars": "1c8426bdaa7dd8681e24648f827c4ec32fa738b740db057f34140fe43e3db149",
+    "factors": "1efb411821cab47d43bc8ede7f7ec25d40d13b5c87f8f8229d7bc8d8a24310af",
+    "factors5": "b0ae82e805be089201c27356ee3b91a427527d5ee5adab820b5971db1dd4fd8f",
+    "momentum_factor": "8aa43079b039f4663ad6096ec67a5657f6f05b7e4a4afa9d77ceccdf4e0e8361"
+   },
+   "id_matches_content": true
+  }
+ },
+ "artifact_sha256": {
+  "price_corrections_file": "6f7fc6ce109a411a64689ea2625620f675ee922d5f5c638975c11a443fe3fc77",
+  "delisting_sec_resolution": "b4a9d15560aded7f29c8018b03dcf1ad3a26eb0ef0aa137c53ce0d69ee4efd10"
+ },
  "sample_steps": {
   "H-E1": {
    "filters_whole_family": {
@@ -757,5 +792,18 @@
   "uniform_minus30": 67,
   "sec_cash_where_known": 27
  },
- "note": "no abnormal return, mean or test statistic computed"
+ "note": "no abnormal return, mean or test statistic computed",
+ "preflight": {
+  "ok": true,
+  "problems": [],
+  "pending": [
+   "event_set_sha256 not bound in the config"
+  ],
+  "event_set_sha256": "7308332b2d7030226927ca8cb2b3a5005c9fc9b4c63831b82616b7b41acbf9b9",
+  "events": {
+   "H-E1": 1424,
+   "H-N2": 2144
+  },
+  "note": "reads prices at entry only; no abnormal return, mean or test statistic computed"
+ }
 }
