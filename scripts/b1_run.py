@@ -54,6 +54,11 @@ LEDGER = ROOT / "ledger" / "trials.jsonl"
 ATTEMPT = {"hypothesis": "B1", "experiment": "b1_primary"}
 OUTCOME = "B1-outcome"
 REAL_FORBIDDEN_ARGS = ("config", "draws", "seed", "out", "replications")
+# files the price panel applies (a2_run sp500 rule); their hashes are bound at the freeze
+PINNED_FILES = {
+    "price_corrections_sha256": "configs/data/price_corrections.yaml",
+    "corporate_actions_sha256": "configs/data/corporate_actions.yaml",
+}
 
 # filing-level value column -> (rank column, forms, max age in days, sign)
 SIGNALS = {
@@ -354,7 +359,11 @@ def checks(inp: dict, cfg: dict, require_bound: bool) -> dict:
         problems.append("no eligible B-1b event")
     if sig["sim_rank"].notna().sum() == 0:
         problems.append("no B-1a signal")
-    shas = {"b1a_signal_set_sha256": signal_set_sha(sig), "b1b_event_set_sha256": event_set_sha(el)}
+    shas = {
+        "b1a_signal_set_sha256": signal_set_sha(sig),
+        "b1b_event_set_sha256": event_set_sha(el),
+        **{k: rg.file_sha256(ROOT / f) for k, f in PINNED_FILES.items()},
+    }
     b = cfg.get("binding") or {}
     for k, v in shas.items():
         if not b.get(k):
@@ -412,7 +421,7 @@ def run_real(cfg: dict, sha_a: str | None, sha_b: str | None, repeat_of: str | N
     mutable = rg.mutable_refs(cfg["snapshots"])
     if mutable:
         raise rg.Refused(f"refused: mutable snapshot aliases in a frozen run: {mutable}")
-    for k in ("b1a_signal_set_sha256", "b1b_event_set_sha256"):
+    for k in ("b1a_signal_set_sha256", "b1b_event_set_sha256", *PINNED_FILES):
         if not (cfg.get("binding") or {}).get(k):
             raise rg.Refused(f"refused: binding.{k} is not set in the config")
     rg.check_prior_attempts(ledger.read_trials(LEDGER), ATTEMPT, OUTCOME, repeat_of)

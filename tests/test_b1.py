@@ -387,6 +387,7 @@ def _frozen_cfg():
     cfg["binding"] = {
         "b1a_signal_set_sha256": b1_run.signal_set_sha(inp["signals"]),
         "b1b_event_set_sha256": b1_run.event_set_sha(inp["events"]),
+        **{k: rg.file_sha256(ROOT / f) for k, f in b1_run.PINNED_FILES.items()},
     }
     return cfg
 
@@ -469,3 +470,10 @@ def test_forecast_differential_weights_events_not_months():
     r = be.event_mean_test(diff, month, 2)
     assert r["mean"] == pytest.approx((200 * 0.1 - 10) / 202)
     assert r["df"] == 11
+
+
+def test_changed_price_correction_file_is_refused():
+    cfg = _frozen_cfg()
+    cfg["binding"]["price_corrections_sha256"] = "0" * 64
+    chk = b1_run.checks(_fake_inputs(), cfg, require_bound=True)
+    assert any("price_corrections_sha256" in p for p in chk["problems"])

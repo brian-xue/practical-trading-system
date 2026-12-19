@@ -123,3 +123,14 @@ def test_stock_2008_2016_is_infeasible_and_marked():
     assert st["2012_2016"] == "infeasible_free_data" and st["2022_2026"] == "locked_validation"
     assert u["untouched_and_eligible_for_replication"] == ["2022_2026"]
     assert reg["block_eligibility"]["stock_universes"]["pre_2012"]["status"] == "infeasible_free_data"
+
+
+def test_text_families_and_text_input_policy():
+    from pts import period_registry as pr
+
+    assert pr.FAMILY_OF_HYPOTHESIS["B1"] == ["disclosure_similarity", "risk_factor_change"]
+    for fam in pr.FAMILY_OF_HYPOTHESIS["B1"]:
+        assert fam in pr.LITERATURE
+    assert pr.TEXT_INPUT_POLICY["outcome_blocks"] == ["2017_2021"]
+    # text available from 2008 never makes the 2008-2016 stock panel eligible
+    assert pr.eligibility("sp500", "2012_2016")["return_experiments"] is False

@@ -19,7 +19,8 @@ snapshots:
 binding:
   b1a_signal_set_sha256: null                 # from the inputs check, at freeze
   b1b_event_set_sha256: null
-  price_corrections_sha256: null
+  price_corrections_sha256: null             # configs/data/price_corrections.yaml (WYND seam, IR identity)
+  corporate_actions_sha256: null              # configs/data/corporate_actions.yaml
 timing:
   processing_minutes: 30
   usable_delay_sessions: 1

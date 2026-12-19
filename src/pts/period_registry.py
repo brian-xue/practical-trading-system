@@ -71,6 +71,8 @@ FAMILY_OF_HYPOTHESIS: dict[str, list[str]] = {
     "D-0": ["variance_risk_premium"],
     # A-3 rows without a strategy name (the complete-month audit) use the composite's families
     "A-3": ["profitability", "net_issuance"],
+    # B-1a / B-1b (filing text): one attempt row covers both primaries and the secondary return test
+    "B1": ["disclosure_similarity", "risk_factor_change"],
 }
 
 # Approximate last year of the sample in the paper that proposed or popularised the family.
@@ -94,6 +96,24 @@ LITERATURE: dict[str, dict] = {
     "earnings_reaction": {"refs": "Chan-Jegadeesh-Lakonishok 1996; Brandt et al. 2008", "sample_end": 2003},
     "executive_departures": {"refs": "Warner et al. 1988; Huson-Parrino-Starks 2001", "sample_end": 1994},
     "restructuring_impairment": {"refs": "Francis-Hanna-Vincent 1996", "sample_end": 1992},
+    "disclosure_similarity": {"refs": "Cohen-Malloy-Nguyen 2020 (lazy prices)", "sample_end": 2014},
+    "risk_factor_change": {"refs": "Kravet-Muslu 2013; Campbell et al. 2014", "sample_end": 2010},
+}
+
+# Filing text is an input, not a return panel (Brian, 2026-12-19). SEC filings from 2008 on may be
+# used to build point-in-time text features (comparable prior filings, boilerplate, vocabulary and
+# document frequencies). That never makes a 2008-2016 return or volatility outcome eligible: the
+# predictive block for text families is 2017-2021 and confirmation is forward only.
+TEXT_INPUT_POLICY = {
+    "text_construction_from": "2008-01-01",
+    "allowed_uses": ["comparable prior filings", "boilerplate index", "vocabulary and document frequencies"],
+    "outcome_blocks": ["2017_2021"],
+    "not_used_for_outcomes": {
+        "pre_2012 and 2012_2016": "stock panel infeasible on free data",
+        "2022_2026": "locked validation; not used by text families (confirmation is forward only)",
+    },
+    "confirmation": "forward only, after the specification is frozen",
+    "basis": "Brian 2026-12-19 (B-1 brief, section 2)",
 }
 
 UNIVERSE_NAMES = {
