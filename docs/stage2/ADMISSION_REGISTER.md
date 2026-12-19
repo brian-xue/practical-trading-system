@@ -157,3 +157,12 @@ pre-registrations, computed before any outcome.
 
 The counts become measured after the Mac corpus build and the `inputs` run. Confirmation for either
 family is prospective only.
+
+**Frozen 2026-12-19 (revision 3.1, ledger `B1-freeze-0001`; approved by Brian 16:03Z).** Measured
+inputs at freezing (text corpus `20261219-9937b0a1a223`, inputs report
+`reports/b1/inputs__20261219-9937b0a1a223.json`): B-1a 59 formation months, a median of 541 firms a
+month; B-1b 2,284 eligible 10-K events (461, 466, 469, 462 and 426 in 2017-2021). Validated power
+(simulated, `reports/b1/validation/`): B-1a statistical support 31% at IC 0.01 and 70% at 0.015;
+B-1b about 15% at the threshold β 0.10, and B-1b cannot reach an equivalence conclusion. The 64
+combined filings were all assigned by S&P membership at the filing date
+(`reports/b1/combined_filings_check__20261219-9937b0a1a223.json`). One historical look is allowed.

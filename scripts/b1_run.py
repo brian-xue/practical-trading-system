@@ -1,7 +1,7 @@
 """B-1a (disclosure similarity -> returns) and B-1b (new risk-factor text -> volatility).
 
 Pre-registrations: docs/prereg/B1A_DISCLOSURE_SIMILARITY_DRAFT.md and
-docs/prereg/B1B_NEW_RISK_FACTORS_DRAFT.md (revision 2, NOT FROZEN). Config:
+docs/prereg/B1B_NEW_RISK_FACTORS_DRAFT.md (revision 3.1, FROZEN 2026-12-19). Config:
 configs/experiments/b1_primary.yaml.
 
 Modes:

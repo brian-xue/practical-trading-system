@@ -1,6 +1,6 @@
-# B-1b New risk-factor disclosure (10-K Item 1A): pre-registration DRAFT
+# B-1b New risk-factor disclosure (10-K Item 1A): pre-registration (frozen revision 3.1)
 
-Status: **DRAFT revision 3.1 (independent validation results added, rule unchanged), 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
+Status: **FROZEN 2026-12-19, revision 3.1** (approved by Brian 2026-12-19 16:03Z). At freezing no
 return, realised-volatility outcome or text-feature-against-outcome statistic has been read for any
 filing-text family. Revision 1 (2026-12-18, by the local agent) is kept at
 `docs/prereg/superseded/B1B_NEW_RISK_FACTORS_DRAFT_rev1.md` and revision 2 at `..._rev2.md`.
@@ -8,6 +8,10 @@ Section 12 lists every change and why; revision 3 changed only the inference rul
 makes equivalence robust and keeps the family size fixed. Revision 3 is kept at `docs/prereg/superseded/B1B_NEW_RISK_FACTORS_DRAFT_rev3.md`.
 Shared definitions (periods, documents, times, parser, boilerplate, prices, family) are in
 `B1A_DISCLOSURE_SIMILARITY_DRAFT.md` revision 3, sections 2, 3 and 7, and apply here unchanged.
+
+config sha256: `5325cc99621805b23280e3bb6bc69e5a3c8ef15c8c05fb8bf895e64942150699`
+
+Bound inputs: text corpus `20261219-9937b0a1a223`, facts `20261216-5cad21be81a9`, prices `20261218-9f8669cb0850`, aux `20261216-68454a05e4e7`; signal set `750e6b2799bd4e2161394b38f60636b37781cb1498824ceb85bc9022c1cc14fa`, event set `856d7681113c23f8b0e7c33c4e2e230e0c8da0cb5d556a892f5fe70424778dc0` (inputs report `reports/b1/inputs__20261219-9937b0a1a223.json`). This file's own SHA-256 is in the ledger row B1-freeze-0001 and is given to `scripts/b1_run.py real` on the command line.
 
 ## 1. Hypotheses
 
@@ -259,6 +263,8 @@ In the lagged world over seeds 20-35:
     a missing p counts as 1 in Holm and BH; the B-1b third inference is unchanged because the
     issuer-clustered t already targets the primary coefficient.
 
-## 13. Before freezing (not done)
+## 13. Freezing record
+
+All four steps below were done on 2026-12-19, plus the combined-filing point-in-time check (`reports/b1/combined_filings_check__20261219-9937b0a1a223.json`); the freeze is ledger row B1-freeze-0001. The real run is the single historical look.
 
 As B-1a section 12. The 200-replication null run is done (section 9).

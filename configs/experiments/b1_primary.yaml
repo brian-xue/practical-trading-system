@@ -1,4 +1,4 @@
-# B-1a / B-1b primary experiment configuration (pre-registration revision 2, NOT FROZEN).
+# B-1a / B-1b primary experiment configuration (pre-registration revision 3.1, FROZEN 2026-12-19).
 # Read by scripts/b1_run.py. At freeze: every snapshot below must be an exact id (no "latest"),
 # binding hashes filled from the inputs check, and the config sha256 written into both
 # pre-registrations. Changing anything here after the freeze changes the config hash, and the
