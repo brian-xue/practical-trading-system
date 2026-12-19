@@ -1,0 +1,1363 @@
+{
+ "purpose": "B-1 combined-filing point-in-time check (text and membership only)",
+ "corpus_snapshot": "20261219-9937b0a1a223",
+ "facts_snapshot": "20261216-5cad21be81a9",
+ "combined_filings": 64,
+ "rows_dropped": 64,
+ "decided_by_point_in_time_rule": {
+  "membership": 64
+ },
+ "decided_by_superseded_rule": {
+  "membership": 64
+ },
+ "assignments_changed_by_point_in_time_rule": 0,
+ "pinned_corpus_rows_not_under_point_in_time_choice": 0,
+ "rebuild_needed": false,
+ "changed": [],
+ "filings": [
+  {
+   "acc": "0000092122-17-000007",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2017-02-22",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    20,
+    20
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-17-000024",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2017-05-03",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    21,
+    21
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-17-000065",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2017-08-02",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    22,
+    22
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-17-000076",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2017-11-01",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    23,
+    23
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-18-000012",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2018-02-21",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    24,
+    24
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-18-000027",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2018-05-02",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    25,
+    25
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-18-000050",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2018-08-08",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    26,
+    26
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-18-000062",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2018-11-07",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    27,
+    27
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-19-000006",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2019-02-20",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    28,
+    28
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-19-000016",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2019-05-01",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    29,
+    29
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-19-000037",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2019-07-31",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    30,
+    30
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-19-000053",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2019-10-30",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    31,
+    31
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-20-000017",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2020-02-20",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    32,
+    32
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-20-000042",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2020-04-30",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    33,
+    33
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-20-000057",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2020-07-30",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    34,
+    34
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-20-000085",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2020-10-29",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    35,
+    35
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-21-000006",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2021-02-18",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    36,
+    36
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-21-000037",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2021-04-29",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    37,
+    37
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-21-000064",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2021-07-29",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    38,
+    38
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0000092122-21-000092",
+   "chosen": 92122,
+   "decided_by": "membership",
+   "filing_date": "2021-11-04",
+   "candidates": [
+    92122,
+    1004155
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    39,
+    39
+   ],
+   "old_chosen": 92122,
+   "held_in_corpus": 92122,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001109357-19-000112",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2019-10-31",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    31,
+    31
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001109357-20-000053",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2020-02-11",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    32,
+    32
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001109357-20-000108",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2020-05-08",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    33,
+    33
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001109357-20-000165",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2020-08-04",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    34,
+    34
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001109357-20-000207",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2020-11-03",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    35,
+    35
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001109357-21-000022",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2021-02-24",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    36,
+    36
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001109357-21-000050",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2021-05-05",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    37,
+    37
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001109357-21-000079",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2021-08-04",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    38,
+    38
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001109357-21-000110",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2021-11-03",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    39,
+    39
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001193125-16-585702",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2016-05-10",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    17,
+    17
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001193125-16-676366",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2016-08-09",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    18,
+    18
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001193125-16-747892",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2016-10-26",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    19,
+    19
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001193125-17-039639",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2017-02-13",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    20,
+    20
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001193125-17-155836",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2017-05-03",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    21,
+    21
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001193125-17-245630",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2017-08-02",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    22,
+    22
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001628280-17-010625",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2017-11-02",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    23,
+    23
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001628280-18-001324",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2018-02-09",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    24,
+    24
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001628280-18-005662",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2018-05-02",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    25,
+    25
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001628280-18-010287",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2018-08-02",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    26,
+    26
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001628280-18-013257",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2018-11-01",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    27,
+    27
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001628280-19-001107",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2019-02-08",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    28,
+    28
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001628280-19-005692",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2019-05-02",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    29,
+    29
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001628280-19-009752",
+   "chosen": 1109357,
+   "decided_by": "membership",
+   "filing_date": "2019-08-01",
+   "candidates": [
+    1109357,
+    1135971
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    30,
+    30
+   ],
+   "old_chosen": 1109357,
+   "held_in_corpus": 1109357,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001751788-19-000009",
+   "chosen": 1751788,
+   "decided_by": "membership",
+   "filing_date": "2019-05-03",
+   "candidates": [
+    29915,
+    1751788
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    0,
+    29
+   ],
+   "old_chosen": 1751788,
+   "held_in_corpus": 1751788,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001751788-19-000023",
+   "chosen": 1751788,
+   "decided_by": "membership",
+   "filing_date": "2019-07-25",
+   "candidates": [
+    29915,
+    1751788
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    1,
+    30
+   ],
+   "old_chosen": 1751788,
+   "held_in_corpus": 1751788,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001751788-19-000031",
+   "chosen": 1751788,
+   "decided_by": "membership",
+   "filing_date": "2019-10-25",
+   "candidates": [
+    29915,
+    1751788
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    2,
+    31
+   ],
+   "old_chosen": 1751788,
+   "held_in_corpus": 1751788,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001751788-20-000007",
+   "chosen": 1751788,
+   "decided_by": "membership",
+   "filing_date": "2020-02-07",
+   "candidates": [
+    29915,
+    1751788
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    3,
+    32
+   ],
+   "old_chosen": 1751788,
+   "held_in_corpus": 1751788,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001751788-20-000014",
+   "chosen": 1751788,
+   "decided_by": "membership",
+   "filing_date": "2020-05-01",
+   "candidates": [
+    29915,
+    1751788
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    4,
+    33
+   ],
+   "old_chosen": 1751788,
+   "held_in_corpus": 1751788,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001751788-20-000024",
+   "chosen": 1751788,
+   "decided_by": "membership",
+   "filing_date": "2020-07-24",
+   "candidates": [
+    29915,
+    1751788
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    5,
+    34
+   ],
+   "old_chosen": 1751788,
+   "held_in_corpus": 1751788,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001751788-20-000034",
+   "chosen": 1751788,
+   "decided_by": "membership",
+   "filing_date": "2020-10-23",
+   "candidates": [
+    29915,
+    1751788
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    6,
+    35
+   ],
+   "old_chosen": 1751788,
+   "held_in_corpus": 1751788,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001751788-21-000010",
+   "chosen": 1751788,
+   "decided_by": "membership",
+   "filing_date": "2021-02-05",
+   "candidates": [
+    29915,
+    1751788
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    7,
+    36
+   ],
+   "old_chosen": 1751788,
+   "held_in_corpus": 1751788,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001751788-21-000105",
+   "chosen": 1751788,
+   "decided_by": "membership",
+   "filing_date": "2021-04-23",
+   "candidates": [
+    29915,
+    1751788
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    8,
+    37
+   ],
+   "old_chosen": 1751788,
+   "held_in_corpus": 1751788,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001751788-21-000123",
+   "chosen": 1751788,
+   "decided_by": "membership",
+   "filing_date": "2021-07-23",
+   "candidates": [
+    29915,
+    1751788
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    9,
+    38
+   ],
+   "old_chosen": 1751788,
+   "held_in_corpus": 1751788,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001751788-21-000130",
+   "chosen": 1751788,
+   "decided_by": "membership",
+   "filing_date": "2021-10-22",
+   "candidates": [
+    29915,
+    1751788
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    10,
+    39
+   ],
+   "old_chosen": 1751788,
+   "held_in_corpus": 1751788,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001755672-19-000014",
+   "chosen": 1755672,
+   "decided_by": "membership",
+   "filing_date": "2019-08-06",
+   "candidates": [
+    30554,
+    1755672
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    1,
+    30
+   ],
+   "old_chosen": 1755672,
+   "held_in_corpus": 1755672,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001755672-19-000028",
+   "chosen": 1755672,
+   "decided_by": "membership",
+   "filing_date": "2019-10-31",
+   "candidates": [
+    30554,
+    1755672
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    2,
+    31
+   ],
+   "old_chosen": 1755672,
+   "held_in_corpus": 1755672,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001755672-20-000006",
+   "chosen": 1755672,
+   "decided_by": "membership",
+   "filing_date": "2020-02-14",
+   "candidates": [
+    30554,
+    1755672
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    3,
+    32
+   ],
+   "old_chosen": 1755672,
+   "held_in_corpus": 1755672,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001755672-20-000014",
+   "chosen": 1755672,
+   "decided_by": "membership",
+   "filing_date": "2020-05-07",
+   "candidates": [
+    30554,
+    1755672
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    4,
+    33
+   ],
+   "old_chosen": 1755672,
+   "held_in_corpus": 1755672,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001755672-20-000021",
+   "chosen": 1755672,
+   "decided_by": "membership",
+   "filing_date": "2020-08-06",
+   "candidates": [
+    30554,
+    1755672
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    5,
+    34
+   ],
+   "old_chosen": 1755672,
+   "held_in_corpus": 1755672,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001755672-20-000026",
+   "chosen": 1755672,
+   "decided_by": "membership",
+   "filing_date": "2020-11-05",
+   "candidates": [
+    30554,
+    1755672
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    6,
+    35
+   ],
+   "old_chosen": 1755672,
+   "held_in_corpus": 1755672,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001755672-21-000008",
+   "chosen": 1755672,
+   "decided_by": "membership",
+   "filing_date": "2021-02-11",
+   "candidates": [
+    30554,
+    1755672
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    7,
+    36
+   ],
+   "old_chosen": 1755672,
+   "held_in_corpus": 1755672,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001755672-21-000012",
+   "chosen": 1755672,
+   "decided_by": "membership",
+   "filing_date": "2021-05-05",
+   "candidates": [
+    30554,
+    1755672
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    8,
+    37
+   ],
+   "old_chosen": 1755672,
+   "held_in_corpus": 1755672,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001755672-21-000022",
+   "chosen": 1755672,
+   "decided_by": "membership",
+   "filing_date": "2021-08-06",
+   "candidates": [
+    30554,
+    1755672
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    9,
+    38
+   ],
+   "old_chosen": 1755672,
+   "held_in_corpus": 1755672,
+   "old_decided_by": "membership"
+  },
+  {
+   "acc": "0001755672-21-000027",
+   "chosen": 1755672,
+   "decided_by": "membership",
+   "filing_date": "2021-11-04",
+   "candidates": [
+    30554,
+    1755672
+   ],
+   "covered": [
+    true,
+    false
+   ],
+   "n_prior": [
+    10,
+    39
+   ],
+   "old_chosen": 1755672,
+   "held_in_corpus": 1755672,
+   "old_decided_by": "membership"
+  }
+ ]
+}
