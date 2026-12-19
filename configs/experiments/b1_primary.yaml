@@ -12,15 +12,15 @@ discovery:
   end: "2021-12-31"          # last session from the XNYS calendar: 2021-12-31
   first_decision: "2017-01-31"
 snapshots:
-  text_corpus: latest:b1_text_corpus_v1      # exact id after the Mac corpus run
+  text_corpus: "20261219-9937b0a1a223"      # exact id after the Mac corpus run
   prices: "20261218-9f8669cb0850"             # sp500_daily_v1 patch 2 (C-1)
-  facts: latest:xbrl_fundamentals_v1          # exact id at freeze
+  facts: "20261216-5cad21be81a9"          # exact id at freeze
   aux: "20261216-68454a05e4e7"                # xbrl_pit_aux_v1 (A-3)
 binding:
-  b1a_signal_set_sha256: null                 # from the inputs check, at freeze
-  b1b_event_set_sha256: null
-  price_corrections_sha256: null             # configs/data/price_corrections.yaml (WYND seam, IR identity)
-  corporate_actions_sha256: null              # configs/data/corporate_actions.yaml
+  b1a_signal_set_sha256: 750e6b2799bd4e2161394b38f60636b37781cb1498824ceb85bc9022c1cc14fa                 # from the inputs check, at freeze
+  b1b_event_set_sha256: 856d7681113c23f8b0e7c33c4e2e230e0c8da0cb5d556a892f5fe70424778dc0
+  price_corrections_sha256: 6f7fc6ce109a411a64689ea2625620f675ee922d5f5c638975c11a443fe3fc77             # configs/data/price_corrections.yaml (WYND seam, IR identity)
+  corporate_actions_sha256: 39bedbb45fe57d5421488c863e0e75d6ef52061e553db0cf0600b64795d3f9db              # configs/data/corporate_actions.yaml
 timing:
   processing_minutes: 30
   usable_delay_sessions: 1

@@ -322,8 +322,8 @@ def test_real_mode_refuses_scientific_overrides():
 
 
 def test_mutable_refs_are_found():
-    cfg = b1_run.load_config()
-    assert "text_corpus" in rg.mutable_refs(cfg["snapshots"])  # not frozen yet
+    cfg = _unpinned_cfg()
+    assert "text_corpus" in rg.mutable_refs(cfg["snapshots"])  # before pin
     assert rg.mutable_refs({"prices": "20261218-9f8669cb0850"}) == {}
 
 
@@ -380,6 +380,13 @@ def _fake_inputs():
     }
 
 
+UNPINNED = ROOT / "tests" / "fixtures" / "b1_primary_unpinned.yaml"  # the config as it stood before pin
+
+
+def _unpinned_cfg():
+    return b1_run.load_config(UNPINNED)
+
+
 def _frozen_cfg():
     cfg = b1_run.load_config()
     cfg["snapshots"] = {k: "20261219-aaaaaaaaaaaa" for k in cfg["snapshots"]}
@@ -422,7 +429,7 @@ def test_event_identity_mismatch_with_equal_counts_is_refused():
 
 
 def test_mutable_alias_and_missing_binding_are_problems_in_real_mode():
-    cfg = b1_run.load_config()
+    cfg = _unpinned_cfg()
     chk = b1_run.checks(_fake_inputs(), cfg, require_bound=True)
     assert any("mutable alias" in p for p in chk["problems"])
     assert any("binding." in p for p in chk["problems"])
@@ -646,10 +653,10 @@ def test_corpus_built_on_other_facts_snapshot_is_a_problem():
 
 
 def test_pin_writes_exact_ids_and_bindings_and_keeps_comments():
-    text = b1_run.CONFIG.read_text()
+    text = UNPINNED.read_text()
     chk = {"ok": True, "problems": [], "b1a_signal_set_sha256": "a" * 64, "b1b_event_set_sha256": "b" * 64}
     chk.update({k: "c" * 64 for k in b1_run.PINNED_FILES})
-    snaps = b1_run.load_config()["snapshots"]
+    snaps = _unpinned_cfg()["snapshots"]
     rep = {
         "checks": chk,
         "snapshots": {**snaps, "text_corpus": "20261220-111111111111", "facts": "20261216-222222222222"},
@@ -708,3 +715,11 @@ def test_vol_targets_with_no_events_returns_an_empty_frame():
     ev = pd.DataFrame({"accession": [], "cik": [], "origin": []})
     v = be.vol_targets(R, ev, 63, idx[-1], read_outcomes=False)
     assert len(v) == 0 and "eligible" in v.columns
+
+
+def test_repo_config_is_pinned_to_exact_ids_and_hashes():
+    cfg = b1_run.load_config()
+    assert not rg.mutable_refs(cfg["snapshots"])
+    assert all(v for v in cfg["binding"].values())
+    for k, f in b1_run.PINNED_FILES.items():
+        assert cfg["binding"][k] == rg.file_sha256(ROOT / f)
