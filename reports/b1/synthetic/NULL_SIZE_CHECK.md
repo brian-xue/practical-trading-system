@@ -1,5 +1,13 @@
 # B-1 null size check (synthetic only, 2026-12-19)
 
+> **Correction (2026-12-19, later the same day).** The explanation in "Why longer lags do not fix
+> it" below is not supported. A follow-up on the same 200 seeds (`reports/b1/validation/REV2_DIAGNOSIS.md`)
+> found the same over-dispersion with the issuer effect set to zero, no persistent signal, and a
+> reused random stream in this harness. On 1,000 fresh worlds (`reports/b1/validation/VALIDATION_REPORT.md`)
+> revision 2's family-wise rate is 5.4%, so the 10% here was mostly Monte Carlo noise in 200 worlds.
+> Revision 2 does over-reject when issuer effects are strong (10.7% in scenario S4), which is the
+> case the issuer-aware test is kept for. The text below is left as written.
+
 No real outcome was read. Every number below comes from simulated worlds built by
 `src/pts/text/b1_synthetic.py`.
 

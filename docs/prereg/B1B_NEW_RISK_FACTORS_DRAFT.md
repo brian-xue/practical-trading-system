@@ -1,6 +1,6 @@
 # B-1b New risk-factor disclosure (10-K Item 1A): pre-registration DRAFT
 
-Status: **DRAFT revision 3.1, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
+Status: **DRAFT revision 3.1 (independent validation results added, rule unchanged), 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
 return, realised-volatility outcome or text-feature-against-outcome statistic has been read for any
 filing-text family. Revision 1 (2026-12-18, by the local agent) is kept at
 `docs/prereg/superseded/B1B_NEW_RISK_FACTORS_DRAFT_rev1.md` and revision 2 at `..._rev2.md`.
@@ -158,6 +158,10 @@ the pipeline can tell claims 1 and 2 apart (section 10).
 - t between 1 and the critical value is inconclusive.
 - An opposite sign is a stop for the registered direction, flagged if t ≤ −1.645, never reversed.
 - A lack of effect is claimed only if the robust TOST passes (stop_equivalent).
+  In the validation (simulated) the robust TOST never passed for B-1b, even with a true β of 0:
+  the largest standard error is about 0.085, too wide to fit inside ±0.10. Unless the real
+  standard errors come out much smaller, a null B-1b result will read stop_insufficient or
+  inconclusive, meaning not enough evidence either way, never "no effect".
 - No historical result reaches level 3.
 
 ## 9. Power (analytic; assumptions stated)
@@ -191,6 +195,13 @@ data, so a grid is shown:
   somewhat below the grid, by an amount the synthetic data cannot pin down.
   Revision 3.1 corrects the cause given for the 200-world result (B-1a section 8) and replaces these
   figures with the independent validation (`reports/b1/validation/VALIDATION_REPORT.md`).
+- **Independent validation of revision 3.1 (simulated, 2026-12-19).** All six pre-set pass marks
+  met; B-1b false support 1.4% in 1,000 baseline worlds (Driscoll-Kraay alone 6.0%: its SE was
+  0.066 against a true sd of 0.083). Power of the complete rule: statistical support 8% at β 0.05
+  (450 firms), 15% at β 0.10 (300 firms), 43% at β 0.15 (450 firms); prospective eligibility 2% to
+  6%. B-1b is underpowered at its economic threshold. The real run should have about 2,000 events
+  against about 1,300 in the simulated worlds, which helps if the per-event dispersion is similar
+  (an assumption). The threshold is not changed.
 
 ## 10. Synthetic checks of the pipeline (seed 11; `reports/b1/synthetic/`)
 

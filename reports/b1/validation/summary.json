@@ -1,0 +1,7211 @@
+{
+ "config_sha256": "9f336285c1b4097399449c5e94b207495a49146e5fc362f528f366b9246ea584",
+ "calibration": {
+  "seeds_b1a": [
+   9000000,
+   9039000
+  ],
+  "seeds_b1b": [
+   9500000,
+   9539000
+  ],
+  "b1a_gamma": 0.01,
+  "b1a_mean_ic": 0.02561334398581579,
+  "b1a_mean_ic_se": 0.0012969726996613891,
+  "b1a_ic_per_gamma": 2.561334398581579,
+  "b1b_effect_grid": [
+   0.005,
+   0.01,
+   0.02,
+   0.035,
+   0.05
+  ],
+  "b1b_beta_mean": [
+   0.04612808262091402,
+   0.0790291596181016,
+   0.14581539063390864,
+   0.24454859083494312,
+   0.3407741735103108
+  ],
+  "b1b_beta_se": [
+   0.012351214757328007,
+   0.01242089088953699,
+   0.012456638828736204,
+   0.012535247665556491,
+   0.012285410903845311
+  ],
+  "seconds": 145.5,
+  "note": "calibration seeds are disjoint from all validation and earlier seeds; no inference is used"
+ },
+ "scenarios": {
+  "S0_baseline_null": {
+   "planned": 1000,
+   "n": 1000,
+   "target_ic": 0.0,
+   "target_beta": 0.0,
+   "achieved": {
+    "b1a_mean_ic": 0.00036,
+    "b1a_mean_net_monthly": -0.000172,
+    "b1b_mean_beta": -0.0002,
+    "b1a_sd_t": 1.056,
+    "b1b_sd_t": 1.483
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_equivalent": {
+      "count": 567,
+      "n": 1000,
+      "rate": 0.567,
+      "ci95": [
+       0.5356,
+       0.598
+      ]
+     },
+     "stop_insufficient": {
+      "count": 257,
+      "n": 1000,
+      "rate": 0.257,
+      "ci95": [
+       0.2302,
+       0.2853
+      ]
+     },
+     "inconclusive": {
+      "count": 157,
+      "n": 1000,
+      "rate": 0.157,
+      "ci95": [
+       0.135,
+       0.1811
+      ]
+     },
+     "supported_meaningful": {
+      "count": 15,
+      "n": 1000,
+      "rate": 0.015,
+      "ci95": [
+       0.0084,
+       0.0246
+      ]
+     },
+     "supported_small": {
+      "count": 3,
+      "n": 1000,
+      "rate": 0.003,
+      "ci95": [
+       0.0006,
+       0.0087
+      ]
+     },
+     "eligible_prospective": {
+      "count": 1,
+      "n": 1000,
+      "rate": 0.001,
+      "ci95": [
+       0.0,
+       0.0056
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 19,
+     "n": 1000,
+     "rate": 0.019,
+     "ci95": [
+      0.0115,
+      0.0295
+     ]
+    },
+    "economic_threshold": {
+     "count": 16,
+     "n": 1000,
+     "rate": 0.016,
+     "ci95": [
+      0.0092,
+      0.0259
+     ]
+    },
+    "eligible_prospective": {
+     "count": 1,
+     "n": 1000,
+     "rate": 0.001,
+     "ci95": [
+      0.0,
+      0.0056
+     ]
+    },
+    "inconclusive": {
+     "count": 157,
+     "n": 1000,
+     "rate": 0.157,
+     "ci95": [
+      0.135,
+      0.1811
+     ]
+    },
+    "stop_equivalent": {
+     "count": 567,
+     "n": 1000,
+     "rate": 0.567,
+     "ci95": [
+      0.5356,
+      0.598
+     ]
+    },
+    "stop_any": {
+     "count": 824,
+     "n": 1000,
+     "rate": 0.824,
+     "ci95": [
+      0.799,
+      0.8471
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 618,
+     "n": 1000,
+     "rate": 0.618,
+     "ci95": [
+      0.5871,
+      0.6482
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 35,
+      "n": 1000,
+      "rate": 0.035,
+      "ci95": [
+       0.0245,
+       0.0483
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 30,
+      "n": 1000,
+      "rate": 0.03,
+      "ci95": [
+       0.0203,
+       0.0426
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 20,
+      "n": 1000,
+      "rate": 0.02,
+      "ci95": [
+       0.0123,
+       0.0307
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 19,
+      "n": 1000,
+      "rate": 0.019,
+      "ci95": [
+       0.0115,
+       0.0295
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 771,
+      "n": 1000,
+      "rate": 0.771,
+      "ci95": [
+       0.7437,
+       0.7967
+      ]
+     },
+     "inconclusive": {
+      "count": 215,
+      "n": 1000,
+      "rate": 0.215,
+      "ci95": [
+       0.1899,
+       0.2418
+      ]
+     },
+     "supported_meaningful": {
+      "count": 13,
+      "n": 1000,
+      "rate": 0.013,
+      "ci95": [
+       0.0069,
+       0.0221
+      ]
+     },
+     "eligible_prospective": {
+      "count": 1,
+      "n": 1000,
+      "rate": 0.001,
+      "ci95": [
+       0.0,
+       0.0056
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 14,
+     "n": 1000,
+     "rate": 0.014,
+     "ci95": [
+      0.0077,
+      0.0234
+     ]
+    },
+    "economic_threshold": {
+     "count": 14,
+     "n": 1000,
+     "rate": 0.014,
+     "ci95": [
+      0.0077,
+      0.0234
+     ]
+    },
+    "eligible_prospective": {
+     "count": 1,
+     "n": 1000,
+     "rate": 0.001,
+     "ci95": [
+      0.0,
+      0.0056
+     ]
+    },
+    "inconclusive": {
+     "count": 215,
+     "n": 1000,
+     "rate": 0.215,
+     "ci95": [
+      0.1899,
+      0.2418
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 1000,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0037
+     ]
+    },
+    "stop_any": {
+     "count": 771,
+     "n": 1000,
+     "rate": 0.771,
+     "ci95": [
+      0.7437,
+      0.7967
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 75,
+     "n": 1000,
+     "rate": 0.075,
+     "ci95": [
+      0.0594,
+      0.0931
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 60,
+      "n": 1000,
+      "rate": 0.06,
+      "ci95": [
+       0.0461,
+       0.0766
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 28,
+      "n": 1000,
+      "rate": 0.028,
+      "ci95": [
+       0.0187,
+       0.0402
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 15,
+      "n": 1000,
+      "rate": 0.015,
+      "ci95": [
+       0.0084,
+       0.0246
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 14,
+      "n": 1000,
+      "rate": 0.014,
+      "ci95": [
+       0.0077,
+       0.0234
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 31,
+    "n": 1000,
+    "rate": 0.031,
+    "ci95": [
+     0.0212,
+     0.0437
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 89,
+     "n": 1000,
+     "rate": 0.089,
+     "ci95": [
+      0.0721,
+      0.1084
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 54,
+     "n": 1000,
+     "rate": 0.054,
+     "ci95": [
+      0.0408,
+      0.0699
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 32,
+     "n": 1000,
+     "rate": 0.032,
+     "ci95": [
+      0.022,
+      0.0449
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 31,
+     "n": 1000,
+     "rate": 0.031,
+     "ci95": [
+      0.0212,
+      0.0437
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "S1_partial_b1a_effect": {
+   "planned": 400,
+   "n": 400,
+   "target_ic": 0.02,
+   "target_beta": 0.0,
+   "achieved": {
+    "b1a_mean_ic": 0.02041,
+    "b1a_mean_net_monthly": 0.002906,
+    "b1b_mean_beta": 0.004,
+    "b1a_sd_t": 1.252,
+    "b1b_sd_t": 1.426
+   },
+   "B-1a": {
+    "outcomes": {
+     "eligible_prospective": {
+      "count": 139,
+      "n": 400,
+      "rate": 0.3475,
+      "ci95": [
+       0.3009,
+       0.3964
+      ]
+     },
+     "supported_meaningful": {
+      "count": 122,
+      "n": 400,
+      "rate": 0.305,
+      "ci95": [
+       0.2602,
+       0.3527
+      ]
+     },
+     "inconclusive": {
+      "count": 107,
+      "n": 400,
+      "rate": 0.2675,
+      "ci95": [
+       0.2247,
+       0.3137
+      ]
+     },
+     "stop_equivalent": {
+      "count": 19,
+      "n": 400,
+      "rate": 0.0475,
+      "ci95": [
+       0.0288,
+       0.0732
+      ]
+     },
+     "supported_small": {
+      "count": 7,
+      "n": 400,
+      "rate": 0.0175,
+      "ci95": [
+       0.0071,
+       0.0357
+      ]
+     },
+     "stop_insufficient": {
+      "count": 6,
+      "n": 400,
+      "rate": 0.015,
+      "ci95": [
+       0.0055,
+       0.0324
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 268,
+     "n": 400,
+     "rate": 0.67,
+     "ci95": [
+      0.6215,
+      0.7159
+     ]
+    },
+    "economic_threshold": {
+     "count": 261,
+     "n": 400,
+     "rate": 0.6525,
+     "ci95": [
+      0.6036,
+      0.6991
+     ]
+    },
+    "eligible_prospective": {
+     "count": 139,
+     "n": 400,
+     "rate": 0.3475,
+     "ci95": [
+      0.3009,
+      0.3964
+     ]
+    },
+    "inconclusive": {
+     "count": 107,
+     "n": 400,
+     "rate": 0.2675,
+     "ci95": [
+      0.2247,
+      0.3137
+     ]
+    },
+    "stop_equivalent": {
+     "count": 19,
+     "n": 400,
+     "rate": 0.0475,
+     "ci95": [
+      0.0288,
+      0.0732
+     ]
+    },
+    "stop_any": {
+     "count": 25,
+     "n": 400,
+     "rate": 0.0625,
+     "ci95": [
+      0.0409,
+      0.0909
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 20,
+     "n": 400,
+     "rate": 0.05,
+     "ci95": [
+      0.0308,
+      0.0762
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 298,
+      "n": 400,
+      "rate": 0.745,
+      "ci95": [
+       0.6993,
+       0.787
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 286,
+      "n": 400,
+      "rate": 0.715,
+      "ci95": [
+       0.668,
+       0.7588
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 267,
+      "n": 400,
+      "rate": 0.6675,
+      "ci95": [
+       0.619,
+       0.7135
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 268,
+      "n": 400,
+      "rate": 0.67,
+      "ci95": [
+       0.6215,
+       0.7159
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 301,
+      "n": 400,
+      "rate": 0.7525,
+      "ci95": [
+       0.7072,
+       0.794
+      ]
+     },
+     "inconclusive": {
+      "count": 90,
+      "n": 400,
+      "rate": 0.225,
+      "ci95": [
+       0.185,
+       0.2691
+      ]
+     },
+     "supported_meaningful": {
+      "count": 6,
+      "n": 400,
+      "rate": 0.015,
+      "ci95": [
+       0.0055,
+       0.0324
+      ]
+     },
+     "eligible_prospective": {
+      "count": 3,
+      "n": 400,
+      "rate": 0.0075,
+      "ci95": [
+       0.0015,
+       0.0218
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 9,
+     "n": 400,
+     "rate": 0.0225,
+     "ci95": [
+      0.0103,
+      0.0423
+     ]
+    },
+    "economic_threshold": {
+     "count": 9,
+     "n": 400,
+     "rate": 0.0225,
+     "ci95": [
+      0.0103,
+      0.0423
+     ]
+    },
+    "eligible_prospective": {
+     "count": 3,
+     "n": 400,
+     "rate": 0.0075,
+     "ci95": [
+      0.0015,
+      0.0218
+     ]
+    },
+    "inconclusive": {
+     "count": 90,
+     "n": 400,
+     "rate": 0.225,
+     "ci95": [
+      0.185,
+      0.2691
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 400,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0092
+     ]
+    },
+    "stop_any": {
+     "count": 301,
+     "n": 400,
+     "rate": 0.7525,
+     "ci95": [
+      0.7072,
+      0.794
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 25,
+     "n": 400,
+     "rate": 0.0625,
+     "ci95": [
+      0.0409,
+      0.0909
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 32,
+      "n": 400,
+      "rate": 0.08,
+      "ci95": [
+       0.0554,
+       0.1111
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 16,
+      "n": 400,
+      "rate": 0.04,
+      "ci95": [
+       0.023,
+       0.0641
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 9,
+      "n": 400,
+      "rate": 0.0225,
+      "ci95": [
+       0.0103,
+       0.0423
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 9,
+      "n": 400,
+      "rate": 0.0225,
+      "ci95": [
+       0.0103,
+       0.0423
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 269,
+    "n": 400,
+    "rate": 0.6725,
+    "ci95": [
+     0.6241,
+     0.7183
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 303,
+     "n": 400,
+     "rate": 0.7575,
+     "ci95": [
+      0.7124,
+      0.7987
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 287,
+     "n": 400,
+     "rate": 0.7175,
+     "ci95": [
+      0.6706,
+      0.7611
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 268,
+     "n": 400,
+     "rate": 0.67,
+     "ci95": [
+      0.6215,
+      0.7159
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 269,
+     "n": 400,
+     "rate": 0.6725,
+     "ci95": [
+      0.6241,
+      0.7183
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "S2_partial_b1b_effect": {
+   "planned": 400,
+   "n": 400,
+   "target_ic": 0.0,
+   "target_beta": 0.1,
+   "achieved": {
+    "b1a_mean_ic": -0.00016,
+    "b1a_mean_net_monthly": -0.000204,
+    "b1b_mean_beta": 0.0942,
+    "b1a_sd_t": 1.067,
+    "b1b_sd_t": 1.646
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_equivalent": {
+      "count": 233,
+      "n": 400,
+      "rate": 0.5825,
+      "ci95": [
+       0.5325,
+       0.6313
+      ]
+     },
+     "stop_insufficient": {
+      "count": 99,
+      "n": 400,
+      "rate": 0.2475,
+      "ci95": [
+       0.206,
+       0.2928
+      ]
+     },
+     "inconclusive": {
+      "count": 59,
+      "n": 400,
+      "rate": 0.1475,
+      "ci95": [
+       0.1142,
+       0.1861
+      ]
+     },
+     "supported_meaningful": {
+      "count": 6,
+      "n": 400,
+      "rate": 0.015,
+      "ci95": [
+       0.0055,
+       0.0324
+      ]
+     },
+     "supported_small": {
+      "count": 3,
+      "n": 400,
+      "rate": 0.0075,
+      "ci95": [
+       0.0015,
+       0.0218
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 9,
+     "n": 400,
+     "rate": 0.0225,
+     "ci95": [
+      0.0103,
+      0.0423
+     ]
+    },
+    "economic_threshold": {
+     "count": 6,
+     "n": 400,
+     "rate": 0.015,
+     "ci95": [
+      0.0055,
+      0.0324
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 400,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0092
+     ]
+    },
+    "inconclusive": {
+     "count": 59,
+     "n": 400,
+     "rate": 0.1475,
+     "ci95": [
+      0.1142,
+      0.1861
+     ]
+    },
+    "stop_equivalent": {
+     "count": 233,
+     "n": 400,
+     "rate": 0.5825,
+     "ci95": [
+      0.5325,
+      0.6313
+     ]
+    },
+    "stop_any": {
+     "count": 332,
+     "n": 400,
+     "rate": 0.83,
+     "ci95": [
+      0.7895,
+      0.8655
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 252,
+     "n": 400,
+     "rate": 0.63,
+     "ci95": [
+      0.5806,
+      0.6774
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 16,
+      "n": 400,
+      "rate": 0.04,
+      "ci95": [
+       0.023,
+       0.0641
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 15,
+      "n": 400,
+      "rate": 0.0375,
+      "ci95": [
+       0.0211,
+       0.0611
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 9,
+      "n": 400,
+      "rate": 0.0225,
+      "ci95": [
+       0.0103,
+       0.0423
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 9,
+      "n": 400,
+      "rate": 0.0225,
+      "ci95": [
+       0.0103,
+       0.0423
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "inconclusive": {
+      "count": 187,
+      "n": 400,
+      "rate": 0.4675,
+      "ci95": [
+       0.4178,
+       0.5177
+      ]
+     },
+     "stop_insufficient": {
+      "count": 152,
+      "n": 400,
+      "rate": 0.38,
+      "ci95": [
+       0.3322,
+       0.4296
+      ]
+     },
+     "supported_meaningful": {
+      "count": 53,
+      "n": 400,
+      "rate": 0.1325,
+      "ci95": [
+       0.1009,
+       0.1697
+      ]
+     },
+     "eligible_prospective": {
+      "count": 8,
+      "n": 400,
+      "rate": 0.02,
+      "ci95": [
+       0.0087,
+       0.039
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 61,
+     "n": 400,
+     "rate": 0.1525,
+     "ci95": [
+      0.1187,
+      0.1915
+     ]
+    },
+    "economic_threshold": {
+     "count": 61,
+     "n": 400,
+     "rate": 0.1525,
+     "ci95": [
+      0.1187,
+      0.1915
+     ]
+    },
+    "eligible_prospective": {
+     "count": 8,
+     "n": 400,
+     "rate": 0.02,
+     "ci95": [
+      0.0087,
+      0.039
+     ]
+    },
+    "inconclusive": {
+     "count": 187,
+     "n": 400,
+     "rate": 0.4675,
+     "ci95": [
+      0.4178,
+      0.5177
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 400,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0092
+     ]
+    },
+    "stop_any": {
+     "count": 152,
+     "n": 400,
+     "rate": 0.38,
+     "ci95": [
+      0.3322,
+      0.4296
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 16,
+     "n": 400,
+     "rate": 0.04,
+     "ci95": [
+      0.023,
+      0.0641
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 132,
+      "n": 400,
+      "rate": 0.33,
+      "ci95": [
+       0.2841,
+       0.3785
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 93,
+      "n": 400,
+      "rate": 0.2325,
+      "ci95": [
+       0.192,
+       0.277
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 61,
+      "n": 400,
+      "rate": 0.1525,
+      "ci95": [
+       0.1187,
+       0.1915
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 61,
+      "n": 400,
+      "rate": 0.1525,
+      "ci95": [
+       0.1187,
+       0.1915
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 67,
+    "n": 400,
+    "rate": 0.1675,
+    "ci95": [
+     0.1322,
+     0.2078
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 140,
+     "n": 400,
+     "rate": 0.35,
+     "ci95": [
+      0.3033,
+      0.399
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 102,
+     "n": 400,
+     "rate": 0.255,
+     "ci95": [
+      0.213,
+      0.3007
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 67,
+     "n": 400,
+     "rate": 0.1675,
+     "ci95": [
+      0.1322,
+      0.2078
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 67,
+     "n": 400,
+     "rate": 0.1675,
+     "ci95": [
+      0.1322,
+      0.2078
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "S3_weak_issuer_null": {
+   "planned": 300,
+   "n": 300,
+   "target_ic": 0.0,
+   "target_beta": 0.0,
+   "achieved": {
+    "b1a_mean_ic": -5e-05,
+    "b1a_mean_net_monthly": -0.000126,
+    "b1b_mean_beta": -0.0041,
+    "b1a_sd_t": 1.086,
+    "b1b_sd_t": 1.492
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_equivalent": {
+      "count": 158,
+      "n": 300,
+      "rate": 0.5267,
+      "ci95": [
+       0.4685,
+       0.5843
+      ]
+     },
+     "stop_insufficient": {
+      "count": 98,
+      "n": 300,
+      "rate": 0.3267,
+      "ci95": [
+       0.2739,
+       0.3829
+      ]
+     },
+     "inconclusive": {
+      "count": 38,
+      "n": 300,
+      "rate": 0.1267,
+      "ci95": [
+       0.0912,
+       0.1697
+      ]
+     },
+     "supported_meaningful": {
+      "count": 5,
+      "n": 300,
+      "rate": 0.0167,
+      "ci95": [
+       0.0054,
+       0.0385
+      ]
+     },
+     "supported_small": {
+      "count": 1,
+      "n": 300,
+      "rate": 0.0033,
+      "ci95": [
+       0.0001,
+       0.0184
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 6,
+     "n": 300,
+     "rate": 0.02,
+     "ci95": [
+      0.0074,
+      0.043
+     ]
+    },
+    "economic_threshold": {
+     "count": 5,
+     "n": 300,
+     "rate": 0.0167,
+     "ci95": [
+      0.0054,
+      0.0385
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 38,
+     "n": 300,
+     "rate": 0.1267,
+     "ci95": [
+      0.0912,
+      0.1697
+     ]
+    },
+    "stop_equivalent": {
+     "count": 158,
+     "n": 300,
+     "rate": 0.5267,
+     "ci95": [
+      0.4685,
+      0.5843
+     ]
+    },
+    "stop_any": {
+     "count": 256,
+     "n": 300,
+     "rate": 0.8533,
+     "ci95": [
+      0.8082,
+      0.8914
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 181,
+     "n": 300,
+     "rate": 0.6033,
+     "ci95": [
+      0.5455,
+      0.6591
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 11,
+      "n": 300,
+      "rate": 0.0367,
+      "ci95": [
+       0.0184,
+       0.0647
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 11,
+      "n": 300,
+      "rate": 0.0367,
+      "ci95": [
+       0.0184,
+       0.0647
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 4,
+      "n": 300,
+      "rate": 0.0133,
+      "ci95": [
+       0.0036,
+       0.0338
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 6,
+      "n": 300,
+      "rate": 0.02,
+      "ci95": [
+       0.0074,
+       0.043
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 235,
+      "n": 300,
+      "rate": 0.7833,
+      "ci95": [
+       0.7324,
+       0.8286
+      ]
+     },
+     "inconclusive": {
+      "count": 61,
+      "n": 300,
+      "rate": 0.2033,
+      "ci95": [
+       0.1593,
+       0.2534
+      ]
+     },
+     "supported_meaningful": {
+      "count": 3,
+      "n": 300,
+      "rate": 0.01,
+      "ci95": [
+       0.0021,
+       0.0289
+      ]
+     },
+     "eligible_prospective": {
+      "count": 1,
+      "n": 300,
+      "rate": 0.0033,
+      "ci95": [
+       0.0001,
+       0.0184
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 4,
+     "n": 300,
+     "rate": 0.0133,
+     "ci95": [
+      0.0036,
+      0.0338
+     ]
+    },
+    "economic_threshold": {
+     "count": 4,
+     "n": 300,
+     "rate": 0.0133,
+     "ci95": [
+      0.0036,
+      0.0338
+     ]
+    },
+    "eligible_prospective": {
+     "count": 1,
+     "n": 300,
+     "rate": 0.0033,
+     "ci95": [
+      0.0001,
+      0.0184
+     ]
+    },
+    "inconclusive": {
+     "count": 61,
+     "n": 300,
+     "rate": 0.2033,
+     "ci95": [
+      0.1593,
+      0.2534
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "stop_any": {
+     "count": 235,
+     "n": 300,
+     "rate": 0.7833,
+     "ci95": [
+      0.7324,
+      0.8286
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 31,
+     "n": 300,
+     "rate": 0.1033,
+     "ci95": [
+      0.0713,
+      0.1435
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 20,
+      "n": 300,
+      "rate": 0.0667,
+      "ci95": [
+       0.0412,
+       0.1011
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 8,
+      "n": 300,
+      "rate": 0.0267,
+      "ci95": [
+       0.0116,
+       0.0519
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 4,
+      "n": 300,
+      "rate": 0.0133,
+      "ci95": [
+       0.0036,
+       0.0338
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 4,
+      "n": 300,
+      "rate": 0.0133,
+      "ci95": [
+       0.0036,
+       0.0338
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 10,
+    "n": 300,
+    "rate": 0.0333,
+    "ci95": [
+     0.0161,
+     0.0604
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 31,
+     "n": 300,
+     "rate": 0.1033,
+     "ci95": [
+      0.0713,
+      0.1435
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 19,
+     "n": 300,
+     "rate": 0.0633,
+     "ci95": [
+      0.0386,
+      0.0971
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 8,
+     "n": 300,
+     "rate": 0.0267,
+     "ci95": [
+      0.0116,
+      0.0519
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 10,
+     "n": 300,
+     "rate": 0.0333,
+     "ci95": [
+      0.0161,
+      0.0604
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "S4_strong_issuer_null": {
+   "planned": 300,
+   "n": 300,
+   "target_ic": 0.0,
+   "target_beta": 0.0,
+   "achieved": {
+    "b1a_mean_ic": -0.00044,
+    "b1a_mean_net_monthly": -0.000212,
+    "b1b_mean_beta": -0.0052,
+    "b1a_sd_t": 1.288,
+    "b1b_sd_t": 1.74
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 153,
+      "n": 300,
+      "rate": 0.51,
+      "ci95": [
+       0.4519,
+       0.5679
+      ]
+     },
+     "stop_equivalent": {
+      "count": 94,
+      "n": 300,
+      "rate": 0.3133,
+      "ci95": [
+       0.2613,
+       0.3691
+      ]
+     },
+     "inconclusive": {
+      "count": 43,
+      "n": 300,
+      "rate": 0.1433,
+      "ci95": [
+       0.1057,
+       0.1882
+      ]
+     },
+     "eligible_prospective": {
+      "count": 5,
+      "n": 300,
+      "rate": 0.0167,
+      "ci95": [
+       0.0054,
+       0.0385
+      ]
+     },
+     "supported_meaningful": {
+      "count": 5,
+      "n": 300,
+      "rate": 0.0167,
+      "ci95": [
+       0.0054,
+       0.0385
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 10,
+     "n": 300,
+     "rate": 0.0333,
+     "ci95": [
+      0.0161,
+      0.0604
+     ]
+    },
+    "economic_threshold": {
+     "count": 10,
+     "n": 300,
+     "rate": 0.0333,
+     "ci95": [
+      0.0161,
+      0.0604
+     ]
+    },
+    "eligible_prospective": {
+     "count": 5,
+     "n": 300,
+     "rate": 0.0167,
+     "ci95": [
+      0.0054,
+      0.0385
+     ]
+    },
+    "inconclusive": {
+     "count": 43,
+     "n": 300,
+     "rate": 0.1433,
+     "ci95": [
+      0.1057,
+      0.1882
+     ]
+    },
+    "stop_equivalent": {
+     "count": 94,
+     "n": 300,
+     "rate": 0.3133,
+     "ci95": [
+      0.2613,
+      0.3691
+     ]
+    },
+    "stop_any": {
+     "count": 247,
+     "n": 300,
+     "rate": 0.8233,
+     "ci95": [
+      0.7754,
+      0.8648
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 160,
+     "n": 300,
+     "rate": 0.5333,
+     "ci95": [
+      0.4751,
+      0.5909
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 25,
+      "n": 300,
+      "rate": 0.0833,
+      "ci95": [
+       0.0547,
+       0.1206
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 22,
+      "n": 300,
+      "rate": 0.0733,
+      "ci95": [
+       0.0465,
+       0.1089
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 8,
+      "n": 300,
+      "rate": 0.0267,
+      "ci95": [
+       0.0116,
+       0.0519
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 10,
+      "n": 300,
+      "rate": 0.0333,
+      "ci95": [
+       0.0161,
+       0.0604
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 239,
+      "n": 300,
+      "rate": 0.7967,
+      "ci95": [
+       0.7466,
+       0.8407
+      ]
+     },
+     "inconclusive": {
+      "count": 53,
+      "n": 300,
+      "rate": 0.1767,
+      "ci95": [
+       0.1352,
+       0.2246
+      ]
+     },
+     "supported_meaningful": {
+      "count": 5,
+      "n": 300,
+      "rate": 0.0167,
+      "ci95": [
+       0.0054,
+       0.0385
+      ]
+     },
+     "eligible_prospective": {
+      "count": 3,
+      "n": 300,
+      "rate": 0.01,
+      "ci95": [
+       0.0021,
+       0.0289
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 8,
+     "n": 300,
+     "rate": 0.0267,
+     "ci95": [
+      0.0116,
+      0.0519
+     ]
+    },
+    "economic_threshold": {
+     "count": 8,
+     "n": 300,
+     "rate": 0.0267,
+     "ci95": [
+      0.0116,
+      0.0519
+     ]
+    },
+    "eligible_prospective": {
+     "count": 3,
+     "n": 300,
+     "rate": 0.01,
+     "ci95": [
+      0.0021,
+      0.0289
+     ]
+    },
+    "inconclusive": {
+     "count": 53,
+     "n": 300,
+     "rate": 0.1767,
+     "ci95": [
+      0.1352,
+      0.2246
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "stop_any": {
+     "count": 239,
+     "n": 300,
+     "rate": 0.7967,
+     "ci95": [
+      0.7466,
+      0.8407
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 20,
+     "n": 300,
+     "rate": 0.0667,
+     "ci95": [
+      0.0412,
+      0.1011
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 18,
+      "n": 300,
+      "rate": 0.06,
+      "ci95": [
+       0.0359,
+       0.0932
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 12,
+      "n": 300,
+      "rate": 0.04,
+      "ci95": [
+       0.0208,
+       0.0688
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 8,
+      "n": 300,
+      "rate": 0.0267,
+      "ci95": [
+       0.0116,
+       0.0519
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 8,
+      "n": 300,
+      "rate": 0.0267,
+      "ci95": [
+       0.0116,
+       0.0519
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 17,
+    "n": 300,
+    "rate": 0.0567,
+    "ci95": [
+     0.0334,
+     0.0892
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 39,
+     "n": 300,
+     "rate": 0.13,
+     "ci95": [
+      0.0941,
+      0.1734
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 32,
+     "n": 300,
+     "rate": 0.1067,
+     "ci95": [
+      0.0741,
+      0.1472
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 15,
+     "n": 300,
+     "rate": 0.05,
+     "ci95": [
+      0.0283,
+      0.0811
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 17,
+     "n": 300,
+     "rate": 0.0567,
+     "ci95": [
+      0.0334,
+      0.0892
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "S5_industry_null": {
+   "planned": 300,
+   "n": 300,
+   "target_ic": 0.0,
+   "target_beta": 0.0,
+   "achieved": {
+    "b1a_mean_ic": -9e-05,
+    "b1a_mean_net_monthly": -0.000157,
+    "b1b_mean_beta": 0.0098,
+    "b1a_sd_t": 1.152,
+    "b1b_sd_t": 1.72
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_equivalent": {
+      "count": 125,
+      "n": 300,
+      "rate": 0.4167,
+      "ci95": [
+       0.3603,
+       0.4747
+      ]
+     },
+     "stop_insufficient": {
+      "count": 116,
+      "n": 300,
+      "rate": 0.3867,
+      "ci95": [
+       0.3313,
+       0.4443
+      ]
+     },
+     "inconclusive": {
+      "count": 55,
+      "n": 300,
+      "rate": 0.1833,
+      "ci95": [
+       0.1412,
+       0.2318
+      ]
+     },
+     "supported_meaningful": {
+      "count": 3,
+      "n": 300,
+      "rate": 0.01,
+      "ci95": [
+       0.0021,
+       0.0289
+      ]
+     },
+     "supported_small": {
+      "count": 1,
+      "n": 300,
+      "rate": 0.0033,
+      "ci95": [
+       0.0001,
+       0.0184
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 4,
+     "n": 300,
+     "rate": 0.0133,
+     "ci95": [
+      0.0036,
+      0.0338
+     ]
+    },
+    "economic_threshold": {
+     "count": 3,
+     "n": 300,
+     "rate": 0.01,
+     "ci95": [
+      0.0021,
+      0.0289
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 55,
+     "n": 300,
+     "rate": 0.1833,
+     "ci95": [
+      0.1412,
+      0.2318
+     ]
+    },
+    "stop_equivalent": {
+     "count": 125,
+     "n": 300,
+     "rate": 0.4167,
+     "ci95": [
+      0.3603,
+      0.4747
+     ]
+    },
+    "stop_any": {
+     "count": 241,
+     "n": 300,
+     "rate": 0.8033,
+     "ci95": [
+      0.7538,
+      0.8468
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 146,
+     "n": 300,
+     "rate": 0.4867,
+     "ci95": [
+      0.4288,
+      0.5448
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 9,
+      "n": 300,
+      "rate": 0.03,
+      "ci95": [
+       0.0138,
+       0.0562
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 7,
+      "n": 300,
+      "rate": 0.0233,
+      "ci95": [
+       0.0094,
+       0.0475
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 5,
+      "n": 300,
+      "rate": 0.0167,
+      "ci95": [
+       0.0054,
+       0.0385
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 4,
+      "n": 300,
+      "rate": 0.0133,
+      "ci95": [
+       0.0036,
+       0.0338
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 229,
+      "n": 300,
+      "rate": 0.7633,
+      "ci95": [
+       0.7111,
+       0.8103
+      ]
+     },
+     "inconclusive": {
+      "count": 56,
+      "n": 300,
+      "rate": 0.1867,
+      "ci95": [
+       0.1442,
+       0.2354
+      ]
+     },
+     "supported_meaningful": {
+      "count": 13,
+      "n": 300,
+      "rate": 0.0433,
+      "ci95": [
+       0.0233,
+       0.073
+      ]
+     },
+     "eligible_prospective": {
+      "count": 2,
+      "n": 300,
+      "rate": 0.0067,
+      "ci95": [
+       0.0008,
+       0.0239
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 15,
+     "n": 300,
+     "rate": 0.05,
+     "ci95": [
+      0.0283,
+      0.0811
+     ]
+    },
+    "economic_threshold": {
+     "count": 15,
+     "n": 300,
+     "rate": 0.05,
+     "ci95": [
+      0.0283,
+      0.0811
+     ]
+    },
+    "eligible_prospective": {
+     "count": 2,
+     "n": 300,
+     "rate": 0.0067,
+     "ci95": [
+      0.0008,
+      0.0239
+     ]
+    },
+    "inconclusive": {
+     "count": 56,
+     "n": 300,
+     "rate": 0.1867,
+     "ci95": [
+      0.1442,
+      0.2354
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "stop_any": {
+     "count": 229,
+     "n": 300,
+     "rate": 0.7633,
+     "ci95": [
+      0.7111,
+      0.8103
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 8,
+     "n": 300,
+     "rate": 0.0267,
+     "ci95": [
+      0.0116,
+      0.0519
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 29,
+      "n": 300,
+      "rate": 0.0967,
+      "ci95": [
+       0.0657,
+       0.1359
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 22,
+      "n": 300,
+      "rate": 0.0733,
+      "ci95": [
+       0.0465,
+       0.1089
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 15,
+      "n": 300,
+      "rate": 0.05,
+      "ci95": [
+       0.0283,
+       0.0811
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 15,
+      "n": 300,
+      "rate": 0.05,
+      "ci95": [
+       0.0283,
+       0.0811
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 19,
+    "n": 300,
+    "rate": 0.0633,
+    "ci95": [
+     0.0386,
+     0.0971
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 38,
+     "n": 300,
+     "rate": 0.1267,
+     "ci95": [
+      0.0912,
+      0.1697
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 29,
+     "n": 300,
+     "rate": 0.0967,
+     "ci95": [
+      0.0657,
+      0.1359
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 20,
+     "n": 300,
+     "rate": 0.0667,
+     "ci95": [
+      0.0412,
+      0.1011
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 19,
+     "n": 300,
+     "rate": 0.0633,
+     "ci95": [
+      0.0386,
+      0.0971
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "S6_timevarying_vol_null": {
+   "planned": 300,
+   "n": 300,
+   "target_ic": 0.0,
+   "target_beta": 0.0,
+   "achieved": {
+    "b1a_mean_ic": 0.00083,
+    "b1a_mean_net_monthly": -0.000158,
+    "b1b_mean_beta": 0.0055,
+    "b1a_sd_t": 1.081,
+    "b1b_sd_t": 1.578
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_equivalent": {
+      "count": 178,
+      "n": 300,
+      "rate": 0.5933,
+      "ci95": [
+       0.5354,
+       0.6494
+      ]
+     },
+     "stop_insufficient": {
+      "count": 70,
+      "n": 300,
+      "rate": 0.2333,
+      "ci95": [
+       0.1866,
+       0.2854
+      ]
+     },
+     "inconclusive": {
+      "count": 44,
+      "n": 300,
+      "rate": 0.1467,
+      "ci95": [
+       0.1086,
+       0.1918
+      ]
+     },
+     "supported_meaningful": {
+      "count": 7,
+      "n": 300,
+      "rate": 0.0233,
+      "ci95": [
+       0.0094,
+       0.0475
+      ]
+     },
+     "supported_small": {
+      "count": 1,
+      "n": 300,
+      "rate": 0.0033,
+      "ci95": [
+       0.0001,
+       0.0184
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 8,
+     "n": 300,
+     "rate": 0.0267,
+     "ci95": [
+      0.0116,
+      0.0519
+     ]
+    },
+    "economic_threshold": {
+     "count": 7,
+     "n": 300,
+     "rate": 0.0233,
+     "ci95": [
+      0.0094,
+      0.0475
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 44,
+     "n": 300,
+     "rate": 0.1467,
+     "ci95": [
+      0.1086,
+      0.1918
+     ]
+    },
+    "stop_equivalent": {
+     "count": 178,
+     "n": 300,
+     "rate": 0.5933,
+     "ci95": [
+      0.5354,
+      0.6494
+     ]
+    },
+    "stop_any": {
+     "count": 248,
+     "n": 300,
+     "rate": 0.8267,
+     "ci95": [
+      0.779,
+      0.8678
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 198,
+     "n": 300,
+     "rate": 0.66,
+     "ci95": [
+      0.6033,
+      0.7135
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 12,
+      "n": 300,
+      "rate": 0.04,
+      "ci95": [
+       0.0208,
+       0.0688
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 12,
+      "n": 300,
+      "rate": 0.04,
+      "ci95": [
+       0.0208,
+       0.0688
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 7,
+      "n": 300,
+      "rate": 0.0233,
+      "ci95": [
+       0.0094,
+       0.0475
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 8,
+      "n": 300,
+      "rate": 0.0267,
+      "ci95": [
+       0.0116,
+       0.0519
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 235,
+      "n": 300,
+      "rate": 0.7833,
+      "ci95": [
+       0.7324,
+       0.8286
+      ]
+     },
+     "inconclusive": {
+      "count": 59,
+      "n": 300,
+      "rate": 0.1967,
+      "ci95": [
+       0.1532,
+       0.2462
+      ]
+     },
+     "supported_meaningful": {
+      "count": 5,
+      "n": 300,
+      "rate": 0.0167,
+      "ci95": [
+       0.0054,
+       0.0385
+      ]
+     },
+     "eligible_prospective": {
+      "count": 1,
+      "n": 300,
+      "rate": 0.0033,
+      "ci95": [
+       0.0001,
+       0.0184
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 6,
+     "n": 300,
+     "rate": 0.02,
+     "ci95": [
+      0.0074,
+      0.043
+     ]
+    },
+    "economic_threshold": {
+     "count": 6,
+     "n": 300,
+     "rate": 0.02,
+     "ci95": [
+      0.0074,
+      0.043
+     ]
+    },
+    "eligible_prospective": {
+     "count": 1,
+     "n": 300,
+     "rate": 0.0033,
+     "ci95": [
+      0.0001,
+      0.0184
+     ]
+    },
+    "inconclusive": {
+     "count": 59,
+     "n": 300,
+     "rate": 0.1967,
+     "ci95": [
+      0.1532,
+      0.2462
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "stop_any": {
+     "count": 235,
+     "n": 300,
+     "rate": 0.7833,
+     "ci95": [
+      0.7324,
+      0.8286
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 18,
+     "n": 300,
+     "rate": 0.06,
+     "ci95": [
+      0.0359,
+      0.0932
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 23,
+      "n": 300,
+      "rate": 0.0767,
+      "ci95": [
+       0.0492,
+       0.1128
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 16,
+      "n": 300,
+      "rate": 0.0533,
+      "ci95": [
+       0.0308,
+       0.0852
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 6,
+      "n": 300,
+      "rate": 0.02,
+      "ci95": [
+       0.0074,
+       0.043
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 6,
+      "n": 300,
+      "rate": 0.02,
+      "ci95": [
+       0.0074,
+       0.043
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 14,
+    "n": 300,
+    "rate": 0.0467,
+    "ci95": [
+     0.0257,
+     0.0771
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 34,
+     "n": 300,
+     "rate": 0.1133,
+     "ci95": [
+      0.0798,
+      0.1548
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 27,
+     "n": 300,
+     "rate": 0.09,
+     "ci95": [
+      0.0601,
+      0.1282
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 12,
+     "n": 300,
+     "rate": 0.04,
+     "ci95": [
+      0.0208,
+      0.0688
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 14,
+     "n": 300,
+     "rate": 0.0467,
+     "ci95": [
+      0.0257,
+      0.0771
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "S7_unbalanced_null": {
+   "planned": 300,
+   "n": 300,
+   "target_ic": 0.0,
+   "target_beta": 0.0,
+   "achieved": {
+    "b1a_mean_ic": 0.00084,
+    "b1a_mean_net_monthly": -0.000204,
+    "b1b_mean_beta": -0.0031,
+    "b1a_sd_t": 1.1,
+    "b1b_sd_t": 1.428
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 145,
+      "n": 300,
+      "rate": 0.4833,
+      "ci95": [
+       0.4255,
+       0.5415
+      ]
+     },
+     "stop_equivalent": {
+      "count": 96,
+      "n": 300,
+      "rate": 0.32,
+      "ci95": [
+       0.2676,
+       0.376
+      ]
+     },
+     "inconclusive": {
+      "count": 52,
+      "n": 300,
+      "rate": 0.1733,
+      "ci95": [
+       0.1322,
+       0.221
+      ]
+     },
+     "supported_small": {
+      "count": 4,
+      "n": 300,
+      "rate": 0.0133,
+      "ci95": [
+       0.0036,
+       0.0338
+      ]
+     },
+     "supported_meaningful": {
+      "count": 3,
+      "n": 300,
+      "rate": 0.01,
+      "ci95": [
+       0.0021,
+       0.0289
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 7,
+     "n": 300,
+     "rate": 0.0233,
+     "ci95": [
+      0.0094,
+      0.0475
+     ]
+    },
+    "economic_threshold": {
+     "count": 3,
+     "n": 300,
+     "rate": 0.01,
+     "ci95": [
+      0.0021,
+      0.0289
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 52,
+     "n": 300,
+     "rate": 0.1733,
+     "ci95": [
+      0.1322,
+      0.221
+     ]
+    },
+    "stop_equivalent": {
+     "count": 96,
+     "n": 300,
+     "rate": 0.32,
+     "ci95": [
+      0.2676,
+      0.376
+     ]
+    },
+    "stop_any": {
+     "count": 241,
+     "n": 300,
+     "rate": 0.8033,
+     "ci95": [
+      0.7538,
+      0.8468
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 124,
+     "n": 300,
+     "rate": 0.4133,
+     "ci95": [
+      0.357,
+      0.4714
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 11,
+      "n": 300,
+      "rate": 0.0367,
+      "ci95": [
+       0.0184,
+       0.0647
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 10,
+      "n": 300,
+      "rate": 0.0333,
+      "ci95": [
+       0.0161,
+       0.0604
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 7,
+      "n": 300,
+      "rate": 0.0233,
+      "ci95": [
+       0.0094,
+       0.0475
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 7,
+      "n": 300,
+      "rate": 0.0233,
+      "ci95": [
+       0.0094,
+       0.0475
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 237,
+      "n": 300,
+      "rate": 0.79,
+      "ci95": [
+       0.7395,
+       0.8347
+      ]
+     },
+     "inconclusive": {
+      "count": 57,
+      "n": 300,
+      "rate": 0.19,
+      "ci95": [
+       0.1472,
+       0.239
+      ]
+     },
+     "supported_meaningful": {
+      "count": 6,
+      "n": 300,
+      "rate": 0.02,
+      "ci95": [
+       0.0074,
+       0.043
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 6,
+     "n": 300,
+     "rate": 0.02,
+     "ci95": [
+      0.0074,
+      0.043
+     ]
+    },
+    "economic_threshold": {
+     "count": 6,
+     "n": 300,
+     "rate": 0.02,
+     "ci95": [
+      0.0074,
+      0.043
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 57,
+     "n": 300,
+     "rate": 0.19,
+     "ci95": [
+      0.1472,
+      0.239
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "stop_any": {
+     "count": 237,
+     "n": 300,
+     "rate": 0.79,
+     "ci95": [
+      0.7395,
+      0.8347
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 15,
+     "n": 300,
+     "rate": 0.05,
+     "ci95": [
+      0.0283,
+      0.0811
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 20,
+      "n": 300,
+      "rate": 0.0667,
+      "ci95": [
+       0.0412,
+       0.1011
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 10,
+      "n": 300,
+      "rate": 0.0333,
+      "ci95": [
+       0.0161,
+       0.0604
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 6,
+      "n": 300,
+      "rate": 0.02,
+      "ci95": [
+       0.0074,
+       0.043
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 6,
+      "n": 300,
+      "rate": 0.02,
+      "ci95": [
+       0.0074,
+       0.043
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 13,
+    "n": 300,
+    "rate": 0.0433,
+    "ci95": [
+     0.0233,
+     0.073
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 29,
+     "n": 300,
+     "rate": 0.0967,
+     "ci95": [
+      0.0657,
+      0.1359
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 19,
+     "n": 300,
+     "rate": 0.0633,
+     "ci95": [
+      0.0386,
+      0.0971
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 13,
+     "n": 300,
+     "rate": 0.0433,
+     "ci95": [
+      0.0233,
+      0.073
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 13,
+     "n": 300,
+     "rate": 0.0433,
+     "ci95": [
+      0.0233,
+      0.073
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "S8_correlated_null": {
+   "planned": 300,
+   "n": 300,
+   "target_ic": 0.0,
+   "target_beta": 0.0,
+   "achieved": {
+    "b1a_mean_ic": -2e-05,
+    "b1a_mean_net_monthly": -0.000295,
+    "b1b_mean_beta": 0.0057,
+    "b1a_sd_t": 1.115,
+    "b1b_sd_t": 1.466
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_equivalent": {
+      "count": 152,
+      "n": 300,
+      "rate": 0.5067,
+      "ci95": [
+       0.4486,
+       0.5646
+      ]
+     },
+     "stop_insufficient": {
+      "count": 87,
+      "n": 300,
+      "rate": 0.29,
+      "ci95": [
+       0.2393,
+       0.3449
+      ]
+     },
+     "inconclusive": {
+      "count": 57,
+      "n": 300,
+      "rate": 0.19,
+      "ci95": [
+       0.1472,
+       0.239
+      ]
+     },
+     "supported_meaningful": {
+      "count": 3,
+      "n": 300,
+      "rate": 0.01,
+      "ci95": [
+       0.0021,
+       0.0289
+      ]
+     },
+     "supported_small": {
+      "count": 1,
+      "n": 300,
+      "rate": 0.0033,
+      "ci95": [
+       0.0001,
+       0.0184
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 4,
+     "n": 300,
+     "rate": 0.0133,
+     "ci95": [
+      0.0036,
+      0.0338
+     ]
+    },
+    "economic_threshold": {
+     "count": 3,
+     "n": 300,
+     "rate": 0.01,
+     "ci95": [
+      0.0021,
+      0.0289
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 57,
+     "n": 300,
+     "rate": 0.19,
+     "ci95": [
+      0.1472,
+      0.239
+     ]
+    },
+    "stop_equivalent": {
+     "count": 152,
+     "n": 300,
+     "rate": 0.5067,
+     "ci95": [
+      0.4486,
+      0.5646
+     ]
+    },
+    "stop_any": {
+     "count": 239,
+     "n": 300,
+     "rate": 0.7967,
+     "ci95": [
+      0.7466,
+      0.8407
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 169,
+     "n": 300,
+     "rate": 0.5633,
+     "ci95": [
+      0.5052,
+      0.6203
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 12,
+      "n": 300,
+      "rate": 0.04,
+      "ci95": [
+       0.0208,
+       0.0688
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 10,
+      "n": 300,
+      "rate": 0.0333,
+      "ci95": [
+       0.0161,
+       0.0604
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 4,
+      "n": 300,
+      "rate": 0.0133,
+      "ci95": [
+       0.0036,
+       0.0338
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 4,
+      "n": 300,
+      "rate": 0.0133,
+      "ci95": [
+       0.0036,
+       0.0338
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 229,
+      "n": 300,
+      "rate": 0.7633,
+      "ci95": [
+       0.7111,
+       0.8103
+      ]
+     },
+     "inconclusive": {
+      "count": 65,
+      "n": 300,
+      "rate": 0.2167,
+      "ci95": [
+       0.1714,
+       0.2676
+      ]
+     },
+     "supported_meaningful": {
+      "count": 6,
+      "n": 300,
+      "rate": 0.02,
+      "ci95": [
+       0.0074,
+       0.043
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 6,
+     "n": 300,
+     "rate": 0.02,
+     "ci95": [
+      0.0074,
+      0.043
+     ]
+    },
+    "economic_threshold": {
+     "count": 6,
+     "n": 300,
+     "rate": 0.02,
+     "ci95": [
+      0.0074,
+      0.043
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 65,
+     "n": 300,
+     "rate": 0.2167,
+     "ci95": [
+      0.1714,
+      0.2676
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "stop_any": {
+     "count": 229,
+     "n": 300,
+     "rate": 0.7633,
+     "ci95": [
+      0.7111,
+      0.8103
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 16,
+     "n": 300,
+     "rate": 0.0533,
+     "ci95": [
+      0.0308,
+      0.0852
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 22,
+      "n": 300,
+      "rate": 0.0733,
+      "ci95": [
+       0.0465,
+       0.1089
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 14,
+      "n": 300,
+      "rate": 0.0467,
+      "ci95": [
+       0.0257,
+       0.0771
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 6,
+      "n": 300,
+      "rate": 0.02,
+      "ci95": [
+       0.0074,
+       0.043
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 6,
+      "n": 300,
+      "rate": 0.02,
+      "ci95": [
+       0.0074,
+       0.043
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 10,
+    "n": 300,
+    "rate": 0.0333,
+    "ci95": [
+     0.0161,
+     0.0604
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 31,
+     "n": 300,
+     "rate": 0.1033,
+     "ci95": [
+      0.0713,
+      0.1435
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 24,
+     "n": 300,
+     "rate": 0.08,
+     "ci95": [
+      0.0519,
+      0.1167
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 10,
+     "n": 300,
+     "rate": 0.0333,
+     "ci95": [
+      0.0161,
+      0.0604
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 10,
+     "n": 300,
+     "rate": 0.0333,
+     "ci95": [
+      0.0161,
+      0.0604
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "S9_correlated_partial_b1b": {
+   "planned": 300,
+   "n": 300,
+   "target_ic": 0.0,
+   "target_beta": 0.1,
+   "achieved": {
+    "b1a_mean_ic": -0.00015,
+    "b1a_mean_net_monthly": -0.000212,
+    "b1b_mean_beta": 0.0839,
+    "b1a_sd_t": 1.108,
+    "b1b_sd_t": 1.582
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_equivalent": {
+      "count": 166,
+      "n": 300,
+      "rate": 0.5533,
+      "ci95": [
+       0.4951,
+       0.6105
+      ]
+     },
+     "stop_insufficient": {
+      "count": 82,
+      "n": 300,
+      "rate": 0.2733,
+      "ci95": [
+       0.2237,
+       0.3275
+      ]
+     },
+     "inconclusive": {
+      "count": 46,
+      "n": 300,
+      "rate": 0.1533,
+      "ci95": [
+       0.1145,
+       0.1992
+      ]
+     },
+     "supported_small": {
+      "count": 4,
+      "n": 300,
+      "rate": 0.0133,
+      "ci95": [
+       0.0036,
+       0.0338
+      ]
+     },
+     "supported_meaningful": {
+      "count": 2,
+      "n": 300,
+      "rate": 0.0067,
+      "ci95": [
+       0.0008,
+       0.0239
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 6,
+     "n": 300,
+     "rate": 0.02,
+     "ci95": [
+      0.0074,
+      0.043
+     ]
+    },
+    "economic_threshold": {
+     "count": 2,
+     "n": 300,
+     "rate": 0.0067,
+     "ci95": [
+      0.0008,
+      0.0239
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 46,
+     "n": 300,
+     "rate": 0.1533,
+     "ci95": [
+      0.1145,
+      0.1992
+     ]
+    },
+    "stop_equivalent": {
+     "count": 166,
+     "n": 300,
+     "rate": 0.5533,
+     "ci95": [
+      0.4951,
+      0.6105
+     ]
+    },
+    "stop_any": {
+     "count": 248,
+     "n": 300,
+     "rate": 0.8267,
+     "ci95": [
+      0.779,
+      0.8678
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 181,
+     "n": 300,
+     "rate": 0.6033,
+     "ci95": [
+      0.5455,
+      0.6591
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 12,
+      "n": 300,
+      "rate": 0.04,
+      "ci95": [
+       0.0208,
+       0.0688
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 10,
+      "n": 300,
+      "rate": 0.0333,
+      "ci95": [
+       0.0161,
+       0.0604
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 6,
+      "n": 300,
+      "rate": 0.02,
+      "ci95": [
+       0.0074,
+       0.043
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 6,
+      "n": 300,
+      "rate": 0.02,
+      "ci95": [
+       0.0074,
+       0.043
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 144,
+      "n": 300,
+      "rate": 0.48,
+      "ci95": [
+       0.4222,
+       0.5382
+      ]
+     },
+     "inconclusive": {
+      "count": 121,
+      "n": 300,
+      "rate": 0.4033,
+      "ci95": [
+       0.3474,
+       0.4612
+      ]
+     },
+     "supported_meaningful": {
+      "count": 31,
+      "n": 300,
+      "rate": 0.1033,
+      "ci95": [
+       0.0713,
+       0.1435
+      ]
+     },
+     "eligible_prospective": {
+      "count": 4,
+      "n": 300,
+      "rate": 0.0133,
+      "ci95": [
+       0.0036,
+       0.0338
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 35,
+     "n": 300,
+     "rate": 0.1167,
+     "ci95": [
+      0.0826,
+      0.1585
+     ]
+    },
+    "economic_threshold": {
+     "count": 35,
+     "n": 300,
+     "rate": 0.1167,
+     "ci95": [
+      0.0826,
+      0.1585
+     ]
+    },
+    "eligible_prospective": {
+     "count": 4,
+     "n": 300,
+     "rate": 0.0133,
+     "ci95": [
+      0.0036,
+      0.0338
+     ]
+    },
+    "inconclusive": {
+     "count": 121,
+     "n": 300,
+     "rate": 0.4033,
+     "ci95": [
+      0.3474,
+      0.4612
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "stop_any": {
+     "count": 144,
+     "n": 300,
+     "rate": 0.48,
+     "ci95": [
+      0.4222,
+      0.5382
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 12,
+     "n": 300,
+     "rate": 0.04,
+     "ci95": [
+      0.0208,
+      0.0688
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 79,
+      "n": 300,
+      "rate": 0.2633,
+      "ci95": [
+       0.2144,
+       0.317
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 56,
+      "n": 300,
+      "rate": 0.1867,
+      "ci95": [
+       0.1442,
+       0.2354
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 35,
+      "n": 300,
+      "rate": 0.1167,
+      "ci95": [
+       0.0826,
+       0.1585
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 35,
+      "n": 300,
+      "rate": 0.1167,
+      "ci95": [
+       0.0826,
+       0.1585
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 40,
+    "n": 300,
+    "rate": 0.1333,
+    "ci95": [
+     0.097,
+     0.1771
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 88,
+     "n": 300,
+     "rate": 0.2933,
+     "ci95": [
+      0.2424,
+      0.3484
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 64,
+     "n": 300,
+     "rate": 0.2133,
+     "ci95": [
+      0.1683,
+      0.2641
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 40,
+     "n": 300,
+     "rate": 0.1333,
+     "ci95": [
+      0.097,
+      0.1771
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 40,
+     "n": 300,
+     "rate": 0.1333,
+     "ci95": [
+      0.097,
+      0.1771
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "P1_b1a_ic_0.005": {
+   "planned": 200,
+   "n": 200,
+   "target_ic": 0.005,
+   "target_beta": 0.0,
+   "achieved": {
+    "b1a_mean_ic": 0.00526,
+    "b1a_mean_net_monthly": 0.00073,
+    "b1b_mean_beta": -0.0053,
+    "b1a_sd_t": 1.227,
+    "b1b_sd_t": 1.379
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_equivalent": {
+      "count": 108,
+      "n": 200,
+      "rate": 0.54,
+      "ci95": [
+       0.4683,
+       0.6105
+      ]
+     },
+     "inconclusive": {
+      "count": 55,
+      "n": 200,
+      "rate": 0.275,
+      "ci95": [
+       0.2144,
+       0.3424
+      ]
+     },
+     "supported_meaningful": {
+      "count": 22,
+      "n": 200,
+      "rate": 0.11,
+      "ci95": [
+       0.0702,
+       0.1618
+      ]
+     },
+     "supported_small": {
+      "count": 8,
+      "n": 200,
+      "rate": 0.04,
+      "ci95": [
+       0.0174,
+       0.0773
+      ]
+     },
+     "stop_insufficient": {
+      "count": 5,
+      "n": 200,
+      "rate": 0.025,
+      "ci95": [
+       0.0082,
+       0.0574
+      ]
+     },
+     "eligible_prospective": {
+      "count": 2,
+      "n": 200,
+      "rate": 0.01,
+      "ci95": [
+       0.0012,
+       0.0357
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 32,
+     "n": 200,
+     "rate": 0.16,
+     "ci95": [
+      0.1121,
+      0.2183
+     ]
+    },
+    "economic_threshold": {
+     "count": 24,
+     "n": 200,
+     "rate": 0.12,
+     "ci95": [
+      0.0784,
+      0.1733
+     ]
+    },
+    "eligible_prospective": {
+     "count": 2,
+     "n": 200,
+     "rate": 0.01,
+     "ci95": [
+      0.0012,
+      0.0357
+     ]
+    },
+    "inconclusive": {
+     "count": 55,
+     "n": 200,
+     "rate": 0.275,
+     "ci95": [
+      0.2144,
+      0.3424
+     ]
+    },
+    "stop_equivalent": {
+     "count": 108,
+     "n": 200,
+     "rate": 0.54,
+     "ci95": [
+      0.4683,
+      0.6105
+     ]
+    },
+    "stop_any": {
+     "count": 113,
+     "n": 200,
+     "rate": 0.565,
+     "ci95": [
+      0.4933,
+      0.6348
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 108,
+     "n": 200,
+     "rate": 0.54,
+     "ci95": [
+      0.4683,
+      0.6105
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 40,
+      "n": 200,
+      "rate": 0.2,
+      "ci95": [
+       0.1469,
+       0.2622
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 36,
+      "n": 200,
+      "rate": 0.18,
+      "ci95": [
+       0.1294,
+       0.2404
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 28,
+      "n": 200,
+      "rate": 0.14,
+      "ci95": [
+       0.0951,
+       0.1959
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 32,
+      "n": 200,
+      "rate": 0.16,
+      "ci95": [
+       0.1121,
+       0.2183
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 156,
+      "n": 200,
+      "rate": 0.78,
+      "ci95": [
+       0.7161,
+       0.8354
+      ]
+     },
+     "inconclusive": {
+      "count": 39,
+      "n": 200,
+      "rate": 0.195,
+      "ci95": [
+       0.1425,
+       0.2568
+      ]
+     },
+     "supported_meaningful": {
+      "count": 4,
+      "n": 200,
+      "rate": 0.02,
+      "ci95": [
+       0.0055,
+       0.0504
+      ]
+     },
+     "eligible_prospective": {
+      "count": 1,
+      "n": 200,
+      "rate": 0.005,
+      "ci95": [
+       0.0001,
+       0.0275
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 5,
+     "n": 200,
+     "rate": 0.025,
+     "ci95": [
+      0.0082,
+      0.0574
+     ]
+    },
+    "economic_threshold": {
+     "count": 5,
+     "n": 200,
+     "rate": 0.025,
+     "ci95": [
+      0.0082,
+      0.0574
+     ]
+    },
+    "eligible_prospective": {
+     "count": 1,
+     "n": 200,
+     "rate": 0.005,
+     "ci95": [
+      0.0001,
+      0.0275
+     ]
+    },
+    "inconclusive": {
+     "count": 39,
+     "n": 200,
+     "rate": 0.195,
+     "ci95": [
+      0.1425,
+      0.2568
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "stop_any": {
+     "count": 156,
+     "n": 200,
+     "rate": 0.78,
+     "ci95": [
+      0.7161,
+      0.8354
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 29,
+     "n": 200,
+     "rate": 0.145,
+     "ci95": [
+      0.0993,
+      0.2016
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 15,
+      "n": 200,
+      "rate": 0.075,
+      "ci95": [
+       0.0426,
+       0.1207
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 12,
+      "n": 200,
+      "rate": 0.06,
+      "ci95": [
+       0.0314,
+       0.1025
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 5,
+      "n": 200,
+      "rate": 0.025,
+      "ci95": [
+       0.0082,
+       0.0574
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 5,
+      "n": 200,
+      "rate": 0.025,
+      "ci95": [
+       0.0082,
+       0.0574
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 35,
+    "n": 200,
+    "rate": 0.175,
+    "ci95": [
+     0.125,
+     0.2349
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 49,
+     "n": 200,
+     "rate": 0.245,
+     "ci95": [
+      0.1871,
+      0.3106
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 45,
+     "n": 200,
+     "rate": 0.225,
+     "ci95": [
+      0.1691,
+      0.2892
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 31,
+     "n": 200,
+     "rate": 0.155,
+     "ci95": [
+      0.1078,
+      0.2127
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 35,
+     "n": 200,
+     "rate": 0.175,
+     "ci95": [
+      0.125,
+      0.2349
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "P2_b1a_ic_0.010": {
+   "planned": 200,
+   "n": 200,
+   "target_ic": 0.01,
+   "target_beta": 0.0,
+   "achieved": {
+    "b1a_mean_ic": 0.01004,
+    "b1a_mean_net_monthly": 0.00134,
+    "b1b_mean_beta": 0.0028,
+    "b1a_sd_t": 0.989,
+    "b1b_sd_t": 1.34
+   },
+   "B-1a": {
+    "outcomes": {
+     "inconclusive": {
+      "count": 88,
+      "n": 200,
+      "rate": 0.44,
+      "ci95": [
+       0.3701,
+       0.5117
+      ]
+     },
+     "stop_equivalent": {
+      "count": 49,
+      "n": 200,
+      "rate": 0.245,
+      "ci95": [
+       0.1871,
+       0.3106
+      ]
+     },
+     "supported_meaningful": {
+      "count": 46,
+      "n": 200,
+      "rate": 0.23,
+      "ci95": [
+       0.1736,
+       0.2946
+      ]
+     },
+     "supported_small": {
+      "count": 9,
+      "n": 200,
+      "rate": 0.045,
+      "ci95": [
+       0.0208,
+       0.0837
+      ]
+     },
+     "eligible_prospective": {
+      "count": 7,
+      "n": 200,
+      "rate": 0.035,
+      "ci95": [
+       0.0142,
+       0.0708
+      ]
+     },
+     "stop_insufficient": {
+      "count": 1,
+      "n": 200,
+      "rate": 0.005,
+      "ci95": [
+       0.0001,
+       0.0275
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 62,
+     "n": 200,
+     "rate": 0.31,
+     "ci95": [
+      0.2467,
+      0.3791
+     ]
+    },
+    "economic_threshold": {
+     "count": 53,
+     "n": 200,
+     "rate": 0.265,
+     "ci95": [
+      0.2052,
+      0.3319
+     ]
+    },
+    "eligible_prospective": {
+     "count": 7,
+     "n": 200,
+     "rate": 0.035,
+     "ci95": [
+      0.0142,
+      0.0708
+     ]
+    },
+    "inconclusive": {
+     "count": 88,
+     "n": 200,
+     "rate": 0.44,
+     "ci95": [
+      0.3701,
+      0.5117
+     ]
+    },
+    "stop_equivalent": {
+     "count": 49,
+     "n": 200,
+     "rate": 0.245,
+     "ci95": [
+      0.1871,
+      0.3106
+     ]
+    },
+    "stop_any": {
+     "count": 50,
+     "n": 200,
+     "rate": 0.25,
+     "ci95": [
+      0.1916,
+      0.316
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 49,
+     "n": 200,
+     "rate": 0.245,
+     "ci95": [
+      0.1871,
+      0.3106
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 83,
+      "n": 200,
+      "rate": 0.415,
+      "ci95": [
+       0.3459,
+       0.4866
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 74,
+      "n": 200,
+      "rate": 0.37,
+      "ci95": [
+       0.303,
+       0.4409
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 58,
+      "n": 200,
+      "rate": 0.29,
+      "ci95": [
+       0.2282,
+       0.3582
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 62,
+      "n": 200,
+      "rate": 0.31,
+      "ci95": [
+       0.2467,
+       0.3791
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 157,
+      "n": 200,
+      "rate": 0.785,
+      "ci95": [
+       0.7215,
+       0.8398
+      ]
+     },
+     "inconclusive": {
+      "count": 39,
+      "n": 200,
+      "rate": 0.195,
+      "ci95": [
+       0.1425,
+       0.2568
+      ]
+     },
+     "supported_meaningful": {
+      "count": 4,
+      "n": 200,
+      "rate": 0.02,
+      "ci95": [
+       0.0055,
+       0.0504
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 4,
+     "n": 200,
+     "rate": 0.02,
+     "ci95": [
+      0.0055,
+      0.0504
+     ]
+    },
+    "economic_threshold": {
+     "count": 4,
+     "n": 200,
+     "rate": 0.02,
+     "ci95": [
+      0.0055,
+      0.0504
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "inconclusive": {
+     "count": 39,
+     "n": 200,
+     "rate": 0.195,
+     "ci95": [
+      0.1425,
+      0.2568
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "stop_any": {
+     "count": 157,
+     "n": 200,
+     "rate": 0.785,
+     "ci95": [
+      0.7215,
+      0.8398
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 22,
+     "n": 200,
+     "rate": 0.11,
+     "ci95": [
+      0.0702,
+      0.1618
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 13,
+      "n": 200,
+      "rate": 0.065,
+      "ci95": [
+       0.0351,
+       0.1086
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 9,
+      "n": 200,
+      "rate": 0.045,
+      "ci95": [
+       0.0208,
+       0.0837
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 5,
+      "n": 200,
+      "rate": 0.025,
+      "ci95": [
+       0.0082,
+       0.0574
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 4,
+      "n": 200,
+      "rate": 0.02,
+      "ci95": [
+       0.0055,
+       0.0504
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 63,
+    "n": 200,
+    "rate": 0.315,
+    "ci95": [
+     0.2513,
+     0.3843
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 89,
+     "n": 200,
+     "rate": 0.445,
+     "ci95": [
+      0.3749,
+      0.5168
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 78,
+     "n": 200,
+     "rate": 0.39,
+     "ci95": [
+      0.322,
+      0.4613
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 59,
+     "n": 200,
+     "rate": 0.295,
+     "ci95": [
+      0.2328,
+      0.3634
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 63,
+     "n": 200,
+     "rate": 0.315,
+     "ci95": [
+      0.2513,
+      0.3843
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "P3_b1a_ic_0.015": {
+   "planned": 200,
+   "n": 200,
+   "target_ic": 0.015,
+   "target_beta": 0.0,
+   "achieved": {
+    "b1a_mean_ic": 0.01652,
+    "b1a_mean_net_monthly": 0.002237,
+    "b1b_mean_beta": 0.0021,
+    "b1a_sd_t": 1.186,
+    "b1b_sd_t": 1.364
+   },
+   "B-1a": {
+    "outcomes": {
+     "supported_meaningful": {
+      "count": 84,
+      "n": 200,
+      "rate": 0.42,
+      "ci95": [
+       0.3507,
+       0.4917
+      ]
+     },
+     "inconclusive": {
+      "count": 51,
+      "n": 200,
+      "rate": 0.255,
+      "ci95": [
+       0.1961,
+       0.3213
+      ]
+     },
+     "eligible_prospective": {
+      "count": 50,
+      "n": 200,
+      "rate": 0.25,
+      "ci95": [
+       0.1916,
+       0.316
+      ]
+     },
+     "stop_equivalent": {
+      "count": 10,
+      "n": 200,
+      "rate": 0.05,
+      "ci95": [
+       0.0242,
+       0.09
+      ]
+     },
+     "supported_small": {
+      "count": 5,
+      "n": 200,
+      "rate": 0.025,
+      "ci95": [
+       0.0082,
+       0.0574
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 139,
+     "n": 200,
+     "rate": 0.695,
+     "ci95": [
+      0.6261,
+      0.758
+     ]
+    },
+    "economic_threshold": {
+     "count": 134,
+     "n": 200,
+     "rate": 0.67,
+     "ci95": [
+      0.6002,
+      0.7347
+     ]
+    },
+    "eligible_prospective": {
+     "count": 50,
+     "n": 200,
+     "rate": 0.25,
+     "ci95": [
+      0.1916,
+      0.316
+     ]
+    },
+    "inconclusive": {
+     "count": 51,
+     "n": 200,
+     "rate": 0.255,
+     "ci95": [
+      0.1961,
+      0.3213
+     ]
+    },
+    "stop_equivalent": {
+     "count": 10,
+     "n": 200,
+     "rate": 0.05,
+     "ci95": [
+      0.0242,
+      0.09
+     ]
+    },
+    "stop_any": {
+     "count": 10,
+     "n": 200,
+     "rate": 0.05,
+     "ci95": [
+      0.0242,
+      0.09
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 10,
+     "n": 200,
+     "rate": 0.05,
+     "ci95": [
+      0.0242,
+      0.09
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 148,
+      "n": 200,
+      "rate": 0.74,
+      "ci95": [
+       0.6734,
+       0.7993
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 145,
+      "n": 200,
+      "rate": 0.725,
+      "ci95": [
+       0.6576,
+       0.7856
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 133,
+      "n": 200,
+      "rate": 0.665,
+      "ci95": [
+       0.595,
+       0.73
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 139,
+      "n": 200,
+      "rate": 0.695,
+      "ci95": [
+       0.6261,
+       0.758
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 155,
+      "n": 200,
+      "rate": 0.775,
+      "ci95": [
+       0.7108,
+       0.8309
+      ]
+     },
+     "inconclusive": {
+      "count": 38,
+      "n": 200,
+      "rate": 0.19,
+      "ci95": [
+       0.1381,
+       0.2513
+      ]
+     },
+     "supported_meaningful": {
+      "count": 6,
+      "n": 200,
+      "rate": 0.03,
+      "ci95": [
+       0.0111,
+       0.0642
+      ]
+     },
+     "eligible_prospective": {
+      "count": 1,
+      "n": 200,
+      "rate": 0.005,
+      "ci95": [
+       0.0001,
+       0.0275
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 7,
+     "n": 200,
+     "rate": 0.035,
+     "ci95": [
+      0.0142,
+      0.0708
+     ]
+    },
+    "economic_threshold": {
+     "count": 7,
+     "n": 200,
+     "rate": 0.035,
+     "ci95": [
+      0.0142,
+      0.0708
+     ]
+    },
+    "eligible_prospective": {
+     "count": 1,
+     "n": 200,
+     "rate": 0.005,
+     "ci95": [
+      0.0001,
+      0.0275
+     ]
+    },
+    "inconclusive": {
+     "count": 38,
+     "n": 200,
+     "rate": 0.19,
+     "ci95": [
+      0.1381,
+      0.2513
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "stop_any": {
+     "count": 155,
+     "n": 200,
+     "rate": 0.775,
+     "ci95": [
+      0.7108,
+      0.8309
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 27,
+     "n": 200,
+     "rate": 0.135,
+     "ci95": [
+      0.0909,
+      0.1903
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 22,
+      "n": 200,
+      "rate": 0.11,
+      "ci95": [
+       0.0702,
+       0.1618
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 15,
+      "n": 200,
+      "rate": 0.075,
+      "ci95": [
+       0.0426,
+       0.1207
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 6,
+      "n": 200,
+      "rate": 0.03,
+      "ci95": [
+       0.0111,
+       0.0642
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 7,
+      "n": 200,
+      "rate": 0.035,
+      "ci95": [
+       0.0142,
+       0.0708
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 139,
+    "n": 200,
+    "rate": 0.695,
+    "ci95": [
+     0.6261,
+     0.758
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 149,
+     "n": 200,
+     "rate": 0.745,
+     "ci95": [
+      0.6787,
+      0.8039
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 145,
+     "n": 200,
+     "rate": 0.725,
+     "ci95": [
+      0.6576,
+      0.7856
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 133,
+     "n": 200,
+     "rate": 0.665,
+     "ci95": [
+      0.595,
+      0.73
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 139,
+     "n": 200,
+     "rate": 0.695,
+     "ci95": [
+      0.6261,
+      0.758
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "P4_b1a_ic_0.030": {
+   "planned": 200,
+   "n": 200,
+   "target_ic": 0.03,
+   "target_beta": 0.0,
+   "achieved": {
+    "b1a_mean_ic": 0.03108,
+    "b1a_mean_net_monthly": 0.004486,
+    "b1b_mean_beta": -0.0078,
+    "b1a_sd_t": 1.528,
+    "b1b_sd_t": 1.346
+   },
+   "B-1a": {
+    "outcomes": {
+     "eligible_prospective": {
+      "count": 189,
+      "n": 200,
+      "rate": 0.945,
+      "ci95": [
+       0.9037,
+       0.9722
+      ]
+     },
+     "supported_meaningful": {
+      "count": 10,
+      "n": 200,
+      "rate": 0.05,
+      "ci95": [
+       0.0242,
+       0.09
+      ]
+     },
+     "inconclusive": {
+      "count": 1,
+      "n": 200,
+      "rate": 0.005,
+      "ci95": [
+       0.0001,
+       0.0275
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 199,
+     "n": 200,
+     "rate": 0.995,
+     "ci95": [
+      0.9725,
+      0.9999
+     ]
+    },
+    "economic_threshold": {
+     "count": 199,
+     "n": 200,
+     "rate": 0.995,
+     "ci95": [
+      0.9725,
+      0.9999
+     ]
+    },
+    "eligible_prospective": {
+     "count": 189,
+     "n": 200,
+     "rate": 0.945,
+     "ci95": [
+      0.9037,
+      0.9722
+     ]
+    },
+    "inconclusive": {
+     "count": 1,
+     "n": 200,
+     "rate": 0.005,
+     "ci95": [
+      0.0001,
+      0.0275
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "stop_any": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 199,
+      "n": 200,
+      "rate": 0.995,
+      "ci95": [
+       0.9725,
+       0.9999
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 199,
+      "n": 200,
+      "rate": 0.995,
+      "ci95": [
+       0.9725,
+       0.9999
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 199,
+      "n": 200,
+      "rate": 0.995,
+      "ci95": [
+       0.9725,
+       0.9999
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 199,
+      "n": 200,
+      "rate": 0.995,
+      "ci95": [
+       0.9725,
+       0.9999
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 176,
+      "n": 200,
+      "rate": 0.88,
+      "ci95": [
+       0.8267,
+       0.9216
+      ]
+     },
+     "inconclusive": {
+      "count": 14,
+      "n": 200,
+      "rate": 0.07,
+      "ci95": [
+       0.0388,
+       0.1147
+      ]
+     },
+     "supported_meaningful": {
+      "count": 9,
+      "n": 200,
+      "rate": 0.045,
+      "ci95": [
+       0.0208,
+       0.0837
+      ]
+     },
+     "eligible_prospective": {
+      "count": 1,
+      "n": 200,
+      "rate": 0.005,
+      "ci95": [
+       0.0001,
+       0.0275
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 10,
+     "n": 200,
+     "rate": 0.05,
+     "ci95": [
+      0.0242,
+      0.09
+     ]
+    },
+    "economic_threshold": {
+     "count": 10,
+     "n": 200,
+     "rate": 0.05,
+     "ci95": [
+      0.0242,
+      0.09
+     ]
+    },
+    "eligible_prospective": {
+     "count": 1,
+     "n": 200,
+     "rate": 0.005,
+     "ci95": [
+      0.0001,
+      0.0275
+     ]
+    },
+    "inconclusive": {
+     "count": 14,
+     "n": 200,
+     "rate": 0.07,
+     "ci95": [
+      0.0388,
+      0.1147
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "stop_any": {
+     "count": 176,
+     "n": 200,
+     "rate": 0.88,
+     "ci95": [
+      0.8267,
+      0.9216
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 30,
+     "n": 200,
+     "rate": 0.15,
+     "ci95": [
+      0.1035,
+      0.2072
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 14,
+      "n": 200,
+      "rate": 0.07,
+      "ci95": [
+       0.0388,
+       0.1147
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 12,
+      "n": 200,
+      "rate": 0.06,
+      "ci95": [
+       0.0314,
+       0.1025
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 10,
+      "n": 200,
+      "rate": 0.05,
+      "ci95": [
+       0.0242,
+       0.09
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 10,
+      "n": 200,
+      "rate": 0.05,
+      "ci95": [
+       0.0242,
+       0.09
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 199,
+    "n": 200,
+    "rate": 0.995,
+    "ci95": [
+     0.9725,
+     0.9999
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 199,
+     "n": 200,
+     "rate": 0.995,
+     "ci95": [
+      0.9725,
+      0.9999
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 199,
+     "n": 200,
+     "rate": 0.995,
+     "ci95": [
+      0.9725,
+      0.9999
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 199,
+     "n": 200,
+     "rate": 0.995,
+     "ci95": [
+      0.9725,
+      0.9999
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 199,
+     "n": 200,
+     "rate": 0.995,
+     "ci95": [
+      0.9725,
+      0.9999
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "P5_b1b_beta_0.05": {
+   "planned": 200,
+   "n": 200,
+   "target_ic": 0.0,
+   "target_beta": 0.05,
+   "achieved": {
+    "b1a_mean_ic": 0.00086,
+    "b1a_mean_net_monthly": -5.2e-05,
+    "b1b_mean_beta": 0.0368,
+    "b1a_sd_t": 1.055,
+    "b1b_sd_t": 1.439
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_equivalent": {
+      "count": 151,
+      "n": 200,
+      "rate": 0.755,
+      "ci95": [
+       0.6894,
+       0.8129
+      ]
+     },
+     "inconclusive": {
+      "count": 33,
+      "n": 200,
+      "rate": 0.165,
+      "ci95": [
+       0.1164,
+       0.2238
+      ]
+     },
+     "stop_insufficient": {
+      "count": 12,
+      "n": 200,
+      "rate": 0.06,
+      "ci95": [
+       0.0314,
+       0.1025
+      ]
+     },
+     "supported_meaningful": {
+      "count": 4,
+      "n": 200,
+      "rate": 0.02,
+      "ci95": [
+       0.0055,
+       0.0504
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 4,
+     "n": 200,
+     "rate": 0.02,
+     "ci95": [
+      0.0055,
+      0.0504
+     ]
+    },
+    "economic_threshold": {
+     "count": 4,
+     "n": 200,
+     "rate": 0.02,
+     "ci95": [
+      0.0055,
+      0.0504
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "inconclusive": {
+     "count": 33,
+     "n": 200,
+     "rate": 0.165,
+     "ci95": [
+      0.1164,
+      0.2238
+     ]
+    },
+    "stop_equivalent": {
+     "count": 151,
+     "n": 200,
+     "rate": 0.755,
+     "ci95": [
+      0.6894,
+      0.8129
+     ]
+    },
+    "stop_any": {
+     "count": 163,
+     "n": 200,
+     "rate": 0.815,
+     "ci95": [
+      0.7541,
+      0.8663
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 153,
+     "n": 200,
+     "rate": 0.765,
+     "ci95": [
+      0.7,
+      0.8219
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 5,
+      "n": 200,
+      "rate": 0.025,
+      "ci95": [
+       0.0082,
+       0.0574
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 4,
+      "n": 200,
+      "rate": 0.02,
+      "ci95": [
+       0.0055,
+       0.0504
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 3,
+      "n": 200,
+      "rate": 0.015,
+      "ci95": [
+       0.0031,
+       0.0432
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 4,
+      "n": 200,
+      "rate": 0.02,
+      "ci95": [
+       0.0055,
+       0.0504
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 116,
+      "n": 200,
+      "rate": 0.58,
+      "ci95": [
+       0.5083,
+       0.6493
+      ]
+     },
+     "inconclusive": {
+      "count": 68,
+      "n": 200,
+      "rate": 0.34,
+      "ci95": [
+       0.2747,
+       0.4102
+      ]
+     },
+     "supported_meaningful": {
+      "count": 12,
+      "n": 200,
+      "rate": 0.06,
+      "ci95": [
+       0.0314,
+       0.1025
+      ]
+     },
+     "eligible_prospective": {
+      "count": 4,
+      "n": 200,
+      "rate": 0.02,
+      "ci95": [
+       0.0055,
+       0.0504
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 16,
+     "n": 200,
+     "rate": 0.08,
+     "ci95": [
+      0.0464,
+      0.1267
+     ]
+    },
+    "economic_threshold": {
+     "count": 16,
+     "n": 200,
+     "rate": 0.08,
+     "ci95": [
+      0.0464,
+      0.1267
+     ]
+    },
+    "eligible_prospective": {
+     "count": 4,
+     "n": 200,
+     "rate": 0.02,
+     "ci95": [
+      0.0055,
+      0.0504
+     ]
+    },
+    "inconclusive": {
+     "count": 68,
+     "n": 200,
+     "rate": 0.34,
+     "ci95": [
+      0.2747,
+      0.4102
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "stop_any": {
+     "count": 116,
+     "n": 200,
+     "rate": 0.58,
+     "ci95": [
+      0.5083,
+      0.6493
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 32,
+     "n": 200,
+     "rate": 0.16,
+     "ci95": [
+      0.1121,
+      0.2183
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 32,
+      "n": 200,
+      "rate": 0.16,
+      "ci95": [
+       0.1121,
+       0.2183
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 26,
+      "n": 200,
+      "rate": 0.13,
+      "ci95": [
+       0.0867,
+       0.1847
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 16,
+      "n": 200,
+      "rate": 0.08,
+      "ci95": [
+       0.0464,
+       0.1267
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 16,
+      "n": 200,
+      "rate": 0.08,
+      "ci95": [
+       0.0464,
+       0.1267
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 20,
+    "n": 200,
+    "rate": 0.1,
+    "ci95": [
+     0.0622,
+     0.1502
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 36,
+     "n": 200,
+     "rate": 0.18,
+     "ci95": [
+      0.1294,
+      0.2404
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 30,
+     "n": 200,
+     "rate": 0.15,
+     "ci95": [
+      0.1035,
+      0.2072
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 19,
+     "n": 200,
+     "rate": 0.095,
+     "ci95": [
+      0.0582,
+      0.1444
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 20,
+     "n": 200,
+     "rate": 0.1,
+     "ci95": [
+      0.0622,
+      0.1502
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "P6_b1b_beta_0.15": {
+   "planned": 200,
+   "n": 200,
+   "target_ic": 0.0,
+   "target_beta": 0.15,
+   "achieved": {
+    "b1a_mean_ic": -0.00059,
+    "b1a_mean_net_monthly": -0.00027,
+    "b1b_mean_beta": 0.1384,
+    "b1a_sd_t": 1.034,
+    "b1b_sd_t": 1.393
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_equivalent": {
+      "count": 153,
+      "n": 200,
+      "rate": 0.765,
+      "ci95": [
+       0.7,
+       0.8219
+      ]
+     },
+     "inconclusive": {
+      "count": 25,
+      "n": 200,
+      "rate": 0.125,
+      "ci95": [
+       0.0826,
+       0.179
+      ]
+     },
+     "stop_insufficient": {
+      "count": 17,
+      "n": 200,
+      "rate": 0.085,
+      "ci95": [
+       0.0503,
+       0.1326
+      ]
+     },
+     "supported_meaningful": {
+      "count": 3,
+      "n": 200,
+      "rate": 0.015,
+      "ci95": [
+       0.0031,
+       0.0432
+      ]
+     },
+     "supported_small": {
+      "count": 2,
+      "n": 200,
+      "rate": 0.01,
+      "ci95": [
+       0.0012,
+       0.0357
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 5,
+     "n": 200,
+     "rate": 0.025,
+     "ci95": [
+      0.0082,
+      0.0574
+     ]
+    },
+    "economic_threshold": {
+     "count": 3,
+     "n": 200,
+     "rate": 0.015,
+     "ci95": [
+      0.0031,
+      0.0432
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "inconclusive": {
+     "count": 25,
+     "n": 200,
+     "rate": 0.125,
+     "ci95": [
+      0.0826,
+      0.179
+     ]
+    },
+    "stop_equivalent": {
+     "count": 153,
+     "n": 200,
+     "rate": 0.765,
+     "ci95": [
+      0.7,
+      0.8219
+     ]
+    },
+    "stop_any": {
+     "count": 170,
+     "n": 200,
+     "rate": 0.85,
+     "ci95": [
+      0.7928,
+      0.8965
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 161,
+     "n": 200,
+     "rate": 0.805,
+     "ci95": [
+      0.7432,
+      0.8575
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 7,
+      "n": 200,
+      "rate": 0.035,
+      "ci95": [
+       0.0142,
+       0.0708
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 7,
+      "n": 200,
+      "rate": 0.035,
+      "ci95": [
+       0.0142,
+       0.0708
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 5,
+      "n": 200,
+      "rate": 0.025,
+      "ci95": [
+       0.0082,
+       0.0574
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 5,
+      "n": 200,
+      "rate": 0.025,
+      "ci95": [
+       0.0082,
+       0.0574
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "inconclusive": {
+      "count": 96,
+      "n": 200,
+      "rate": 0.48,
+      "ci95": [
+       0.409,
+       0.5516
+      ]
+     },
+     "supported_meaningful": {
+      "count": 74,
+      "n": 200,
+      "rate": 0.37,
+      "ci95": [
+       0.303,
+       0.4409
+      ]
+     },
+     "stop_insufficient": {
+      "count": 19,
+      "n": 200,
+      "rate": 0.095,
+      "ci95": [
+       0.0582,
+       0.1444
+      ]
+     },
+     "eligible_prospective": {
+      "count": 11,
+      "n": 200,
+      "rate": 0.055,
+      "ci95": [
+       0.0278,
+       0.0963
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 85,
+     "n": 200,
+     "rate": 0.425,
+     "ci95": [
+      0.3556,
+      0.4967
+     ]
+    },
+    "economic_threshold": {
+     "count": 85,
+     "n": 200,
+     "rate": 0.425,
+     "ci95": [
+      0.3556,
+      0.4967
+     ]
+    },
+    "eligible_prospective": {
+     "count": 11,
+     "n": 200,
+     "rate": 0.055,
+     "ci95": [
+      0.0278,
+      0.0963
+     ]
+    },
+    "inconclusive": {
+     "count": 96,
+     "n": 200,
+     "rate": 0.48,
+     "ci95": [
+      0.409,
+      0.5516
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "stop_any": {
+     "count": 19,
+     "n": 200,
+     "rate": 0.095,
+     "ci95": [
+      0.0582,
+      0.1444
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 1,
+     "n": 200,
+     "rate": 0.005,
+     "ci95": [
+      0.0001,
+      0.0275
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 121,
+      "n": 200,
+      "rate": 0.605,
+      "ci95": [
+       0.5336,
+       0.6732
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 104,
+      "n": 200,
+      "rate": 0.52,
+      "ci95": [
+       0.4484,
+       0.591
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 85,
+      "n": 200,
+      "rate": 0.425,
+      "ci95": [
+       0.3556,
+       0.4967
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 85,
+      "n": 200,
+      "rate": 0.425,
+      "ci95": [
+       0.3556,
+       0.4967
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 86,
+    "n": 200,
+    "rate": 0.43,
+    "ci95": [
+     0.3604,
+     0.5017
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 122,
+     "n": 200,
+     "rate": 0.61,
+     "ci95": [
+      0.5387,
+      0.678
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 106,
+     "n": 200,
+     "rate": 0.53,
+     "ci95": [
+      0.4583,
+      0.6008
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 87,
+     "n": 200,
+     "rate": 0.435,
+     "ci95": [
+      0.3652,
+      0.5067
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 86,
+     "n": 200,
+     "rate": 0.43,
+     "ci95": [
+      0.3604,
+      0.5017
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "T1_lower_boundary": {
+   "planned": 300,
+   "n": 300,
+   "target_ic": -0.02,
+   "target_beta": -0.1,
+   "achieved": {
+    "b1a_mean_ic": -0.02053,
+    "b1a_mean_net_monthly": -0.003347,
+    "b1b_mean_beta": -0.0984,
+    "b1a_sd_t": 1.139,
+    "b1b_sd_t": 1.586
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 287,
+      "n": 300,
+      "rate": 0.9567,
+      "ci95": [
+       0.927,
+       0.9767
+      ]
+     },
+     "stop_equivalent": {
+      "count": 12,
+      "n": 300,
+      "rate": 0.04,
+      "ci95": [
+       0.0208,
+       0.0688
+      ]
+     },
+     "inconclusive": {
+      "count": 1,
+      "n": 300,
+      "rate": 0.0033,
+      "ci95": [
+       0.0001,
+       0.0184
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "economic_threshold": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 1,
+     "n": 300,
+     "rate": 0.0033,
+     "ci95": [
+      0.0001,
+      0.0184
+     ]
+    },
+    "stop_equivalent": {
+     "count": 12,
+     "n": 300,
+     "rate": 0.04,
+     "ci95": [
+      0.0208,
+      0.0688
+     ]
+    },
+    "stop_any": {
+     "count": 299,
+     "n": 300,
+     "rate": 0.9967,
+     "ci95": [
+      0.9816,
+      0.9999
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 15,
+     "n": 300,
+     "rate": 0.05,
+     "ci95": [
+      0.0283,
+      0.0811
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 296,
+      "n": 300,
+      "rate": 0.9867,
+      "ci95": [
+       0.9662,
+       0.9964
+      ]
+     },
+     "inconclusive": {
+      "count": 4,
+      "n": 300,
+      "rate": 0.0133,
+      "ci95": [
+       0.0036,
+       0.0338
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "economic_threshold": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 4,
+     "n": 300,
+     "rate": 0.0133,
+     "ci95": [
+      0.0036,
+      0.0338
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "stop_any": {
+     "count": 296,
+     "n": 300,
+     "rate": 0.9867,
+     "ci95": [
+      0.9662,
+      0.9964
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 13,
+     "n": 300,
+     "rate": 0.0433,
+     "ci95": [
+      0.0233,
+      0.073
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 1,
+      "n": 300,
+      "rate": 0.0033,
+      "ci95": [
+       0.0001,
+       0.0184
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 1,
+      "n": 300,
+      "rate": 0.0033,
+      "ci95": [
+       0.0001,
+       0.0184
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 0,
+    "n": 300,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0122
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 1,
+     "n": 300,
+     "rate": 0.0033,
+     "ci95": [
+      0.0001,
+      0.0184
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 1,
+     "n": 300,
+     "rate": 0.0033,
+     "ci95": [
+      0.0001,
+      0.0184
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "T2_beyond_lower_boundary": {
+   "planned": 300,
+   "n": 300,
+   "target_ic": -0.025,
+   "target_beta": -0.125,
+   "achieved": {
+    "b1a_mean_ic": -0.02582,
+    "b1a_mean_net_monthly": -0.004067,
+    "b1b_mean_beta": -0.1133,
+    "b1a_sd_t": 1.243,
+    "b1b_sd_t": 1.708
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 300,
+      "n": 300,
+      "rate": 1.0,
+      "ci95": [
+       0.9878,
+       1.0
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "economic_threshold": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "stop_any": {
+     "count": 300,
+     "n": 300,
+     "rate": 1.0,
+     "ci95": [
+      0.9878,
+      1.0
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 2,
+     "n": 300,
+     "rate": 0.0067,
+     "ci95": [
+      0.0008,
+      0.0239
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 299,
+      "n": 300,
+      "rate": 0.9967,
+      "ci95": [
+       0.9816,
+       0.9999
+      ]
+     },
+     "inconclusive": {
+      "count": 1,
+      "n": 300,
+      "rate": 0.0033,
+      "ci95": [
+       0.0001,
+       0.0184
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "economic_threshold": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 1,
+     "n": 300,
+     "rate": 0.0033,
+     "ci95": [
+      0.0001,
+      0.0184
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "stop_any": {
+     "count": 299,
+     "n": 300,
+     "rate": 0.9967,
+     "ci95": [
+      0.9816,
+      0.9999
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 7,
+     "n": 300,
+     "rate": 0.0233,
+     "ci95": [
+      0.0094,
+      0.0475
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 1,
+      "n": 300,
+      "rate": 0.0033,
+      "ci95": [
+       0.0001,
+       0.0184
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 0,
+    "n": 300,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0122
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 1,
+     "n": 300,
+     "rate": 0.0033,
+     "ci95": [
+      0.0001,
+      0.0184
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "T3_lower_boundary_strong_issuer": {
+   "planned": 300,
+   "n": 300,
+   "target_ic": -0.02,
+   "target_beta": -0.1,
+   "achieved": {
+    "b1a_mean_ic": -0.0206,
+    "b1a_mean_net_monthly": -0.003399,
+    "b1b_mean_beta": -0.0627,
+    "b1a_sd_t": 1.465,
+    "b1b_sd_t": 1.597
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 287,
+      "n": 300,
+      "rate": 0.9567,
+      "ci95": [
+       0.927,
+       0.9767
+      ]
+     },
+     "stop_equivalent": {
+      "count": 13,
+      "n": 300,
+      "rate": 0.0433,
+      "ci95": [
+       0.0233,
+       0.073
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "economic_threshold": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "stop_equivalent": {
+     "count": 13,
+     "n": 300,
+     "rate": 0.0433,
+     "ci95": [
+      0.0233,
+      0.073
+     ]
+    },
+    "stop_any": {
+     "count": 300,
+     "n": 300,
+     "rate": 1.0,
+     "ci95": [
+      0.9878,
+      1.0
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 30,
+     "n": 300,
+     "rate": 0.1,
+     "ci95": [
+      0.0685,
+      0.1397
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 282,
+      "n": 300,
+      "rate": 0.94,
+      "ci95": [
+       0.9068,
+       0.9641
+      ]
+     },
+     "inconclusive": {
+      "count": 18,
+      "n": 300,
+      "rate": 0.06,
+      "ci95": [
+       0.0359,
+       0.0932
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "economic_threshold": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "inconclusive": {
+     "count": 18,
+     "n": 300,
+     "rate": 0.06,
+     "ci95": [
+      0.0359,
+      0.0932
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "stop_any": {
+     "count": 282,
+     "n": 300,
+     "rate": 0.94,
+     "ci95": [
+      0.9068,
+      0.9641
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 10,
+     "n": 300,
+     "rate": 0.0333,
+     "ci95": [
+      0.0161,
+      0.0604
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 6,
+      "n": 300,
+      "rate": 0.02,
+      "ci95": [
+       0.0074,
+       0.043
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 3,
+      "n": 300,
+      "rate": 0.01,
+      "ci95": [
+       0.0021,
+       0.0289
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 0,
+      "n": 300,
+      "rate": 0.0,
+      "ci95": [
+       0.0,
+       0.0122
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 0,
+    "n": 300,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0122
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 6,
+     "n": 300,
+     "rate": 0.02,
+     "ci95": [
+      0.0074,
+      0.043
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 3,
+     "n": 300,
+     "rate": 0.01,
+     "ci95": [
+      0.0021,
+      0.0289
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 0,
+     "n": 300,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0122
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  },
+  "D0_baseline_null_10000_draws": {
+   "planned": 200,
+   "n": 200,
+   "target_ic": 0.0,
+   "target_beta": 0.0,
+   "achieved": {
+    "b1a_mean_ic": 0.00091,
+    "b1a_mean_net_monthly": -5.4e-05,
+    "b1b_mean_beta": -0.0059,
+    "b1a_sd_t": 1.052,
+    "b1b_sd_t": 1.425
+   },
+   "B-1a": {
+    "outcomes": {
+     "stop_equivalent": {
+      "count": 114,
+      "n": 200,
+      "rate": 0.57,
+      "ci95": [
+       0.4983,
+       0.6396
+      ]
+     },
+     "stop_insufficient": {
+      "count": 51,
+      "n": 200,
+      "rate": 0.255,
+      "ci95": [
+       0.1961,
+       0.3213
+      ]
+     },
+     "inconclusive": {
+      "count": 30,
+      "n": 200,
+      "rate": 0.15,
+      "ci95": [
+       0.1035,
+       0.2072
+      ]
+     },
+     "supported_meaningful": {
+      "count": 3,
+      "n": 200,
+      "rate": 0.015,
+      "ci95": [
+       0.0031,
+       0.0432
+      ]
+     },
+     "supported_small": {
+      "count": 1,
+      "n": 200,
+      "rate": 0.005,
+      "ci95": [
+       0.0001,
+       0.0275
+      ]
+     },
+     "eligible_prospective": {
+      "count": 1,
+      "n": 200,
+      "rate": 0.005,
+      "ci95": [
+       0.0001,
+       0.0275
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 5,
+     "n": 200,
+     "rate": 0.025,
+     "ci95": [
+      0.0082,
+      0.0574
+     ]
+    },
+    "economic_threshold": {
+     "count": 4,
+     "n": 200,
+     "rate": 0.02,
+     "ci95": [
+      0.0055,
+      0.0504
+     ]
+    },
+    "eligible_prospective": {
+     "count": 1,
+     "n": 200,
+     "rate": 0.005,
+     "ci95": [
+      0.0001,
+      0.0275
+     ]
+    },
+    "inconclusive": {
+     "count": 30,
+     "n": 200,
+     "rate": 0.15,
+     "ci95": [
+      0.1035,
+      0.2072
+     ]
+    },
+    "stop_equivalent": {
+     "count": 114,
+     "n": 200,
+     "rate": 0.57,
+     "ci95": [
+      0.4983,
+      0.6396
+     ]
+    },
+    "stop_any": {
+     "count": 165,
+     "n": 200,
+     "rate": 0.825,
+     "ci95": [
+      0.7651,
+      0.875
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 124,
+     "n": 200,
+     "rate": 0.62,
+     "ci95": [
+      0.5489,
+      0.6875
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 10,
+      "n": 200,
+      "rate": 0.05,
+      "ci95": [
+       0.0242,
+       0.09
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 7,
+      "n": 200,
+      "rate": 0.035,
+      "ci95": [
+       0.0142,
+       0.0708
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 6,
+      "n": 200,
+      "rate": 0.03,
+      "ci95": [
+       0.0111,
+       0.0642
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 5,
+      "n": 200,
+      "rate": 0.025,
+      "ci95": [
+       0.0082,
+       0.0574
+      ]
+     }
+    }
+   },
+   "B-1b": {
+    "outcomes": {
+     "stop_insufficient": {
+      "count": 159,
+      "n": 200,
+      "rate": 0.795,
+      "ci95": [
+       0.7323,
+       0.8487
+      ]
+     },
+     "inconclusive": {
+      "count": 38,
+      "n": 200,
+      "rate": 0.19,
+      "ci95": [
+       0.1381,
+       0.2513
+      ]
+     },
+     "supported_meaningful": {
+      "count": 3,
+      "n": 200,
+      "rate": 0.015,
+      "ci95": [
+       0.0031,
+       0.0432
+      ]
+     }
+    },
+    "statistical_support": {
+     "count": 3,
+     "n": 200,
+     "rate": 0.015,
+     "ci95": [
+      0.0031,
+      0.0432
+     ]
+    },
+    "economic_threshold": {
+     "count": 3,
+     "n": 200,
+     "rate": 0.015,
+     "ci95": [
+      0.0031,
+      0.0432
+     ]
+    },
+    "eligible_prospective": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "inconclusive": {
+     "count": 38,
+     "n": 200,
+     "rate": 0.19,
+     "ci95": [
+      0.1381,
+      0.2513
+     ]
+    },
+    "stop_equivalent": {
+     "count": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0183
+     ]
+    },
+    "stop_any": {
+     "count": 159,
+     "n": 200,
+     "rate": 0.795,
+     "ci95": [
+      0.7323,
+      0.8487
+     ]
+    },
+    "tost_naive_equivalent_and_t_below_1": {
+     "count": 14,
+     "n": 200,
+     "rate": 0.07,
+     "ci95": [
+      0.0388,
+      0.1147
+     ]
+    },
+    "rules": {
+     "analytic_only": {
+      "count": 10,
+      "n": 200,
+      "rate": 0.05,
+      "ci95": [
+       0.0242,
+       0.09
+      ]
+     },
+     "rev2_analytic_bootstrap": {
+      "count": 5,
+      "n": 200,
+      "rate": 0.025,
+      "ci95": [
+       0.0082,
+       0.0574
+      ]
+     },
+     "rev3_pooled_cluster": {
+      "count": 3,
+      "n": 200,
+      "rate": 0.015,
+      "ci95": [
+       0.0031,
+       0.0432
+      ]
+     },
+     "rev3_1_locked": {
+      "count": 3,
+      "n": 200,
+      "rate": 0.015,
+      "ci95": [
+       0.0031,
+       0.0432
+      ]
+     }
+    }
+   },
+   "family_any_support": {
+    "count": 6,
+    "n": 200,
+    "rate": 0.03,
+    "ci95": [
+     0.0111,
+     0.0642
+    ]
+   },
+   "family_rules": {
+    "analytic_only": {
+     "count": 17,
+     "n": 200,
+     "rate": 0.085,
+     "ci95": [
+      0.0503,
+      0.1326
+     ]
+    },
+    "rev2_analytic_bootstrap": {
+     "count": 10,
+     "n": 200,
+     "rate": 0.05,
+     "ci95": [
+      0.0242,
+      0.09
+     ]
+    },
+    "rev3_pooled_cluster": {
+     "count": 7,
+     "n": 200,
+     "rate": 0.035,
+     "ci95": [
+      0.0142,
+      0.0708
+     ]
+    },
+    "rev3_1_locked": {
+     "count": 6,
+     "n": 200,
+     "rate": 0.03,
+     "ci95": [
+      0.0111,
+      0.0642
+     ]
+    }
+   },
+   "missing_p_reps": 0
+  }
+ },
+ "draw_count_check": {
+  "pairs": 200,
+  "both_outcomes_agree": {
+   "count": 200,
+   "n": 200,
+   "rate": 1.0,
+   "ci95": [
+    0.9817,
+    1.0
+   ]
+  },
+  "family_1999": {
+   "count": 6,
+   "n": 200,
+   "rate": 0.03,
+   "ci95": [
+    0.0111,
+    0.0642
+   ]
+  },
+  "family_10000": {
+   "count": 6,
+   "n": 200,
+   "rate": 0.03,
+   "ci95": [
+    0.0111,
+    0.0642
+   ]
+  },
+  "max_abs_bootstrap_p_diff": 0.0313
+ },
+ "acceptance": {
+  "A1_baseline_fwer": {
+   "pass": true,
+   "count": 31,
+   "n": 1000,
+   "rate": 0.031,
+   "ci95": [
+    0.0212,
+    0.0437
+   ]
+  },
+  "A2_baseline_each": {
+   "pass": true,
+   "B-1a": {
+    "count": 19,
+    "n": 1000,
+    "rate": 0.019,
+    "ci95": [
+     0.0115,
+     0.0295
+    ]
+   },
+   "B-1b": {
+    "count": 14,
+    "n": 1000,
+    "rate": 0.014,
+    "ci95": [
+     0.0077,
+     0.0234
+    ]
+   }
+  },
+  "A3_partial_nulls": {
+   "S1_partial_b1a_effect": {
+    "true_null": "B-1b",
+    "count": 9,
+    "n": 400,
+    "rate": 0.0225,
+    "ci95": [
+     0.0103,
+     0.0423
+    ],
+    "pass": true
+   },
+   "S2_partial_b1b_effect": {
+    "true_null": "B-1a",
+    "count": 9,
+    "n": 400,
+    "rate": 0.0225,
+    "ci95": [
+     0.0103,
+     0.0423
+    ],
+    "pass": true
+   },
+   "S9_correlated_partial_b1b": {
+    "true_null": "B-1a",
+    "count": 6,
+    "n": 300,
+    "rate": 0.02,
+    "ci95": [
+     0.0074,
+     0.043
+    ],
+    "pass": true
+   }
+  },
+  "A4_alternative_dependence": {
+   "S3_weak_issuer_null": {
+    "count": 10,
+    "n": 300,
+    "rate": 0.0333,
+    "ci95": [
+     0.0161,
+     0.0604
+    ],
+    "pass": true,
+    "caution": false
+   },
+   "S4_strong_issuer_null": {
+    "count": 17,
+    "n": 300,
+    "rate": 0.0567,
+    "ci95": [
+     0.0334,
+     0.0892
+    ],
+    "pass": true,
+    "caution": false
+   },
+   "S5_industry_null": {
+    "count": 19,
+    "n": 300,
+    "rate": 0.0633,
+    "ci95": [
+     0.0386,
+     0.0971
+    ],
+    "pass": true,
+    "caution": false
+   },
+   "S6_timevarying_vol_null": {
+    "count": 14,
+    "n": 300,
+    "rate": 0.0467,
+    "ci95": [
+     0.0257,
+     0.0771
+    ],
+    "pass": true,
+    "caution": false
+   },
+   "S7_unbalanced_null": {
+    "count": 13,
+    "n": 300,
+    "rate": 0.0433,
+    "ci95": [
+     0.0233,
+     0.073
+    ],
+    "pass": true,
+    "caution": false
+   },
+   "S8_correlated_null": {
+    "count": 10,
+    "n": 300,
+    "rate": 0.0333,
+    "ci95": [
+     0.0161,
+     0.0604
+    ],
+    "pass": true,
+    "caution": false
+   }
+  },
+  "A5_false_equivalence": {
+   "S1_partial_b1a_effect:B-1a": {
+    "count": 19,
+    "n": 400,
+    "rate": 0.0475,
+    "ci95": [
+     0.0288,
+     0.0732
+    ],
+    "pass": true
+   },
+   "T1_lower_boundary:B-1a": {
+    "count": 12,
+    "n": 300,
+    "rate": 0.04,
+    "ci95": [
+     0.0208,
+     0.0688
+    ],
+    "pass": true
+   },
+   "T1_lower_boundary:B-1b": {
+    "count": 0,
+    "n": 300,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0122
+    ],
+    "pass": true
+   },
+   "T2_beyond_lower_boundary:B-1a": {
+    "count": 0,
+    "n": 300,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0122
+    ],
+    "pass": true
+   },
+   "T2_beyond_lower_boundary:B-1b": {
+    "count": 0,
+    "n": 300,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0122
+    ],
+    "pass": true
+   },
+   "T3_lower_boundary_strong_issuer:B-1a": {
+    "count": 13,
+    "n": 300,
+    "rate": 0.0433,
+    "ci95": [
+     0.0233,
+     0.073
+    ],
+    "pass": true
+   },
+   "T3_lower_boundary_strong_issuer:B-1b": {
+    "count": 0,
+    "n": 300,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0122
+    ],
+    "pass": true
+   },
+   "S2_partial_b1b_effect:B-1b": {
+    "count": 0,
+    "n": 400,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0092
+    ],
+    "pass": true
+   }
+  },
+  "A6_draw_count": {
+   "pass": true,
+   "pairs": 200,
+   "both_outcomes_agree": {
+    "count": 200,
+    "n": 200,
+    "rate": 1.0,
+    "ci95": [
+     0.9817,
+     1.0
+    ]
+   },
+   "family_1999": {
+    "count": 6,
+    "n": 200,
+    "rate": 0.03,
+    "ci95": [
+     0.0111,
+     0.0642
+    ]
+   },
+   "family_10000": {
+    "count": 6,
+    "n": 200,
+    "rate": 0.03,
+    "ci95": [
+     0.0111,
+     0.0642
+    ]
+   },
+   "max_abs_bootstrap_p_diff": 0.0313
+  },
+  "all_pass": true
+ }
+}

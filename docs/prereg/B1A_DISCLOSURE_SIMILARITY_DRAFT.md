@@ -1,6 +1,6 @@
 # B-1a Year-over-year disclosure similarity ("lazy prices"): pre-registration DRAFT
 
-Status: **DRAFT revision 3.1, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
+Status: **DRAFT revision 3.1 (independent validation results added, rule unchanged), 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
 return, price outcome or text-feature-against-return statistic has been read for any filing-text
 family (period registry: no text family has any access). Revision 1 (2026-12-18, by the local
 agent) is kept at `docs/prereg/superseded/B1A_DISCLOSURE_SIMILARITY_DRAFT_rev1.md` and revision 2
@@ -236,8 +236,17 @@ one-sided α = 0.025 (the first Holm step).
   - The planted world (partial IC about 0.045) is far stronger than the realistic 0.01 to 0.02, so
     the table above, not these simulations, is the power evidence. The synthetic worlds check the
     code and the rule's size under one dependence model; real dependence may differ.
-- The effective sample size is the number of months (59), not firm-months: cross-sectional
-  dependence is absorbed by computing one IC per month.
+- **Independent validation of revision 3.1 (simulated, 2026-12-19;
+  `reports/b1/validation/VALIDATION_REPORT.md`).** Rule locked before the run, 6,200 new worlds,
+  all six pre-set pass marks met. Family-wise false support 3.1% (1,000 baseline worlds); B-1a
+  alone 1.9%. Power of the complete rule at 450 firms: statistical support 16%, 31%, 70% and 99.5%
+  at IC 0.005, 0.01, 0.015 and 0.03 (67% at 0.02 with 300 firms); prospective eligibility 1%, 4%,
+  25%, 35% and 94.5%. These replace the analytic table above as the power evidence, under the
+  generator's assumptions.
+- The effective sample size is mostly the number of months (59), not firm-months: one IC per month
+  absorbs common shocks. It is not fully independent of issuers, though: with strong persistent
+  issuer effects the time-series SEs were about 20% too small in the validation, which is what the
+  two-way leg corrects.
 
 ## 9. Regulatory and market breaks
 
