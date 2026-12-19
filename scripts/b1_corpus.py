@@ -152,7 +152,10 @@ def fetch_and_parse(
                 f"  fetched/parsed {i}/{len(f)} documents ({(time.monotonic() - t0) / 60:.1f} min)",
                 flush=True,
             )
-    return f.merge(pd.DataFrame(rows), left_on="accessionNumber", right_on="accession", how="left")
+    # rows line up one to one with f; a merge on the accession would multiply a filing that is
+    # listed under two companies (a combined filing) into four rows
+    extra = pd.DataFrame(rows, index=f.index).drop(columns=["accession"], errors="ignore")
+    return pd.concat([f, extra], axis=1)
 
 
 def dir_bytes(p: Path) -> int:
@@ -241,6 +244,12 @@ def main(argv: list[str] | None = None) -> int:
     f["division"] = f["pit_sic"].map(lambda s: sic.division(s) if pd.notna(s) else None)
 
     orig = f[(~f["is_amendment"]) & f["doc_sha256"].notna()].rename(columns={"accessionNumber": "acc"})
+    orig, combined = b1_corpus.one_row_per_filing(orig, cmap)
+    if len(combined):
+        print(
+            f"  {len(combined)} filing rows listed under a second company dropped (combined filings)",
+            flush=True,
+        )
     meta = orig.assign(accession=orig["acc"])[["cik", "accession", "base_form", "available", "prior"]]
     print(f"building point-in-time corpora over {len(meta)} parsed originals", flush=True)
     corpora = b1_corpus.build_corpora(meta.sort_values("available"), cache.get)
@@ -316,6 +325,11 @@ def main(argv: list[str] | None = None) -> int:
             "hours": round(hours, 2),
             "within_budget": stored <= BUDGET["stored_gb"] and hours <= BUDGET["hours"],
             "note": "hours include fetching; a rerun with a full store measures processing alone",
+        },
+        combined_filings={
+            "rows_dropped": len(combined),
+            "note": "one document listed under two companies is kept once, under the S&P member at filing",
+            "examples": combined.head(20).to_dict("records"),
         },
         failures={
             "count": len(failures),

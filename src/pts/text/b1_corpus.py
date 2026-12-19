@@ -305,8 +305,43 @@ def full_document_cosine(meta: pd.DataFrame, load: Callable[[int, str], dict | N
     return pd.Series(out, dtype=float)
 
 
+def one_row_per_filing(orig: pd.DataFrame, cmap: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Keep each original filing once. ``orig`` has cik, acc, filing_date; ``cmap`` the S&P 500
+    membership intervals (universe, cik, start, end).
+
+    A combined filing (one document filed for two registrants, e.g. a parent and its subsidiary)
+    is listed under both CIKs. Everything downstream keys features by accession, so it is kept
+    under one company: the one whose S&P 500 membership covers the filing date; if none or both
+    do, the company with more original filings in the window (the regular filer); then the lower
+    CIK. Exact repeats of a (cik, accession) row are dropped too. Returns the kept rows and the
+    dropped (cik, acc) pairs."""
+    o = orig.drop_duplicates(subset=["cik", "acc"])
+    multi = o["acc"].duplicated(keep=False)
+    if not multi.any():
+        return o, pd.DataFrame(columns=["cik", "acc"])
+    m = cmap[(cmap["universe"] == "sp500") & cmap["cik"].notna()]
+    count = o["cik"].value_counts()
+    d = o.loc[multi, ["cik", "acc", "filing_date"]].copy()
+
+    def covered(r) -> bool:
+        g = m[m["cik"].astype(int) == int(r.cik)]
+        fd = pd.Timestamp(r.filing_date)
+        return bool(((g["start"] <= fd) & (g["end"].isna() | (g["end"] >= fd))).any())
+
+    d["covered"] = [covered(r) for r in d.itertuples(index=False)]
+    d["n"] = d["cik"].map(count).fillna(0)
+    d = d.sort_values(["acc", "covered", "n", "cik"], ascending=[True, False, False, True])
+    drop = d[d["acc"].duplicated(keep="first")][["cik", "acc"]]
+    key = pd.MultiIndex.from_frame(o[["cik", "acc"]])
+    kept = o[~key.isin(pd.MultiIndex.from_frame(drop))]
+    return kept, drop.reset_index(drop=True)
+
+
 def filing_table(meta: pd.DataFrame, pairs: pd.DataFrame, full: pd.Series) -> pd.DataFrame:
     """One row per original filing with the B-1a and B-1b features and their sensitivities."""
+    dup = meta["accession"][meta["accession"].duplicated()]
+    if len(dup):
+        raise ValueError(f"filing_table needs one row per accession; repeated: {sorted(set(dup))[:5]}")
     ok = pairs[pairs["reason"] == "ok"]
     base = meta.set_index("accession")
     out = base.copy()

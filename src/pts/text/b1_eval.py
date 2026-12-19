@@ -315,6 +315,8 @@ def vol_targets(
                 else:
                     rec["reason"] = "outcome_missing"
         rows.append(rec)
+    if not rows:  # no events (e.g. a --limit corpus): nothing to merge
+        return events.assign(eligible=pd.Series(dtype=bool), reason=pd.Series(dtype=object))
     out = events.merge(pd.DataFrame(rows), on="accession", how="left")
     if out["eligible"].any():
         assert out.loc[out["eligible"], "window_end"].max() <= last, "target window past the discovery end"
