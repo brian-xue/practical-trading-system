@@ -110,7 +110,9 @@ def run_b1a(panel: pd.DataFrame, cfg: dict, draws: int | None = None, seed: int 
             s_ic = be.partial_ic(panel, col, "label", pc, fc, min_n)
             sens[name] = be.nw_test(s_ic, lag) if len(s_ic) > 2 else {"n": len(s_ic)}
     if "fresh" in panel:
-        s_ic = be.partial_ic(panel[panel["fresh"]], c["signal"], "label", pc, fc, min_n)
+        # a firm with no usable filing at the date has no flag after the left merge: not fresh
+        fresh = panel["fresh"].fillna(False).astype(bool)
+        s_ic = be.partial_ic(panel[fresh], c["signal"], "label", pc, fc, min_n)
         sens["fresh_filings_only"] = be.nw_test(s_ic, lag) if len(s_ic) > 2 else {"n": len(s_ic)}
     if "fiscal_change" in panel:
         s_ic = be.partial_ic(

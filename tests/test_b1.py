@@ -785,3 +785,85 @@ def test_repo_config_is_pinned_to_exact_ids_and_hashes():
     assert all(v for v in cfg["binding"].values())
     for k, f in b1_run.PINNED_FILES.items():
         assert cfg["binding"][k] == rg.file_sha256(ROOT / f)
+
+
+def _real_shaped_inputs(seed: int = 7):
+    """Panel and events built the way ``b1_run.real_inputs`` builds them on the Mac: every signal
+    column from :func:`b1_run.b1a_signal_panel` (an outer merge), left-merged onto a universe
+    panel that has firms with no usable filing, with the production column names. No real data."""
+    cfg = b1_run.load_config()
+    rng = np.random.default_rng(seed)
+    f, dates = bs.b1a_filings(seed, n_firms=200)
+    tenk = f["base_form"] == "10-K"
+    f["sim"] = f["cosine_nostop"]
+    for col in ("sim_raw_tf", "sim_tfidf", "full_cosine_nostop", "mdna_cosine_nostop", "sim_v2"):
+        f[col] = np.clip(f["sim"] + rng.normal(0, 0.05, len(f)), 0.01, 0.999)
+    for col in ("risk_factors_cosine_nostop", "rf_new_share"):
+        f[col] = np.where(tenk & ~f["is_amendment"], rng.beta(2, 8, len(f)), np.nan)
+    f["fiscal_change"] = rng.random(len(f)) < 0.02
+    sig = b1_run.b1a_signal_panel(f, dates[:-1], cfg)
+    uni = bs.b1a_returns(seed, sig.rename(columns={"sim_rank": "signal"}), 0.0, n_firms=230)
+    uni = uni.drop(columns=["signal"]).rename(
+        columns={
+            **{f"p{k}": c for k, c in enumerate(cfg["b1a"]["price_controls"])},
+            **{f"f{k}": c for k, c in enumerate(cfg["b1a"]["fundamental_controls"])},
+        }
+    )
+    uni["financial"] = uni["cik"] % 7 == 0
+    uni["division"] = np.where(uni["cik"] % 3 == 0, "D", "E")
+    panel = uni.merge(sig, on=["date", "cik"], how="left")
+    panel["fiscal_change"] = panel["sim_rank_accession"].map(f.set_index("accession")["fiscal_change"])
+    ff, R = bs.b1b_world(seed + 100, "null")
+    ff["rf_new_share"] = ff["new_share"]
+    for col in (
+        "rf_removed_share",
+        "rf_jaccard_distance",
+        "rf_new_share_no_boilerplate_removal",
+        "rf_new_share_v2",
+    ):
+        ff[col] = np.clip(ff["new_share"] + rng.normal(0, 0.05, len(ff)), 0, 1)
+    ff["fiscal_change"] = False
+    ev = b1_run.b1b_event_frame(ff, cfg)
+    ev = ev[ev["origin"] >= pd.Timestamp(cfg["discovery"]["start"])]
+    events = be.vol_targets(R, ev, cfg["b1b"]["horizon"], R.index[-1])
+    return cfg, panel, events
+
+
+def test_real_shaped_panel_runs_through_the_whole_real_body():
+    """B-1 attempt 1 failed on the Mac: firms in the universe with no usable filing carry a
+    missing ``fresh`` flag after the left merge, and the fresh-filings sensitivity masked with it.
+    Synthetic mode never built that shape. This runs every step of ``run_real`` after the inputs
+    on a panel with the production shape and column names."""
+    from pts.text import b1_pipeline as bp
+
+    cfg, panel, events = _real_shaped_inputs()
+    assert panel["fresh"].isna().any()  # the shape that broke attempt 1
+    a = bp.run_b1a(panel, cfg, draws=40)
+    b = bp.run_b1b(events, cfg, draws=40)
+    r = bp.run_b1b_return(panel, cfg)
+    for name in ("raw_tf", "tfidf_pit", "full_document", "mdna_only", "risk_factors_only", "parser_v2"):
+        assert a["sensitivities"][name].get("n", 0) > 2 or "t" in a["sensitivities"][name]
+    for name in ("fresh_filings_only", "no_fiscal_change", "non_financial_complete_case", "sector_neutral"):
+        assert name in a["sensitivities"]
+    assert r["months"] > 0
+    dec = bp.decide(a, b, r, cfg)
+    assert {"B-1a", "B-1b"} <= set(dec)
+    json.dumps({"b1a": a, "b1b": b, "b1b_return": r, "decision": dec}, default=b1_run._json_default)
+
+
+def test_fresh_filings_sensitivity_counts_a_missing_flag_as_not_fresh():
+    from pts.text import b1_pipeline as bp
+
+    cfg, panel, _events = _real_shaped_inputs()
+    fresh = panel["fresh"].fillna(False).astype(bool)
+    want = be.partial_ic(
+        be.one_row_per_issuer(panel)[0].loc[lambda p: p["fresh"].fillna(False).astype(bool)],
+        cfg["b1a"]["signal"],
+        "label",
+        cfg["b1a"]["price_controls"],
+        cfg["b1a"]["fundamental_controls"],
+        cfg["b1a"]["min_names"],
+    )
+    got = bp.run_b1a(panel, cfg, draws=20)["sensitivities"]["fresh_filings_only"]
+    assert fresh.sum() < len(panel)
+    assert got["n"] == len(want)
