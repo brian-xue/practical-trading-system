@@ -1,5 +1,9 @@
 # Next-stage options
 
+> **Superseded in part (2026-12-19):** the recommendation below is replaced by
+> `docs/strategy/PROFITABILITY_FIRST_STRATEGIC_REVIEW.md` (section 8 says what changes) and
+> `docs/strategy/PROPOSED_PROFITABILITY_ROADMAP.md`. The option analysis is kept as written.
+
 Revision 1, 2026-12-19. Compares the six directions in Brian's brief of 2026-12-19, restates what
 success should mean for the project, and proposes stopping rules. It starts nothing. Facts come
 from `CONSOLIDATED_HYPOTHESIS_EVIDENCE.md`; reasoning about causes and literature from
