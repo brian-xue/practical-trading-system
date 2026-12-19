@@ -609,3 +609,64 @@ def test_validation_knobs_default_to_the_original_worlds():
     pd.testing.assert_frame_equal(r0, r1)
     f2, _ = bs.b1a_filings(5, issuer_signal_sd=0.1)
     assert not np.allclose(f0["cosine_nostop"].fillna(0), f2["cosine_nostop"].fillna(0))
+
+
+def test_one_row_per_issuer_keeps_the_most_liquid_share_class():
+    df = pd.DataFrame(
+        {
+            "date": pd.to_datetime(["2018-01-31"] * 4 + ["2018-02-28"] * 2),
+            "cik": [1, 1, 2, 3, 1, 1],
+            "symbol": ["GOOGL", "GOOG", "AAA", "BBB", "GOOGL", "GOOG"],
+            "dollar_vol_63": [5.0, 9.0, 1.0, 1.0, np.nan, np.nan],
+            "sim_rank": [0.1, 0.1, 0.2, -0.3, 0.4, 0.4],
+        }
+    )
+    out, n = be.one_row_per_issuer(df)
+    assert n == 2
+    assert not out.duplicated(["date", "cik"]).any()
+    jan = out[out["date"] == "2018-01-31"]
+    assert jan.loc[jan["cik"] == 1, "symbol"].item() == "GOOG"  # more liquid
+    feb = out[out["date"] == "2018-02-28"]
+    assert feb["symbol"].item() == "GOOG"  # missing liquidity: symbol order
+    assert list(out["symbol"])[:3] == ["GOOG", "AAA", "BBB"]  # original order kept
+    same, n0 = be.one_row_per_issuer(df.drop_duplicates(["date", "cik"]))
+    assert n0 == 0 and len(same) == 4
+
+
+def test_corpus_built_on_other_facts_snapshot_is_a_problem():
+    cfg = b1_run.load_config()
+    inp = _fake_inputs()
+    inp["identity"]["facts"] = {"snapshot_id": "20261219-bbbbbbbbbbbb", "id_matches_content": True}
+    inp["corpus_manifest"] = {"facts_snapshot": "20261216-cccccccccccc"}
+    chk = b1_run.checks(inp, cfg, require_bound=False)
+    assert any("built with facts snapshot" in p for p in chk["problems"])
+    inp["corpus_manifest"] = {"facts_snapshot": "20261219-bbbbbbbbbbbb"}
+    chk = b1_run.checks(inp, cfg, require_bound=False)
+    assert not any("built with facts snapshot" in p for p in chk["problems"])
+
+
+def test_pin_writes_exact_ids_and_bindings_and_keeps_comments():
+    text = b1_run.CONFIG.read_text()
+    chk = {"ok": True, "problems": [], "b1a_signal_set_sha256": "a" * 64, "b1b_event_set_sha256": "b" * 64}
+    chk.update({k: "c" * 64 for k in b1_run.PINNED_FILES})
+    snaps = b1_run.load_config()["snapshots"]
+    rep = {
+        "checks": chk,
+        "snapshots": {**snaps, "text_corpus": "20261220-111111111111", "facts": "20261216-222222222222"},
+    }
+    rep["snapshots"] = {k: v.strip('"') for k, v in rep["snapshots"].items()}
+    out = b1_run.pin_text(text, rep)
+    import yaml
+
+    cfg = yaml.safe_load(out)
+    assert cfg["snapshots"]["text_corpus"] == "20261220-111111111111"
+    assert cfg["snapshots"]["facts"] == "20261216-222222222222"
+    assert cfg["snapshots"]["prices"] == snaps["prices"]
+    assert cfg["binding"]["b1a_signal_set_sha256"] == "a" * 64
+    assert "# exact id after the Mac corpus run" in out
+    assert not rg.mutable_refs(cfg["snapshots"])
+    with pytest.raises(SystemExit, match="problems"):
+        b1_run.pin_text(text, {**rep, "checks": {**chk, "ok": False, "problems": ["x"]}})
+    bad = {**rep, "snapshots": {**rep["snapshots"], "prices": "20261201-999999999999"}}
+    with pytest.raises(SystemExit, match=r"snapshots\.prices"):
+        b1_run.pin_text(text, bad)

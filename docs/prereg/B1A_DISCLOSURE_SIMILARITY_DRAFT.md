@@ -43,7 +43,10 @@ Direction is fixed: higher similarity, higher return. One-sided.
 
 - **Universe.** Point-in-time S&P 500 members (the A-3 membership file) at each formation date.
   All members are ranked, financials included (primary); the non-financial complete-case sample is
-  a sensitivity.
+  a sensitivity. One row per issuer and month (revision 3.1): where an issuer has several listed
+  share classes (for example GOOG and GOOGL), only the class with the highest 63-session dollar
+  volume at formation is kept (ties and missing values by symbol), for the IC, the inference and
+  the economics alike.
 - **Documents.** Original 10-K and 10-Q filings. Amendments (10-K/A, 10-Q/A) are never used, never
   replace the original and never serve as a comparable filing.
 - **Times.** Acceptance time is read as UTC and converted to New York time (DQ-13), with the
@@ -304,6 +307,10 @@ one-sided α = 0.025 (the first Holm step).
     cannot produce stop_equivalent. (c) A missing p counts as 1 in Holm and BH instead of being
     dropped (a confirmed code defect). (d) The revision 3 explanation of the 200-world result is
     corrected (section 8). Decided before any validation replication; no outcome was read.
+    (e) Added during the code audit, after the lock: one row per issuer and month (section 3).
+    The code counted each listed share class of one issuer separately in the IC while the
+    economics already kept one; both now keep the most liquid class. It has no effect on the
+    synthetic validation worlds, which have one row per issuer and month.
 
 ## 12. Before freezing (not done)
 

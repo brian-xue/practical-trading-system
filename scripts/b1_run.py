@@ -351,7 +351,10 @@ def real_inputs(cfg: dict, read_outcomes: bool) -> dict:
             continue
         members = list(panel.member.columns[panel.member.loc[o].fillna(False).astype(bool)])
         lk = a2_run.cik_lookup(cmap, "sp500", members, o)
-        inv = {int(v): k for k, v in lk.dropna().items()}
+        # one symbol per issuer: the alphabetically first listed share class (draft rev 3.1)
+        inv = {}
+        for k, v in sorted(lk.dropna().items()):
+            inv.setdefault(int(v), k)
         sym.append(g["cik"].map(inv))
     ev["symbol"] = pd.concat(sym).reindex(ev.index) if sym else np.nan
     ev["member_at_origin"] = ev["symbol"].notna()
@@ -399,6 +402,13 @@ def checks(inp: dict, cfg: dict, require_bound: bool) -> dict:
     freeze = json.loads((ROOT / "reports" / "b0" / "parser_v3_freeze.json").read_text())["sha256"]
     if inp["corpus_manifest"].get("parser_v3_sha256") != freeze:
         problems.append("the corpus was not built with the frozen parser v3")
+    for k in ("facts", "aux"):
+        built, used = (
+            inp["corpus_manifest"].get(f"{k}_snapshot"),
+            inp["identity"].get(k, {}).get("snapshot_id"),
+        )
+        if built and used and built != used:
+            problems.append(f"the corpus was built with {k} snapshot {built} but the run uses {used}")
     if inp["corpus_manifest"].get("limit"):
         problems.append(
             f"the corpus was built with --limit {inp['corpus_manifest']['limit']} "
@@ -561,12 +571,45 @@ def run_real(cfg: dict, sha_a: str | None, sha_b: str | None, repeat_of: str | N
     return rep, path
 
 
+# ----------------------------------------------------------------------------- pin
+
+
+def pin_text(cfg_text: str, report: dict) -> str:
+    """Write the inputs report's exact snapshot ids (for the mutable aliases) and binding hashes
+    into the config text, keeping every comment. Refuses a report with any problem."""
+    import re
+
+    chk = report.get("checks") or {}
+    if not chk.get("ok") or chk.get("problems"):
+        raise rg.Refused(f"refused: the inputs report has problems: {chk.get('problems')}")
+    out = cfg_text
+    for k, sid in report["snapshots"].items():
+        pat = re.compile(rf"^(\s+{k}:\s*)(\S+)(.*)$", re.M)
+        m = pat.search(out)
+        if m is None:
+            raise rg.Refused(f"refused: snapshots.{k} not found in the config")
+        if rg.is_mutable_ref(m.group(2).strip('"')):
+            out = out[: m.start()] + f'{m.group(1)}"{sid}"{m.group(3)}' + out[m.end() :]
+        elif m.group(2).strip('"') != sid:
+            raise rg.Refused(f"refused: snapshots.{k} is {m.group(2)} but the inputs used {sid}")
+    for k in ("b1a_signal_set_sha256", "b1b_event_set_sha256", *PINNED_FILES):
+        pat = re.compile(rf"^(\s+{k}:\s*)(\S+)(.*)$", re.M)
+        m = pat.search(out)
+        if m is None:
+            raise rg.Refused(f"refused: binding.{k} not found in the config")
+        if m.group(2) not in ("null", chk[k]):
+            raise rg.Refused(f"refused: binding.{k} is already {m.group(2)}")
+        out = out[: m.start()] + f"{m.group(1)}{chk[k]}{m.group(3)}" + out[m.end() :]
+    return out
+
+
 # ----------------------------------------------------------------------------- main
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["plan", "synthetic", "inputs", "real"])
+    ap.add_argument("mode", choices=["plan", "synthetic", "inputs", "pin", "real"])
+    ap.add_argument("--inputs-report", default=None, help="pin mode: the inputs JSON to pin from")
     ap.add_argument("--config", default=None, help="config file (not in real mode)")
     ap.add_argument("--draws", type=int, default=None, help="bootstrap draws, synthetic only")
     ap.add_argument("--seed", type=int, default=None, help="synthetic seed (default 11)")
@@ -582,6 +625,14 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("refused: --repeat-after-failed-attempt is for real mode only")
     elif (a.draws is not None or a.replications is not None) and a.mode != "synthetic":
         raise SystemExit("refused: --draws and --replications are for synthetic mode only")
+    if a.mode == "pin":
+        if not a.inputs_report:
+            raise SystemExit("refused: pin needs --inputs-report reports/b1/inputs__<corpus id>.json")
+        cfg_path = Path(a.config) if a.config else CONFIG
+        new_text = pin_text(cfg_path.read_text(), json.loads(Path(a.inputs_report).read_text()))
+        cfg_path.write_text(new_text)
+        print(f"pinned {cfg_path.name}; config sha256 now {rg.config_sha256(load_config(cfg_path))}")
+        return 0
     cfg = load_config(Path(a.config) if a.config else CONFIG)
     out = Path(a.out) if a.out else OUT
     meta = {

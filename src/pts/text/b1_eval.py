@@ -136,6 +136,30 @@ def _resid(y: np.ndarray, X: np.ndarray) -> np.ndarray:
     return y - X1 @ b
 
 
+def one_row_per_issuer(df: pd.DataFrame, liquidity: str = "dollar_vol_63") -> tuple[pd.DataFrame, int]:
+    """Keep one row per (date, cik): an issuer with several listed share classes (GOOG and GOOGL)
+    shares one filing, so each share class would otherwise count as a separate observation.
+    The kept row is the most liquid class at formation (highest ``liquidity``), ties and missing
+    values broken by symbol. Returns the frame in its original order and the number dropped."""
+    if df.empty or "cik" not in df or not df.duplicated(["date", "cik"]).any():
+        return df, 0
+    keys = ["date", "cik"]
+    work = df.assign(_pos=np.arange(len(df)))
+    sort_cols, asc = keys[:], [True, True]
+    if liquidity in work:
+        work["_liq"] = pd.to_numeric(work[liquidity], errors="coerce").fillna(-np.inf)
+        sort_cols.append("_liq")
+        asc.append(False)
+    if "symbol" in work:
+        sort_cols.append("symbol")
+        asc.append(True)
+    sort_cols.append("_pos")
+    asc.append(True)
+    kept = work.sort_values(sort_cols, ascending=asc, kind="mergesort").drop_duplicates(keys, keep="first")
+    kept = kept.sort_values("_pos").drop(columns=[c for c in ("_pos", "_liq") if c in kept])
+    return kept, len(df) - len(kept)
+
+
 def partial_ic(
     df: pd.DataFrame, signal: str, label: str, price_cols: list[str], fund_cols: list[str], min_n: int = 30
 ) -> pd.Series:

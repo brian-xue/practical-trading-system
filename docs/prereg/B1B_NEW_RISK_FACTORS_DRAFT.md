@@ -45,7 +45,8 @@ return or volatility is read. Confirmation, if any, is prospective after a separ
 - **Event and rank.** One event per original 10-K with a measure. Its origin is the filing's
   `usable_session` (B-1a section 3). The event's x is the measure's cohort rank among 10-Ks of the
   same report-date quarter usable by the origin (pooled with the previous quarter below 30
-  filings), in [-0.5, 0.5]. The issuer must be a point-in-time member at the origin.
+  filings), in [-0.5, 0.5]. The issuer must be a point-in-time member at the origin. Where it has several listed share
+  classes, its volatility comes from the alphabetically first one (revision 3.1).
 - **Sensitivities (cannot replace the primary).** Removed-sentence share; 1 minus the Jaccard
   similarity of the two sets; new share without boilerplate removal; new share under parser v2;
   fiscal-change pairs dropped.

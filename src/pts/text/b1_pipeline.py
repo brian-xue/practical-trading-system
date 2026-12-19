@@ -57,6 +57,7 @@ def run_b1a(panel: pd.DataFrame, cfg: dict, draws: int | None = None, seed: int 
     seed = inf["seed"] if seed is None else seed
     pc, fc = c["price_controls"], c["fundamental_controls"]
     lag, min_n = c["nw_lag"], c["min_names"]
+    panel, n_dup = be.one_row_per_issuer(panel)
     ic = be.partial_ic(panel, c["signal"], "label", pc, fc, min_n)
     test = be.nw_test(ic, lag)
     boot = be.block_bootstrap_mean_p(ic, c["bootstrap_block_months"], draws, seed)
@@ -84,10 +85,11 @@ def run_b1a(panel: pd.DataFrame, cfg: dict, draws: int | None = None, seed: int 
         "tost_newey_west_only": tost_nw,
         "issuer_twoway": tw,
         "ic_by_year": {int(y): float(s.mean()) for y, s in ic.groupby(ic.index.year)},
+        "duplicate_issuer_rows_dropped": int(n_dup),
     }
     out["positive_years"] = int(sum(v > 0 for v in out["ic_by_year"].values()))
     out["issuer_cluster_t"] = _issuer_cluster_ic_t(panel, c["signal"], pc, fc, min_n)
-    econ = be.tilt_economics(panel.drop_duplicates(["date", "cik"]), c["signal"], "fwd", c["half_spread"])
+    econ = be.tilt_economics(panel, c["signal"], "fwd", c["half_spread"])
     if len(econ):
         net = be.nw_test(econ["net"], lag)
         out["economics"] = {
@@ -201,6 +203,7 @@ def run_b1b_return(panel: pd.DataFrame, cfg: dict) -> dict:
     c = cfg["b1b_return"]
     pc = cfg["b1a"]["price_controls"]
     fc = cfg["b1a"]["fundamental_controls"] + c.get("extra_controls", [])
+    panel, _n = be.one_row_per_issuer(panel)
     ic = be.partial_ic(panel, c["signal"], "label", pc, fc, cfg["b1a"]["min_names"])
     return {"months": len(ic), "partial_ic": be.nw_test(ic, c["nw_lag"])}
 
