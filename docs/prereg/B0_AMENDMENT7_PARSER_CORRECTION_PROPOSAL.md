@@ -1,7 +1,10 @@
-# B-0 Amendment 7 (PROPOSED, not adopted): bounded correction for two 10-K heading styles
+# B-0 Amendment 7 (ADOPTED 2026-12-18): bounded correction for two 10-K heading styles
 
-Status: **proposal, 2026-12-18.** Not in force until Brian adopts it. Parser version 2 stays frozen
-(`reports/b0/parser_v2_freeze.json`) until then. No price or return is read.
+Status: **adopted by Brian, 2026-12-18**, with the bounded parser v3 correction and the 15-section
+re-check authorised. The proposal text below is kept as written; the adoption record, the
+implementation and what the registered checks found are at the end. Parser v2 and all v2 results
+(including the 28/30 fresh validation and the two failure patterns) are preserved. No price or
+return is read.
 
 ## Why
 
@@ -44,3 +47,51 @@ Amendment 5 B-1 does not use 10-K MD&A until this is resolved. Version 1 has bot
 
 Thresholds, the 30-section result already recorded, version 1 (frozen for C-0 and C-1) and the
 rule that development uses only spot-check and synthetic material.
+
+## Adoption record (2026-12-18)
+
+Brian approved this amendment and authorised: the two corrections without issuer, accession or
+year exceptions; negative controls for real headings with punctuation, subtitles and formatting
+variations; the regression on all 60 development fixtures; reading every corpus-level change; the
+15-section check with seed 20261221 and the 14-of-15 criterion; and recomputing the text-feature
+readiness metrics under the final parser. Human labels stay separate from AI labels.
+
+## Implementation (parser v3, before the freeze)
+
+1. **Rule 1 as proposed.** `7(A)`, `7 (a)`, `7( A )` and `1(A)` read as 7A and 1A, for starts and ends.
+2. **Rule 2 as proposed,** with two details fixed in the code before any corpus run:
+   - a dash is an en dash, an em dash, or a hyphen with a space before it (a hyphen inside a word,
+     "Market-Risk", is not a dash);
+   - "further text" is at least two words that are not the item's own disposition ("continued",
+     "not applicable", "none", "omitted", "reserved", "removed", "the information required by this
+     item ...", "this item ..."). A heading followed by its disposition is the heading, as the
+     proposal intended for "a dash and nothing else".
+3. **Two additions found by the registered corpus comparison (v2 against v3), before the freeze.**
+   The first v3 run changed 31 sections. Reading each one found two interactions of rule 2 that the
+   synthetic tests had not covered:
+   - **Pointer-like starts.** Noble Energy's 10-Ks open with a cross-reference index: "Item 7.
+     Management's Discussion and Analysis ... - Critical Accounting Policies", then "Item 8. ... -
+     Supplementary Oil and Gas Information". Under v2 the second line closed the first; under rule 2
+     it is (correctly) a pointer, so the index line ran through Items 1A to 6 and won as the longest
+     candidate (2010-2016, overruns of 8,000-17,000 words). Rule 2 is the same test for a start: a
+     start line whose title is followed by a dash and further text points into the section, and is
+     used only when no other start exists.
+   - **Filers who write "title - first sentence" headings.** U.S. Bancorp's 10-Qs put each item's
+     first sentence on the heading line ("Item 2. Unregistered Sales of Equity Securities and Use of
+     Proceeds - The following table ..."). Rule 2 refused those real headings and the risk-factor
+     section overran to Item 6 (4 sections). When a section's own start heading is written as title,
+     dash and text, the next heading is written the same way, so rule 2 is not applied to that
+     section's end (v2's end rule holds).
+   Both additions are general (no issuer, accession or year), apply the adopted rule's own test,
+   and were made before the freeze and before any new sample was drawn. With them, the corpus
+   comparison changes 30 sections, every one read and every one a correction (section "Corpus
+   check" below and `reports/b0/parser_v3_report.md`). Tests: `tests/test_sections_v3.py`.
+
+## Regression (registered check)
+
+60 of 60 development fixtures pass (`reports/b0/parser_v3_regression__20261216-5cad21be81a9.json`):
+the 30 pilot sections match their independent boundaries; the 28 fresh sections that passed are
+identical to v2; fresh sample 6 now ends immediately before "ITEM 7(A)." (10,730 words, 1,082
+fewer) and fresh sample 14 at the real Item 7A heading, keeping the "Item 8 ... - Note 26 includes"
+paragraph (17,904 words, 84 more). These are development fixtures, not evidence of generalisation.
+

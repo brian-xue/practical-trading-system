@@ -222,3 +222,33 @@ each (a substantial overrun and a repeated cross-reference stop), present in v1 
 Amendment 5, 10-K MD&A stays out of B-1 until the correction proposed in
 `docs/prereg/B0_AMENDMENT7_PARSER_CORRECTION_PROPOSAL.md` is adopted and checked; B-0 is not
 closed. Report: `reports/b0/parser_v2_report.md`.
+
+## Amendment 7 (2026-12-18, adopted by Brian; before the 15-section sample is drawn): parser version 3
+Adopted as proposed in `docs/prereg/B0_AMENDMENT7_PARSER_CORRECTION_PROPOSAL.md`, which records the
+adoption, the implementation and two additions found by the registered corpus comparison before
+the freeze. In short:
+- **Parser.** `pts.text.sections` becomes version 3 (`sections-v3`); version 2 is kept unchanged as
+  `pts.text.sections_v2` (the 28/30 fresh validation and the v1/v2 corpus comparison reproduce
+  with it), version 1 as `sections_v1`. Version 3 adds: (3) parenthesised item letters ("Item
+  7(A)", "ITEM 1 (a)") read as 7A and 1A; (4) a next-item line whose title is followed on the same
+  line by a dash and further text, other than the item's own disposition ("continued", "not
+  applicable", "none", "the information required by this item ..."), is a pointer into that item,
+  not an end. Rule 4 also applies to starts (a pointer-like start is used only when no other start
+  exists) and is not applied to the end of a section whose own start heading is written as title,
+  dash and text. No company, accession or year appears in the parser.
+- **Freeze.** Version 3 is frozen at the commit recorded in `reports/b0/parser_v3_freeze.json`
+  before the 15-section sample is drawn, and is not changed in response to that sample.
+- **Regression.** All 60 development fixtures (30 pilot, 30 fresh): `reports/b0/parser_v3_regression__20261216-5cad21be81a9.json`.
+  Not evidence of generalisation.
+- **15-section check (fixed now).** Script `scripts/b0_amendment7_check.py`. Frame: 10-K MD&A
+  sections with v3 status ok in original filings of the 150 companies, minus every accession of the
+  60 earlier sections. Order: permutation of the accession-sorted frame with
+  `numpy.random.default_rng(20261221)`; one section per company, at most 2 per filing year, at most
+  6 per SIC division, relaxed (year, then industry) only if the sample cannot be filled. Optional
+  blind audit subset of 5 with seed 20261222. Review under Amendment 5. Pass: at least 14 of 15,
+  with no severe truncation (more than 50% of the section missing) and no substantial overrun
+  (about 1,000 words or more of another item). This is a regression and generalisation screen; it
+  cannot show that the failure rate is below 1%.
+- **Readiness metrics.** The v2-to-v3 corpus comparison, and the point-in-time window comparison
+  and boilerplate diagnostics recomputed with v3, are reported as measurements; no new thresholds
+  are set after the fact. The earlier v1 sentence-level figures stay as historical records.

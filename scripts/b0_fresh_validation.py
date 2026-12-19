@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import b0_ai_boundary_check as chk  # noqa: E402
 
-from pts.text import sections  # noqa: E402
+from pts.text import sections_v2 as sections  # noqa: E402  (pinned: the fresh validation judged parser v2)
 
 EXTRACT = ROOT / "data" / "b0_audit" / "extraction"
 STORE = ROOT / "data" / "raw" / "edgar_text"

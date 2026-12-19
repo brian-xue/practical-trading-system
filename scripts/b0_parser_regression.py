@@ -28,7 +28,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import b0_ai_boundary_check as chk  # noqa: E402
 
-from pts.text import sections, sections_v1  # noqa: E402
+from pts.text import sections_v1  # noqa: E402
+from pts.text import sections_v2 as sections  # noqa: E402  (pinned: this report compares v1 with v2)
 
 STORE = ROOT / "data" / "raw" / "edgar_text"
 K = 200

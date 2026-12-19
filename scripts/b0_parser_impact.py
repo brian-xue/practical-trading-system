@@ -1,8 +1,14 @@
 """B-0 corpus-wide impact of the section parser fix (Amendment 6): version 1 against version 2.
 
 Usage:
-    python scripts/b0_parser_impact.py extract   # parse every cached document with both parsers
-    python scripts/b0_parser_impact.py report    # compare them; write the aggregated report
+    python scripts/b0_parser_impact.py extract [--versions v1,v2]   # parse every cached document
+    python scripts/b0_parser_impact.py report [--old v1 --new v2]   # compare two versions
+
+Amendment 7 added version 3: ``extract --versions v3`` writes data/b0_audit/extraction/v3/ beside the
+preserved v1 and v2 outputs (existing versions are never overwritten without --overwrite), and
+``report --old v2 --new v3`` writes parser_impact__<snapshot>__v2_v3.json, the extremes file and a
+list of every changed section (parser_impact_changed__<snapshot>__v2_v3.csv). The v1/v2 report
+keeps its original file names.
 
 Corpus: the 150 B-0 companies (the 60-company pilot, seed 20261217, plus the 90-company SIC
 extension of Amendment 4) and their 10-K and 10-Q primary documents filed 2008-2021, all
@@ -42,11 +48,12 @@ from _env import load_env
 from pts.data import edgar, sic
 from pts.data.sec_events import submissions_frame
 from pts.data.store import load_snapshot, resolve_snapshot
-from pts.text import filings, quality, sections, sections_v1
+from pts.text import filings, quality, sections, sections_v1, sections_v2
 
 ROOT = b0.ROOT
 EXTRACT = ROOT / "data" / "b0_audit" / "extraction"
-PARSERS = {"v1": sections_v1, "v2": sections}
+PARSERS = {"v1": sections_v1, "v2": sections_v2, "v3": sections}
+VERSIONS = ("v1", "v2")
 EXTEND_TO = 150
 
 
@@ -89,12 +96,15 @@ def filing_list(client, ciks: list[int]) -> pd.DataFrame:
 
 
 def _parse_one(args):
-    path, form = args
+    path, form, versions = args
+    global VERSIONS
+    VERSIONS = versions
     import gzip
 
     raw = gzip.decompress(Path(path).read_bytes())
     out = {}
-    for ver, mod in PARSERS.items():
+    for ver in VERSIONS:
+        mod = PARSERS[ver]
         text = mod.filing_text(raw)
         for name, sec in mod.extract_sections(text, form).items():
             out[(ver, name)] = {
@@ -128,12 +138,21 @@ def extract(a) -> int:
     print(f"{len(ciks)} companies, {len(df)} cached documents", flush=True)
     t0 = time.monotonic()
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
-        results = list(ex.map(_parse_one, zip(df["path"], df["form"], strict=True), chunksize=8))
+        versions = a.versions.split(",")
+        jobs = [(p, f, versions) for p, f in zip(df["path"], df["form"], strict=True)]
+        results = list(ex.map(_parse_one, jobs, chunksize=8))
     secs = time.monotonic() - t0
     EXTRACT.mkdir(parents=True, exist_ok=True)
     meta = df.drop(columns=["path"])
-    meta.to_parquet(EXTRACT / "filings.parquet")
-    for ver in PARSERS:
+    if (EXTRACT / "filings.parquet").exists():  # the frame is fixed by the first run; never redrawn
+        old = pd.read_parquet(EXTRACT / "filings.parquet")
+        assert old["accession"].tolist() == meta["accession"].tolist(), "document list changed"
+        meta = old
+    else:
+        meta.to_parquet(EXTRACT / "filings.parquet")
+    for ver in versions:
+        if (EXTRACT / ver / "sections.parquet").exists() and not a.overwrite:
+            raise SystemExit(f"{ver} outputs exist; earlier versions are preserved (use --overwrite)")
         rows, texts = [], []
         for r, res in zip(meta.itertuples(index=False), results, strict=True):
             for name in sections.SECTIONS[r.form]:
@@ -154,19 +173,18 @@ def extract(a) -> int:
         d.mkdir(exist_ok=True)
         pd.DataFrame(rows).to_parquet(d / "sections.parquet")
         pd.DataFrame(texts).to_parquet(d / "texts.parquet", compression="zstd")
-    (EXTRACT / "run.json").write_text(
-        json.dumps(
-            {
-                "facts_snapshot": fman["snapshot_id"],
-                "companies": len(ciks),
-                "documents": len(df),
-                "parse_seconds_both_parsers": round(secs, 1),
-                "workers": a.workers,
-                "parser_v2": sections.VERSION,
-            },
-            indent=1,
-        )
+    run = json.loads((EXTRACT / "run.json").read_text()) if (EXTRACT / "run.json").exists() else {}
+    run.update(
+        {
+            "facts_snapshot": fman["snapshot_id"],
+            "companies": len(ciks),
+            "documents": len(df),
+            f"parse_seconds_{'_'.join(versions)}": round(secs, 1),
+            "workers": a.workers,
+            **{f"parser_{v}": PARSERS[v].VERSION for v in versions},
+        }
     )
+    (EXTRACT / "run.json").write_text(json.dumps(run, indent=1))
     print(f"parsed in {secs:.0f}s; wrote {EXTRACT}")
     return 0
 
@@ -198,6 +216,8 @@ def _q(s: pd.Series) -> dict:
 
 
 def report(a) -> int:
+    old, new = a.old, a.new
+    tag = "" if (old, new) == ("v1", "v2") else f"__{old}_{new}"
     meta = pd.read_parquet(EXTRACT / "filings.parquet")
     run = json.loads((EXTRACT / "run.json").read_text())
     snap = run["facts_snapshot"]
@@ -208,19 +228,19 @@ def report(a) -> int:
     sec = {v: pd.read_parquet(EXTRACT / v / "sections.parquet") for v in PARSERS}
     txt = {v: pd.read_parquet(EXTRACT / v / "texts.parquet") for v in PARSERS}
     key = ["accession", "section"]
-    j = sec["v1"].merge(
-        sec["v2"], on=["cik", "accession", "form", "section", "is_amendment"], suffixes=("_v1", "_v2")
+    j = sec[old].merge(
+        sec[new], on=["cik", "accession", "form", "section", "is_amendment"], suffixes=(f"_{old}", f"_{new}")
     )
-    t1 = txt["v1"].set_index(key)["text"]
-    t2 = txt["v2"].set_index(key)["text"]
+    t1 = txt[old].set_index(key)["text"]
+    t2 = txt[new].set_index(key)["text"]
     both = t1.index.intersection(t2.index)
     boundary_changed = pd.Series({k: _alnum(t1[k]) != _alnum(t2[k]) for k in both}, dtype=bool)
     j = j.set_index(key)
     j["boundary_changed"] = boundary_changed.reindex(j.index)
-    j["status_changed"] = j["status_v1"] != j["status_v2"]
-    j["ratio"] = j["words_v2"] / j["words_v1"].replace(0, np.nan)
+    j["status_changed"] = j[f"status_{old}"] != j[f"status_{new}"]
+    j["ratio"] = j[f"words_{new}"] / j[f"words_{old}"].replace(0, np.nan)
     j["parse_disagreement"] = [
-        quality.parse_disagreement(x, y) for x, y in zip(j["words_v1"], j["words_v2"], strict=True)
+        quality.parse_disagreement(x, y) for x, y in zip(j[f"words_{old}"], j[f"words_{new}"], strict=True)
     ]
     j = j.reset_index()
     orig = j[~j["is_amendment"]]
@@ -237,46 +257,53 @@ def report(a) -> int:
 
     trans = {}
     for (form, name), g in orig.groupby(["form", "section"]):
-        ct = pd.crosstab(g["status_v1"], g["status_v2"])
+        ct = pd.crosstab(g[f"status_{old}"], g[f"status_{new}"])
         trans[f"{form} {name}"] = {
             f"{r}->{c}": int(ct.loc[r, c]) for r in ct.index for c in ct.columns if ct.loc[r, c] and r != c
         }
 
     # ---- change measures per version, primary point-in-time window
     tables = {}
-    for v in PARSERS:
+    for v in (old, new):
         texts = {(r.cik, r.accession, r.section): r.text for r in txt[v].itertuples(index=False)}
         tables[v] = b0.change_table(texts, m, b0.PRIMARY_WINDOW, None)
-    c = tables["v1"].merge(
-        tables["v2"], on=["cik", "accession", "year", "form", "section"], suffixes=("_v1", "_v2")
+    c = tables[old].merge(
+        tables[new], on=["cik", "accession", "year", "form", "section"], suffixes=(f"_{old}", f"_{new}")
     )
     measures_cmp = {}
     for col in ("cosine", "jaccard", "new_share", "removed_share", "log_len", "boilerplate_share"):
-        a1, a2 = f"{col}_v1", f"{col}_v2"
+        a1, a2 = f"{col}_{old}", f"{col}_{new}"
         if a1 not in c:
             continue
         cc = c[[a1, a2]].dropna()
         measures_cmp[col] = {
             "pairs": len(cc),
-            "median_v1": round(float(cc[a1].median()), 4),
-            "median_v2": round(float(cc[a2].median()), 4),
-            "spearman_v1_v2": round(float(cc[a1].corr(cc[a2], method="spearman")), 4),
+            f"median_{old}": round(float(cc[a1].median()), 4),
+            f"median_{new}": round(float(cc[a2].median()), 4),
+            f"spearman_{old}_{new}": round(float(cc[a1].corr(cc[a2], method="spearman")), 4),
             "abs_diff": _q((cc[a1] - cc[a2]).abs()),
             "changed_share_gt_0.01": round(float(((cc[a1] - cc[a2]).abs() > 0.01).mean()), 4),
+            f"distribution_{old}": _q(cc[a1]),
+            f"distribution_{new}": _q(cc[a2]),
         }
     # rankings within each cross-section (year, form, section): the B-1 change features are ranked
     rank = {}
     for col in ("cosine", "new_share"):
-        a1, a2 = f"{col}_v1", f"{col}_v2"
+        a1, a2 = f"{col}_{old}", f"{col}_{new}"
         rows = []
         for _, g in c.dropna(subset=[a1, a2]).groupby(["year", "form", "section"]):
             if len(g) < 10:
                 continue
             r1, r2 = g[a1].rank(pct=True), g[a2].rank(pct=True)
             d1, d2 = np.ceil(r1 * 10), np.ceil(r2 * 10)
+            top, bot = d1 == 10, d1 == 1
             rows.append(
                 {
                     "n": len(g),
+                    "top_n": int(top.sum()),
+                    "top_kept": int((d2[top] == 10).sum()),
+                    "bottom_n": int(bot.sum()),
+                    "bottom_kept": int((d2[bot] == 1).sum()),
                     "spearman": g[a1].corr(g[a2], method="spearman"),
                     "decile_moved": float((d1 != d2).mean()),
                     "moved_3plus": float(((d1 - d2).abs() >= 3).mean()),
@@ -290,6 +317,12 @@ def report(a) -> int:
             "decile_moved_share_weighted": round(float(np.average(rr["decile_moved"], weights=rr["n"])), 4)
             if len(rr)
             else None,
+            "top_decile_retention": round(float(rr["top_kept"].sum() / rr["top_n"].sum()), 4)
+            if len(rr)
+            else None,
+            "bottom_decile_retention": round(float(rr["bottom_kept"].sum() / rr["bottom_n"].sum()), 4)
+            if len(rr)
+            else None,
             "moved_3plus_deciles_share_weighted": round(
                 float(np.average(rr["moved_3plus"], weights=rr["n"])), 4
             )
@@ -299,7 +332,7 @@ def report(a) -> int:
 
     # ---- quality flags, point in time, per version
     flags = {}
-    for v in PARSERS:
+    for v in (old, new):
         s = sec[v][~sec[v]["is_amendment"]].merge(meta[["accession", "available", "prior"]], on="accession")
         s = s.assign(words=s["words"].where(s["status"] == "ok", 0))
         h = quality.history_flags(s)
@@ -318,7 +351,7 @@ def report(a) -> int:
             str(k): int(n) for k, n in okh["end_rule"].fillna("v1_rule").value_counts().items()
         }
         sec[v] = h
-    flags["parse_disagreement_v1_vs_v2"] = {
+    flags[f"parse_disagreement_{old}_vs_{new}"] = {
         "count": int(orig["parse_disagreement"].sum()),
         "share": round(float(orig["parse_disagreement"].mean()), 4),
     }
@@ -336,29 +369,37 @@ def report(a) -> int:
         "year",
         "form",
         "section",
-        "status_v1",
-        "status_v2",
-        "words_v1",
-        "words_v2",
+        f"status_{old}",
+        f"status_{new}",
+        f"words_{old}",
+        f"words_{new}",
         "ratio",
-        "end_rule_v2",
+        f"end_rule_{new}",
         "direction",
-        "ends_incomplete_v1",
-        "ends_incomplete_v2",
-        "embedded_next_heading_v1",
-        "embedded_next_heading_v2",
-        "xref_termination_v1",
-        "xref_termination_v2",
+        f"ends_incomplete_{old}",
+        f"ends_incomplete_{new}",
+        f"embedded_next_heading_{old}",
+        f"embedded_next_heading_{new}",
+        f"xref_termination_{old}",
+        f"xref_termination_{new}",
     ]
     ext = ext[keep].sort_values("ratio")
-    ext.to_csv(ROOT / "reports" / "b0" / f"parser_impact_extremes__{snap}.csv", index=False)
+    if tag:  # every changed section, for reading one by one (Amendment 7)
+        chg = orig[orig["boundary_changed"].fillna(False) | orig["status_changed"]]
+        chg = chg.merge(meta[["accession", "year"]], on="accession")
+        chg[[k for k in keep if k != "direction"]].sort_values(["cik", "year"]).to_csv(
+            ROOT / "reports" / "b0" / f"parser_impact_changed__{snap}{tag}.csv", index=False
+        )
+    ext.to_csv(ROOT / "reports" / "b0" / f"parser_impact_extremes__{snap}{tag}.csv", index=False)
 
     rep = {
-        "purpose": "B-0 Amendment 6: corpus-wide impact of section parser v2 against v1. Text only; "
+        "purpose": f"B-0 Amendment {'6' if not tag else '7'}: corpus-wide impact of section parser "
+        f"{new} against {old}. Text only; "
         "no prices or returns read; not a trial.",
         "corpus": {k: run[k] for k in ("facts_snapshot", "companies", "documents")},
-        "parse_seconds_both_parsers": run["parse_seconds_both_parsers"],
-        "parser_v2": sections.VERSION,
+        "parse_seconds": {k: v for k, v in run.items() if k.startswith("parse_seconds")},
+        f"parser_{old}": PARSERS[old].VERSION,
+        f"parser_{new}": PARSERS[new].VERSION,
         "affected": {
             "sections_original_filings": len(orig),
             "sections_boundary_or_status_changed": int(affected_sec.sum()),
@@ -378,16 +419,16 @@ def report(a) -> int:
             "(markup and whitespace differences alone do not count); status changed: ok/short/"
             "missing/... differs",
         },
-        "coverage_v1": coverage("status_v1"),
-        "coverage_v2": coverage("status_v2"),
+        f"coverage_{old}": coverage(f"status_{old}"),
+        f"coverage_{new}": coverage(f"status_{new}"),
         "status_transitions": trans,
         "words": {
-            "ok_v1": _q(orig.loc[orig["status_v1"] == "ok", "words_v1"].astype(float)),
-            "ok_v2": _q(orig.loc[orig["status_v2"] == "ok", "words_v2"].astype(float)),
-            "ratio_v2_over_v1_boundary_changed": _q(
+            f"ok_{old}": _q(orig.loc[orig[f"status_{old}"] == "ok", f"words_{old}"].astype(float)),
+            f"ok_{new}": _q(orig.loc[orig[f"status_{new}"] == "ok", f"words_{new}"].astype(float)),
+            f"ratio_{new}_over_{old}_boundary_changed": _q(
                 orig.loc[orig["boundary_changed"].fillna(False), "ratio"]
             ),
-            "ratio_v2_over_v1_all": _q(orig["ratio"]),
+            f"ratio_{new}_over_{old}_all": _q(orig["ratio"]),
             "longer_x2": int((orig["ratio"] >= 2).sum()),
             "shorter_x2": int((orig["ratio"] <= 0.5).sum()),
             "longer_1.1": int((orig["ratio"] > 1.1).sum()),
@@ -395,17 +436,18 @@ def report(a) -> int:
         },
         "missing_frequency": {
             f"{f} {n}": {
-                "missing_v1": round(float((g["status_v1"] == "missing").mean()), 4),
-                "missing_v2": round(float((g["status_v2"] == "missing").mean()), 4),
+                f"missing_{old}": round(float((g[f"status_{old}"] == "missing").mean()), 4),
+                f"missing_{new}": round(float((g[f"status_{new}"] == "missing").mean()), 4),
             }
             for (f, n), g in orig.groupby(["form", "section"])
         },
         "change_measures": measures_cmp,
         "ranking_stability": rank,
         "quality_flags": flags,
-        "extremes_file": f"reports/b0/parser_impact_extremes__{snap}.csv",
+        "extremes_file": f"reports/b0/parser_impact_extremes__{snap}{tag}.csv",
+        "changed_sections_file": f"reports/b0/parser_impact_changed__{snap}{tag}.csv" if tag else None,
     }
-    dest = ROOT / "reports" / "b0" / f"parser_impact__{snap}.json"
+    dest = ROOT / "reports" / "b0" / f"parser_impact__{snap}{tag}.json"
     dest.write_text(json.dumps(rep, indent=1, default=str))
     print(json.dumps({k: rep[k] for k in ("affected", "words")}, indent=1, default=str))
     print(f"wrote {dest.name}")
@@ -418,6 +460,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--facts-snapshot", default="latest:xbrl_fundamentals_v1")
     ap.add_argument("--store", default=str(b0.STORE))
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--versions", default="v1,v2", help="extract: parser versions to run")
+    ap.add_argument("--overwrite", action="store_true", help="extract: replace existing outputs")
+    ap.add_argument("--old", default="v1", help="report: baseline version")
+    ap.add_argument("--new", default="v2", help="report: corrected version")
     a = ap.parse_args(argv)
     return extract(a) if a.step == "extract" else report(a)
 
