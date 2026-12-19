@@ -180,3 +180,8 @@ Run by Brian (ledger `B1-0002`, a recorded repeat of the failed attempt `B1-0001
 
 No secondary passed (BH q 0.33, 0.99, 0.98). Neither is eligible for a forward specification. The
 2017-2021 window is used for these estimands; no rerun under changed settings.
+
+**B-1 closed 2026-12-19 (Brian accepted the reading at 17:20Z).** Track B has no open hypothesis.
+The frozen specifications, both attempt records (`B1-0001` failed, `B1-0002` completed) and the
+result stay as they are. The HAR calibration finding and the recorded sensitivities are in
+`BACKLOG.md`; neither becomes a hypothesis on 2017-2021.
