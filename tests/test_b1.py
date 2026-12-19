@@ -698,8 +698,70 @@ def test_combined_filing_is_kept_once_under_the_member_company():
     kept, dropped = bc.one_row_per_filing(orig, cmap)
     # A: company 2 is the member at filing, company 1 left the index in 2017; C: exact repeat
     assert sorted(map(tuple, kept[["cik", "acc"]].to_numpy().tolist())) == [(2, "A"), (2, "B"), (3, "C")]
-    assert dropped.to_dict("records") == [{"cik": 1, "acc": "A"}]
+    assert dropped.to_dict("records") == [{"cik": 1, "acc": "A", "kept_cik": 2, "decided_by": "membership"}]
     assert not kept["acc"].duplicated().any()
+
+
+def _nonmember_pair(future_filings_for_2: int):
+    """Two non-members file one combined document X on 2019-06-01. Before that date CIK 1 has two
+    filings of its own and CIK 2 one; CIK 2 may have many more filings later."""
+    rows = [(1, "p1", "2018-03-01"), (1, "p2", "2018-09-01"), (2, "q1", "2018-05-01")]
+    rows += [(1, "X", "2019-06-01"), (2, "X", "2019-06-01")]
+    rows += [(2, f"f{i}", f"2020-{1 + i % 12:02d}-15") for i in range(future_filings_for_2)]
+    orig = pd.DataFrame(rows, columns=["cik", "acc", "filing_date"])
+    orig["filing_date"] = pd.to_datetime(orig["filing_date"])
+    cmap = pd.DataFrame(
+        {"universe": ["sp500"], "cik": [99], "start": pd.to_datetime(["2010-01-01"]), "end": [pd.NaT]}
+    )
+    return orig, cmap
+
+
+def test_adding_future_filings_cannot_change_a_historical_combined_filing_assignment():
+    base = None
+    for n in (0, 1, 5, 40):
+        orig, cmap = _nonmember_pair(n)
+        kept, dropped = bc.one_row_per_filing(orig, cmap)
+        held = kept.set_index("acc").loc["X", "cik"]
+        assert held == 1  # more filings before the date
+        assert dropped.to_dict("records") == [
+            {"cik": 2, "acc": "X", "kept_cik": 1, "decided_by": "prior_filings"}
+        ]
+        base = base or held
+        assert held == base
+    # the superseded whole-window count would have flipped it once CIK 2 files enough later
+    import b1_combined_check as cc
+
+    orig, cmap = _nonmember_pair(40)
+    assert cc.full_window_choice(orig, cmap)["X"] == 2
+
+
+def test_combined_filing_ties_fall_to_the_lower_cik():
+    orig = pd.DataFrame(
+        {"cik": [5, 3], "acc": ["Y", "Y"], "filing_date": pd.to_datetime(["2019-01-02", "2019-01-02"])}
+    )
+    cmap = pd.DataFrame(
+        {"universe": ["sp500"], "cik": [99], "start": pd.to_datetime(["2010-01-01"]), "end": [pd.NaT]}
+    )
+    kept, dropped = bc.one_row_per_filing(orig, cmap)
+    assert kept["cik"].tolist() == [3]
+    assert dropped["decided_by"].tolist() == ["lower_cik"]
+
+
+def test_combined_check_reports_tiers_and_whether_the_corpus_needs_a_rebuild():
+    import b1_combined_check as cc
+
+    orig, cmap = _nonmember_pair(40)
+    filings = orig.rename(columns={"acc": "accession"}).assign(is_amendment=False, doc_sha256="h")
+    # a corpus built by the superseded rule holds X under CIK 2
+    feats_old = pd.DataFrame({"accession": ["X"], "cik": [2]})
+    rep = cc.check(filings, feats_old, cmap)
+    assert rep["combined_filings"] == 1 and rep["rows_dropped"] == 1
+    assert rep["decided_by_point_in_time_rule"] == {"prior_filings": 1}
+    assert rep["decided_by_superseded_rule"] == {"full_window_count": 1}
+    assert rep["assignments_changed_by_point_in_time_rule"] == 1
+    assert rep["rebuild_needed"] is True
+    rep = cc.check(filings, pd.DataFrame({"accession": ["X"], "cik": [1]}), cmap)
+    assert rep["rebuild_needed"] is False
 
 
 def test_filing_table_refuses_a_repeated_accession():

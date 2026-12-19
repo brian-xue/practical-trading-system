@@ -305,36 +305,75 @@ def full_document_cosine(meta: pd.DataFrame, load: Callable[[int, str], dict | N
     return pd.Series(out, dtype=float)
 
 
+def combined_filing_decisions(orig: pd.DataFrame, cmap: pd.DataFrame) -> pd.DataFrame:
+    """For every accession listed under more than one CIK, one row per (accession, cik) candidate
+    with the point-in-time facts used to choose between them, the chosen CIK and the rule that
+    decided. Only information available at the filing date is used:
+
+    1. ``covered``: the CIK's S&P 500 membership interval covers the filing date (the same
+       membership-at-date rule that defines the B-1 universe);
+    2. ``n_prior``: the CIK's original filings in the corpus with a filing date strictly before
+       this one (the regular filer up to that day; later filings cannot change it);
+    3. the lower CIK.
+    """
+    o = orig.drop_duplicates(subset=["cik", "acc"])
+    multi = o["acc"].duplicated(keep=False)
+    cols = ["acc", "cik", "filing_date", "covered", "n_prior", "chosen", "decided_by"]
+    if not multi.any():
+        return pd.DataFrame(columns=cols)
+    m = cmap[(cmap["universe"] == "sp500") & cmap["cik"].notna()]
+    d = o.loc[multi, ["cik", "acc", "filing_date"]].copy()
+    d["filing_date"] = pd.to_datetime(d["filing_date"])
+
+    def covered(r) -> bool:
+        g = m[m["cik"].astype(int) == int(r.cik)]
+        fd = r.filing_date
+        return bool(((g["start"] <= fd) & (g["end"].isna() | (g["end"] >= fd))).any())
+
+    d["covered"] = [covered(r) for r in d.itertuples(index=False)]
+    dates = {int(c): np.sort(pd.to_datetime(g["filing_date"]).to_numpy()) for c, g in o.groupby("cik")}
+    d["n_prior"] = [
+        int(np.searchsorted(dates[int(r.cik)], np.datetime64(r.filing_date), side="left"))
+        for r in d.itertuples(index=False)
+    ]
+    d = d.sort_values(["acc", "covered", "n_prior", "cik"], ascending=[True, False, False, True])
+    first = d.groupby("acc").head(1).set_index("acc")
+    d["chosen"] = d["acc"].map(first["cik"])
+
+    def rule(g: pd.DataFrame) -> str:
+        if g["covered"].nunique() > 1 and g["covered"].iloc[0]:
+            top = g[g["covered"]]
+            if len(top) == 1:
+                return "membership"
+            g = top
+        else:
+            g = g[g["covered"] == g["covered"].iloc[0]]
+        if (g["n_prior"] == g["n_prior"].iloc[0]).sum() == 1:
+            return "prior_filings"
+        return "lower_cik"
+
+    d["decided_by"] = d["acc"].map(d.groupby("acc", sort=False).apply(rule, include_groups=False))
+    return d[cols].reset_index(drop=True)
+
+
 def one_row_per_filing(orig: pd.DataFrame, cmap: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Keep each original filing once. ``orig`` has cik, acc, filing_date; ``cmap`` the S&P 500
     membership intervals (universe, cik, start, end).
 
     A combined filing (one document filed for two registrants, e.g. a parent and its subsidiary)
     is listed under both CIKs. Everything downstream keys features by accession, so it is kept
-    under one company: the one whose S&P 500 membership covers the filing date; if none or both
-    do, the company with more original filings in the window (the regular filer); then the lower
-    CIK. Exact repeats of a (cik, accession) row are dropped too. Returns the kept rows and the
-    dropped (cik, acc) pairs."""
+    under one company, chosen by ``combined_filing_decisions`` from information available at the
+    filing date only. Exact repeats of a (cik, accession) row are dropped too. Returns the kept
+    rows and the dropped (cik, acc, kept_cik, decided_by) rows."""
     o = orig.drop_duplicates(subset=["cik", "acc"])
-    multi = o["acc"].duplicated(keep=False)
-    if not multi.any():
-        return o, pd.DataFrame(columns=["cik", "acc"])
-    m = cmap[(cmap["universe"] == "sp500") & cmap["cik"].notna()]
-    count = o["cik"].value_counts()
-    d = o.loc[multi, ["cik", "acc", "filing_date"]].copy()
-
-    def covered(r) -> bool:
-        g = m[m["cik"].astype(int) == int(r.cik)]
-        fd = pd.Timestamp(r.filing_date)
-        return bool(((g["start"] <= fd) & (g["end"].isna() | (g["end"] >= fd))).any())
-
-    d["covered"] = [covered(r) for r in d.itertuples(index=False)]
-    d["n"] = d["cik"].map(count).fillna(0)
-    d = d.sort_values(["acc", "covered", "n", "cik"], ascending=[True, False, False, True])
-    drop = d[d["acc"].duplicated(keep="first")][["cik", "acc"]]
+    dec = combined_filing_decisions(o, cmap)
+    if dec.empty:
+        return o, pd.DataFrame(columns=["cik", "acc", "kept_cik", "decided_by"])
+    drop = dec[dec["cik"] != dec["chosen"]].rename(columns={"chosen": "kept_cik"})
+    drop = drop[["cik", "acc", "kept_cik", "decided_by"]].reset_index(drop=True)
     key = pd.MultiIndex.from_frame(o[["cik", "acc"]])
-    kept = o[~key.isin(pd.MultiIndex.from_frame(drop))]
-    return kept, drop.reset_index(drop=True)
+    kept = o[~key.isin(pd.MultiIndex.from_frame(drop[["cik", "acc"]]))]
+    return kept, drop
 
 
 def filing_table(meta: pd.DataFrame, pairs: pd.DataFrame, full: pd.Series) -> pd.DataFrame:

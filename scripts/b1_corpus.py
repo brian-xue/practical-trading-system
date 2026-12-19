@@ -328,7 +328,9 @@ def main(argv: list[str] | None = None) -> int:
         },
         combined_filings={
             "rows_dropped": len(combined),
-            "note": "one document listed under two companies is kept once, under the S&P member at filing",
+            "note": "one document listed under two companies is kept once: S&P member at filing, "
+            "then more original filings before that date, then lower CIK (point in time only)",
+            "decided_by": combined["decided_by"].value_counts().to_dict() if len(combined) else {},
             "examples": combined.head(20).to_dict("records"),
         },
         failures={
