@@ -60,6 +60,19 @@ def run_b1a(panel: pd.DataFrame, cfg: dict, draws: int | None = None, seed: int 
     ic = be.partial_ic(panel, c["signal"], "label", pc, fc, min_n)
     test = be.nw_test(ic, lag)
     boot = be.block_bootstrap_mean_p(ic, c["bootstrap_block_months"], draws, seed)
+    tw = be.monthly_ic_twoway(panel, c["signal"], "label", pc, fc, min_n)
+    robust = bool(inf.get("robust_tost", True))
+    tost_nw = be.tost_from(test["mean"], test["se"], c["tost_margin_ic"], test.get("df"))
+    tost = (
+        be.tost_robust(
+            test["mean"],
+            {"newey_west": test["se"], "bootstrap": boot.get("se"), "issuer_twoway": tw.get("se_twoway")},
+            c["tost_margin_ic"],
+            test.get("df"),
+        )
+        if robust
+        else tost_nw
+    )
     out = {
         "months": len(ic),
         "names_per_month_median": float(panel.dropna(subset=[c["signal"]]).groupby("date").size().median())
@@ -67,7 +80,9 @@ def run_b1a(panel: pd.DataFrame, cfg: dict, draws: int | None = None, seed: int 
         else None,
         "partial_ic": test,
         "bootstrap": boot,
-        "tost": be.tost_from(test["mean"], test["se"], c["tost_margin_ic"], test.get("df")),
+        "tost": tost,
+        "tost_newey_west_only": tost_nw,
+        "issuer_twoway": tw,
         "ic_by_year": {int(y): float(s.mean()) for y, s in ic.groupby(ic.index.year)},
     }
     out["positive_years"] = int(sum(v > 0 for v in out["ic_by_year"].values()))
@@ -129,12 +144,29 @@ def run_b1b(ev: pd.DataFrame, cfg: dict, draws: int | None = None, seed: int | N
     reasons = ev["reason"].fillna("eligible").value_counts().to_dict() if "reason" in ev else {}
     reg = be.b1b_regression(elig, c["dk_lag"])
     boot = be.b1b_bootstrap(elig, c["bootstrap_block_months"], draws, seed)
+    tost_dk = be.tost_from(reg["beta_x"], reg["se_dk"], c["tost_margin"], reg["df"])
+    tost = (
+        be.tost_robust(
+            reg["beta_x"],
+            {
+                "driscoll_kraay": reg["se_dk"],
+                "bootstrap": boot.get("se"),
+                "issuer": reg.get("se_issuer"),
+                "issuer_quarter_twoway": reg.get("se_twoway"),
+            },
+            c["tost_margin"],
+            reg["df"],
+        )
+        if bool(inf.get("robust_tost", True))
+        else tost_dk
+    )
     out = {
         "events": len(ev),
         "reasons": {str(k): int(v) for k, v in reasons.items()},
         "regression": reg,
         "bootstrap": boot,
-        "tost": be.tost_from(reg["beta_x"], reg["se_dk"], c["tost_margin"], reg["df"]),
+        "tost": tost,
+        "tost_driscoll_kraay_only": tost_dk,
         "yearly_feb_apr": be.yearly_slopes(elig),
         "monthly_slopes": be.monthly_slopes(elig, c["dk_lag"]),
         "forecast": be.forecast_comparison(elig, c["min_train"], c["dk_lag"]),
@@ -176,13 +208,17 @@ def run_b1b_return(panel: pd.DataFrame, cfg: dict) -> dict:
 def decide(b1a: dict, b1b: dict, b1b_ret: dict | None, cfg: dict) -> dict:
     """Family-wise and secondary decisions and the six-way outcome per primary hypothesis."""
     a, b = cfg["b1a"], cfg["b1b"]
+    a_test = cfg["inference"].get("b1a_issuer_test", "monthly_ic_twoway")
+    if a_test == "monthly_ic_twoway":
+        a_issuer_t = (b1a.get("issuer_twoway") or {}).get("t")
+        a_issuer_p = (b1a.get("issuer_twoway") or {}).get("p")
+    else:  # draft rev 3: pooled firm-month regression, issuer-clustered, normal reference
+        a_issuer_t = b1a.get("issuer_cluster_t")
+        a_issuer_p = be.cluster_p(a_issuer_t)
     fam = be.primary_family(
         {"B-1a": b1a["partial_ic"]["p"], "B-1b": b1b["regression"]["p"]},
         {"B-1a": b1a["bootstrap"]["p"], "B-1b": b1b["bootstrap"]["p"]},
-        {
-            "B-1a": be.cluster_p(b1a.get("issuer_cluster_t")),
-            "B-1b": be.cluster_p(b1b["regression"].get("t_issuer")),
-        },
+        {"B-1a": a_issuer_p, "B-1b": be.cluster_p(b1b["regression"].get("t_issuer"))},
     )
     req = bool(cfg["inference"].get("require_issuer_cluster", True))
     sec_p = {
@@ -190,7 +226,8 @@ def decide(b1a: dict, b1b: dict, b1b_ret: dict | None, cfg: dict) -> dict:
         "B-1b-forecast-oos": (b1b["forecast"].get("se_improvement") or {}).get("p"),
         "B-1a-net-economic": (b1a.get("economics") or {}).get("net_vs_threshold", {}).get("p"),
     }
-    sec_q = benjamini_hochberg(sec_p)
+    sec_full, sec_missing = be.family_p(sec_p, list(sec_p))
+    sec_q = benjamini_hochberg(sec_full)
     q = cfg["inference"]["secondary_fdr_q"]
     sec_pass = {k: (v is not None and v < q) for k, v in sec_q.items()}
     out = {
@@ -198,6 +235,8 @@ def decide(b1a: dict, b1b: dict, b1b_ret: dict | None, cfg: dict) -> dict:
         "primary_holm_bootstrap": fam["holm_bootstrap"],
         "primary_holm_cluster": fam["holm_cluster"],
         "require_issuer_cluster": req,
+        "b1a_issuer_test": a_test,
+        "missing_p": {**fam["missing"], "secondary": sec_missing},
         "secondary_bh_q": sec_q,
         "secondary_pass": sec_pass,
     }
@@ -210,7 +249,7 @@ def decide(b1a: dict, b1b: dict, b1b_ret: dict | None, cfg: dict) -> dict:
         a["economic_threshold_net_monthly"],
         b1a["tost"],
         {
-            "issuer_cluster_t": (b1a.get("issuer_cluster_t") or 0) >= 1.645,
+            "issuer_cluster_t": (a_issuer_t or 0) >= 1.645,
             "positive_years": sum(v > 0 for v in ya.values()) >= a["min_positive_years"],
             "net_economic_secondary": sec_pass["B-1a-net-economic"],
         },

@@ -62,6 +62,30 @@ def tost_from(est: float, se: float, margin: float, df: int | None = None) -> di
     return {"margin": margin, "p": p, "df": df, "equivalent": bool(p < 0.05)}
 
 
+def _finite_pos(x) -> bool:
+    return x is not None and isinstance(x, (int, float)) and math.isfinite(x) and x > 0
+
+
+def tost_robust(est: float | None, ses: dict[str, float | None], margin: float, df: int | None) -> dict:
+    """Dependence-robust equivalence (draft rev 3.1): TOST with the largest of the listed standard
+    errors (time-series, bootstrap, issuer-aware). Equivalence is never shown when the estimate or
+    any listed standard error is missing, so an understated time-series SE alone cannot produce
+    stop_equivalent; the outcome is then stop_insufficient."""
+    if est is None or not math.isfinite(est) or not ses or not all(_finite_pos(v) for v in ses.values()):
+        return {
+            "margin": margin,
+            "p": None,
+            "df": df,
+            "ses": ses,
+            "se_used": None,
+            "equivalent": False,
+            "reason": "an estimate or standard error is missing",
+        }
+    src = max(ses, key=lambda k: ses[k])
+    out = tost_from(est, ses[src], margin, df)
+    return {**out, "ses": ses, "se_used": ses[src], "se_source": src}
+
+
 def _blocks(n: int, block: int) -> list[np.ndarray]:
     return [np.arange(i, min(i + block, n)) for i in range(0, n, block)]
 
@@ -79,7 +103,13 @@ def block_bootstrap_mean_p(x, block: int, draws: int, seed: int) -> dict:
         draws, -1
     )[:, :n]
     means = a[idx].mean(axis=1)
-    return {"draws": draws, "block": block, "seed": seed, "p": float(np.mean(means - m >= m))}
+    return {
+        "draws": draws,
+        "block": block,
+        "seed": seed,
+        "p": float(np.mean(means - m >= m)),
+        "se": float(means.std(ddof=1)) if draws > 1 else None,
+    }
 
 
 # ----------------------------------------------------------------------------- B-1a
@@ -119,6 +149,64 @@ def partial_ic(
         r = _resid(g[signal].to_numpy(float), control_matrix(g, price_cols, fund_cols))
         out[d] = pd.Series(r).corr(pd.Series(g[label].to_numpy(float)), method="spearman")
     return pd.Series(out, dtype=float).sort_index()
+
+
+def monthly_ic_twoway(
+    df: pd.DataFrame, signal: str, label: str, price_cols: list[str], fund_cols: list[str], min_n: int = 30
+) -> dict:
+    """Issuer-aware inference on the primary estimand itself (draft rev 3.1).
+
+    The equal-weighted mean of monthly partial Spearman ICs is a weighted mean of firm-month
+    products: with ranks standardised within the month (population sd), IC_t = mean_i zs_it zl_it,
+    so mean IC = sum_it w_it zs_it zl_it with w_it = 1 / (T N_t). Its variance is estimated with
+    two-way clustering by issuer and by month (Cameron, Gelbach and Miller 2011), treating the
+    within-month ranks as fixed. The month part is the usual iid time-series variance of the
+    monthly ICs; the issuer part captures persistent issuer effects that a time-series SE cannot
+    see. Same rows, controls and minimum names as ``partial_ic``; the mean equals its mean."""
+    parts = []
+    for d, g in df.dropna(subset=[signal, label]).groupby("date"):
+        g = g.dropna(subset=price_cols)
+        if len(g) < min_n:
+            continue
+        r = _resid(g[signal].to_numpy(float), control_matrix(g, price_cols, fund_cols))
+        zs = pd.Series(r).rank().to_numpy(float)
+        zl = pd.Series(g[label].to_numpy(float)).rank().to_numpy(float)
+        if zs.std() <= 0 or zl.std() <= 0:
+            continue
+        zs = (zs - zs.mean()) / zs.std()
+        zl = (zl - zl.mean()) / zl.std()
+        parts.append(pd.DataFrame({"date": d, "cik": g["cik"].to_numpy(), "prod": zs * zl, "n": len(g)}))
+    if len(parts) < 3:
+        return {"months": len(parts), "mean": None, "se_twoway": None, "t": None, "p": None}
+    x = pd.concat(parts, ignore_index=True)
+    T = x["date"].nunique()
+    x["w"] = 1.0 / (T * x["n"])
+    theta = float((x["w"] * x["prod"]).sum())
+    x["c"] = x["w"] * (x["prod"] - theta)
+
+    def v(groups: str) -> tuple[float, int]:
+        s = x.groupby(groups)["c"].sum().to_numpy()
+        G = len(s)
+        return float((s**2).sum() * G / max(G - 1, 1)), G
+
+    vi, gi = v("cik")
+    vt, gt = v("date")
+    vh = float((x["c"] ** 2).sum())
+    v2 = max(vi + vt - vh, 0.0)
+    se = math.sqrt(v2) if v2 > 0 else float("nan")
+    dof = min(gi, gt) - 1
+    t = theta / se if se and se > 0 else float("nan")
+    return {
+        "months": T,
+        "issuers": gi,
+        "mean": theta,
+        "se_issuer": math.sqrt(vi),
+        "se_month": math.sqrt(vt),
+        "se_twoway": se,
+        "t": t,
+        "df": dof,
+        "p": t_sf(t, dof),
+    }
 
 
 def tilt_economics(
@@ -346,6 +434,7 @@ def b1b_bootstrap(ev: pd.DataFrame, block_months: int, draws: int, seed: int) ->
         "block_months": block_months,
         "seed": seed,
         "p": float(np.mean(stats - b_hat[j] >= b_hat[j])),
+        "se": float(stats.std(ddof=1)) if draws > 1 else None,
     }
 
 
@@ -531,11 +620,27 @@ def primary_family(
 ) -> dict:
     """Holm over the two primary hypotheses, separately for the primary, the bootstrap and the
     issuer-clustered p (draft rev 3: all three must pass; see ``cluster_p``)."""
-    out = {}
+    names = list(p)
+    out: dict = {"missing": {}}
     for key, d in (("holm", p), ("holm_bootstrap", p_boot), ("holm_cluster", p_cluster or {})):
-        clean = {k: v for k, v in d.items() if v is not None}
-        out[key] = holm(clean) if clean else {}
+        full, missing = family_p(d, names)
+        out[key] = holm(full)
+        out["missing"][key] = missing
     return out
+
+
+def family_p(d: dict, names: list[str]) -> tuple[dict, list[str]]:
+    """Every planned hypothesis stays in the family: a missing or undefined p counts as 1 (not
+    rejected), so a failed computation never shrinks the multiplicity correction."""
+    full, missing = {}, []
+    for k in names:
+        v = d.get(k)
+        if v is None or not isinstance(v, (int, float)) or not math.isfinite(v):
+            full[k] = 1.0
+            missing.append(k)
+        else:
+            full[k] = float(v)
+    return full, missing
 
 
 def cluster_p(t: float | None) -> float | None:

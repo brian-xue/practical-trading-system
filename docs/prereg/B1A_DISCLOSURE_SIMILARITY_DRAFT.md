@@ -1,11 +1,13 @@
 # B-1a Year-over-year disclosure similarity ("lazy prices"): pre-registration DRAFT
 
-Status: **DRAFT revision 3, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
+Status: **DRAFT revision 3.1, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
 return, price outcome or text-feature-against-return statistic has been read for any filing-text
 family (period registry: no text family has any access). Revision 1 (2026-12-18, by the local
 agent) is kept at `docs/prereg/superseded/B1A_DISCLOSURE_SIMILARITY_DRAFT_rev1.md` and revision 2
-(earlier the same day) at `..._rev2.md`. Section 11 lists every change and why; revision 3 changes
-only the inference rule (change 9), after a 200-replication synthetic null check. The machine-readable version of everything below is
+(earlier the same day) at `..._rev2.md`, revision 3 at `..._rev3.md`. Section 11 lists every change and why; revision 3 changed
+only the inference rule (change 9), after a 200-replication synthetic null check; revision 3.1 (change 10) aims the issuer-aware
+test at the primary estimand, makes equivalence robust and keeps the family size fixed, before the independent validation
+(`docs/prereg/B1_VALIDATION_DESIGN.md`). The machine-readable version of everything below is
 `configs/experiments/b1_primary.yaml`; the code is `scripts/b1_run.py` and `src/pts/text/b1_*.py`.
 
 ## 1. Hypothesis and mechanism
@@ -115,12 +117,15 @@ the residual of the similarity rank after regressing it on the controls (partial
   serial correlation from signals carried for up to 6 months.
 - Second inference: a moving-block bootstrap of the monthly ICs (6-month blocks, 10,000 draws,
   seed 20261219), one-sided p.
-- Third inference (revision 3): issuer-clustered t of the pooled firm-month partial correlation
-  (label rank on the control-residualised signal, both standardised within month), one-sided p from
-  the normal (hundreds of issuer clusters). It catches persistent issuer effects that a monthly IC
-  series cannot see: a fixed issuer effect correlated with a persistent signal shifts every month's
-  IC the same way, and demeaning removes it from the serial-correlation estimate. All three must
-  pass (section 6).
+- Third inference (revision 3.1): issuer x month two-way clustered t of the mean monthly partial
+  IC itself (`b1_eval.monthly_ic_twoway`). With the residual and the label ranked and standardised
+  within each month, the mean IC is a weighted sum of firm-month products (weight 1/(T N_t)), so its
+  variance can be clustered by issuer and by month (Cameron, Gelbach and Miller 2011, ranks treated
+  as fixed). The month part is the usual time-series variance; the issuer part sees persistent
+  issuer effects that a series of monthly ICs cannot. One-sided p from Student t with min(issuers,
+  months) - 1 degrees of freedom. All three must pass (section 6). Revision 3's pooled firm-month
+  regression t (raw residual, firm-month weights) estimates a slightly different quantity and is
+  kept as a reported diagnostic only.
 - About 59 months.
 
 **Economic test (secondary, BH family).** Top fifth by signal, equal weight, minus all names with a
@@ -128,7 +133,9 @@ signal at equal weight, rebalanced monthly. Cost: 3 bp half-spread on each side 
 active weight. One-sided Newey-West test that the mean net active return exceeds 0.10% a month.
 Reported with gross and net means, turnover, cost, break-even half-spread, by-year means.
 
-**Equivalence.** TOST on the mean partial IC with margin ±0.02, Student t reference.
+**Equivalence (revision 3.1).** TOST on the mean partial IC with margin ±0.02, Student t reference,
+using the largest of the Newey-West, block-bootstrap and two-way issuer standard errors. If any of them
+is missing, equivalence is not shown (stop_insufficient). The Newey-West-only TOST is reported as a diagnostic.
 
 **Reported diagnostics (no decision rides on them except as section 6 says).**
 - IC by year (2017-2021) and number of positive years.
@@ -143,14 +150,14 @@ Outcomes are mutually exclusive and assigned by `pts.text.b1_eval.classify`:
 
 | Outcome | Rule |
 |---|---|
-| stop_equivalent | t < 1 and TOST shows the IC inside ±0.02 |
+| stop_equivalent | t < 1 and the robust TOST shows the IC inside ±0.02 |
 | stop_insufficient | t < 1 and equivalence not shown. Not evidence of absence |
 | inconclusive | t ≥ 1 but not supported: any of the Holm-adjusted primary, bootstrap or issuer-clustered p ≥ 0.05 |
 | supported_small | all three pass after Holm; net active return point estimate below 0.10% a month |
 | supported_meaningful | all three pass and the net point estimate reaches 0.10% a month, but an eligibility check fails |
 | eligible_prospective | supported_meaningful and every eligibility check passes |
 
-- **Eligibility checks:** issuer-clustered t ≥ 1.645; positive IC in at least 3 of 5 years; the net
+- **Eligibility checks:** two-way issuer t (the third inference) ≥ 1.645; positive IC in at least 3 of 5 years; the net
   economic secondary passes after BH.
 - **t between 1 and the critical value:** inconclusive, never support and never a stop.
 - **Opposite sign:** t < 1 is a stop for the registered direction. If t ≤ −1.645 it is flagged as
@@ -175,7 +182,8 @@ Outcomes are mutually exclusive and assigned by `pts.text.b1_eval.classify`:
 - **Primary family:** {B-1a, B-1b volatility}. Two separate scientific claims (returns,
   volatility) tested once on the same discovery window. Holm at family-wise 0.05, one-sided, applied
   separately to the primary, the bootstrap and the issuer-clustered p-values; a hypothesis is
-  supported only if all three Holm decisions pass (revision 3).
+  supported only if all three Holm decisions pass (revision 3). A missing or undefined p counts as 1
+  in Holm and in BH (revision 3.1), so a failed computation never shrinks a family.
 - **Secondary family:** {B-1b return, B-1b forecast out-of-sample, B-1a net economic}.
   Benjamini-Hochberg at q 0.10. A secondary can never rescue a failed primary.
 - **Sensitivities and diagnostics** are not tested for decisions and are not corrected.
@@ -213,8 +221,13 @@ one-sided α = 0.025 (the first Holm step).
     nominal 5% (20 of 200; binomial 95% interval about 6% to 15%). Revision 3 holds the family at
     5% (10 of 200) and costs about 1.5 points of power in the planted world.
   - Longer Newey-West lags do not fix it: B-1a null rejection was 6.0%, 7.5% and 8.5% at lags 3, 6
-    and 12, and the null IC autocorrelation is near zero (−0.03 at lag 1). The cause is a constant
-    per-world offset, not serial correlation.
+    and 12, and the null IC autocorrelation is near zero (−0.03 at lag 1).
+  - **Correction (revision 3.1).** Revision 3 attributed the excess to a constant per-world offset
+    from persistent issuer effects. Follow-up measurements on the same seeds do not support that:
+    the excess is unchanged with no issuer effect, and it disappears when the same worlds get fresh
+    labels (`reports/b1/validation/REV2_DIAGNOSIS.md`). The likeliest explanation is Monte Carlo
+    variation in 200 worlds plus a small downward bias of the Newey-West SE. The independent
+    validation (1,000 new null worlds) reports revision 2's rule next to the locked one.
   - B-1a alone under revision 3 is 4.0% (8 of 200; interval about 2% to 8%), still above 2.5% in
     point estimate; the family-wise rate is the controlled quantity.
   - The planted world (partial IC about 0.045) is far stronger than the realistic 0.01 to 0.02, so
@@ -283,9 +296,19 @@ one-sided α = 0.025 (the first Holm step).
    brings the family to 5%. Measured on synthetic data only; no outcome was read. The
    issuer-clustered eligibility check (t ≥ 1.645) stays and is now implied.
 
+10. **Revision 3.1 (before the independent validation).** (a) The third B-1a inference targets
+    the primary estimand: a two-way issuer x month clustered t of the mean monthly IC replaces the
+    pooled firm-month regression t, which weights firm-months instead of months and uses the raw
+    residual; the pooled t stays as a diagnostic. (b) Equivalence needs TOST to pass with the
+    largest available SE (Newey-West, bootstrap, two-way issuer), so an understated time-series SE
+    cannot produce stop_equivalent. (c) A missing p counts as 1 in Holm and BH instead of being
+    dropped (a confirmed code defect). (d) The revision 3 explanation of the 200-world result is
+    corrected (section 8). Decided before any validation replication; no outcome was read.
+
 ## 12. Before freezing (not done)
 
-1. Brian's review of this revision.
+1. Brian's review of this revision and of the independent validation report
+   (`reports/b1/validation/VALIDATION_REPORT.md`).
 2. The full corpus built on the Mac (`scripts/b1_corpus.py`) and its readiness report read against
    the B-0 thresholds (no new thresholds).
 3. `scripts/b1_run.py inputs` passing, then the exact corpus and facts snapshot ids and the binding

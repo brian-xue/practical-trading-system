@@ -511,3 +511,101 @@ def test_monte_carlo_reports_all_three_rules():
         for v in mc["rejection_rate"][world].values():
             assert v["family_any"] >= max(v["B-1a"], v["B-1b"])
     assert len(mc["replications_detail"]) == 2
+
+
+# ----------------------------------------------------------------------------- draft rev 3.1
+
+
+def test_missing_p_keeps_the_family_size():
+    # B-1b failed to produce a p: B-1a must still be corrected for a family of two
+    fam = be.primary_family({"B-1a": 0.03, "B-1b": None}, {"B-1a": 0.03, "B-1b": float("nan")})
+    assert fam["holm"]["B-1a"] == 0.06 and fam["holm"]["B-1b"] == 1.0
+    assert fam["holm_bootstrap"]["B-1a"] == 0.06
+    assert fam["missing"]["holm"] == ["B-1b"] and fam["missing"]["holm_bootstrap"] == ["B-1b"]
+    full, missing = be.family_p({"x": 0.01, "y": None, "z": float("inf")}, ["x", "y", "z"])
+    assert full == {"x": 0.01, "y": 1.0, "z": 1.0} and missing == ["y", "z"]
+
+
+def test_robust_tost_uses_the_largest_se_and_refuses_missing_ones():
+    small = be.tost_robust(0.0, {"nw": 0.005, "boot": 0.005, "issuer": 0.005}, 0.02, 59)
+    assert small["equivalent"]
+    big = be.tost_robust(0.0, {"nw": 0.005, "boot": 0.005, "issuer": 0.02}, 0.02, 59)
+    assert not big["equivalent"] and big["se_source"] == "issuer"
+    missing = be.tost_robust(0.0, {"nw": 0.005, "boot": None, "issuer": 0.005}, 0.02, 59)
+    assert not missing["equivalent"] and missing["p"] is None
+    # the outcome is then stop_insufficient, never stop_equivalent
+    assert be.classify(0.2, 0.4, 0.4, 0.0, 0.1, missing, {})["outcome"] == "stop_insufficient"
+
+
+def _ic_panel(seed, issuer_sd, n_dates=40, n_firms=200):
+    rng = np.random.default_rng(seed)
+    firm_sig = rng.normal(0, 1, n_firms)
+    firm_lab = rng.normal(0, issuer_sd, n_firms)
+    rows = []
+    for t in range(n_dates):
+        s = firm_sig + rng.normal(0, 0.5, n_firms) if issuer_sd else rng.normal(0, 1, n_firms)
+        rows.append(
+            pd.DataFrame(
+                {
+                    "date": pd.Timestamp("2017-01-31") + pd.offsets.MonthEnd(t),
+                    "cik": np.arange(n_firms),
+                    "s": s,
+                    "label": firm_lab * firm_sig + rng.normal(0, 1, n_firms),
+                    "p0": rng.uniform(-0.5, 0.5, n_firms),
+                }
+            )
+        )
+    return pd.concat(rows, ignore_index=True)
+
+
+def test_twoway_ic_targets_the_mean_monthly_ic_and_sees_issuer_persistence():
+    p = _ic_panel(1, 0.0)
+    ic = be.partial_ic(p, "s", "label", ["p0"], [])
+    tw = be.monthly_ic_twoway(p, "s", "label", ["p0"], [])
+    assert abs(tw["mean"] - ic.mean()) < 1e-12 and tw["months"] == len(ic) and tw["df"] == len(ic) - 1
+    # no issuer persistence: the two-way SE is close to the time-series SE
+    assert 0.7 < tw["se_twoway"] / be.nw_test(ic, 0)["se"] < 1.3
+    # a persistent issuer effect in the label that loads on a persistent signal (mean zero across
+    # issuers): the time-series SE misses it, the issuer part does not
+    q = _ic_panel(2, 0.3)
+    ic_q = be.partial_ic(q, "s", "label", ["p0"], [])
+    tw_q = be.monthly_ic_twoway(q, "s", "label", ["p0"], [])
+    assert tw_q["se_issuer"] > 1.5 * be.nw_test(ic_q, 3)["se"]
+
+
+def test_decide_uses_the_configured_b1a_issuer_test():
+    cfg = b1_run.synthetic_cfg(b1_run.load_config())
+    assert cfg["inference"]["b1a_issuer_test"] == "monthly_ic_twoway" and cfg["inference"]["robust_tost"]
+    a = {
+        "partial_ic": {"p": 0.001, "t": 3.5, "mean": 0.03, "se": 0.008},
+        "bootstrap": {"p": 0.001},
+        "issuer_cluster_t": 4.0,  # pooled diagnostic says yes
+        "issuer_twoway": {"t": 0.5, "p": 0.31},  # the primary-estimand issuer test says no
+        "tost": {"equivalent": False},
+        "ic_by_year": {2017: 0.1},
+    }
+    b = {
+        "regression": {"p": 0.9, "t": -1.0, "t_issuer": -1.0, "beta_x": -0.05, "se_dk": 0.04, "df": 20},
+        "bootstrap": {"p": 0.9},
+        "tost": {"equivalent": False},
+        "yearly_feb_apr": {},
+        "forecast": {},
+    }
+    d = b1_run.bp.decide(a, b, None, cfg)
+    assert d["b1a_issuer_test"] == "monthly_ic_twoway" and d["B-1a"]["outcome"] == "inconclusive"
+    cfg["inference"]["b1a_issuer_test"] = "pooled_regression"
+    assert b1_run.bp.decide(a, b, None, cfg)["B-1a"]["outcome"] != "inconclusive"
+    # missing secondary p-values stay in the BH family of three
+    assert len(d["secondary_bh_q"]) == 3 and set(d["missing_p"]["secondary"]) == set(d["secondary_bh_q"])
+
+
+def test_validation_knobs_default_to_the_original_worlds():
+    f0, _ = bs.b1a_filings(5)
+    f1, _ = bs.b1a_filings(5, issuer_signal_sd=0.0, industry_signal_sd=0.0)
+    pd.testing.assert_frame_equal(f0, f1)
+    g0, r0 = bs.b1b_world(5, "zero")
+    g1, r1 = bs.b1b_world(5, "zero", firm_mean_sd=0.35, mkt_sd=0.06)
+    pd.testing.assert_frame_equal(g0, g1)
+    pd.testing.assert_frame_equal(r0, r1)
+    f2, _ = bs.b1a_filings(5, issuer_signal_sd=0.1)
+    assert not np.allclose(f0["cosine_nostop"].fillna(0), f2["cosine_nostop"].fillna(0))

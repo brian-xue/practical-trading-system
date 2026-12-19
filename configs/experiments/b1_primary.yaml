@@ -29,6 +29,8 @@ inference:
   seed: 20261219
   primary_fwer_alpha: 0.05                    # Holm over {B-1a, B-1b}, one-sided
   require_issuer_cluster: true                # draft rev 3: analytic, bootstrap AND issuer-clustered
+  b1a_issuer_test: monthly_ic_twoway          # draft rev 3.1: issuer x month clustered SE of the mean monthly IC
+  robust_tost: true                           # draft rev 3.1: TOST with the largest of the time, bootstrap, issuer SEs
                                               # test must each pass after Holm (null size check)
   secondary_fdr_q: 0.10                       # BH over the three secondary tests
 b1a:

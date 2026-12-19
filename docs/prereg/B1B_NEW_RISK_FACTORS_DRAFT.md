@@ -1,10 +1,11 @@
 # B-1b New risk-factor disclosure (10-K Item 1A): pre-registration DRAFT
 
-Status: **DRAFT revision 3, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
+Status: **DRAFT revision 3.1, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
 return, realised-volatility outcome or text-feature-against-outcome statistic has been read for any
 filing-text family. Revision 1 (2026-12-18, by the local agent) is kept at
 `docs/prereg/superseded/B1B_NEW_RISK_FACTORS_DRAFT_rev1.md` and revision 2 at `..._rev2.md`.
-Section 12 lists every change and why; revision 3 changes only the inference rule (change 9).
+Section 12 lists every change and why; revision 3 changed only the inference rule (change 9); revision 3.1 (change 10)
+makes equivalence robust and keeps the family size fixed. Revision 3 is kept at `docs/prereg/superseded/B1B_NEW_RISK_FACTORS_DRAFT_rev3.md`.
 Shared definitions (periods, documents, times, parser, boilerplate, prices, family) are in
 `B1A_DISCLOSURE_SIMILARITY_DRAFT.md` revision 3, sections 2, 3 and 7, and apply here unchanged.
 
@@ -81,7 +82,9 @@ return or volatility is read. Confirmation, if any, is prospective after a separ
   (B-1a section 7).
 - **Effect scale.** β is the change in log variance from the bottom to the top of the cohort rank.
   The economic threshold is 0.10 (about a 5% change in volatility). The TOST equivalence margin is
-  ±0.10.
+  ±0.10. Revision 3.1: TOST uses the largest of the Driscoll-Kraay, bootstrap, issuer-clustered and
+  issuer x quarter standard errors; if any is missing, equivalence is not shown (stop_insufficient).
+  The Driscoll-Kraay-only TOST is reported as a diagnostic.
 
 **Dependence diagnostics (reported).**
 - Issuer-clustered t: now the third inference above (revision 3), because persistent issuer
@@ -153,7 +156,7 @@ the pipeline can tell claims 1 and 2 apart (section 10).
     secondary passes after BH (the issuer-clustered test is now part of support, revision 3).
 - t between 1 and the critical value is inconclusive.
 - An opposite sign is a stop for the registered direction, flagged if t ≤ −1.645, never reversed.
-- A lack of effect is claimed only if TOST passes (stop_equivalent).
+- A lack of effect is claimed only if the robust TOST passes (stop_equivalent).
 - No historical result reaches level 3.
 
 ## 9. Power (analytic; assumptions stated)
@@ -185,6 +188,8 @@ data, so a grid is shown:
   rule. The planted effect is far above the economic threshold, so it shows only that the rule can
   detect a large effect; the grid above is the power evidence. The revision 3 rule lowers real power
   somewhat below the grid, by an amount the synthetic data cannot pin down.
+  Revision 3.1 corrects the cause given for the 200-world result (B-1a section 8) and replaces these
+  figures with the independent validation (`reports/b1/validation/VALIDATION_REPORT.md`).
 
 ## 10. Synthetic checks of the pipeline (seed 11; `reports/b1/synthetic/`)
 
@@ -237,6 +242,10 @@ In the lagged world over seeds 20-35:
 9. **Revision 3: issuer-clustered test required to agree** (as B-1a change 9). Revision 2 used it
    only as an eligibility check. The synthetic null check showed the B-1a and B-1b rules together
    rejecting at least one true null in 10% of worlds against 5%; requiring it brings that to 5%.
+
+10. **Revision 3.1 (before the independent validation)**, as B-1a change 10: robust equivalence;
+    a missing p counts as 1 in Holm and BH; the B-1b third inference is unchanged because the
+    issuer-clustered t already targets the primary coefficient.
 
 ## 13. Before freezing (not done)
 
