@@ -125,3 +125,13 @@ Readable full copies with boundary markers can be generated as for the pilot rev
 - The frame excludes sections v2 marks short or missing, so the sample measures boundary accuracy
   of sections v2 accepts, not coverage. Coverage is in the corpus impact report.
 - No plain-text filing was drawn.
+
+---
+
+**Later (2026-12-18, Amendment 7; this report's content above is unchanged).** Brian adopted
+Amendment 7. Parser v3 corrects both failures of this validation: sample 6 now ends immediately
+before "ITEM 7(A)." (10,730 words) and sample 14 at the real Item 7A, keeping the "Item 8 ... -
+Note 26 includes" paragraph (17,904 words). The 28/30 result above is the result for v2 and stays
+as recorded. Human verification of rows 6, 14 and 23: `human_review_rows_6_14_23.md`, labels in
+`human_labels__rows_6_14_23.csv` (separate from the AI labels). Parser v3 results:
+`reports/b0/parser_v3_report.md` and `reports/b0/amendment7_check/`.

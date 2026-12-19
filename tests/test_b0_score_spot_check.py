@@ -103,3 +103,25 @@ def test_amended_audit_disagreement_voids_ai_read(tmp_path):
     human = ["no"] + ["yes"] * 4 + [""] * 25
     rep = _amended(tmp_path, ai, human, audit=audit)
     assert rep["ai_read_void"] and rep["passes_gate"] is None
+
+
+def test_amended_gate_for_the_amendment7_15_section_check():
+    def lab(ai_end):
+        return pd.DataFrame(
+            {
+                "n": range(1, 16),
+                "stratum": "10-K mdna",
+                "accession": [f"a{i}" for i in range(15)],
+                "section": "mdna",
+                "ai_start_ok": "yes",
+                "ai_end_ok": ai_end,
+                "ai_confidence": "high",
+                "reviewer_type": "ai_assisted",
+            }
+        )
+
+    assert sc.score_amended(lab(["yes"] * 15), 14, 15)["passes_gate"] is True
+    assert sc.score_amended(lab(["yes"] * 14 + ["no"]), 14, 15)["passes_gate"] is True  # 14 settled
+    rep = sc.score_amended(lab(["yes"] * 13 + ["no"] * 2), 14, 15)
+    assert rep["passes_gate"] is None and rep["final_pass_range"] == [13, 15]
+    assert sc.score_amended(lab(["yes"] * 15))["passes_gate"] is None  # default is the 30-row gate

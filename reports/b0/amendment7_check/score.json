@@ -1,0 +1,35 @@
+{
+ "procedure": "B-0 Amendment 5 (AI-assisted review, targeted human verification)",
+ "sections": 15,
+ "ai_pass": 15,
+ "final_pass": 15,
+ "human_read": 0,
+ "needs_human": [],
+ "pending_human": [],
+ "audit_rows": [
+  1,
+  6,
+  9,
+  13,
+  14
+ ],
+ "audit_labelled": 0,
+ "audit_ai_pass_human_fail": [],
+ "ai_read_void": false,
+ "gate": "at least 14 of 15 final passes (Amendment 5)",
+ "final_pass_range": [
+  15,
+  15
+ ],
+ "passes_gate": true,
+ "note": "decided",
+ "by_stratum": {
+  "10-K mdna": {
+   "sections": 15,
+   "pass": 15,
+   "ai_pass": 15
+  }
+ },
+ "failures": [],
+ "labels_file": "labels_ai_assisted.csv"
+}

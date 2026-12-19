@@ -252,3 +252,22 @@ the freeze. In short:
 - **Readiness metrics.** The v2-to-v3 corpus comparison, and the point-in-time window comparison
   and boilerplate diagnostics recomputed with v3, are reported as measurements; no new thresholds
   are set after the fact. The earlier v1 sentence-level figures stay as historical records.
+
+### Result of Amendment 7 (2026-12-18): B-0 closed
+- Regression: 60 of 60 development fixtures; only fresh samples 6 and 14 change, both to their
+  filing boundaries.
+- Corpus check: 28 of 15,032 original-filing sections change under v3 (plus two amendments), every
+  one read and every one a correction; 10 of them were older overruns from index lines (7 in v1, 3
+  made worse by v2), found only by reading the diff.
+- 15-section check of frozen v3: 15 of 15 on the AI-assisted read, no severe truncation or
+  substantial overrun; the 14-of-15 gate passes and is settled (`reports/b0/amendment7_check/score.json`).
+  None of the 15 contained the corrected patterns: a regression and generalisation screen only.
+- Readiness under v3: feature ranks essentially unchanged from v2 (cosine and new-share rank
+  correlation median 1.000, decile retention at least 99.4%); look-ahead and boilerplate criteria of
+  Amendment 4 all hold (`reports/b0/parser_v3_report.md`, sections 5 and 6).
+- **Decision.** No material extraction problem remains known. B-0 is closed for 10-K MD&A, 10-K
+  Item 1A and 10-Q MD&A, with parser v3 frozen. 10-Q Part II Item 1A is not usable as text (about
+  30% of sections carry text; a coverage fact, not an extraction error). Pending human verification
+  of fresh rows 6, 14 and 23 cannot change any gate. The B-1a and B-1b pre-registration drafts are
+  `docs/prereg/B1A_DISCLOSURE_SIMILARITY_DRAFT.md` and `B1B_NEW_RISK_FACTORS_DRAFT.md`, for Brian's
+  review; nothing in B-1 runs before that.

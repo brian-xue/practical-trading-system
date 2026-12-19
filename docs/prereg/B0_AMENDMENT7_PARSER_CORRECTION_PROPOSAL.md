@@ -95,3 +95,19 @@ identical to v2; fresh sample 6 now ends immediately before "ITEM 7(A)." (10,730
 fewer) and fresh sample 14 at the real Item 7A heading, keeping the "Item 8 ... - Note 26 includes"
 paragraph (17,904 words, 84 more). These are development fixtures, not evidence of generalisation.
 
+## Corpus check (registered)
+
+Final v3 against v2: 28 original-filing sections and 2 amendments change, all read, all
+corrections: 7 AMR overruns into Item 7(A) (rule 1); 13 premature stops at pointer lines (10
+Marathon, Noble 2017-2019; rule 2 at ends); 10 overruns from index pointer lines used as starts
+(AMR 2016 Item 1A, Lilly 2008 amendments, Noble 2012-2016; rule 2 at starts). Of the last 10, 7 were
+identical under v1 and 3 were made worse by v2. `reports/b0/parser_impact_changed__20261216-5cad21be81a9__v2_v3.csv`.
+
+## 15-section check (registered)
+
+Frozen v3 (2bbf7c1, freeze record 6e81fc4); sample drawn after the freeze (ebf7cc1; frame 1,657
+sections, no cap relaxed, 15 companies, 9 years, 6 SIC divisions). AI-assisted review: 15 of 15,
+all high confidence, no truncation or overrun; gate (14 of 15) passed and settled. All 15 v3
+sections are identical to v2: none contained the corrected patterns. Files:
+`reports/b0/amendment7_check/`. With that, B-0 closes (B0_TEXT_FEASIBILITY.md, "Result of
+Amendment 7").

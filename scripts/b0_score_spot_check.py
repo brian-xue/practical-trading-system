@@ -66,7 +66,7 @@ def _filled(c: pd.Series) -> pd.Series:
     return c.fillna("").astype(str).str.strip() != ""
 
 
-def score_amended(lab: pd.DataFrame, gate: int = GATE) -> dict:
+def score_amended(lab: pd.DataFrame, gate: int = GATE, sections: int = 30) -> dict:
     """B-0 Amendment 5: final labels from AI review plus targeted human verification."""
     if set(lab["reviewer_type"].fillna("").str.strip().str.lower()) != {"ai_assisted"}:
         raise ValueError("an amended sheet has reviewer_type ai_assisted on every row")
@@ -112,7 +112,7 @@ def score_amended(lab: pd.DataFrame, gate: int = GATE) -> dict:
         "ai_read_void": void,
         "gate": f"at least {gate} of {n} final passes (Amendment 5)",
         "final_pass_range": [worst, best],
-        "passes_gate": (verdict if (n == 30 and not void) else None),
+        "passes_gate": (verdict if (n == sections and not void) else None),
         "note": (
             "AI read void: full human read required"
             if void
@@ -130,10 +130,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--report-dir", default=str(OUT))
     ap.add_argument("--amended", action="store_true", help="score under B-0 Amendment 5")
     ap.add_argument("--out", help="destination JSON (amended mode)")
+    ap.add_argument("--gate", type=int, default=GATE, help="amended mode: passes required (Amendment 7: 14)")
+    ap.add_argument("--sections", type=int, default=30, help="amended mode: sample size (Amendment 7: 15)")
     a = ap.parse_args(argv)
     if a.amended:
         lab = pd.read_csv(a.labels, dtype=str)
-        rep = score_amended(lab)
+        rep = score_amended(lab, a.gate, a.sections)
         rep["labels_file"] = Path(a.labels).name
         dest = Path(a.out) if a.out else Path(a.labels).with_suffix(".score.json")
         dest.write_text(json.dumps(rep, indent=1))

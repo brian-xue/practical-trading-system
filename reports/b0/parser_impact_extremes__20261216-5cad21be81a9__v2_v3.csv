@@ -1,0 +1,5 @@
+cik,accession,year,form,section,status_v2,status_v3,words_v2,words_v3,ratio,end_rule_v3,direction,ends_incomplete_v2,ends_incomplete_v3,embedded_next_heading_v2,embedded_next_heading_v3,xref_termination_v2,xref_termination_v3
+6201,0000006201-14-000004,2014,10-K,mdna,ok,ok,87529,19380,0.22141233191285173,heading,shorter_x2,False,False,True,False,False,False
+6201,0001193125-16-474605,2016,10-K,risk_factors,ok,ok,50265,14500,0.28847110315328756,heading,shorter_x2,False,False,False,False,False,False
+72207,0000072207-19-000018,2019,10-K,mdna,short,ok,138,13493,97.77536231884058,heading,longer_x2,False,False,False,True,False,False
+72207,0000072207-18-000020,2018,10-K,mdna,short,ok,129,18591,144.11627906976744,heading,longer_x2,False,False,False,True,False,False
