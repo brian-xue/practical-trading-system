@@ -5,8 +5,6 @@ Every input is an assumption, printed with the output. Run: uv run python script
 
 from __future__ import annotations
 
-import math
-
 CAPITAL = [10_000, 50_000, 100_000, 500_000, 1_000_000]
 
 
