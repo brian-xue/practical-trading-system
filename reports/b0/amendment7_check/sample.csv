@@ -1,0 +1,16 @@
+n,stratum,cik,accession,form,section,year,sic_division,ext,words,audit
+1,10-K mdna,715957,0001193125-15-067777,10-K,mdna,2015,E_transport_utilities,htm,11468,yes
+2,10-K mdna,1090012,0001193125-15-056497,10-K,mdna,2015,B_mining,htm,10720,
+3,10-K mdna,874761,0000874761-20-000012,10-K,mdna,2020,E_transport_utilities,htm,18965,
+4,10-K mdna,820027,0001047469-13-001718,10-K,mdna,2013,H_finance,htm,26244,
+5,10-K mdna,1174922,0001193125-08-036412,10-K,mdna,2008,I_services,htm,11863,
+6,10-K mdna,815556,0001193125-09-034225,10-K,mdna,2009,G_retail,htm,4671,yes
+7,10-K mdna,1506307,0001506307-19-000033,10-K,mdna,2019,E_transport_utilities,htm,16004,
+8,10-K mdna,96943,0000096943-21-000013,10-K,mdna,2021,D_manufacturing,htm,10165,
+9,10-K mdna,10456,0001564590-17-002240,10-K,mdna,2017,D_manufacturing,htm,13492,yes
+10,10-K mdna,1037540,0001193125-08-043857,10-K,mdna,2008,H_finance,htm,22699,
+11,10-K mdna,842023,0001437749-17-015711,10-K,mdna,2017,D_manufacturing,htm,5808,
+12,10-K mdna,1652044,0001652044-21-000010,10-K,mdna,2021,I_services,htm,9946,
+13,10-K mdna,743316,0001136261-09-000263,10-K,mdna,2009,D_manufacturing,htm,7977,yes
+14,10-K mdna,882095,0001193125-12-075335,10-K,mdna,2012,D_manufacturing,htm,11265,yes
+15,10-K mdna,78239,0000078239-19-000011,10-K,mdna,2019,D_manufacturing,htm,15694,

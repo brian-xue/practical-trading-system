@@ -1,0 +1,46 @@
+{
+ "procedure": "B-0 Amendment 7 (fixed before the draw); frame = v3 ok 10-K MD&A sections of original filings of the 150 companies, minus the accessions of the 60 earlier sections",
+ "parser": "sections-v3",
+ "parser_sha256": "ec8181f5a36d540f4827c2e744a208b5932b9d24295465c245439c060c4df076",
+ "seed": 20261221,
+ "audit_seed": 20261222,
+ "frame_size": 1657,
+ "excluded_accessions": 60,
+ "caps": {
+  "per_company": 1,
+  "per_year": 2,
+  "industry_share": 0.4,
+  "industry_cap_sections": 6
+ },
+ "relaxed": [],
+ "distinct_companies": 15,
+ "years": {
+  "2008": 2,
+  "2009": 2,
+  "2012": 1,
+  "2013": 1,
+  "2015": 2,
+  "2017": 2,
+  "2019": 2,
+  "2020": 1,
+  "2021": 2
+ },
+ "industries": {
+  "D_manufacturing": 6,
+  "E_transport_utilities": 3,
+  "H_finance": 2,
+  "I_services": 2,
+  "B_mining": 1,
+  "G_retail": 1
+ },
+ "formats": {
+  "htm": 15
+ },
+ "audit_rows": [
+  1,
+  6,
+  9,
+  13,
+  14
+ ]
+}
