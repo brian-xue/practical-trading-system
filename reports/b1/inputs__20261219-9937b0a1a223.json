@@ -1,0 +1,70 @@
+{
+ "experiment": "b1_primary",
+ "mode": "inputs",
+ "config_sha256": "78387209d949d995a2ee60d4e9cf8950192cce28c5c44ed41a50c9e45e4b5206",
+ "prereg_status": {
+  "b1a": "Status: **DRAFT revision 3.1 (independent validation results added, rule unchanged), 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No",
+  "b1b": "Status: **DRAFT revision 3.1 (independent validation results added, rule unchanged), 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No"
+ },
+ "git": {
+  "commit": "96b31c3d02ec204942383ba9a089cebb60652851",
+  "dirty": false,
+  "dirty_files": []
+ },
+ "snapshots": {
+  "text_corpus": "20261219-9937b0a1a223",
+  "prices": "20261218-9f8669cb0850",
+  "facts": "20261216-5cad21be81a9",
+  "aux": "20261216-68454a05e4e7"
+ },
+ "b1a": {
+  "formation_months": 59,
+  "signal_names_per_month_median": 541.0,
+  "coverage_of_firms_with_any_filing_mean": 0.9415,
+  "sensitivity_columns_present": [
+   "sim_rank",
+   "sim_raw_tf_rank",
+   "sim_tfidf_rank",
+   "full_cosine_rank",
+   "mdna_cosine_rank",
+   "rf_cosine_rank",
+   "sim_v2_rank",
+   "rf_new_share_rank_reversed"
+  ]
+ },
+ "b1b": {
+  "events_in_window": 2719,
+  "member_at_origin": 2329,
+  "reasons": {
+   "eligible": 2284,
+   "window_past_discovery_end": 38,
+   "har_inputs_missing": 7
+  },
+  "eligible": 2284,
+  "origin_months": 57,
+  "events_by_year": {
+   "2017": 461,
+   "2018": 466,
+   "2019": 469,
+   "2020": 462,
+   "2021": 426
+  },
+  "last_session": "2021-12-31"
+ },
+ "checks": {
+  "ok": true,
+  "problems": [],
+  "pending": [
+   "snapshot text_corpus is the mutable alias latest:b1_text_corpus_v1",
+   "snapshot facts is the mutable alias latest:xbrl_fundamentals_v1",
+   "binding.b1a_signal_set_sha256 not set (now 750e6b2799bd4e2161394b38f60636b37781cb1498824ceb85bc9022c1cc14fa)",
+   "binding.b1b_event_set_sha256 not set (now 856d7681113c23f8b0e7c33c4e2e230e0c8da0cb5d556a892f5fe70424778dc0)",
+   "binding.price_corrections_sha256 not set (now 6f7fc6ce109a411a64689ea2625620f675ee922d5f5c638975c11a443fe3fc77)",
+   "binding.corporate_actions_sha256 not set (now 39bedbb45fe57d5421488c863e0e75d6ef52061e553db0cf0600b64795d3f9db)"
+  ],
+  "b1a_signal_set_sha256": "750e6b2799bd4e2161394b38f60636b37781cb1498824ceb85bc9022c1cc14fa",
+  "b1b_event_set_sha256": "856d7681113c23f8b0e7c33c4e2e230e0c8da0cb5d556a892f5fe70424778dc0",
+  "price_corrections_sha256": "6f7fc6ce109a411a64689ea2625620f675ee922d5f5c638975c11a443fe3fc77",
+  "corporate_actions_sha256": "39bedbb45fe57d5421488c863e0e75d6ef52061e553db0cf0600b64795d3f9db"
+ }
+}
