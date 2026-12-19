@@ -1,104 +1,237 @@
 # B-1b New risk-factor disclosure (10-K Item 1A): pre-registration DRAFT
 
-Status: **DRAFT 1, 2026-12-18, for Brian's review. Not frozen; nothing runs.** No return, realised
-volatility outcome or text-feature-against-outcome statistic has been read for any filing-text
-family. This draft follows the B-1b design in TRACK_B_FILING_TEXT_PILOT (Drive, revision 5,
-section 3), changed only for what B-0 measured; changes are marked **[change]** and listed in
-section 8.
+Status: **DRAFT revision 2, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
+return, realised-volatility outcome or text-feature-against-outcome statistic has been read for any
+filing-text family. Revision 1 (2026-12-18, by the local agent) is kept at
+`docs/prereg/superseded/B1B_NEW_RISK_FACTORS_DRAFT_rev1.md`. Section 12 lists every change and why.
+Shared definitions (periods, documents, times, parser, boilerplate, prices, family) are in
+`B1A_DISCLOSURE_SIMILARITY_DRAFT.md` revision 2, sections 2, 3 and 7, and apply here unchanged.
 
-## 1. Hypothesis and mechanism
+## 1. Hypotheses
 
-**H-B1b (primary for B-1b: risk).** Among S&P 500 members, a larger share of new sentences in a
-firm's 10-K Item 1A, relative to its prior 10-K, predicts higher realised volatility over the next
-quarter, beyond a HAR forecast. A newly added risk disclosure reveals a risk that management now
-judges material (Kravet and Muslu 2013; Campbell, Chen, Dhaliwal, Lu and Steele 2014).
+**H-B1b (primary, risk).** Among point-in-time S&P 500 members, a higher share of new sentences in
+a firm's 10-K Item 1A, relative to its prior 10-K, predicts higher realised variance over the next
+63 sessions, beyond a HAR forecast. A newly added risk disclosure reveals a risk management now
+judges material (Kravet and Muslu 2013; Campbell, Chen, Dhaliwal, Lu and Steele 2014). One-sided:
+more new text, higher variance.
 
-**H-B1b-r (secondary: return).** The same measure predicts lower next-month returns if investors
-under-react (Cohen, Malloy and Nguyen 2020 find Item 1A changes carry the strongest signal). A
-return result alone cannot move forward unless it survives the B-1 secondary correction.
+**H-B1b-r (secondary, return).** The same measure predicts lower next-month returns. In the B-1
+secondary family (BH q 0.10). A return result alone cannot move anything forward.
 
-The volatility outcome is expected to be the stronger one; a volatility result is useful for
-position sizing and Track D even if the return result is null.
+A volatility result is worth having even with no return result: it is a candidate input for later
+Stage 3 risk work. No Stage 3 experiment is part of B-1.
 
-## 2. Data and point-in-time construction
+## 2. Periods
 
-As B-1a (`B1A_DISCLOSURE_SIMILARITY_DRAFT.md`, section 2): point-in-time S&P 500 members, original
-10-K filings only, first usable one session after acceptance (UTC-corrected), parser v3 frozen
-(SHA-256 `ec8181f5...df076`), status ok only, prior comparable 10-K, rolling 3-year point-in-time
-boilerplate removed using the corpus as of the current filing, numbers masked, as-of SIC.
+As B-1a section 2. Forecast origins from 2017-01-01; every target window ends on or before
+2021-12-31, the last discovery session from the XNYS calendar (computed, not typed). No 2022-2026
+return or volatility is read. Confirmation, if any, is prospective after a separate freeze.
 
-- **Section.** 10-K Item 1A only **[change]**. 10-Q Part II Item 1A is excluded as text: about 30%
-  of those sections carry text, a third say "no material change", and 2020 alone reaches 78%
-  (B-0). Whether a 10-Q updates its risk factors at all may be reported as a descriptive flag,
-  not tested.
+## 3. Measure
 
-## 3. Measure [change: computed on parser v3 sentences]
+- **Section.** 10-K Item 1A only, status ok in both the current and the prior comparable 10-K.
+  10-Q Part II Item 1A is excluded (about 30% carry text, a third say "no material change", 78% in
+  2020; B-0).
+- **Sentences.** Parser v3 text, split into sentences, numbers masked, normalised; only sentences of
+  at least 6 words count. Boilerplate sentences (section 3 of B-1a) are removed from both documents
+  first.
+- **Counting: unique sentences.** Each document is reduced to its set of distinct normalised
+  sentences, so a sentence repeated within a document counts once.
+  - new_share = |current set minus prior set| / |current set|.
+  - The denominator is the number of distinct qualifying sentences in the current Item 1A after
+    boilerplate removal. A pair whose current set is empty has no measure.
+- **Event and rank.** One event per original 10-K with a measure. Its origin is the filing's
+  `usable_session` (B-1a section 3). The event's x is the measure's cohort rank among 10-Ks of the
+  same report-date quarter usable by the origin (pooled with the previous quarter below 30
+  filings), in [-0.5, 0.5]. The issuer must be a point-in-time member at the origin.
+- **Sensitivities (cannot replace the primary).** Removed-sentence share; 1 minus the Jaccard
+  similarity of the two sets; new share without boilerplate removal; new share under parser v2;
+  fiscal-change pairs dropped.
 
-- **New-sentence share.** The share of the current Item 1A's sentences (at least 6 words, after
-  boilerplate removal and number masking) that do not appear in the prior 10-K's Item 1A, from
-  `pts.text.measures`. Sentences are split on v3 text, in which a sentence is no longer cut at HTML
-  source line breaks (DQ-31).
-- **Why the parser matters most here.** Under v1, source line breaks split sentences, and a
-  re-flowed HTML file the next year split them elsewhere, so unchanged sentences looked new: the
-  median new-sentence share was 0.723 under v1 and 0.589 under v2, with a Spearman correlation of
-  only 0.73 between them (`reports/b0/parser_impact__20261216-5cad21be81a9.json`). The v2-to-v3
-  change is in `reports/b0/parser_v3_report.md`. B-1b uses v3 only and reports the v2 measure as a
-  parser sensitivity; no v1 feature is used.
-- **Sensitivities.** Removed-sentence share; 1 minus Jaccard similarity of sentence sets; new share
-  without boilerplate removal.
-- **Regulatory breaks.** Regulation S-K modernisation (effective 9 November 2020) added a
-  risk-factor summary and encouraged headings, so many 2021 "new" sentences are reorganisation.
-  The measure is ranked within filing-quarter cohorts, and 2020 (pandemic risks) and 2021 are
-  reported separately as well as pooled. If the 2021 cohort's median new share is more than twice
-  the 2017-2019 median, the primary test is also reported without 2021 (both fixed now; the primary
-  remains the pooled test).
+## 4. Outcome and eligibility
 
-## 4. Tests
+- **Target.** y = log of the mean squared daily total return over sessions u+1 to u+63, where u is
+  the origin. Daily variance is floored at 1e-8 before the log.
+- **HAR inputs at the origin.** lrv1, lrv5, lrv22 = log mean squared return over the last 1, 5 and 22
+  sessions up to and including u (the same floor).
+- **Ex-ante eligibility** (known at the origin): the origin is a session; all 22 HAR input returns
+  exist; u+63 is on or before the last 2021 session. An event failing any of these is counted with
+  its reason and excluded.
+- **Outcome accounting** (Amendment 7 principle: never condition entry on future data): an
+  eligible event whose window has at least 21 observed returns uses those; with fewer it is
+  `outcome_missing`, counted, never imputed and never silently dropped. The count is reported by
+  year.
 
-- **Volatility (primary for B-1b).** Outcome: realised volatility over the 63 sessions after the
-  first usable session, from daily total returns. Model: a firm-level HAR forecast (daily, weekly,
-  monthly realised volatility as of the first usable session), the Stage 1 H-3 estimator
-  (`src/pts/forecast/vol.py`, HAR fitted on an expanding window),
-  plus the new-sentence rank. Test: one-sided Newey-West t on the monthly cross-sectional slope of
-  the rank, controlling for the HAR forecast. Continue rule: partial t >= 2.0.
-- **Return (secondary).** One-sided Newey-West test that the monthly partial rank IC between the
-  new-share rank (higher share, lower expected return, so the rank is reversed) and next-month
-  return is positive, after the eight E-1 price features, the A-2 fundamentals and the B-1a
-  similarity.
-- **Multiplicity.** Benjamini-Hochberg across the B-1 secondaries at q <= 0.10.
-- **Block and power.** Discovery 2017-2021, once; same confirmation path and pooling rule as B-1a.
-  About 500 10-Ks a year give roughly 2,500 filings in discovery; the realised power for the
-  volatility slope is computed from the HAR residual dispersion on pre-2017 data that involves no
-  text feature, and reported before the run.
+## 5. Primary test
 
-## 5. Continue and stop rules
+- **Model.** Pooled OLS of y on lrv1, lrv5, lrv22 and x with origin-month fixed effects.
+  - The month effects absorb market-wide volatility shocks common to filers in the same month.
+  - HAR enters as regressors estimated on the discovery events; a per-firm HAR needs years of
+    history per firm and could not start in 2017.
+- **Inference (primary).** Driscoll-Kraay standard error by origin month, lag 4. One-sided t
+  against Student t with months minus 1 degrees of freedom.
+  - Lag 4 covers the 63-session window (about 3 months of overlap between origins) plus one.
+  - Driscoll-Kraay allows any cross-sectional correlation within a month and serial correlation
+    across nearby months, which is the dependence the overlapping windows create.
+- **Second inference.** Moving-block bootstrap over calendar months (6-month blocks, empty months
+  included, 10,000 draws, seed 20261219), refitting the within estimator, one-sided p. Both must
+  pass after Holm (B-1a section 7).
+- **Effect scale.** β is the change in log variance from the bottom to the top of the cohort rank.
+  The economic threshold is 0.10 (about a 5% change in volatility). The TOST equivalence margin is
+  ±0.10.
 
-- **Continue** to the replication block only if the volatility partial t >= 2.0 after HAR on
-  discovery.
-- **Stop** if the volatility partial t < 1.0 or the sign is reversed. A return result alone is
-  reported and cannot move forward unless it passes the BH correction.
+**Dependence diagnostics (reported).**
+- Issuer-clustered t. Required ≥ 1.645 for eligibility; persistent issuer effects across distant
+  months are the dependence the month-based errors may miss.
+- Two-way issuer × calendar-quarter clustered t.
+- Non-overlapping sensitivity: one cross-sectional regression per year on February-April origins.
+  Windows from different years do not overlap, giving 5 independent slopes. Required positive in
+  at least 4 of 5 years for eligibility.
+- Revision 1's test (monthly cross-sectional slopes with a Newey-West mean, months with at least
+  30 events) as a sensitivity.
+- The effective sample size is closer to the number of origin months and issuers than to the
+  number of events; section 9 sets power on that basis.
 
-## 6. Coverage
+**When the inference methods disagree.**
+- Driscoll-Kraay and the bootstrap disagree: inconclusive.
+- Both pass but the issuer-clustered t is below 1.645: at most supported_meaningful, never
+  eligible_prospective.
+- The non-overlapping yearly check fails: at most supported_meaningful.
 
-10-K Item 1A status ok: 95.74% under v3 at 150 companies (B-0, unchanged from v2;
-`reports/b0/parser_impact__20261216-5cad21be81a9__v2_v3.json`); year-over-year pairs with a measure
-are reported before the run. Firms without a usable Item 1A in
-both filings of a pair have no measure and are not ranked; rates by year and SIC division are
-reported. Quality flags are reported, never used to exclude.
+## 6. Forecast comparison (pre-specified secondary and diagnostics)
 
-## 7. What B-1b does not do
+- **Models.** Two fixed models:
+  - Baseline: y on a constant, lrv1, lrv5, lrv22.
+  - Augmented: the same plus x.
+- **Fitting.** Both refitted by OLS at the start of each origin month on the same training rows,
+  and both forecast the same events.
+- **Maturity.** The training rows are events whose target window ended strictly before the month's
+  first origin, so no training label extends past the forecast origin (asserted in the code and
+  tested). A simple chronological split would not ensure this for a 63-session target.
+- **Training size and preprocessing.** At least 200 training events before the first forecast. No
+  preprocessing uses later data: ranks are cohort ranks as of each origin, and HAR inputs end at
+  the origin.
+- **Inferential secondary (BH family).** The squared-error differential on log variance, base
+  minus augmented, event-weighted, with a month-clustered Driscoll-Kraay error and a Student t
+  reference; one-sided. This is the out-of-sample R² against HAR: OOS R² = 1 − SSE_aug / SSE_base.
+- **Pre-specified diagnostics, no decision.**
+  - Mean absolute error differential.
+  - QLIKE on the variance scale, with the forecast variance exp(prediction + s²/2) and the realised
+    variance as target.
+  - Mean bias and Mincer-Zarnowitz intercept and slope for each model.
+  - OOS R² and QLIKE differential by year.
+- **Why squared error is the inferential loss, chosen before any outcome.** On synthetic data (12
+  seeds per world):
+  - the QLIKE differential test rejected 17% of the time at 5% in a world with no effect;
+  - the squared-error test rejected 8% there and 100% in the planted-effect world.
+  - A month-equal-weighted version had almost no power because tiny months got equal weight.
+  - No loss is selected after outcomes; all are reported.
 
-No heading-level parsing (headings were not validated in B-0; sentence sets were). No tone,
-language model or peer-relative measure. No change to any threshold after an outcome is read.
+**Four claims kept apart.**
+1. A statistically significant incremental predictor (primary).
+2. Better out-of-sample forecasts than HAR (forecast secondary).
+3. Possible usefulness for risk management (a judgment made from 1 and 2 together, not tested).
+4. Demonstrated portfolio improvement (not tested in B-1; Stage 3).
 
-## 8. Changes from the Track B design, for Brian to accept or reject
+A significant coefficient alone establishes only claim 1. The synthetic "lagged" world checks that
+the pipeline can tell claims 1 and 2 apart (section 10).
 
-1. 10-K Item 1A only; 10-Q Item 1A dropped as text.
-2. The measure is computed on parser v3 sentences, with the parser-version sensitivity reported.
-3. A fixed rule for reporting the 2021 reorganisation cohort.
-4. The volatility outcome window fixed at 63 sessions after the first usable session.
+## 7. Return secondary (H-B1b-r)
 
-## 9. Before freezing
+- **Signal.** Monthly, as B-1a section 4: the latest 10-K's new-share cohort rank, maximum age 400
+  days (annual filings), sign reversed so higher means lower expected return.
+- **Test.** Partial rank IC against next-month return after the B-1a controls plus the B-1a
+  similarity rank. One-sided Newey-West, lag 3, Student t. In the BH secondary family.
 
-As B-1a section 10, plus the HAR specification file (lags, estimation window, winsorisation) taken
-from the Stage 1 H-3 code and hashed in the config.
+## 8. Decision framework
+
+- The same six mutually exclusive outcomes and evidence levels as B-1a section 6, with:
+  - the economic threshold 0.10 log variance per unit of rank on the point estimate;
+  - `threshold_p` for "true β > 0.10" reported separately;
+  - eligibility checks: issuer-clustered t ≥ 1.645; at least 4 of 5 positive February-April yearly
+    slopes; the forecast secondary passes after BH.
+- t between 1 and the critical value is inconclusive.
+- An opposite sign is a stop for the registered direction, flagged if t ≤ −1.645, never reversed.
+- A lack of effect is claimed only if TOST passes (stop_equivalent).
+- No historical result reaches level 3.
+
+## 9. Power (analytic; assumptions stated)
+
+About 2,000 eligible events assumed (500 10-Ks a year over 2017-2021, less ineligible windows: a
+10-K usable after early October 2021 cannot complete 63 sessions). One-sided α 0.025; var(x) =
+1/12 for a uniform rank. The residual sd and the design effect from dependence are unknown before
+data, so a grid is shown:
+
+| Residual sd | Design effect | SE | MDE at 80% | Power at β 0.05 | 0.10 | 0.15 | TOST pass if β = 0 |
+|---|---|---|---|---|---|---|---|
+| 0.3 | 1 | 0.023 | 0.065 | 0.58 | 0.99 | 1.00 | 0.99 |
+| 0.3 | 2 | 0.033 | 0.092 | 0.33 | 0.86 | 1.00 | 0.84 |
+| 0.3 | 4 | 0.047 | 0.130 | 0.19 | 0.58 | 0.90 | 0.39 |
+| 0.4 | 1 | 0.031 | 0.087 | 0.36 | 0.90 | 1.00 | 0.89 |
+| 0.4 | 2 | 0.044 | 0.123 | 0.21 | 0.63 | 0.93 | 0.48 |
+| 0.4 | 4 | 0.062 | 0.174 | 0.12 | 0.36 | 0.68 | 0.00 |
+| 0.5 | 1 | 0.039 | 0.109 | 0.25 | 0.73 | 0.97 | 0.65 |
+| 0.5 | 2 | 0.055 | 0.154 | 0.15 | 0.45 | 0.78 | 0.14 |
+| 0.5 | 4 | 0.078 | 0.217 | 0.09 | 0.25 | 0.49 | 0.00 |
+
+- With 10-K origins concentrated in February to April, design effects of 2 to 4 are plausible. At
+  the middle of the grid (sd 0.4, design effect 2) power at the economic threshold is about 0.63.
+- The `inputs` run reports the real eligible count. The residual sd stays a grid: measuring it
+  would need outcome-period or pre-2017 price data, and neither is used for planning.
+- **Synthetic Monte Carlo** of the actual pipeline: 40 replications, 1,000 draws.
+  - Null world: rejection rate 0.075 at α 0.025 (3 of 40; Monte Carlo SE about 0.025).
+  - Planted effect 0.25: rejection rate 1.0.
+  - A 200-replication null run is reported before the freeze.
+
+## 10. Synthetic checks of the pipeline (seed 11; `reports/b1/synthetic/`)
+
+| World | B-1b t | Outcome |
+|---|---|---|
+| no effect | −0.13 | stop_equivalent |
+| planted positive | 25.9; OOS R² 0.116 | eligible_prospective |
+| planted negative | −63.5 | stop_insufficient, opposite sign flagged |
+| lagged (in-sample association, no out-of-sample value) | 0.10 | stop_insufficient |
+
+In the lagged world over seeds 20-35:
+- Driscoll-Kraay rejects 19% of the time, and the bootstrap agrees with it.
+- When it rejects (seed 20: t 3.26), the forecast secondary fails and the outcome is not
+  eligible_prospective (a regression test).
+- This is the case of a feature associated with the outcome in-sample that adds no forecast value.
+
+## 11. Regulatory and market breaks
+
+- **Regulation S-K modernisation (effective 9 November 2020).** It added a risk-factor summary and
+  encouraged headings, so many 2021 "new" sentences are reorganisation.
+  - The cohort rank compares 10-Ks of the same report quarter, so a shift common to the cohort
+    moves no rank.
+  - The primary is reported on all events and separately for origins before and after
+    2020-11-09 (diagnostic).
+- **COVID-19.** Pandemic risk factors were new for almost every 2020 10-K filed after February. No
+  period is excluded; the yearly slopes show 2020 and 2021 on their own, and the month fixed effects
+  absorb the volatility level of March-April 2020.
+
+## 12. Changes from revision 1
+
+1. **Historical replication and "same confirmation path" removed** (as B-1a change 1). The
+   continue rule "volatility partial t ≥ 2 to go to replication" is replaced by section 8.
+2. **Primary test revised before any outcome.** Revision 1 used a monthly cross-sectional slope
+   with a Newey-West mean. 10-K origins cluster in February to April, so most months have too few
+   events for a cross-section, and months with few events would get equal weight. The pooled
+   month-fixed-effects regression with Driscoll-Kraay errors uses every event and handles the same
+   dependence. Revision 1's test is kept as a sensitivity.
+3. **HAR specified.** Revision 1 named the Stage 1 H-3 firm-level estimator. Revision 2 uses HAR
+   inputs as pooled regressors, because a per-firm expanding fit cannot start in 2017 without
+   pre-2017 outcome history inside the discovery estimand.
+4. **Forecast comparison added** (section 6), with its inferential loss chosen on synthetic data
+   only.
+5. **The 2021 rule replaced.** Revision 1 reported the test without 2021 if the 2021 median new share
+   exceeded twice the 2017-2019 median. Revision 2 always reports before and after the Regulation
+   S-K date, and always shows yearly slopes, which needs no data-dependent trigger.
+6. **Unique-sentence counting and the denominator stated** (section 3).
+7. **Outcome accounting stated:** at least 21 observed returns, otherwise counted as missing, never
+   imputed.
+8. **Student t references** for few time clusters (about 59 origin months, uneven).
+
+## 13. Before freezing (not done)
+
+As B-1a section 12, plus the 200-replication null run.

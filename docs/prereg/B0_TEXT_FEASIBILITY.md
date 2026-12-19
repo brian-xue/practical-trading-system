@@ -271,3 +271,38 @@ the freeze. In short:
   of fresh rows 6, 14 and 23 cannot change any gate. The B-1a and B-1b pre-registration drafts are
   `docs/prereg/B1A_DISCLOSURE_SIMILARITY_DRAFT.md` and `B1B_NEW_RISK_FACTORS_DRAFT.md`, for Brian's
   review; nothing in B-1 runs before that.
+
+### Closure confirmed (2026-12-19)
+Brian approved closing B-0 under the amended validation procedure (Amendments 5 and 7) on
+2026-12-19, after reviewing commit 505fdaf. An independent check of that commit found:
+- the parser module hash equals the frozen value in `reports/b0/parser_v3_freeze.json`
+  (`ec8181f5...df076`);
+- the recorded counts (60/60 fixtures, 15/15 fresh sections, 28 + 2 corpus-level changes all read,
+  v2-to-v3 rank correlation medians 1.000, decile movement 0.48% and 0.41%) agree across the
+  reports;
+- the full test suite passes.
+
+No material correctness issue was found. Parser v3 is the reference implementation for B-1.
+
+**Validation status, as recorded.**
+
+| Check | Who | Status |
+|---|---|---|
+| 60 development fixtures | automated | 60/60 |
+| 15 fresh 10-K MD&A sections (Amendment 7) | AI-assisted read (Amendment 5) | 15/15 |
+| 30 corpus-level boundary changes | read by the local agent | all corrections |
+| Pilot rows 17 and 19 (92% truncation; tag-split heading) | Brian, in the original filings | confirmed 2026-12-18 |
+| Fresh rows 6, 14, 23 (`reports/b0/fresh_validation/human_labels__rows_6_14_23.csv`) | human | not done; materials remain available |
+| Amendment 7 blind audit rows 1, 6, 9, 13, 14 | human | not done; optional |
+
+AI-assisted validation is not independent human validation: the AI reviewer and the parser can
+share blind spots. The pending human rows cannot change any gate. A human finding that a
+section fails would be recorded as a data-quality incident and reported as a limitation of B-1;
+it would not reopen the parser unless it showed a systematic error.
+
+**Limitations carried to B-1 (backlog, no further parser work now).**
+- MD&As incorporated by reference to Exhibit 13 are not extracted (10-K MD&A status ok 89.9%).
+- 10-Q Part II Item 1A is not usable as text.
+- Full-document text (exhibits, tables) was never validated; it is a B-1a sensitivity only.
+- Headings inside Item 1A are not parsed; B-1b uses sentence sets.
+- The 15-section screen cannot show an error rate below 1%.

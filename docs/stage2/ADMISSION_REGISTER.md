@@ -143,3 +143,17 @@ Run once under the frozen pre-registration (commit f3a4877, ledger `C1-0001` / `
 H-E1: mean -0.19%, adjusted p 0.61 (A) and 0.67 (B), TOST fails: inconclusive. H-N2: mean +0.12%,
 adjusted p 0.92 and 0.94, TOST fails: inconclusive. Details in `docs/results/C1_PRIMARY_RESULT.md`.
 No admission row changes; nothing is rerun.
+
+## Track B text families (2026-12-19)
+
+B-0 closed under Amendments 5 and 7 (Brian, 2026-12-19). The text families are not admitted by
+the event-study MDE gate; their admission evidence is the power analysis in their
+pre-registrations, computed before any outcome.
+
+| Date | Candidate (estimand) | Period | n (planning) | MDE at 80%, one-sided α 0.025 | Status |
+|---|---|---|---|---|---|
+| 2026-12-19 | B-1a similarity, mean monthly partial rank IC | discovery 2017-2021 | 59 months | 0.029-0.035 IC (realistic effect 0.01-0.02) | draft revision 2, not frozen; underpowered, accepted |
+| 2026-12-19 | B-1b new risk-factor share, β on log 63-session variance | discovery 2017-2021 | about 2,000 10-Ks (assumed) | 0.065-0.217 (grid; middle 0.123) | draft revision 2, not frozen |
+
+The counts become measured after the Mac corpus build and the `inputs` run. Confirmation for either
+family is prospective only.
