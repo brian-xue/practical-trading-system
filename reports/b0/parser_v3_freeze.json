@@ -1,0 +1,10 @@
+{
+ "parser": "sections-v3",
+ "module": "src/pts/text/sections.py",
+ "frozen_at_commit": "2bbf7c15596c0cb473b361b859a89c125f9d8a39",
+ "sha256": "ec8181f5a36d540f4827c2e744a208b5932b9d24295465c245439c060c4df076",
+ "quality_module_sha256": "5f4edbd25d0da6d6f9726194416cb929592755511733337ea9b643842076dd1a",
+ "frozen_on": "2026-12-18",
+ "rule": "B-0 Amendment 7: not changed in response to the 15-section sample (seed 20261221). A material new failure there is documented with a proposed bounded correction; additional parser work needs a material impact on the planned B-1 features or on experimental validity.",
+ "preserved": {"v1": "src/pts/text/sections_v1.py", "v2": "src/pts/text/sections_v2.py (sha256 of the frozen module body as in parser_v2_freeze.json)"}
+}
