@@ -1,0 +1,7086 @@
+{
+ "experiment": "b1_primary",
+ "mode": "synthetic",
+ "config_sha256": "0437d9f1b18471dfabcdcae24841ac369a71c65ad449ac80010b509aa4d8e077",
+ "prereg_status": {
+  "b1a": "Status: **DRAFT revision 2, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No",
+  "b1b": "Status: **DRAFT revision 2, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No"
+ },
+ "git": {
+  "commit": "7aa32e5e26f5c4fc88f7b17a3fde7916a2799794",
+  "dirty": true,
+  "dirty_files": [
+   "configs/experiments/b1_primary.yaml",
+   "scripts/b1_run.py",
+   "src/pts/text/b1_eval.py",
+   "src/pts/text/b1_pipeline.py",
+   "tests/test_b1.py"
+  ]
+ },
+ "seed": 101,
+ "draws": 199,
+ "worlds": {
+  "null_both": {
+   "planted": {
+    "b1a_gamma": 0.0,
+    "b1b_mode": "zero"
+   },
+   "b1a": {
+    "months": 60,
+    "names_per_month_median": 274.0,
+    "partial_ic": {
+     "n": 60,
+     "mean": 0.00027166944829469124,
+     "se": 0.00787932361819025,
+     "t": 0.034478777806195654,
+     "p": 0.4863058750038483,
+     "df": 59,
+     "lag": 3
+    },
+    "bootstrap": {
+     "draws": 199,
+     "block": 6,
+     "seed": 101,
+     "p": 0.6231155778894473
+    },
+    "tost": {
+     "margin": 0.02,
+     "p": 0.007536076116845972,
+     "df": 59,
+     "equivalent": true
+    },
+    "ic_by_year": {
+     "2017": 0.0036095078344669847,
+     "2018": -0.005513164212424488,
+     "2019": 0.016485873255852327,
+     "2020": 0.007584262281007798,
+     "2021": -0.020808131917429168
+    },
+    "positive_years": 3,
+    "issuer_cluster_t": -0.19893671174576905,
+    "economics": {
+     "months": 60,
+     "gross_mean": -0.0007501903646906869,
+     "net_mean": -0.0009523311182767106,
+     "turnover_mean": 0.6738025119534127,
+     "cost_mean": 0.00020214075358602376,
+     "net_vs_threshold": {
+      "n": 60,
+      "mean": -0.0019523311182767108,
+      "se": 0.0013781801628475919,
+      "t": -1.4166007978541861,
+      "p": 0.9190708990324608,
+      "df": 59,
+      "lag": 3
+     },
+     "net_test": {
+      "n": 60,
+      "mean": -0.0009523311182767106,
+      "se": 0.001378180162847592,
+      "t": -0.6910062587963874,
+      "p": 0.7538642484265414,
+      "df": 59,
+      "lag": 3
+     },
+     "break_even_half_spread": -0.001113368311014186
+    },
+    "sensitivities": {
+     "fresh_filings_only": {
+      "n": 32,
+      "mean": 0.015240433287526405,
+      "se": 0.022095435370526308,
+      "t": 0.6897548308939876,
+      "p": 0.24773991282568347,
+      "df": 31,
+      "lag": 3
+     }
+    },
+    "effective": {
+     "draws": 199,
+     "seed": 101,
+     "nw_lag": 3,
+     "min_names": 30,
+     "bootstrap_block_months": 6
+    }
+   },
+   "b1b": {
+    "events": 1604,
+    "reasons": {
+     "eligible": 1330,
+     "window_past_discovery_end": 267,
+     "har_inputs_missing": 7
+    },
+    "regression": {
+     "n": 1330,
+     "months": 23,
+     "df": 22,
+     "issuers": 287,
+     "beta_x": 0.17688073978452723,
+     "har_betas": {
+      "lrv1": 0.033983859015529236,
+      "lrv5": 0.07644991104329774,
+      "lrv22": 0.5548845319764029
+     },
+     "se_dk": 0.07827944734871337,
+     "t": 2.2596063944674043,
+     "p": 0.017044809053761417,
+     "ci90": [
+      0.042463627140089694,
+      0.3112978524289648
+     ],
+     "se_issuer": 0.08881544024131253,
+     "t_issuer": 1.9915539381884535,
+     "se_twoway": 0.08954570838307441,
+     "t_twoway": 1.9753123067365288,
+     "resid_sd": 0.8645584708274019,
+     "lag": 4
+    },
+    "bootstrap": {
+     "draws": 199,
+     "block_months": 6,
+     "seed": 101,
+     "p": 0.035175879396984924
+    },
+    "tost": {
+     "margin": 0.1,
+     "p": 0.8316434474005034,
+     "df": 22,
+     "equivalent": false
+    },
+    "yearly_feb_apr": {
+     "by_year": {
+      "2017": -0.015497651345659648,
+      "2018": -0.10347916090769683,
+      "2019": 0.18009476061256283,
+      "2020": 0.41490684321181337,
+      "2021": 0.012621786740032618
+     },
+     "years": 5,
+     "positive_years": 3,
+     "mean": 0.09772931566221046,
+     "se": 0.09163354710065856,
+     "t": 1.0665233285671651
+    },
+    "monthly_slopes": {
+     "months_used": 9,
+     "n": 9,
+     "mean": 0.06624428627628429,
+     "se": 0.07780553891266728,
+     "t": 0.8514083598937614,
+     "p": 0.20964839636075797,
+     "df": 8,
+     "lag": 4
+    },
+    "forecast": {
+     "n": 1092,
+     "months": 21,
+     "first_forecast": "2017-09-18",
+     "base": {
+      "mse_log": 1.325198487485729,
+      "mae_log": 0.8916586616281477,
+      "qlike": 0.9396600589190265,
+      "bias_log": 0.37515726553033313,
+      "mincer_zarnowitz": {
+       "intercept": 0.6821488205584323,
+       "slope": 1.040628108136603
+      }
+     },
+     "aug": {
+      "mse_log": 1.3228475389966974,
+      "mae_log": 0.8896843835498958,
+      "qlike": 0.9391376824856439,
+      "bias_log": 0.37564876763238564,
+      "mincer_zarnowitz": {
+       "intercept": 0.7095143308649503,
+       "slope": 1.0441818145356367
+      }
+     },
+     "oos_r2_vs_har": 0.001774034992668927,
+     "se_improvement": {
+      "n": 1092,
+      "months": 21,
+      "mean": 0.002350948489031596,
+      "se": 0.0017576623949866962,
+      "t": 1.3375426906424712,
+      "p": 0.09802919106662866,
+      "df": 20,
+      "lag": 4
+     },
+     "ae_improvement": {
+      "n": 1092,
+      "months": 21,
+      "mean": 0.001974278078251853,
+      "se": 0.0012389578728468833,
+      "t": 1.593498957083462,
+      "p": 0.06336515929637969,
+      "df": 20,
+      "lag": 4
+     },
+     "ql_improvement": {
+      "n": 1092,
+      "months": 21,
+      "mean": 0.000522376433382657,
+      "se": 0.0014524710422730582,
+      "t": 0.3596467111421093,
+      "p": 0.36144046857511924,
+      "df": 20,
+      "lag": 4
+     },
+     "by_year": {
+      "2017": {
+       "oos_r2": -0.003376724317271096,
+       "qlike_diff": -0.001787207116731183,
+       "n": 33
+      },
+      "2018": {
+       "oos_r2": -0.0004448901905267366,
+       "qlike_diff": -0.00016819463166196265,
+       "n": 274
+      },
+      "2019": {
+       "oos_r2": -0.00014967106743624115,
+       "qlike_diff": 0.000684238880399207,
+       "n": 274
+      },
+      "2020": {
+       "oos_r2": 0.003023696150492694,
+       "qlike_diff": 0.003479597600938219,
+       "n": 269
+      },
+      "2021": {
+       "oos_r2": 0.0016248757267042224,
+       "qlike_diff": -0.0018512189202495677,
+       "n": 242
+      }
+     }
+    },
+    "sensitivities": {
+     "before_reg_sk_change": {
+      "n": 1059,
+      "months": 18,
+      "df": 17,
+      "issuers": 284,
+      "beta_x": 0.17925708300621485,
+      "har_betas": {
+       "lrv1": 0.03693498301228933,
+       "lrv5": 0.12621105130185384,
+       "lrv22": 0.47574287847477364
+      },
+      "se_dk": 0.08843445897629074,
+      "t": 2.0270049150668026,
+      "p": 0.02932050417189685,
+      "ci90": [
+       0.025415903354249397,
+       0.3330982626581803
+      ],
+      "se_issuer": 0.09110430495837633,
+      "t_issuer": 1.9676027723180993,
+      "se_twoway": 0.09970558049926843,
+      "t_twoway": 1.7978640925472582,
+      "resid_sd": 0.845239853647188,
+      "lag": 4
+     },
+     "after_reg_sk_change": {
+      "n": 271,
+      "months": 5,
+      "df": 4,
+      "issuers": 271,
+      "beta_x": 0.18528019232879156,
+      "har_betas": {
+       "lrv1": 0.019801745027610295,
+       "lrv5": -0.09081578090747586,
+       "lrv22": 0.8646506358161106
+      },
+      "se_dk": 0.08539938316812978,
+      "t": 2.169572957734621,
+      "p": 0.0479279619471239,
+      "ci90": [
+       0.0032217917675359253,
+       0.3673385928900472
+      ],
+      "se_issuer": 0.21491955466435111,
+      "t_issuer": 0.8620909000958586,
+      "se_twoway": 0.17718643045618582,
+      "t_twoway": 1.0456793550824828,
+      "resid_sd": 0.9151473833325618,
+      "lag": 4
+     }
+    },
+    "effective": {
+     "draws": 199,
+     "seed": 101,
+     "dk_lag": 4,
+     "bootstrap_block_months": 6,
+     "min_train": 200
+    }
+   },
+   "b1b_return": {
+    "months": 60,
+    "partial_ic": {
+     "n": 60,
+     "mean": 0.0006841187124301371,
+     "se": 0.006245458619221825,
+     "t": 0.1095385870181904,
+     "p": 0.45657352141694346,
+     "df": 59,
+     "lag": 3
+    }
+   },
+   "decision": {
+    "primary_holm": {
+     "B-1a": 0.4863058750038483,
+     "B-1b": 0.03408961810752283
+    },
+    "primary_holm_bootstrap": {
+     "B-1a": 0.6231155778894473,
+     "B-1b": 0.07035175879396985
+    },
+    "primary_holm_cluster": {
+     "B-1a": 0.5788438742003426,
+     "B-1b": 0.04642002154768076
+    },
+    "require_issuer_cluster": true,
+    "secondary_bh_q": {
+     "B-1b-return": 0.6848602821254152,
+     "B-1b-forecast-oos": 0.294087573199886,
+     "B-1a-net-economic": 0.9190708990324609
+    },
+    "secondary_pass": {
+     "B-1b-return": false,
+     "B-1b-forecast-oos": false,
+     "B-1a-net-economic": false
+    },
+    "B-1a": {
+     "outcome": "stop_equivalent",
+     "t": 0.034478777806195654,
+     "opposite_sign": false,
+     "opposite_sign_beyond_critical": false,
+     "threshold_p": 0.9190708990324608,
+     "threshold_exceeded_with_confidence": false
+    },
+    "B-1b": {
+     "outcome": "inconclusive",
+     "t": 2.2596063944674043,
+     "holm_p": 0.03408961810752283,
+     "bootstrap_holm_p": 0.07035175879396985,
+     "cluster_holm_p": 0.04642002154768076,
+     "threshold_p": 0.16835655259949658,
+     "threshold_exceeded_with_confidence": false
+    },
+    "evidence_levels": {
+     "B-1a": "0 (effect within the equivalence margin)",
+     "B-1b": "0 (inconclusive)",
+     "note": "no historical outcome is level 3 (independently demonstrated profitability or usefulness); that needs a separately frozen prospective record"
+    }
+   }
+  },
+  "positive_both": {
+   "planted": {
+    "b1a_gamma": 0.02,
+    "b1b_mode": "positive"
+   },
+   "b1a": {
+    "months": 60,
+    "names_per_month_median": 274.0,
+    "partial_ic": {
+     "n": 60,
+     "mean": 0.0534798933811181,
+     "se": 0.007864197927974307,
+     "t": 6.800425659542585,
+     "p": 2.9419814095018463e-09,
+     "df": 59,
+     "lag": 3
+    },
+    "bootstrap": {
+     "draws": 199,
+     "block": 6,
+     "seed": 101,
+     "p": 0.0
+    },
+    "tost": {
+     "margin": 0.02,
+     "p": 0.9999623848286958,
+     "df": 59,
+     "equivalent": false
+    },
+    "ic_by_year": {
+     "2017": 0.05962030353818498,
+     "2018": 0.048429439424362654,
+     "2019": 0.067649890964181,
+     "2020": 0.06041028717498034,
+     "2021": 0.03128954580388157
+    },
+    "positive_years": 5,
+    "issuer_cluster_t": 6.778799440268126,
+    "economics": {
+     "months": 60,
+     "gross_mean": 0.00724864224259548,
+     "net_mean": 0.0070465014890094555,
+     "turnover_mean": 0.6738025119534127,
+     "cost_mean": 0.00020214075358602376,
+     "net_vs_threshold": {
+      "n": 60,
+      "mean": 0.0060465014890094555,
+      "se": 0.0013760382328503336,
+      "t": 4.394137709738411,
+      "p": 2.3488658801647342e-05,
+      "df": 59,
+      "lag": 3
+     },
+     "net_test": {
+      "n": 60,
+      "mean": 0.0070465014890094555,
+      "se": 0.0013760382328503336,
+      "t": 5.120861703394165,
+      "p": 1.7517025854474384e-06,
+      "df": 59,
+      "lag": 3
+     },
+     "break_even_half_spread": 0.010757814217078278
+    },
+    "sensitivities": {
+     "fresh_filings_only": {
+      "n": 32,
+      "mean": 0.06472642124737708,
+      "se": 0.021589915181808306,
+      "t": 2.9979933085571204,
+      "p": 0.0026578555897085266,
+      "df": 31,
+      "lag": 3
+     }
+    },
+    "effective": {
+     "draws": 199,
+     "seed": 101,
+     "nw_lag": 3,
+     "min_names": 30,
+     "bootstrap_block_months": 6
+    }
+   },
+   "b1b": {
+    "events": 1604,
+    "reasons": {
+     "eligible": 1330,
+     "window_past_discovery_end": 267,
+     "har_inputs_missing": 7
+    },
+    "regression": {
+     "n": 1330,
+     "months": 23,
+     "df": 22,
+     "issuers": 287,
+     "beta_x": 1.4332257814600684,
+     "har_betas": {
+      "lrv1": 0.024696866815160562,
+      "lrv5": 0.08574019695000042,
+      "lrv22": 0.5588120865725604
+     },
+     "se_dk": 0.13464578479820877,
+     "t": 10.644416263071424,
+     "p": 1.9146685952984913e-10,
+     "ci90": [
+      1.2020195295598115,
+      1.6644320333603253
+     ],
+     "se_issuer": 0.07394322201908735,
+     "t_issuer": 19.382787797509046,
+     "se_twoway": 0.1343747703091682,
+     "t_twoway": 10.665884512118726,
+     "resid_sd": 0.7597414989530592,
+     "lag": 4
+    },
+    "bootstrap": {
+     "draws": 199,
+     "block_months": 6,
+     "seed": 101,
+     "p": 0.0
+    },
+    "tost": {
+     "margin": 0.1,
+     "p": 0.9999999992778222,
+     "df": 22,
+     "equivalent": false
+    },
+    "yearly_feb_apr": {
+     "by_year": {
+      "2017": 1.5259422534422389,
+      "2018": 0.8873762915837957,
+      "2019": 1.2630361349580042,
+      "2020": 1.7135012552990212,
+      "2021": 1.5014951725154912
+     },
+     "years": 5,
+     "positive_years": 5,
+     "mean": 1.3782702215597102,
+     "se": 0.14206107994845452,
+     "t": 9.70195511719186
+    },
+    "monthly_slopes": {
+     "months_used": 9,
+     "n": 9,
+     "mean": 1.29722335660152,
+     "se": 0.0975747652805586,
+     "t": 13.294660283031057,
+     "p": 4.89253064117507e-07,
+     "df": 8,
+     "lag": 4
+    },
+    "forecast": {
+     "n": 1092,
+     "months": 21,
+     "first_forecast": "2017-09-18",
+     "base": {
+      "mse_log": 1.325198487485729,
+      "mae_log": 0.8916586616281477,
+      "qlike": 0.9396600589190265,
+      "bias_log": 0.37515726553033313,
+      "mincer_zarnowitz": {
+       "intercept": 0.6821488205584323,
+       "slope": 1.040628108136603
+      }
+     },
+     "aug": {
+      "mse_log": 1.1586589495212,
+      "mae_log": 0.8257578792869749,
+      "qlike": 0.8586363382140216,
+      "bias_log": 0.3919703790196866,
+      "mincer_zarnowitz": {
+       "intercept": 0.9669818707468387,
+       "slope": 1.0759296543390169
+      }
+     },
+     "oos_r2_vs_har": 0.12567139152150786,
+     "se_improvement": {
+      "n": 1092,
+      "months": 21,
+      "mean": 0.16653953796452917,
+      "se": 0.037108645535926514,
+      "t": 4.487890505281173,
+      "p": 0.0001125157994430495,
+      "df": 20,
+      "lag": 4
+     },
+     "ae_improvement": {
+      "n": 1092,
+      "months": 21,
+      "mean": 0.0659007823411728,
+      "se": 0.01966549574491747,
+      "t": 3.3510867560104507,
+      "p": 0.0015901148456290272,
+      "df": 20,
+      "lag": 4
+     },
+     "ql_improvement": {
+      "n": 1092,
+      "months": 21,
+      "mean": 0.08102372070500477,
+      "se": 0.025572318143493925,
+      "t": 3.1684151687131545,
+      "p": 0.0024159812867384322,
+      "df": 20,
+      "lag": 4
+     },
+     "by_year": {
+      "2017": {
+       "oos_r2": 0.306918876423077,
+       "qlike_diff": 0.18719826969974473,
+       "n": 33
+      },
+      "2018": {
+       "oos_r2": 0.08220505833379299,
+       "qlike_diff": 0.007875712993333018,
+       "n": 274
+      },
+      "2019": {
+       "oos_r2": 0.16080353932377134,
+       "qlike_diff": 0.07224165001322284,
+       "n": 274
+      },
+      "2020": {
+       "oos_r2": 0.08296197360388047,
+       "qlike_diff": 0.15492343793136057,
+       "n": 269
+      },
+      "2021": {
+       "oos_r2": 0.2509825410862969,
+       "qlike_diff": 0.0771644538943857,
+       "n": 242
+      }
+     }
+    },
+    "sensitivities": {
+     "before_reg_sk_change": {
+      "n": 1059,
+      "months": 18,
+      "df": 17,
+      "issuers": 284,
+      "beta_x": 1.3568749955726847,
+      "har_betas": {
+       "lrv1": 0.02960540597578227,
+       "lrv5": 0.10981297056034263,
+       "lrv22": 0.503404856809856
+      },
+      "se_dk": 0.142665179424141,
+      "t": 9.510905191088849,
+      "p": 1.6062141479401547e-08,
+      "ci90": [
+       1.108693689869742,
+       1.6050563012756274
+      ],
+      "se_issuer": 0.08030819829858281,
+      "t_issuer": 16.895846555140924,
+      "se_twoway": 0.1571798257928297,
+      "t_twoway": 8.632628193398743,
+      "resid_sd": 0.7492509859347782,
+      "lag": 4
+     },
+     "after_reg_sk_change": {
+      "n": 271,
+      "months": 5,
+      "df": 4,
+      "issuers": 271,
+      "beta_x": 1.7115347107835273,
+      "har_betas": {
+       "lrv1": -0.0011559106414764922,
+       "lrv5": 0.03300235169230444,
+       "lrv22": 0.765131534054847
+      },
+      "se_dk": 0.12086452834769437,
+      "t": 14.160769368659658,
+      "p": 7.21891081613516e-05,
+      "ci90": [
+       1.4538700544446088,
+       1.9691993671224457
+      ],
+      "se_issuer": 0.16689601382728916,
+      "t_issuer": 10.25509640125194,
+      "se_twoway": 0.23367537569292582,
+      "t_twoway": 7.324411935610473,
+      "resid_sd": 0.7789594275328974,
+      "lag": 4
+     }
+    },
+    "effective": {
+     "draws": 199,
+     "seed": 101,
+     "dk_lag": 4,
+     "bootstrap_block_months": 6,
+     "min_train": 200
+    }
+   },
+   "b1b_return": {
+    "months": 60,
+    "partial_ic": {
+     "n": 60,
+     "mean": 0.00114539791182865,
+     "se": 0.00632349893386754,
+     "t": 0.18113356605377154,
+     "p": 0.4284417758149749,
+     "df": 59,
+     "lag": 3
+    }
+   },
+   "decision": {
+    "primary_holm": {
+     "B-1a": 2.9419814095018463e-09,
+     "B-1b": 3.8293371905969827e-10
+    },
+    "primary_holm_bootstrap": {
+     "B-1a": 0.0,
+     "B-1b": 0.0
+    },
+    "primary_holm_cluster": {
+     "B-1a": 6.05893031319835e-12,
+     "B-1b": 1.0784342831109083e-83
+    },
+    "require_issuer_cluster": true,
+    "secondary_bh_q": {
+     "B-1b-return": 0.42844177581497495,
+     "B-1b-forecast-oos": 0.00016877369916457424,
+     "B-1a-net-economic": 7.046597640494203e-05
+    },
+    "secondary_pass": {
+     "B-1b-return": false,
+     "B-1b-forecast-oos": true,
+     "B-1a-net-economic": true
+    },
+    "B-1a": {
+     "outcome": "eligible_prospective",
+     "t": 6.800425659542585,
+     "estimate": 0.0070465014890094555,
+     "failed_checks": [],
+     "threshold_p": 2.3488658801647342e-05,
+     "threshold_exceeded_with_confidence": true
+    },
+    "B-1b": {
+     "outcome": "eligible_prospective",
+     "t": 10.644416263071424,
+     "estimate": 1.4332257814600684,
+     "failed_checks": [],
+     "threshold_p": 7.221777853466815e-10,
+     "threshold_exceeded_with_confidence": true
+    },
+    "evidence_levels": {
+     "B-1a": "2b (candidate for a frozen prospective evaluation)",
+     "B-1b": "2b (candidate for a frozen prospective evaluation)",
+     "note": "no historical outcome is level 3 (independently demonstrated profitability or usefulness); that needs a separately frozen prospective record"
+    }
+   }
+  },
+  "negative_both": {
+   "planted": {
+    "b1a_gamma": -0.02,
+    "b1b_mode": "negative"
+   },
+   "b1a": {
+    "months": 60,
+    "names_per_month_median": 274.0,
+    "partial_ic": {
+     "n": 60,
+     "mean": -0.05265337107491305,
+     "se": 0.007821116251912823,
+     "t": -6.732206679837488,
+     "p": 0.9999999961645821,
+     "df": 59,
+     "lag": 3
+    },
+    "bootstrap": {
+     "draws": 199,
+     "block": 6,
+     "seed": 101,
+     "p": 1.0
+    },
+    "tost": {
+     "margin": 0.02,
+     "p": 0.999950245722721,
+     "df": 59,
+     "equivalent": false
+    },
+    "ic_by_year": {
+     "2017": -0.05262301108751011,
+     "2018": -0.05784657778194326,
+     "2019": -0.035010483447911904,
+     "2020": -0.04524513816530399,
+     "2021": -0.07254164489189598
+    },
+    "positive_years": 0,
+    "issuer_cluster_t": -7.173219919581246,
+    "economics": {
+     "months": 60,
+     "gross_mean": -0.008749022971976854,
+     "net_mean": -0.008951163725562875,
+     "turnover_mean": 0.6738025119534127,
+     "cost_mean": 0.00020214075358602376,
+     "net_vs_threshold": {
+      "n": 60,
+      "mean": -0.009951163725562878,
+      "se": 0.0013803966934608724,
+      "t": -7.208915938949216,
+      "p": 0.9999999994010766,
+      "df": 59,
+      "lag": 3
+     },
+     "net_test": {
+      "n": 60,
+      "mean": -0.008951163725562875,
+      "se": 0.0013803966934608724,
+      "t": -6.4844865015728885,
+      "p": 0.9999999899760239,
+      "df": 59,
+      "lag": 3
+     },
+     "break_even_half_spread": -0.012984550839106651
+    },
+    "sensitivities": {
+     "fresh_filings_only": {
+      "n": 32,
+      "mean": -0.03397427388480841,
+      "se": 0.02161141209426421,
+      "t": -1.5720524756374146,
+      "p": 0.9369547727638605,
+      "df": 31,
+      "lag": 3
+     }
+    },
+    "effective": {
+     "draws": 199,
+     "seed": 101,
+     "nw_lag": 3,
+     "min_names": 30,
+     "bootstrap_block_months": 6
+    }
+   },
+   "b1b": {
+    "events": 1604,
+    "reasons": {
+     "eligible": 1330,
+     "window_past_discovery_end": 267,
+     "har_inputs_missing": 7
+    },
+    "regression": {
+     "n": 1330,
+     "months": 23,
+     "df": 22,
+     "issuers": 287,
+     "beta_x": -1.226679328632526,
+     "har_betas": {
+      "lrv1": 0.02916617419904354,
+      "lrv5": 0.0847274097817761,
+      "lrv22": 0.5531290419330983
+     },
+     "se_dk": 0.07837728300400608,
+     "t": -15.650954991254634,
+     "p": 0.9999999999998959,
+     "ci90": [
+      -1.3612644392220632,
+      -1.0920942180429887
+     ],
+     "se_issuer": 0.07865318154260931,
+     "t_issuer": -15.596054788552816,
+     "se_twoway": 0.0832803922899696,
+     "t_twoway": -14.729509490798458,
+     "resid_sd": 0.7927608865806728,
+     "lag": 4
+    },
+    "bootstrap": {
+     "draws": 199,
+     "block_months": 6,
+     "seed": 101,
+     "p": 1.0
+    },
+    "tost": {
+     "margin": 0.1,
+     "p": 0.9999999999994236,
+     "df": 22,
+     "equivalent": false
+    },
+    "yearly_feb_apr": {
+     "by_year": {
+      "2017": -1.4657273471914267,
+      "2018": -1.1237108477457427,
+      "2019": -1.0153465463899811,
+      "2020": -1.2452711908842524,
+      "2021": -1.3248794907512218
+     },
+     "years": 5,
+     "positive_years": 0,
+     "mean": -1.2349870845925248,
+     "se": 0.07811908960686693,
+     "t": -15.809030683890168
+    },
+    "monthly_slopes": {
+     "months_used": 9,
+     "n": 9,
+     "mean": -1.1089735322040097,
+     "se": 0.09184768194923151,
+     "t": -12.074050304470298,
+     "p": 0.9999989771748665,
+     "df": 8,
+     "lag": 4
+    },
+    "forecast": {
+     "n": 1092,
+     "months": 21,
+     "first_forecast": "2017-09-18",
+     "base": {
+      "mse_log": 1.325198487485729,
+      "mae_log": 0.8916586616281477,
+      "qlike": 0.9396600589190265,
+      "bias_log": 0.37515726553033313,
+      "mincer_zarnowitz": {
+       "intercept": 0.6821488205584323,
+       "slope": 1.040628108136603
+      }
+     },
+     "aug": {
+      "mse_log": 1.235152555857869,
+      "mae_log": 0.8611879143834144,
+      "qlike": 0.9053826909633924,
+      "bias_log": 0.360566876278228,
+      "mincer_zarnowitz": {
+       "intercept": 0.538455896299294,
+       "slope": 1.023587869563116
+      }
+     },
+     "oos_r2_vs_har": 0.06794901479151405,
+     "se_improvement": {
+      "n": 1092,
+      "months": 21,
+      "mean": 0.0900459316278599,
+      "se": 0.0208927430295153,
+      "t": 4.309914284622727,
+      "p": 0.00017043866897180918,
+      "df": 20,
+      "lag": 4
+     },
+     "ae_improvement": {
+      "n": 1092,
+      "months": 21,
+      "mean": 0.03047074724473332,
+      "se": 0.010357407841037808,
+      "t": 2.9419279140484407,
+      "p": 0.004030781989401264,
+      "df": 20,
+      "lag": 4
+     },
+     "ql_improvement": {
+      "n": 1092,
+      "months": 21,
+      "mean": 0.03427736795563406,
+      "se": 0.015947228379584497,
+      "t": 2.1494247865363016,
+      "p": 0.0220103065383924,
+      "df": 20,
+      "lag": 4
+     },
+     "by_year": {
+      "2017": {
+       "oos_r2": -0.006966610043266375,
+       "qlike_diff": 0.06302529291861439,
+       "n": 33
+      },
+      "2018": {
+       "oos_r2": 0.12434234092458141,
+       "qlike_diff": 0.051537165058480265,
+       "n": 274
+      },
+      "2019": {
+       "oos_r2": 0.07196874396338471,
+       "qlike_diff": -0.00836152162848084,
+       "n": 274
+      },
+      "2020": {
+       "oos_r2": 0.02964641587467276,
+       "qlike_diff": 0.01936744362780409,
+       "n": 269
+      },
+      "2021": {
+       "oos_r2": 0.16220032161462727,
+       "qlike_diff": 0.07566563018817761,
+       "n": 242
+      }
+     }
+    },
+    "sensitivities": {
+     "before_reg_sk_change": {
+      "n": 1059,
+      "months": 18,
+      "df": 17,
+      "issuers": 284,
+      "beta_x": -1.1589806967765257,
+      "har_betas": {
+       "lrv1": 0.02880775246203727,
+       "lrv5": 0.1262886944813977,
+       "lrv22": 0.4913084845358728
+      },
+      "se_dk": 0.07641734738531196,
+      "t": -15.166460711240171,
+      "p": 0.9999999999870078,
+      "ci90": [
+       -1.2919168282768299,
+       -1.0260445652762216
+      ],
+      "se_issuer": 0.08045270054258377,
+      "t_issuer": -14.405740130041687,
+      "se_twoway": 0.09115514689528244,
+      "t_twoway": -12.714374736381524,
+      "resid_sd": 0.7796656188570661,
+      "lag": 4
+     },
+     "after_reg_sk_change": {
+      "n": 271,
+      "months": 5,
+      "df": 4,
+      "issuers": 271,
+      "beta_x": -1.4369050726938717,
+      "har_betas": {
+       "lrv1": 0.03284891200422412,
+       "lrv5": -0.05289552143236607,
+       "lrv22": 0.77806891797568
+      },
+      "se_dk": 0.08350091797331284,
+      "t": -17.20825480209824,
+      "p": 0.9999665451287703,
+      "ci90": [
+       -1.6149162363306038,
+       -1.2588939090571396
+      ],
+      "se_issuer": 0.19371404716931998,
+      "t_issuer": -7.417660689510624,
+      "se_twoway": 0.18848117015254867,
+      "t_twoway": -7.623600126903401,
+      "resid_sd": 0.8256396091815306,
+      "lag": 4
+     }
+    },
+    "effective": {
+     "draws": 199,
+     "seed": 101,
+     "dk_lag": 4,
+     "bootstrap_block_months": 6,
+     "min_train": 200
+    }
+   },
+   "b1b_return": {
+    "months": 60,
+    "partial_ic": {
+     "n": 60,
+     "mean": 0.000373996748112015,
+     "se": 0.006268723075548263,
+     "t": 0.05966075444787537,
+     "p": 0.47631372719838716,
+     "df": 59,
+     "lag": 3
+    }
+   },
+   "decision": {
+    "primary_holm": {
+     "B-1a": 1.0,
+     "B-1b": 1.0
+    },
+    "primary_holm_bootstrap": {
+     "B-1a": 1.0,
+     "B-1b": 1.0
+    },
+    "primary_holm_cluster": {
+     "B-1a": 1.0,
+     "B-1b": 1.0
+    },
+    "require_issuer_cluster": true,
+    "secondary_bh_q": {
+     "B-1b-return": 0.7144705907975808,
+     "B-1b-forecast-oos": 0.0005113160069154276,
+     "B-1a-net-economic": 0.9999999994010768
+    },
+    "secondary_pass": {
+     "B-1b-return": false,
+     "B-1b-forecast-oos": true,
+     "B-1a-net-economic": false
+    },
+    "B-1a": {
+     "outcome": "stop_insufficient",
+     "t": -6.732206679837488,
+     "opposite_sign": true,
+     "opposite_sign_beyond_critical": true,
+     "threshold_p": 0.9999999994010766,
+     "threshold_exceeded_with_confidence": false
+    },
+    "B-1b": {
+     "outcome": "stop_insufficient",
+     "t": -15.650954991254634,
+     "opposite_sign": true,
+     "opposite_sign_beyond_critical": true,
+     "threshold_p": 0.9999999999999789,
+     "threshold_exceeded_with_confidence": false
+    },
+    "evidence_levels": {
+     "B-1a": "0 (insufficient evidence; not evidence of absence)",
+     "B-1b": "0 (insufficient evidence; not evidence of absence)",
+     "note": "no historical outcome is level 3 (independently demonstrated profitability or usefulness); that needs a separately frozen prospective record"
+    }
+   }
+  },
+  "lagged_feature": {
+   "planted": {
+    "b1a_gamma": 0.0,
+    "b1b_mode": "lagged"
+   },
+   "b1a": {
+    "months": 60,
+    "names_per_month_median": 274.0,
+    "partial_ic": {
+     "n": 60,
+     "mean": 0.00027166944829469124,
+     "se": 0.00787932361819025,
+     "t": 0.034478777806195654,
+     "p": 0.4863058750038483,
+     "df": 59,
+     "lag": 3
+    },
+    "bootstrap": {
+     "draws": 199,
+     "block": 6,
+     "seed": 101,
+     "p": 0.6231155778894473
+    },
+    "tost": {
+     "margin": 0.02,
+     "p": 0.007536076116845972,
+     "df": 59,
+     "equivalent": true
+    },
+    "ic_by_year": {
+     "2017": 0.0036095078344669847,
+     "2018": -0.005513164212424488,
+     "2019": 0.016485873255852327,
+     "2020": 0.007584262281007798,
+     "2021": -0.020808131917429168
+    },
+    "positive_years": 3,
+    "issuer_cluster_t": -0.19893671174576905,
+    "economics": {
+     "months": 60,
+     "gross_mean": -0.0007501903646906869,
+     "net_mean": -0.0009523311182767106,
+     "turnover_mean": 0.6738025119534127,
+     "cost_mean": 0.00020214075358602376,
+     "net_vs_threshold": {
+      "n": 60,
+      "mean": -0.0019523311182767108,
+      "se": 0.0013781801628475919,
+      "t": -1.4166007978541861,
+      "p": 0.9190708990324608,
+      "df": 59,
+      "lag": 3
+     },
+     "net_test": {
+      "n": 60,
+      "mean": -0.0009523311182767106,
+      "se": 0.001378180162847592,
+      "t": -0.6910062587963874,
+      "p": 0.7538642484265414,
+      "df": 59,
+      "lag": 3
+     },
+     "break_even_half_spread": -0.001113368311014186
+    },
+    "sensitivities": {
+     "fresh_filings_only": {
+      "n": 32,
+      "mean": 0.015240433287526405,
+      "se": 0.022095435370526308,
+      "t": 0.6897548308939876,
+      "p": 0.24773991282568347,
+      "df": 31,
+      "lag": 3
+     }
+    },
+    "effective": {
+     "draws": 199,
+     "seed": 101,
+     "nw_lag": 3,
+     "min_names": 30,
+     "bootstrap_block_months": 6
+    }
+   },
+   "b1b": {
+    "events": 1604,
+    "reasons": {
+     "eligible": 1330,
+     "window_past_discovery_end": 267,
+     "har_inputs_missing": 7
+    },
+    "regression": {
+     "n": 1330,
+     "months": 23,
+     "df": 22,
+     "issuers": 287,
+     "beta_x": 0.30572975219061843,
+     "har_betas": {
+      "lrv1": 0.031844296939439874,
+      "lrv5": 0.09110847266965,
+      "lrv22": 0.023278740395600142
+     },
+     "se_dk": 0.40661099764185754,
+     "t": 0.7518974006204938,
+     "p": 0.23004097347089664,
+     "ci90": [
+      -0.39248003497123524,
+      1.0039395393524722
+     ],
+     "se_issuer": 0.2065271575210601,
+     "t_issuer": 1.4803368034513447,
+     "se_twoway": 0.40984490608847157,
+     "t_twoway": 0.7459645042523031,
+     "resid_sd": 0.7804125960820611,
+     "lag": 4
+    },
+    "bootstrap": {
+     "draws": 199,
+     "block_months": 6,
+     "seed": 101,
+     "p": 0.09547738693467336
+    },
+    "tost": {
+     "margin": 0.1,
+     "p": 0.6910421312987092,
+     "df": 22,
+     "equivalent": false
+    },
+    "yearly_feb_apr": {
+     "by_year": {
+      "2017": 0.3040707212512062,
+      "2018": -0.0683235143952613,
+      "2019": -0.248204355297647,
+      "2020": 1.0381438834899146,
+      "2021": -1.4414394071907053
+     },
+     "years": 5,
+     "positive_years": 2,
+     "mean": -0.08315053442849858,
+     "se": 0.4049476965412544,
+     "t": -0.20533647959651388
+    },
+    "monthly_slopes": {
+     "months_used": 9,
+     "n": 9,
+     "mean": -0.11929858385663546,
+     "se": 0.13606939549599686,
+     "t": -0.8767480991722727,
+     "p": 0.7969099713369644,
+     "df": 8,
+     "lag": 4
+    },
+    "forecast": {
+     "n": 1092,
+     "months": 21,
+     "first_forecast": "2017-09-18",
+     "base": {
+      "mse_log": 1.113883491984862,
+      "mae_log": 0.8171018286038972,
+      "qlike": 0.7544176357419914,
+      "bias_log": 0.2265198608409106,
+      "mincer_zarnowitz": {
+       "intercept": -0.16251165392099617,
+       "slope": 0.9510073260828866
+      }
+     },
+     "aug": {
+      "mse_log": 1.0869981020017498,
+      "mae_log": 0.8079039205814551,
+      "qlike": 0.7367863595093989,
+      "bias_log": 0.22984188979729833,
+      "mincer_zarnowitz": {
+       "intercept": 0.9297597775332405,
+       "slope": 1.0881072808610661
+      }
+     },
+     "oos_r2_vs_har": 0.02413662665491545,
+     "se_improvement": {
+      "n": 1092,
+      "months": 21,
+      "mean": 0.02688538998311207,
+      "se": 0.014486480082951253,
+      "t": 1.8558952781602729,
+      "p": 0.03913265104540491,
+      "df": 20,
+      "lag": 4
+     },
+     "ae_improvement": {
+      "n": 1092,
+      "months": 21,
+      "mean": 0.009197908022442101,
+      "se": 0.005285455700977362,
+      "t": 1.740229895549265,
+      "p": 0.048592230293230586,
+      "df": 20,
+      "lag": 4
+     },
+     "ql_improvement": {
+      "n": 1092,
+      "months": 21,
+      "mean": 0.01763127623259266,
+      "se": 0.009354118823616945,
+      "t": 1.8848676786185188,
+      "p": 0.03703164113816595,
+      "df": 20,
+      "lag": 4
+     },
+     "by_year": {
+      "2017": {
+       "oos_r2": -0.004906196922726869,
+       "qlike_diff": -0.001452969070993547,
+       "n": 33
+      },
+      "2018": {
+       "oos_r2": 0.0005962965051687918,
+       "qlike_diff": 0.00023021172633269434,
+       "n": 274
+      },
+      "2019": {
+       "oos_r2": -0.000583198746193947,
+       "qlike_diff": -0.00019694989980025964,
+       "n": 274
+      },
+      "2020": {
+       "oos_r2": 0.014440177869211257,
+       "qlike_diff": 0.0430345681939479,
+       "n": 269
+      },
+      "2021": {
+       "oos_r2": 0.09405864300064481,
+       "qlike_diff": 0.03188383901112438,
+       "n": 242
+      }
+     }
+    },
+    "sensitivities": {
+     "before_reg_sk_change": {
+      "n": 1059,
+      "months": 18,
+      "df": 17,
+      "issuers": 284,
+      "beta_x": 0.5453028583812624,
+      "har_betas": {
+       "lrv1": 0.03426137145221748,
+       "lrv5": 0.13838158888565516,
+       "lrv22": -0.11112930087079335
+      },
+      "se_dk": 0.3362566071658791,
+      "t": 1.6216866725008572,
+      "p": 0.0616343605664649,
+      "ci90": [
+       -0.03965139713168431,
+       1.130257113894209
+      ],
+      "se_issuer": 0.2345053225467429,
+      "t_issuer": 2.325332544520688,
+      "se_twoway": 0.2966898620003056,
+      "t_twoway": 1.8379558192679353,
+      "resid_sd": 0.7686400015691954,
+      "lag": 4
+     },
+     "after_reg_sk_change": {
+      "n": 271,
+      "months": 5,
+      "df": 4,
+      "issuers": 271,
+      "beta_x": -1.2462865448755975,
+      "har_betas": {
+       "lrv1": 0.02470739127267627,
+       "lrv5": -0.08758101108052928,
+       "lrv22": 0.8555234769283322
+      },
+      "se_dk": 0.12656201494753996,
+      "t": -9.847240069559449,
+      "p": 0.9997017505517657,
+      "ci90": [
+       -1.516097369712536,
+       -0.9764757200386591
+      ],
+      "se_issuer": 0.8162294457745415,
+      "t_issuer": -1.5268826079815874,
+      "se_twoway": 0.3127487815933201,
+      "t_twoway": -3.984944524887692,
+      "resid_sd": 0.8018138290066399,
+      "lag": 4
+     }
+    },
+    "effective": {
+     "draws": 199,
+     "seed": 101,
+     "dk_lag": 4,
+     "bootstrap_block_months": 6,
+     "min_train": 200
+    }
+   },
+   "b1b_return": {
+    "months": 60,
+    "partial_ic": {
+     "n": 60,
+     "mean": 0.0006841187124301371,
+     "se": 0.006245458619221825,
+     "t": 0.1095385870181904,
+     "p": 0.45657352141694346,
+     "df": 59,
+     "lag": 3
+    }
+   },
+   "decision": {
+    "primary_holm": {
+     "B-1a": 0.4863058750038483,
+     "B-1b": 0.4600819469417933
+    },
+    "primary_holm_bootstrap": {
+     "B-1a": 0.6231155778894473,
+     "B-1b": 0.19095477386934673
+    },
+    "primary_holm_cluster": {
+     "B-1a": 0.5788438742003426,
+     "B-1b": 0.13878338612477148
+    },
+    "require_issuer_cluster": true,
+    "secondary_bh_q": {
+     "B-1b-return": 0.6848602821254152,
+     "B-1b-forecast-oos": 0.11739795313621473,
+     "B-1a-net-economic": 0.9190708990324609
+    },
+    "secondary_pass": {
+     "B-1b-return": false,
+     "B-1b-forecast-oos": false,
+     "B-1a-net-economic": false
+    },
+    "B-1a": {
+     "outcome": "stop_equivalent",
+     "t": 0.034478777806195654,
+     "opposite_sign": false,
+     "opposite_sign_beyond_critical": false,
+     "threshold_p": 0.9190708990324608,
+     "threshold_exceeded_with_confidence": false
+    },
+    "B-1b": {
+     "outcome": "stop_insufficient",
+     "t": 0.7518974006204938,
+     "opposite_sign": false,
+     "opposite_sign_beyond_critical": false,
+     "threshold_p": 0.3089578687012909,
+     "threshold_exceeded_with_confidence": false
+    },
+    "evidence_levels": {
+     "B-1a": "0 (effect within the equivalence margin)",
+     "B-1b": "0 (insufficient evidence; not evidence of absence)",
+     "note": "no historical outcome is level 3 (independently demonstrated profitability or usefulness); that needs a separately frozen prospective record"
+    }
+   }
+  }
+ },
+ "monte_carlo": {
+  "replications": 200,
+  "draws": 199,
+  "replication_seeds": [
+   1101,
+   1300
+  ],
+  "family_alpha": 0.05,
+  "rejection_rate": {
+   "null": {
+    "analytic_only": {
+     "B-1a": 0.06,
+     "B-1b": 0.07,
+     "family_any": 0.125
+    },
+    "analytic_and_bootstrap_rev2": {
+     "B-1a": 0.06,
+     "B-1b": 0.04,
+     "family_any": 0.1
+    },
+    "analytic_bootstrap_cluster_rev3": {
+     "B-1a": 0.04,
+     "B-1b": 0.01,
+     "family_any": 0.05
+    }
+   },
+   "positive": {
+    "analytic_only": {
+     "B-1a": 0.95,
+     "B-1b": 1.0,
+     "family_any": 1.0
+    },
+    "analytic_and_bootstrap_rev2": {
+     "B-1a": 0.93,
+     "B-1b": 1.0,
+     "family_any": 1.0
+    },
+    "analytic_bootstrap_cluster_rev3": {
+     "B-1a": 0.915,
+     "B-1b": 1.0,
+     "family_any": 1.0
+    }
+   }
+  },
+  "nominal": "family-wise 0.05 under the null; per hypothesis about 0.025-0.05 under Holm",
+  "positive_world": "B-1a gamma 0.01; B-1b positive mode (effect 0.25)",
+  "replications_detail": [
+   {
+    "seed": 1101,
+    "world": "null",
+    "a": {
+     "analytic": 0.9283872591572627,
+     "bootstrap": 0.9045226130653267,
+     "cluster": 0.8965341397473109
+    },
+    "b": {
+     "analytic": 0.690777958382399,
+     "bootstrap": 0.9195979899497487,
+     "cluster": 0.6769193259690991
+    }
+   },
+   {
+    "seed": 1101,
+    "world": "positive",
+    "a": {
+     "analytic": 0.04606116264055193,
+     "bootstrap": 0.010050251256281407,
+     "cluster": 0.02616487863444554
+    },
+    "b": {
+     "analytic": 1.8908384186491277e-13,
+     "bootstrap": 0.0,
+     "cluster": 1.237107685607751e-71
+    }
+   },
+   {
+    "seed": 1102,
+    "world": "null",
+    "a": {
+     "analytic": 0.6839973177908854,
+     "bootstrap": 0.7738693467336684,
+     "cluster": 0.6874149774724276
+    },
+    "b": {
+     "analytic": 0.03286730795638183,
+     "bootstrap": 0.16080402010050251,
+     "cluster": 0.1071715477158518
+    }
+   },
+   {
+    "seed": 1102,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0021831837256161783,
+     "bootstrap": 0.0,
+     "cluster": 0.001829220401850178
+    },
+    "b": {
+     "analytic": 1.056670318898072e-19,
+     "bootstrap": 0.0,
+     "cluster": 1.2604935884529966e-67
+    }
+   },
+   {
+    "seed": 1103,
+    "world": "null",
+    "a": {
+     "analytic": 0.8980750654653729,
+     "bootstrap": 0.964824120603015,
+     "cluster": 0.8530956681475002
+    },
+    "b": {
+     "analytic": 0.22744384584268817,
+     "bootstrap": 0.27638190954773867,
+     "cluster": 0.20166615317859715
+    }
+   },
+   {
+    "seed": 1103,
+    "world": "positive",
+    "a": {
+     "analytic": 0.003464390146406313,
+     "bootstrap": 0.0,
+     "cluster": 0.009711824430192653
+    },
+    "b": {
+     "analytic": 1.501840393555609e-14,
+     "bootstrap": 0.0,
+     "cluster": 5.043969419804814e-74
+    }
+   },
+   {
+    "seed": 1104,
+    "world": "null",
+    "a": {
+     "analytic": 0.030179678837587584,
+     "bootstrap": 0.035175879396984924,
+     "cluster": 0.09186383075556308
+    },
+    "b": {
+     "analytic": 0.6249614942261881,
+     "bootstrap": 0.7738693467336684,
+     "cluster": 0.627089878425657
+    }
+   },
+   {
+    "seed": 1104,
+    "world": "positive",
+    "a": {
+     "analytic": 1.277830283946855e-07,
+     "bootstrap": 0.0,
+     "cluster": 3.4751458243341212e-06
+    },
+    "b": {
+     "analytic": 1.914742156057796e-11,
+     "bootstrap": 0.0,
+     "cluster": 7.200385056889307e-67
+    }
+   },
+   {
+    "seed": 1105,
+    "world": "null",
+    "a": {
+     "analytic": 0.9803988882189343,
+     "bootstrap": 0.9798994974874372,
+     "cluster": 0.967929456707885
+    },
+    "b": {
+     "analytic": 0.9326192662556314,
+     "bootstrap": 0.9547738693467337,
+     "cluster": 0.8961100283098085
+    }
+   },
+   {
+    "seed": 1105,
+    "world": "positive",
+    "a": {
+     "analytic": 0.024545204567492054,
+     "bootstrap": 0.035175879396984924,
+     "cluster": 0.057915587926068865
+    },
+    "b": {
+     "analytic": 3.554101051025933e-11,
+     "bootstrap": 0.0,
+     "cluster": 1.3386558240595535e-55
+    }
+   },
+   {
+    "seed": 1106,
+    "world": "null",
+    "a": {
+     "analytic": 0.544103522998837,
+     "bootstrap": 0.7035175879396985,
+     "cluster": 0.4525352698580238
+    },
+    "b": {
+     "analytic": 0.5032188546526833,
+     "bootstrap": 0.542713567839196,
+     "cluster": 0.5038656034543707
+    }
+   },
+   {
+    "seed": 1106,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0011069678138733955,
+     "bootstrap": 0.010050251256281407,
+     "cluster": 0.00022151222858768233
+    },
+    "b": {
+     "analytic": 1.7717096748983395e-14,
+     "bootstrap": 0.0,
+     "cluster": 1.8931291976077402e-51
+    }
+   },
+   {
+    "seed": 1107,
+    "world": "null",
+    "a": {
+     "analytic": 0.8055469664786838,
+     "bootstrap": 0.864321608040201,
+     "cluster": 0.5236204737248209
+    },
+    "b": {
+     "analytic": 0.9175074437821207,
+     "bootstrap": 0.8442211055276382,
+     "cluster": 0.7639591007777646
+    }
+   },
+   {
+    "seed": 1107,
+    "world": "positive",
+    "a": {
+     "analytic": 2.1132942974412463e-05,
+     "bootstrap": 0.0,
+     "cluster": 0.0004877867430109243
+    },
+    "b": {
+     "analytic": 1.1067233428729905e-14,
+     "bootstrap": 0.0,
+     "cluster": 1.6896058407353354e-50
+    }
+   },
+   {
+    "seed": 1108,
+    "world": "null",
+    "a": {
+     "analytic": 0.4268327567209877,
+     "bootstrap": 0.457286432160804,
+     "cluster": 0.41800366025765284
+    },
+    "b": {
+     "analytic": 0.9661657120104948,
+     "bootstrap": 0.914572864321608,
+     "cluster": 0.9225264462037157
+    }
+   },
+   {
+    "seed": 1108,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00017422099838442678,
+     "bootstrap": 0.0,
+     "cluster": 0.0003509620507559164
+    },
+    "b": {
+     "analytic": 1.5564137842363226e-15,
+     "bootstrap": 0.0,
+     "cluster": 1.4427837576346598e-60
+    }
+   },
+   {
+    "seed": 1109,
+    "world": "null",
+    "a": {
+     "analytic": 0.9460432331811801,
+     "bootstrap": 0.9045226130653267,
+     "cluster": 0.9303272308470283
+    },
+    "b": {
+     "analytic": 0.7001573632235646,
+     "bootstrap": 0.5979899497487438,
+     "cluster": 0.7478858909601165
+    }
+   },
+   {
+    "seed": 1109,
+    "world": "positive",
+    "a": {
+     "analytic": 0.015790226376420444,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.04114137380839678
+    },
+    "b": {
+     "analytic": 3.4798927348095837e-10,
+     "bootstrap": 0.0,
+     "cluster": 6.378935940751931e-50
+    }
+   },
+   {
+    "seed": 1110,
+    "world": "null",
+    "a": {
+     "analytic": 0.6173034405382407,
+     "bootstrap": 0.3869346733668342,
+     "cluster": 0.6750523340520997
+    },
+    "b": {
+     "analytic": 0.7883432326105717,
+     "bootstrap": 0.33668341708542715,
+     "cluster": 0.6737680600629773
+    }
+   },
+   {
+    "seed": 1110,
+    "world": "positive",
+    "a": {
+     "analytic": 0.021447743845346073,
+     "bootstrap": 0.0,
+     "cluster": 0.0015791845365086684
+    },
+    "b": {
+     "analytic": 3.685312107667908e-16,
+     "bootstrap": 0.0,
+     "cluster": 8.732476305462874e-76
+    }
+   },
+   {
+    "seed": 1111,
+    "world": "null",
+    "a": {
+     "analytic": 0.598624740266978,
+     "bootstrap": 0.6030150753768844,
+     "cluster": 0.4160681323689539
+    },
+    "b": {
+     "analytic": 0.679543255120427,
+     "bootstrap": 0.7989949748743719,
+     "cluster": 0.7057051973077849
+    }
+   },
+   {
+    "seed": 1111,
+    "world": "positive",
+    "a": {
+     "analytic": 1.010363637026387e-06,
+     "bootstrap": 0.0,
+     "cluster": 0.00024027824624986712
+    },
+    "b": {
+     "analytic": 3.4557506004314086e-11,
+     "bootstrap": 0.0,
+     "cluster": 6.308146535269723e-64
+    }
+   },
+   {
+    "seed": 1112,
+    "world": "null",
+    "a": {
+     "analytic": 0.5804965830322308,
+     "bootstrap": 0.7135678391959799,
+     "cluster": 0.6111684010603378
+    },
+    "b": {
+     "analytic": 0.0038745793598577035,
+     "bootstrap": 0.0,
+     "cluster": 0.0021573411430231503
+    }
+   },
+   {
+    "seed": 1112,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0006856999236595767,
+     "bootstrap": 0.0,
+     "cluster": 0.0008805782212415195
+    },
+    "b": {
+     "analytic": 8.0739376306256965e-16,
+     "bootstrap": 0.0,
+     "cluster": 3.8367243915851886e-87
+    }
+   },
+   {
+    "seed": 1113,
+    "world": "null",
+    "a": {
+     "analytic": 0.12421143195791287,
+     "bootstrap": 0.18592964824120603,
+     "cluster": 0.12681047696800812
+    },
+    "b": {
+     "analytic": 0.007870432846410987,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.13833129207402317
+    }
+   },
+   {
+    "seed": 1113,
+    "world": "positive",
+    "a": {
+     "analytic": 6.536078799817608e-06,
+     "bootstrap": 0.0,
+     "cluster": 5.074083478457594e-06
+    },
+    "b": {
+     "analytic": 4.600910670903359e-18,
+     "bootstrap": 0.0,
+     "cluster": 1.0387133770598429e-70
+    }
+   },
+   {
+    "seed": 1114,
+    "world": "null",
+    "a": {
+     "analytic": 0.9926665837702329,
+     "bootstrap": 0.9949748743718593,
+     "cluster": 0.9509040080004076
+    },
+    "b": {
+     "analytic": 0.01689189837188404,
+     "bootstrap": 0.1708542713567839,
+     "cluster": 0.09373507983613887
+    }
+   },
+   {
+    "seed": 1114,
+    "world": "positive",
+    "a": {
+     "analytic": 0.009195508252483359,
+     "bootstrap": 0.0,
+     "cluster": 0.04990103473648007
+    },
+    "b": {
+     "analytic": 5.900026184193263e-14,
+     "bootstrap": 0.0,
+     "cluster": 2.3299944235126168e-92
+    }
+   },
+   {
+    "seed": 1115,
+    "world": "null",
+    "a": {
+     "analytic": 0.6599778536106594,
+     "bootstrap": 0.6582914572864321,
+     "cluster": 0.6491158485301285
+    },
+    "b": {
+     "analytic": 0.054190549182615226,
+     "bootstrap": 0.06030150753768844,
+     "cluster": 0.10998914025982316
+    }
+   },
+   {
+    "seed": 1115,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0030710229627320578,
+     "bootstrap": 0.0,
+     "cluster": 0.0008001010116069957
+    },
+    "b": {
+     "analytic": 3.4937734237436354e-11,
+     "bootstrap": 0.0,
+     "cluster": 3.8748533400495856e-60
+    }
+   },
+   {
+    "seed": 1116,
+    "world": "null",
+    "a": {
+     "analytic": 0.4309573381086855,
+     "bootstrap": 0.6331658291457286,
+     "cluster": 0.5409122441864311
+    },
+    "b": {
+     "analytic": 0.4624941438353641,
+     "bootstrap": 0.2562814070351759,
+     "cluster": 0.46577832441947575
+    }
+   },
+   {
+    "seed": 1116,
+    "world": "positive",
+    "a": {
+     "analytic": 5.343837900267177e-05,
+     "bootstrap": 0.0,
+     "cluster": 0.0005970215306915807
+    },
+    "b": {
+     "analytic": 1.1427897050781345e-14,
+     "bootstrap": 0.0,
+     "cluster": 2.4471151068569787e-72
+    }
+   },
+   {
+    "seed": 1117,
+    "world": "null",
+    "a": {
+     "analytic": 0.2721451963083689,
+     "bootstrap": 0.19597989949748743,
+     "cluster": 0.40380861262872203
+    },
+    "b": {
+     "analytic": 0.009863954007596942,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.22294765422116575
+    }
+   },
+   {
+    "seed": 1117,
+    "world": "positive",
+    "a": {
+     "analytic": 8.20339105575609e-05,
+     "bootstrap": 0.0,
+     "cluster": 0.00014825421922283092
+    },
+    "b": {
+     "analytic": 1.268797011405577e-14,
+     "bootstrap": 0.0,
+     "cluster": 3.876205476341973e-84
+    }
+   },
+   {
+    "seed": 1118,
+    "world": "null",
+    "a": {
+     "analytic": 0.2289504484185174,
+     "bootstrap": 0.12060301507537688,
+     "cluster": 0.3096342093576768
+    },
+    "b": {
+     "analytic": 0.22411710302109264,
+     "bootstrap": 0.07035175879396985,
+     "cluster": 0.1769312314634932
+    }
+   },
+   {
+    "seed": 1118,
+    "world": "positive",
+    "a": {
+     "analytic": 4.8709376010342915e-05,
+     "bootstrap": 0.0,
+     "cluster": 0.00012500111633417658
+    },
+    "b": {
+     "analytic": 1.2511039894091743e-10,
+     "bootstrap": 0.0,
+     "cluster": 5.6290195168115075e-70
+    }
+   },
+   {
+    "seed": 1119,
+    "world": "null",
+    "a": {
+     "analytic": 0.9945878078988579,
+     "bootstrap": 1.0,
+     "cluster": 0.9962113746631609
+    },
+    "b": {
+     "analytic": 0.5332928713872468,
+     "bootstrap": 0.7085427135678392,
+     "cluster": 0.5291169053067107
+    }
+   },
+   {
+    "seed": 1119,
+    "world": "positive",
+    "a": {
+     "analytic": 0.28655106877375996,
+     "bootstrap": 0.34673366834170855,
+     "cluster": 0.27960228135690657
+    },
+    "b": {
+     "analytic": 1.786407265794141e-16,
+     "bootstrap": 0.0,
+     "cluster": 8.614458272255491e-92
+    }
+   },
+   {
+    "seed": 1120,
+    "world": "null",
+    "a": {
+     "analytic": 0.8426905192073162,
+     "bootstrap": 0.9095477386934674,
+     "cluster": 0.8190247451429993
+    },
+    "b": {
+     "analytic": 0.06618023224559995,
+     "bootstrap": 0.33668341708542715,
+     "cluster": 0.03950230714099673
+    }
+   },
+   {
+    "seed": 1120,
+    "world": "positive",
+    "a": {
+     "analytic": 0.005684866472781567,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.007845258759191545
+    },
+    "b": {
+     "analytic": 1.2048263033604809e-11,
+     "bootstrap": 0.0,
+     "cluster": 2.2057171878685703e-66
+    }
+   },
+   {
+    "seed": 1121,
+    "world": "null",
+    "a": {
+     "analytic": 0.5628909685648332,
+     "bootstrap": 0.49246231155778897,
+     "cluster": 0.7277372078204594
+    },
+    "b": {
+     "analytic": 0.3308775304609777,
+     "bootstrap": 0.12562814070351758,
+     "cluster": 0.2868242195260413
+    }
+   },
+   {
+    "seed": 1121,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0005920921897085514,
+     "bootstrap": 0.0,
+     "cluster": 0.003771493260783168
+    },
+    "b": {
+     "analytic": 5.4216682644860815e-11,
+     "bootstrap": 0.0,
+     "cluster": 6.99229527775683e-71
+    }
+   },
+   {
+    "seed": 1122,
+    "world": "null",
+    "a": {
+     "analytic": 0.0052524649982109905,
+     "bootstrap": 0.010050251256281407,
+     "cluster": 0.006225452960229782
+    },
+    "b": {
+     "analytic": 0.7845370830615697,
+     "bootstrap": 0.8693467336683417,
+     "cluster": 0.7974778430111403
+    }
+   },
+   {
+    "seed": 1122,
+    "world": "positive",
+    "a": {
+     "analytic": 4.379732810269214e-08,
+     "bootstrap": 0.0,
+     "cluster": 3.2625692673608457e-10
+    },
+    "b": {
+     "analytic": 2.0845713321552797e-11,
+     "bootstrap": 0.0,
+     "cluster": 6.560526133996865e-69
+    }
+   },
+   {
+    "seed": 1123,
+    "world": "null",
+    "a": {
+     "analytic": 0.3101454268067131,
+     "bootstrap": 0.36180904522613067,
+     "cluster": 0.2341047208150682
+    },
+    "b": {
+     "analytic": 0.34292643328713157,
+     "bootstrap": 0.36180904522613067,
+     "cluster": 0.2820182365767069
+    }
+   },
+   {
+    "seed": 1123,
+    "world": "positive",
+    "a": {
+     "analytic": 2.395143840848249e-05,
+     "bootstrap": 0.0,
+     "cluster": 3.3092343888082474e-05
+    },
+    "b": {
+     "analytic": 2.002872912987493e-10,
+     "bootstrap": 0.0,
+     "cluster": 2.101496993243965e-78
+    }
+   },
+   {
+    "seed": 1124,
+    "world": "null",
+    "a": {
+     "analytic": 0.38602761568893346,
+     "bootstrap": 0.37185929648241206,
+     "cluster": 0.3780474548454139
+    },
+    "b": {
+     "analytic": 0.704917687421607,
+     "bootstrap": 0.5979899497487438,
+     "cluster": 0.6745847215001564
+    }
+   },
+   {
+    "seed": 1124,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0013930493079162658,
+     "bootstrap": 0.0,
+     "cluster": 7.610511931572579e-05
+    },
+    "b": {
+     "analytic": 2.2122068475596793e-22,
+     "bootstrap": 0.0,
+     "cluster": 3.359773015907554e-67
+    }
+   },
+   {
+    "seed": 1125,
+    "world": "null",
+    "a": {
+     "analytic": 0.0003026950638954299,
+     "bootstrap": 0.0,
+     "cluster": 0.005368275337676545
+    },
+    "b": {
+     "analytic": 0.3502993422872931,
+     "bootstrap": 0.17587939698492464,
+     "cluster": 0.44337788303023973
+    }
+   },
+   {
+    "seed": 1125,
+    "world": "positive",
+    "a": {
+     "analytic": 1.1273172200595057e-11,
+     "bootstrap": 0.0,
+     "cluster": 5.700787088163893e-09
+    },
+    "b": {
+     "analytic": 3.348410495822564e-14,
+     "bootstrap": 0.0,
+     "cluster": 1.6713458413447273e-78
+    }
+   },
+   {
+    "seed": 1126,
+    "world": "null",
+    "a": {
+     "analytic": 0.539760345225293,
+     "bootstrap": 0.5728643216080402,
+     "cluster": 0.5160490466021197
+    },
+    "b": {
+     "analytic": 0.35426590893456905,
+     "bootstrap": 0.5125628140703518,
+     "cluster": 0.31977835664998794
+    }
+   },
+   {
+    "seed": 1126,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00021865479904661472,
+     "bootstrap": 0.0,
+     "cluster": 0.0003273282840195815
+    },
+    "b": {
+     "analytic": 1.372124934708642e-09,
+     "bootstrap": 0.0,
+     "cluster": 4.668767560285311e-70
+    }
+   },
+   {
+    "seed": 1127,
+    "world": "null",
+    "a": {
+     "analytic": 0.6725363360054524,
+     "bootstrap": 0.7336683417085427,
+     "cluster": 0.7764779308259373
+    },
+    "b": {
+     "analytic": 0.034540843878412095,
+     "bootstrap": 0.020100502512562814,
+     "cluster": 0.12639268892800942
+    }
+   },
+   {
+    "seed": 1127,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0009623001156609892,
+     "bootstrap": 0.0,
+     "cluster": 0.004708804553113717
+    },
+    "b": {
+     "analytic": 1.3778454891738663e-16,
+     "bootstrap": 0.0,
+     "cluster": 1.1921696857067545e-80
+    }
+   },
+   {
+    "seed": 1128,
+    "world": "null",
+    "a": {
+     "analytic": 0.9065843938502647,
+     "bootstrap": 0.9396984924623115,
+     "cluster": 0.8830428058101611
+    },
+    "b": {
+     "analytic": 0.8878721226335402,
+     "bootstrap": 0.8442211055276382,
+     "cluster": 0.8073502601529923
+    }
+   },
+   {
+    "seed": 1128,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00436666736065497,
+     "bootstrap": 0.0,
+     "cluster": 0.011669709973331038
+    },
+    "b": {
+     "analytic": 3.134445756383038e-14,
+     "bootstrap": 0.0,
+     "cluster": 2.5881280196713952e-61
+    }
+   },
+   {
+    "seed": 1129,
+    "world": "null",
+    "a": {
+     "analytic": 0.19616652847735624,
+     "bootstrap": 0.3165829145728643,
+     "cluster": 0.26214276298719524
+    },
+    "b": {
+     "analytic": 0.5372552365073042,
+     "bootstrap": 0.7989949748743719,
+     "cluster": 0.5246090481987963
+    }
+   },
+   {
+    "seed": 1129,
+    "world": "positive",
+    "a": {
+     "analytic": 1.0932200661655457e-05,
+     "bootstrap": 0.0,
+     "cluster": 5.931834808169198e-05
+    },
+    "b": {
+     "analytic": 1.8330865352279956e-14,
+     "bootstrap": 0.0,
+     "cluster": 2.6853658968006523e-65
+    }
+   },
+   {
+    "seed": 1130,
+    "world": "null",
+    "a": {
+     "analytic": 0.8670000890569443,
+     "bootstrap": 0.914572864321608,
+     "cluster": 0.7827098108499202
+    },
+    "b": {
+     "analytic": 0.3449447256735366,
+     "bootstrap": 0.08040201005025126,
+     "cluster": 0.3431913479663369
+    }
+   },
+   {
+    "seed": 1130,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0003176034416879639,
+     "bootstrap": 0.0,
+     "cluster": 0.006657842670818475
+    },
+    "b": {
+     "analytic": 1.2048441762517387e-10,
+     "bootstrap": 0.0,
+     "cluster": 1.5727670506356583e-67
+    }
+   },
+   {
+    "seed": 1131,
+    "world": "null",
+    "a": {
+     "analytic": 0.07459941034510997,
+     "bootstrap": 0.02512562814070352,
+     "cluster": 0.15595115382859848
+    },
+    "b": {
+     "analytic": 0.41955817479540686,
+     "bootstrap": 0.4120603015075377,
+     "cluster": 0.40268349623065675
+    }
+   },
+   {
+    "seed": 1131,
+    "world": "positive",
+    "a": {
+     "analytic": 3.3052297264959794e-07,
+     "bootstrap": 0.0,
+     "cluster": 1.1260369654903476e-05
+    },
+    "b": {
+     "analytic": 2.1473939273971965e-12,
+     "bootstrap": 0.0,
+     "cluster": 1.0078170715565723e-61
+    }
+   },
+   {
+    "seed": 1132,
+    "world": "null",
+    "a": {
+     "analytic": 0.7802556941092705,
+     "bootstrap": 0.7085427135678392,
+     "cluster": 0.802200366893464
+    },
+    "b": {
+     "analytic": 0.42498890007079393,
+     "bootstrap": 0.23115577889447236,
+     "cluster": 0.44851310605738987
+    }
+   },
+   {
+    "seed": 1132,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0382353433883185,
+     "bootstrap": 0.035175879396984924,
+     "cluster": 0.006815034047198957
+    },
+    "b": {
+     "analytic": 1.551124194480401e-11,
+     "bootstrap": 0.0,
+     "cluster": 4.271508340751194e-55
+    }
+   },
+   {
+    "seed": 1133,
+    "world": "null",
+    "a": {
+     "analytic": 0.0063961271260374,
+     "bootstrap": 0.01507537688442211,
+     "cluster": 0.009865424149008869
+    },
+    "b": {
+     "analytic": 0.545659329387564,
+     "bootstrap": 0.7185929648241206,
+     "cluster": 0.5240478500145428
+    }
+   },
+   {
+    "seed": 1133,
+    "world": "positive",
+    "a": {
+     "analytic": 1.4951229688103242e-08,
+     "bootstrap": 0.0,
+     "cluster": 9.092276748435682e-09
+    },
+    "b": {
+     "analytic": 7.211513141795173e-15,
+     "bootstrap": 0.0,
+     "cluster": 6.094572248234823e-59
+    }
+   },
+   {
+    "seed": 1134,
+    "world": "null",
+    "a": {
+     "analytic": 0.7134606354637485,
+     "bootstrap": 0.7688442211055276,
+     "cluster": 0.6716138133184241
+    },
+    "b": {
+     "analytic": 0.4596172914671872,
+     "bootstrap": 0.7185929648241206,
+     "cluster": 0.47536365528884145
+    }
+   },
+   {
+    "seed": 1134,
+    "world": "positive",
+    "a": {
+     "analytic": 0.013073705662157981,
+     "bootstrap": 0.020100502512562814,
+     "cluster": 0.0010553563710686152
+    },
+    "b": {
+     "analytic": 7.578994816387109e-15,
+     "bootstrap": 0.0,
+     "cluster": 3.989709708839101e-62
+    }
+   },
+   {
+    "seed": 1135,
+    "world": "null",
+    "a": {
+     "analytic": 0.7812236780143753,
+     "bootstrap": 0.8291457286432161,
+     "cluster": 0.8105709672584487
+    },
+    "b": {
+     "analytic": 0.007083577848998301,
+     "bootstrap": 0.09547738693467336,
+     "cluster": 0.20273057894151533
+    }
+   },
+   {
+    "seed": 1135,
+    "world": "positive",
+    "a": {
+     "analytic": 0.003282923748412742,
+     "bootstrap": 0.0,
+     "cluster": 0.011832167651425925
+    },
+    "b": {
+     "analytic": 8.410078711366748e-17,
+     "bootstrap": 0.0,
+     "cluster": 6.344182384963197e-60
+    }
+   },
+   {
+    "seed": 1136,
+    "world": "null",
+    "a": {
+     "analytic": 0.08478399229512468,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.06197697703395849
+    },
+    "b": {
+     "analytic": 0.17483151628986945,
+     "bootstrap": 0.6482412060301508,
+     "cluster": 0.3367111972575053
+    }
+   },
+   {
+    "seed": 1136,
+    "world": "positive",
+    "a": {
+     "analytic": 1.8666858384664652e-05,
+     "bootstrap": 0.0,
+     "cluster": 6.053312609484627e-07
+    },
+    "b": {
+     "analytic": 7.006140715573484e-15,
+     "bootstrap": 0.0,
+     "cluster": 3.7584748298232975e-71
+    }
+   },
+   {
+    "seed": 1137,
+    "world": "null",
+    "a": {
+     "analytic": 0.642886512922384,
+     "bootstrap": 0.8090452261306532,
+     "cluster": 0.6039401987579983
+    },
+    "b": {
+     "analytic": 0.5195106001405174,
+     "bootstrap": 0.5326633165829145,
+     "cluster": 0.5209383018019174
+    }
+   },
+   {
+    "seed": 1137,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0003934933583141905,
+     "bootstrap": 0.0,
+     "cluster": 0.0007200808228920699
+    },
+    "b": {
+     "analytic": 6.558138499485184e-15,
+     "bootstrap": 0.0,
+     "cluster": 5.1617982469902745e-67
+    }
+   },
+   {
+    "seed": 1138,
+    "world": "null",
+    "a": {
+     "analytic": 0.01342637574202711,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.014697109832121158
+    },
+    "b": {
+     "analytic": 0.640798581226173,
+     "bootstrap": 0.5025125628140703,
+     "cluster": 0.591230772767784
+    }
+   },
+   {
+    "seed": 1138,
+    "world": "positive",
+    "a": {
+     "analytic": 1.1342885852098048e-06,
+     "bootstrap": 0.0,
+     "cluster": 3.9500410151144944e-08
+    },
+    "b": {
+     "analytic": 2.19629870613593e-14,
+     "bootstrap": 0.0,
+     "cluster": 3.0572736735418155e-71
+    }
+   },
+   {
+    "seed": 1139,
+    "world": "null",
+    "a": {
+     "analytic": 0.16774093897288353,
+     "bootstrap": 0.23115577889447236,
+     "cluster": 0.2057687397806406
+    },
+    "b": {
+     "analytic": 0.010116002001602375,
+     "bootstrap": 0.0,
+     "cluster": 0.03591526013808578
+    }
+   },
+   {
+    "seed": 1139,
+    "world": "positive",
+    "a": {
+     "analytic": 7.04350279823065e-05,
+     "bootstrap": 0.0,
+     "cluster": 3.0844622041664364e-05
+    },
+    "b": {
+     "analytic": 9.565656607322107e-17,
+     "bootstrap": 0.0,
+     "cluster": 1.5993061520914747e-73
+    }
+   },
+   {
+    "seed": 1140,
+    "world": "null",
+    "a": {
+     "analytic": 0.21081094959356092,
+     "bootstrap": 0.37185929648241206,
+     "cluster": 0.33567406639268316
+    },
+    "b": {
+     "analytic": 0.793667260341513,
+     "bootstrap": 0.7688442211055276,
+     "cluster": 0.8003388131452203
+    }
+   },
+   {
+    "seed": 1140,
+    "world": "positive",
+    "a": {
+     "analytic": 1.861931799906764e-05,
+     "bootstrap": 0.0,
+     "cluster": 7.617849778033301e-05
+    },
+    "b": {
+     "analytic": 1.0542950921154047e-12,
+     "bootstrap": 0.0,
+     "cluster": 1.6451259769099423e-75
+    }
+   },
+   {
+    "seed": 1141,
+    "world": "null",
+    "a": {
+     "analytic": 0.14264175377493982,
+     "bootstrap": 0.1457286432160804,
+     "cluster": 0.1256521022038271
+    },
+    "b": {
+     "analytic": 0.025824241298064876,
+     "bootstrap": 0.09045226130653267,
+     "cluster": 0.08983506701196949
+    }
+   },
+   {
+    "seed": 1141,
+    "world": "positive",
+    "a": {
+     "analytic": 3.589046056922508e-05,
+     "bootstrap": 0.0,
+     "cluster": 1.0597769232852056e-05
+    },
+    "b": {
+     "analytic": 3.1006751582506436e-15,
+     "bootstrap": 0.0,
+     "cluster": 5.297654072883406e-69
+    }
+   },
+   {
+    "seed": 1142,
+    "world": "null",
+    "a": {
+     "analytic": 0.7037794134958099,
+     "bootstrap": 0.678391959798995,
+     "cluster": 0.708798028885073
+    },
+    "b": {
+     "analytic": 0.9999992556823516,
+     "bootstrap": 1.0,
+     "cluster": 0.9382096416177933
+    }
+   },
+   {
+    "seed": 1142,
+    "world": "positive",
+    "a": {
+     "analytic": 0.001210546581989635,
+     "bootstrap": 0.0,
+     "cluster": 0.0036984496916682907
+    },
+    "b": {
+     "analytic": 5.689919710869239e-12,
+     "bootstrap": 0.0,
+     "cluster": 1.331072187830433e-59
+    }
+   },
+   {
+    "seed": 1143,
+    "world": "null",
+    "a": {
+     "analytic": 0.2085148839224909,
+     "bootstrap": 0.20100502512562815,
+     "cluster": 0.12359500896641806
+    },
+    "b": {
+     "analytic": 0.8924353739336761,
+     "bootstrap": 0.6482412060301508,
+     "cluster": 0.8423806828046898
+    }
+   },
+   {
+    "seed": 1143,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00018248607847403216,
+     "bootstrap": 0.0,
+     "cluster": 2.919537206270841e-06
+    },
+    "b": {
+     "analytic": 1.0571950385135094e-15,
+     "bootstrap": 0.0,
+     "cluster": 2.62347754168276e-52
+    }
+   },
+   {
+    "seed": 1144,
+    "world": "null",
+    "a": {
+     "analytic": 0.08017371718147438,
+     "bootstrap": 0.1457286432160804,
+     "cluster": 0.021423625396566337
+    },
+    "b": {
+     "analytic": 0.15689718673059383,
+     "bootstrap": 0.0,
+     "cluster": 0.21253910194053316
+    }
+   },
+   {
+    "seed": 1144,
+    "world": "positive",
+    "a": {
+     "analytic": 3.683738432872637e-05,
+     "bootstrap": 0.0,
+     "cluster": 2.3072495739360996e-08
+    },
+    "b": {
+     "analytic": 2.4443894186745405e-17,
+     "bootstrap": 0.0,
+     "cluster": 3.6625236736026933e-59
+    }
+   },
+   {
+    "seed": 1145,
+    "world": "null",
+    "a": {
+     "analytic": 0.9845416924431087,
+     "bootstrap": 0.9798994974874372,
+     "cluster": 0.9798719304353642
+    },
+    "b": {
+     "analytic": 0.9633942100234792,
+     "bootstrap": 0.9798994974874372,
+     "cluster": 0.8682655192372555
+    }
+   },
+   {
+    "seed": 1145,
+    "world": "positive",
+    "a": {
+     "analytic": 0.04533988142355938,
+     "bootstrap": 0.06532663316582915,
+     "cluster": 0.09259353659740062
+    },
+    "b": {
+     "analytic": 1.1800228213515734e-19,
+     "bootstrap": 0.0,
+     "cluster": 9.119219535235989e-53
+    }
+   },
+   {
+    "seed": 1146,
+    "world": "null",
+    "a": {
+     "analytic": 0.5378632297921281,
+     "bootstrap": 0.36180904522613067,
+     "cluster": 0.5297667283299737
+    },
+    "b": {
+     "analytic": 0.2053376481540031,
+     "bootstrap": 0.45226130653266333,
+     "cluster": 0.26948378083846747
+    }
+   },
+   {
+    "seed": 1146,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00011859635012129951,
+     "bootstrap": 0.0,
+     "cluster": 0.0005681914312478623
+    },
+    "b": {
+     "analytic": 3.5123600338655355e-13,
+     "bootstrap": 0.0,
+     "cluster": 2.350366881904964e-72
+    }
+   },
+   {
+    "seed": 1147,
+    "world": "null",
+    "a": {
+     "analytic": 0.5839529764093974,
+     "bootstrap": 0.3417085427135678,
+     "cluster": 0.5397376058391053
+    },
+    "b": {
+     "analytic": 0.7197631411004042,
+     "bootstrap": 0.5678391959798995,
+     "cluster": 0.5907057783956625
+    }
+   },
+   {
+    "seed": 1147,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0012903806832941754,
+     "bootstrap": 0.0,
+     "cluster": 0.000567528390605212
+    },
+    "b": {
+     "analytic": 5.831756726868619e-18,
+     "bootstrap": 0.0,
+     "cluster": 4.2423879206431274e-78
+    }
+   },
+   {
+    "seed": 1148,
+    "world": "null",
+    "a": {
+     "analytic": 0.024184376671367382,
+     "bootstrap": 0.01507537688442211,
+     "cluster": 0.07275763049195488
+    },
+    "b": {
+     "analytic": 0.5773115252938383,
+     "bootstrap": 0.914572864321608,
+     "cluster": 0.5867144884490656
+    }
+   },
+   {
+    "seed": 1148,
+    "world": "positive",
+    "a": {
+     "analytic": 5.651331486864367e-10,
+     "bootstrap": 0.0,
+     "cluster": 1.6213126429128923e-06
+    },
+    "b": {
+     "analytic": 2.711936310965523e-15,
+     "bootstrap": 0.0,
+     "cluster": 2.364414293675343e-66
+    }
+   },
+   {
+    "seed": 1149,
+    "world": "null",
+    "a": {
+     "analytic": 0.6782090755217749,
+     "bootstrap": 0.7035175879396985,
+     "cluster": 0.5263709596243678
+    },
+    "b": {
+     "analytic": 0.8059849436723551,
+     "bootstrap": 0.457286432160804,
+     "cluster": 0.7156228884543652
+    }
+   },
+   {
+    "seed": 1149,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0003925417220300555,
+     "bootstrap": 0.0,
+     "cluster": 0.0005094369882765271
+    },
+    "b": {
+     "analytic": 9.408804338461272e-19,
+     "bootstrap": 0.0,
+     "cluster": 4.3528283575415293e-66
+    }
+   },
+   {
+    "seed": 1150,
+    "world": "null",
+    "a": {
+     "analytic": 0.6948039203948604,
+     "bootstrap": 0.7386934673366834,
+     "cluster": 0.7171148130321542
+    },
+    "b": {
+     "analytic": 0.06565326463849121,
+     "bootstrap": 0.035175879396984924,
+     "cluster": 0.18050425246515533
+    }
+   },
+   {
+    "seed": 1150,
+    "world": "positive",
+    "a": {
+     "analytic": 0.001358377389222389,
+     "bootstrap": 0.0,
+     "cluster": 0.0022862902923733537
+    },
+    "b": {
+     "analytic": 1.3255529098388644e-19,
+     "bootstrap": 0.0,
+     "cluster": 5.470635578676692e-72
+    }
+   },
+   {
+    "seed": 1151,
+    "world": "null",
+    "a": {
+     "analytic": 0.2283211773065634,
+     "bootstrap": 0.32160804020100503,
+     "cluster": 0.17586625892548735
+    },
+    "b": {
+     "analytic": 0.7465251518960694,
+     "bootstrap": 0.5577889447236181,
+     "cluster": 0.7780705449320888
+    }
+   },
+   {
+    "seed": 1151,
+    "world": "positive",
+    "a": {
+     "analytic": 6.000284549442729e-05,
+     "bootstrap": 0.0,
+     "cluster": 1.0896642544893368e-05
+    },
+    "b": {
+     "analytic": 1.7580682045376592e-13,
+     "bootstrap": 0.0,
+     "cluster": 9.846279740474453e-82
+    }
+   },
+   {
+    "seed": 1152,
+    "world": "null",
+    "a": {
+     "analytic": 0.24071942832579965,
+     "bootstrap": 0.135678391959799,
+     "cluster": 0.2734480533641468
+    },
+    "b": {
+     "analytic": 0.15534293961307763,
+     "bootstrap": 0.34673366834170855,
+     "cluster": 0.12866247573723194
+    }
+   },
+   {
+    "seed": 1152,
+    "world": "positive",
+    "a": {
+     "analytic": 5.030090292982695e-06,
+     "bootstrap": 0.0,
+     "cluster": 3.4698793287267146e-05
+    },
+    "b": {
+     "analytic": 2.691674695339105e-16,
+     "bootstrap": 0.0,
+     "cluster": 4.1009914424401498e-81
+    }
+   },
+   {
+    "seed": 1153,
+    "world": "null",
+    "a": {
+     "analytic": 0.09414979543472332,
+     "bootstrap": 0.16080402010050251,
+     "cluster": 0.11063335900998551
+    },
+    "b": {
+     "analytic": 0.7907900859330933,
+     "bootstrap": 0.6432160804020101,
+     "cluster": 0.6606734530085693
+    }
+   },
+   {
+    "seed": 1153,
+    "world": "positive",
+    "a": {
+     "analytic": 5.11471362896196e-06,
+     "bootstrap": 0.0,
+     "cluster": 2.9319964939560587e-06
+    },
+    "b": {
+     "analytic": 3.49470247113454e-15,
+     "bootstrap": 0.0,
+     "cluster": 4.290067759190497e-75
+    }
+   },
+   {
+    "seed": 1154,
+    "world": "null",
+    "a": {
+     "analytic": 0.8054371983168934,
+     "bootstrap": 0.7286432160804021,
+     "cluster": 0.7088662569523193
+    },
+    "b": {
+     "analytic": 0.0005857395733183988,
+     "bootstrap": 0.0,
+     "cluster": 0.054822619832422134
+    }
+   },
+   {
+    "seed": 1154,
+    "world": "positive",
+    "a": {
+     "analytic": 0.001444282157579284,
+     "bootstrap": 0.0,
+     "cluster": 0.0028614743279345343
+    },
+    "b": {
+     "analytic": 9.377203043860188e-19,
+     "bootstrap": 0.0,
+     "cluster": 1.8278745545077336e-88
+    }
+   },
+   {
+    "seed": 1155,
+    "world": "null",
+    "a": {
+     "analytic": 0.7922283476830706,
+     "bootstrap": 0.8492462311557789,
+     "cluster": 0.7864095002041154
+    },
+    "b": {
+     "analytic": 0.8526027886360378,
+     "bootstrap": 0.9296482412060302,
+     "cluster": 0.8810628177713785
+    }
+   },
+   {
+    "seed": 1155,
+    "world": "positive",
+    "a": {
+     "analytic": 0.009226246258023117,
+     "bootstrap": 0.01507537688442211,
+     "cluster": 0.007769152738809038
+    },
+    "b": {
+     "analytic": 5.575228387545886e-11,
+     "bootstrap": 0.0,
+     "cluster": 2.5139604671260912e-75
+    }
+   },
+   {
+    "seed": 1156,
+    "world": "null",
+    "a": {
+     "analytic": 0.6174115908354307,
+     "bootstrap": 0.542713567839196,
+     "cluster": 0.497328101155365
+    },
+    "b": {
+     "analytic": 0.9622265356498254,
+     "bootstrap": 0.9195979899497487,
+     "cluster": 0.837950337776381
+    }
+   },
+   {
+    "seed": 1156,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00039017169737252976,
+     "bootstrap": 0.0,
+     "cluster": 0.0008947336460563864
+    },
+    "b": {
+     "analytic": 4.962689539399261e-18,
+     "bootstrap": 0.0,
+     "cluster": 1.1951916964917996e-73
+    }
+   },
+   {
+    "seed": 1157,
+    "world": "null",
+    "a": {
+     "analytic": 0.5962683862984866,
+     "bootstrap": 0.6180904522613065,
+     "cluster": 0.6716787544474507
+    },
+    "b": {
+     "analytic": 0.41209994739453826,
+     "bootstrap": 0.35678391959798994,
+     "cluster": 0.41046402338813776
+    }
+   },
+   {
+    "seed": 1157,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0008270068767104079,
+     "bootstrap": 0.0,
+     "cluster": 0.0003168551153470005
+    },
+    "b": {
+     "analytic": 7.35519902558174e-16,
+     "bootstrap": 0.0,
+     "cluster": 1.708202855366723e-92
+    }
+   },
+   {
+    "seed": 1158,
+    "world": "null",
+    "a": {
+     "analytic": 0.2527131371684689,
+     "bootstrap": 0.1708542713567839,
+     "cluster": 0.27455520485383295
+    },
+    "b": {
+     "analytic": 7.169761421072472e-05,
+     "bootstrap": 0.01507537688442211,
+     "cluster": 0.04634464177174513
+    }
+   },
+   {
+    "seed": 1158,
+    "world": "positive",
+    "a": {
+     "analytic": 5.484832944213278e-06,
+     "bootstrap": 0.0,
+     "cluster": 3.298932186070431e-05
+    },
+    "b": {
+     "analytic": 6.465788391548446e-16,
+     "bootstrap": 0.0,
+     "cluster": 9.608987289673049e-64
+    }
+   },
+   {
+    "seed": 1159,
+    "world": "null",
+    "a": {
+     "analytic": 0.12887465773491016,
+     "bootstrap": 0.20100502512562815,
+     "cluster": 0.21173327264344938
+    },
+    "b": {
+     "analytic": 0.7108694933839698,
+     "bootstrap": 0.7889447236180904,
+     "cluster": 0.7980453299655662
+    }
+   },
+   {
+    "seed": 1159,
+    "world": "positive",
+    "a": {
+     "analytic": 1.2510660875269291e-05,
+     "bootstrap": 0.0,
+     "cluster": 3.189429266710155e-05
+    },
+    "b": {
+     "analytic": 4.843622361453176e-11,
+     "bootstrap": 0.0,
+     "cluster": 6.69454583144654e-70
+    }
+   },
+   {
+    "seed": 1160,
+    "world": "null",
+    "a": {
+     "analytic": 0.6458079540319466,
+     "bootstrap": 0.7185929648241206,
+     "cluster": 0.6040893687063208
+    },
+    "b": {
+     "analytic": 0.7471472624556537,
+     "bootstrap": 0.7487437185929648,
+     "cluster": 0.7603421721854444
+    }
+   },
+   {
+    "seed": 1160,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00225405699692859,
+     "bootstrap": 0.0,
+     "cluster": 0.0008777050770227814
+    },
+    "b": {
+     "analytic": 1.4236157708277879e-15,
+     "bootstrap": 0.0,
+     "cluster": 9.415532913555689e-58
+    }
+   },
+   {
+    "seed": 1161,
+    "world": "null",
+    "a": {
+     "analytic": 0.2569233654401738,
+     "bootstrap": 0.2613065326633166,
+     "cluster": 0.3364552263168499
+    },
+    "b": {
+     "analytic": 0.771918605409525,
+     "bootstrap": 0.864321608040201,
+     "cluster": 0.8330328638765749
+    }
+   },
+   {
+    "seed": 1161,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00013083283978946534,
+     "bootstrap": 0.0,
+     "cluster": 3.651350822136211e-05
+    },
+    "b": {
+     "analytic": 6.147717818730718e-11,
+     "bootstrap": 0.0,
+     "cluster": 3.2925489166769286e-61
+    }
+   },
+   {
+    "seed": 1162,
+    "world": "null",
+    "a": {
+     "analytic": 0.2554682086573741,
+     "bootstrap": 0.32663316582914576,
+     "cluster": 0.1907150461144279
+    },
+    "b": {
+     "analytic": 0.4736671270891276,
+     "bootstrap": 0.507537688442211,
+     "cluster": 0.4774060077502769
+    }
+   },
+   {
+    "seed": 1162,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00026315506207139023,
+     "bootstrap": 0.0,
+     "cluster": 1.1191127170340983e-05
+    },
+    "b": {
+     "analytic": 2.906891606671576e-14,
+     "bootstrap": 0.0,
+     "cluster": 1.5623319246806257e-68
+    }
+   },
+   {
+    "seed": 1163,
+    "world": "null",
+    "a": {
+     "analytic": 0.07874748714196851,
+     "bootstrap": 0.12562814070351758,
+     "cluster": 0.04301837787265472
+    },
+    "b": {
+     "analytic": 0.2871355348722081,
+     "bootstrap": 0.135678391959799,
+     "cluster": 0.37704549298456846
+    }
+   },
+   {
+    "seed": 1163,
+    "world": "positive",
+    "a": {
+     "analytic": 1.0526338440093105e-05,
+     "bootstrap": 0.0,
+     "cluster": 3.322210580025669e-07
+    },
+    "b": {
+     "analytic": 6.782081523427251e-16,
+     "bootstrap": 0.0,
+     "cluster": 2.818403498926323e-65
+    }
+   },
+   {
+    "seed": 1164,
+    "world": "null",
+    "a": {
+     "analytic": 0.6583668176509703,
+     "bootstrap": 0.6884422110552764,
+     "cluster": 0.5692996183345314
+    },
+    "b": {
+     "analytic": 0.2954778718232657,
+     "bootstrap": 0.457286432160804,
+     "cluster": 0.301521272551666
+    }
+   },
+   {
+    "seed": 1164,
+    "world": "positive",
+    "a": {
+     "analytic": 5.775138612183517e-07,
+     "bootstrap": 0.0,
+     "cluster": 0.0002800869012654707
+    },
+    "b": {
+     "analytic": 7.551177622469092e-13,
+     "bootstrap": 0.0,
+     "cluster": 1.1838154772224967e-62
+    }
+   },
+   {
+    "seed": 1165,
+    "world": "null",
+    "a": {
+     "analytic": 0.565457428462024,
+     "bootstrap": 0.5276381909547738,
+     "cluster": 0.5016522282757278
+    },
+    "b": {
+     "analytic": 0.08686795073124488,
+     "bootstrap": 0.06030150753768844,
+     "cluster": 0.2615717224402395
+    }
+   },
+   {
+    "seed": 1165,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0002803435005388589,
+     "bootstrap": 0.0,
+     "cluster": 0.0005131990862511735
+    },
+    "b": {
+     "analytic": 3.1119343686394714e-17,
+     "bootstrap": 0.0,
+     "cluster": 8.772707511990418e-70
+    }
+   },
+   {
+    "seed": 1166,
+    "world": "null",
+    "a": {
+     "analytic": 0.9418328749291577,
+     "bootstrap": 0.9547738693467337,
+     "cluster": 0.9755395405499134
+    },
+    "b": {
+     "analytic": 0.07177935773771432,
+     "bootstrap": 0.06532663316582915,
+     "cluster": 0.07633703617300922
+    }
+   },
+   {
+    "seed": 1166,
+    "world": "positive",
+    "a": {
+     "analytic": 0.04066139534259138,
+     "bootstrap": 0.08040201005025126,
+     "cluster": 0.06102993642472894
+    },
+    "b": {
+     "analytic": 1.0835166364361881e-13,
+     "bootstrap": 0.0,
+     "cluster": 7.970956291037062e-95
+    }
+   },
+   {
+    "seed": 1167,
+    "world": "null",
+    "a": {
+     "analytic": 0.8090713533795916,
+     "bootstrap": 0.8090452261306532,
+     "cluster": 0.7580171893252243
+    },
+    "b": {
+     "analytic": 0.1903849637352928,
+     "bootstrap": 0.04020100502512563,
+     "cluster": 0.23731854701060653
+    }
+   },
+   {
+    "seed": 1167,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0008662331005898565,
+     "bootstrap": 0.0,
+     "cluster": 0.0048139809298206
+    },
+    "b": {
+     "analytic": 1.959111894378829e-14,
+     "bootstrap": 0.0,
+     "cluster": 4.6890548534204343e-91
+    }
+   },
+   {
+    "seed": 1168,
+    "world": "null",
+    "a": {
+     "analytic": 0.2909964104889694,
+     "bootstrap": 0.36683417085427134,
+     "cluster": 0.288334338130375
+    },
+    "b": {
+     "analytic": 0.6577590180635791,
+     "bootstrap": 0.5477386934673367,
+     "cluster": 0.6129890740093271
+    }
+   },
+   {
+    "seed": 1168,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0002521631173352775,
+     "bootstrap": 0.0,
+     "cluster": 6.500919314078916e-05
+    },
+    "b": {
+     "analytic": 2.08755232168702e-14,
+     "bootstrap": 0.0,
+     "cluster": 2.91934862970802e-56
+    }
+   },
+   {
+    "seed": 1169,
+    "world": "null",
+    "a": {
+     "analytic": 0.13564433738800755,
+     "bootstrap": 0.1658291457286432,
+     "cluster": 0.09415250591817348
+    },
+    "b": {
+     "analytic": 0.9936784637603184,
+     "bootstrap": 1.0,
+     "cluster": 0.9066516264023361
+    }
+   },
+   {
+    "seed": 1169,
+    "world": "positive",
+    "a": {
+     "analytic": 4.267393128738329e-05,
+     "bootstrap": 0.0,
+     "cluster": 7.299118168466061e-07
+    },
+    "b": {
+     "analytic": 1.8097661193674516e-15,
+     "bootstrap": 0.0,
+     "cluster": 5.209026184868725e-49
+    }
+   },
+   {
+    "seed": 1170,
+    "world": "null",
+    "a": {
+     "analytic": 0.9784892846294956,
+     "bootstrap": 0.9849246231155779,
+     "cluster": 0.971053570376727
+    },
+    "b": {
+     "analytic": 0.8236397406842019,
+     "bootstrap": 0.7587939698492462,
+     "cluster": 0.8573246631047109
+    }
+   },
+   {
+    "seed": 1170,
+    "world": "positive",
+    "a": {
+     "analytic": 0.06255353741816568,
+     "bootstrap": 0.06030150753768844,
+     "cluster": 0.10269597531087891
+    },
+    "b": {
+     "analytic": 2.4461406760029324e-10,
+     "bootstrap": 0.0,
+     "cluster": 1.0084114668263178e-65
+    }
+   },
+   {
+    "seed": 1171,
+    "world": "null",
+    "a": {
+     "analytic": 0.3653628409110409,
+     "bootstrap": 0.2663316582914573,
+     "cluster": 0.4929570214228127
+    },
+    "b": {
+     "analytic": 0.9930260738835822,
+     "bootstrap": 0.8592964824120602,
+     "cluster": 0.9677026337183557
+    }
+   },
+   {
+    "seed": 1171,
+    "world": "positive",
+    "a": {
+     "analytic": 8.530756442248599e-05,
+     "bootstrap": 0.0,
+     "cluster": 0.0012944833034856634
+    },
+    "b": {
+     "analytic": 2.536206935855804e-10,
+     "bootstrap": 0.0,
+     "cluster": 3.661755319606647e-49
+    }
+   },
+   {
+    "seed": 1172,
+    "world": "null",
+    "a": {
+     "analytic": 0.9488294515945636,
+     "bootstrap": 0.9597989949748744,
+     "cluster": 0.9218356088054143
+    },
+    "b": {
+     "analytic": 0.9918801127658186,
+     "bootstrap": 0.9748743718592965,
+     "cluster": 0.9217732190598259
+    }
+   },
+   {
+    "seed": 1172,
+    "world": "positive",
+    "a": {
+     "analytic": 0.029471360382043163,
+     "bootstrap": 0.08542713567839195,
+     "cluster": 0.023881081961931127
+    },
+    "b": {
+     "analytic": 2.5016221850334686e-09,
+     "bootstrap": 0.0,
+     "cluster": 1.669488411939645e-67
+    }
+   },
+   {
+    "seed": 1173,
+    "world": "null",
+    "a": {
+     "analytic": 0.8390820237985622,
+     "bootstrap": 0.8341708542713567,
+     "cluster": 0.8448487693585058
+    },
+    "b": {
+     "analytic": 0.9574938641069851,
+     "bootstrap": 0.9849246231155779,
+     "cluster": 0.9102977373148089
+    }
+   },
+   {
+    "seed": 1173,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0229843066591887,
+     "bootstrap": 0.010050251256281407,
+     "cluster": 0.023399011715063357
+    },
+    "b": {
+     "analytic": 1.7140666836649186e-11,
+     "bootstrap": 0.0,
+     "cluster": 3.8981428363004754e-63
+    }
+   },
+   {
+    "seed": 1174,
+    "world": "null",
+    "a": {
+     "analytic": 0.2081064776172741,
+     "bootstrap": 0.1306532663316583,
+     "cluster": 0.21446201289537917
+    },
+    "b": {
+     "analytic": 0.33552433412368055,
+     "bootstrap": 0.10552763819095477,
+     "cluster": 0.2893720179003211
+    }
+   },
+   {
+    "seed": 1174,
+    "world": "positive",
+    "a": {
+     "analytic": 5.00715296574581e-05,
+     "bootstrap": 0.0,
+     "cluster": 3.418917232460063e-05
+    },
+    "b": {
+     "analytic": 3.701668012318857e-10,
+     "bootstrap": 0.0,
+     "cluster": 1.0713250232577714e-57
+    }
+   },
+   {
+    "seed": 1175,
+    "world": "null",
+    "a": {
+     "analytic": 0.2650972085397005,
+     "bootstrap": 0.1507537688442211,
+     "cluster": 0.3852740119913445
+    },
+    "b": {
+     "analytic": 0.3907657782782199,
+     "bootstrap": 0.35175879396984927,
+     "cluster": 0.3871965271468626
+    }
+   },
+   {
+    "seed": 1175,
+    "world": "positive",
+    "a": {
+     "analytic": 1.021218000850562e-06,
+     "bootstrap": 0.0,
+     "cluster": 0.00013231591100695074
+    },
+    "b": {
+     "analytic": 2.470402890794398e-16,
+     "bootstrap": 0.0,
+     "cluster": 3.9402561661195124e-75
+    }
+   },
+   {
+    "seed": 1176,
+    "world": "null",
+    "a": {
+     "analytic": 0.13490042054503054,
+     "bootstrap": 0.09547738693467336,
+     "cluster": 0.10931415041218934
+    },
+    "b": {
+     "analytic": 0.3554867797992264,
+     "bootstrap": 0.34673366834170855,
+     "cluster": 0.4526104092391857
+    }
+   },
+   {
+    "seed": 1176,
+    "world": "positive",
+    "a": {
+     "analytic": 5.067176032369036e-05,
+     "bootstrap": 0.0,
+     "cluster": 2.491424199586892e-06
+    },
+    "b": {
+     "analytic": 6.8267009888857205e-18,
+     "bootstrap": 0.0,
+     "cluster": 2.404002509795428e-67
+    }
+   },
+   {
+    "seed": 1177,
+    "world": "null",
+    "a": {
+     "analytic": 0.25388608161051673,
+     "bootstrap": 0.12060301507537688,
+     "cluster": 0.2271578221164077
+    },
+    "b": {
+     "analytic": 0.36713588462177194,
+     "bootstrap": 0.457286432160804,
+     "cluster": 0.33135304022281764
+    }
+   },
+   {
+    "seed": 1177,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0005338914594175153,
+     "bootstrap": 0.0,
+     "cluster": 3.0961397460461784e-05
+    },
+    "b": {
+     "analytic": 4.6359852013650297e-11,
+     "bootstrap": 0.0,
+     "cluster": 2.806749823640166e-72
+    }
+   },
+   {
+    "seed": 1178,
+    "world": "null",
+    "a": {
+     "analytic": 0.44029738242370775,
+     "bootstrap": 0.48743718592964824,
+     "cluster": 0.5308691815143569
+    },
+    "b": {
+     "analytic": 0.05144668582708131,
+     "bootstrap": 0.0,
+     "cluster": 0.04387272844434667
+    }
+   },
+   {
+    "seed": 1178,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0016677476316437406,
+     "bootstrap": 0.0,
+     "cluster": 0.00026372996454848983
+    },
+    "b": {
+     "analytic": 5.0431917151306925e-15,
+     "bootstrap": 0.0,
+     "cluster": 3.995303697386437e-80
+    }
+   },
+   {
+    "seed": 1179,
+    "world": "null",
+    "a": {
+     "analytic": 0.6028166440479132,
+     "bootstrap": 0.7587939698492462,
+     "cluster": 0.5503357348810256
+    },
+    "b": {
+     "analytic": 0.4782205698023088,
+     "bootstrap": 0.628140703517588,
+     "cluster": 0.47019236435855466
+    }
+   },
+   {
+    "seed": 1179,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0004723437082962254,
+     "bootstrap": 0.0,
+     "cluster": 0.00043537600877010385
+    },
+    "b": {
+     "analytic": 8.751265847091432e-14,
+     "bootstrap": 0.0,
+     "cluster": 1.081580879745263e-65
+    }
+   },
+   {
+    "seed": 1180,
+    "world": "null",
+    "a": {
+     "analytic": 0.9768066198819244,
+     "bootstrap": 0.9949748743718593,
+     "cluster": 0.9771285320283878
+    },
+    "b": {
+     "analytic": 0.12744424914953162,
+     "bootstrap": 0.03015075376884422,
+     "cluster": 0.20733158267229382
+    }
+   },
+   {
+    "seed": 1180,
+    "world": "positive",
+    "a": {
+     "analytic": 0.07117169483247812,
+     "bootstrap": 0.10552763819095477,
+     "cluster": 0.09443385809386384
+    },
+    "b": {
+     "analytic": 1.3252128626191746e-19,
+     "bootstrap": 0.0,
+     "cluster": 5.291665822823933e-71
+    }
+   },
+   {
+    "seed": 1181,
+    "world": "null",
+    "a": {
+     "analytic": 0.19353365676370887,
+     "bootstrap": 0.24120603015075376,
+     "cluster": 0.18656502333925828
+    },
+    "b": {
+     "analytic": 0.28991934058756796,
+     "bootstrap": 0.3869346733668342,
+     "cluster": 0.27248979069339174
+    }
+   },
+   {
+    "seed": 1181,
+    "world": "positive",
+    "a": {
+     "analytic": 4.4347259971417386e-07,
+     "bootstrap": 0.0,
+     "cluster": 1.4649804462567565e-05
+    },
+    "b": {
+     "analytic": 1.4447034229715187e-11,
+     "bootstrap": 0.0,
+     "cluster": 8.001274997981692e-58
+    }
+   },
+   {
+    "seed": 1182,
+    "world": "null",
+    "a": {
+     "analytic": 0.8116986118862612,
+     "bootstrap": 0.6532663316582915,
+     "cluster": 0.8890599955363439
+    },
+    "b": {
+     "analytic": 0.03706095150416526,
+     "bootstrap": 0.05025125628140704,
+     "cluster": 0.1345616697701884
+    }
+   },
+   {
+    "seed": 1182,
+    "world": "positive",
+    "a": {
+     "analytic": 0.01661875766317511,
+     "bootstrap": 0.010050251256281407,
+     "cluster": 0.020254969171191944
+    },
+    "b": {
+     "analytic": 4.614765430350811e-17,
+     "bootstrap": 0.0,
+     "cluster": 3.587406074898219e-81
+    }
+   },
+   {
+    "seed": 1183,
+    "world": "null",
+    "a": {
+     "analytic": 0.28699451795863445,
+     "bootstrap": 0.31155778894472363,
+     "cluster": 0.35837649462532384
+    },
+    "b": {
+     "analytic": 0.9974015042619782,
+     "bootstrap": 0.964824120603015,
+     "cluster": 0.9854413948280886
+    }
+   },
+   {
+    "seed": 1183,
+    "world": "positive",
+    "a": {
+     "analytic": 1.1754059693691176e-05,
+     "bootstrap": 0.0,
+     "cluster": 7.611989432563745e-05
+    },
+    "b": {
+     "analytic": 1.6429957409790848e-12,
+     "bootstrap": 0.0,
+     "cluster": 1.0333028660800349e-46
+    }
+   },
+   {
+    "seed": 1184,
+    "world": "null",
+    "a": {
+     "analytic": 0.3431999934521533,
+     "bootstrap": 0.41708542713567837,
+     "cluster": 0.3069611303685455
+    },
+    "b": {
+     "analytic": 0.36081001982997507,
+     "bootstrap": 0.35678391959798994,
+     "cluster": 0.3785335686655104
+    }
+   },
+   {
+    "seed": 1184,
+    "world": "positive",
+    "a": {
+     "analytic": 2.3442163524501556e-06,
+     "bootstrap": 0.0,
+     "cluster": 5.968601760304654e-05
+    },
+    "b": {
+     "analytic": 1.77850168665055e-13,
+     "bootstrap": 0.0,
+     "cluster": 2.1697443182635248e-62
+    }
+   },
+   {
+    "seed": 1185,
+    "world": "null",
+    "a": {
+     "analytic": 0.09548697465669401,
+     "bootstrap": 0.21105527638190955,
+     "cluster": 0.11549724879348239
+    },
+    "b": {
+     "analytic": 0.5901077706763601,
+     "bootstrap": 0.5477386934673367,
+     "cluster": 0.5384858000900817
+    }
+   },
+   {
+    "seed": 1185,
+    "world": "positive",
+    "a": {
+     "analytic": 6.978029131214003e-06,
+     "bootstrap": 0.0,
+     "cluster": 1.305642906790052e-06
+    },
+    "b": {
+     "analytic": 6.578773291301663e-14,
+     "bootstrap": 0.0,
+     "cluster": 8.676536259672535e-55
+    }
+   },
+   {
+    "seed": 1186,
+    "world": "null",
+    "a": {
+     "analytic": 0.39217281793460584,
+     "bootstrap": 0.32663316582914576,
+     "cluster": 0.4122525692207477
+    },
+    "b": {
+     "analytic": 0.6848713065785195,
+     "bootstrap": 0.3417085427135678,
+     "cluster": 0.6699242958456046
+    }
+   },
+   {
+    "seed": 1186,
+    "world": "positive",
+    "a": {
+     "analytic": 1.4103752499061202e-05,
+     "bootstrap": 0.0,
+     "cluster": 0.00018584974250527761
+    },
+    "b": {
+     "analytic": 2.1195856199627654e-10,
+     "bootstrap": 0.0,
+     "cluster": 4.540326114408457e-85
+    }
+   },
+   {
+    "seed": 1187,
+    "world": "null",
+    "a": {
+     "analytic": 0.9106246721569465,
+     "bootstrap": 0.9748743718592965,
+     "cluster": 0.8523096163676871
+    },
+    "b": {
+     "analytic": 0.5045489541611046,
+     "bootstrap": 0.7688442211055276,
+     "cluster": 0.5054142206485348
+    }
+   },
+   {
+    "seed": 1187,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00671722946365215,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.01697939007405149
+    },
+    "b": {
+     "analytic": 2.93685991145567e-11,
+     "bootstrap": 0.0,
+     "cluster": 7.014816458711418e-66
+    }
+   },
+   {
+    "seed": 1188,
+    "world": "null",
+    "a": {
+     "analytic": 0.15309538923604923,
+     "bootstrap": 0.10050251256281408,
+     "cluster": 0.2108781632558574
+    },
+    "b": {
+     "analytic": 0.11621684681311784,
+     "bootstrap": 0.34673366834170855,
+     "cluster": 0.2033946519488465
+    }
+   },
+   {
+    "seed": 1188,
+    "world": "positive",
+    "a": {
+     "analytic": 2.4375155979663874e-05,
+     "bootstrap": 0.0,
+     "cluster": 5.9788452840335316e-05
+    },
+    "b": {
+     "analytic": 3.626403207677363e-14,
+     "bootstrap": 0.0,
+     "cluster": 2.967315086061047e-72
+    }
+   },
+   {
+    "seed": 1189,
+    "world": "null",
+    "a": {
+     "analytic": 0.09781706824452227,
+     "bootstrap": 0.035175879396984924,
+     "cluster": 0.10318108603784462
+    },
+    "b": {
+     "analytic": 0.22209742386312012,
+     "bootstrap": 0.36180904522613067,
+     "cluster": 0.2886232398665108
+    }
+   },
+   {
+    "seed": 1189,
+    "world": "positive",
+    "a": {
+     "analytic": 1.128412314056253e-06,
+     "bootstrap": 0.0,
+     "cluster": 1.8537561202043827e-06
+    },
+    "b": {
+     "analytic": 1.706552564064216e-13,
+     "bootstrap": 0.0,
+     "cluster": 1.1315657835324325e-99
+    }
+   },
+   {
+    "seed": 1190,
+    "world": "null",
+    "a": {
+     "analytic": 0.08067151253852917,
+     "bootstrap": 0.03015075376884422,
+     "cluster": 0.08864718665791392
+    },
+    "b": {
+     "analytic": 0.9980703863946161,
+     "bootstrap": 0.9597989949748744,
+     "cluster": 0.9518187864228154
+    }
+   },
+   {
+    "seed": 1190,
+    "world": "positive",
+    "a": {
+     "analytic": 3.0289821025999587e-06,
+     "bootstrap": 0.0,
+     "cluster": 1.4210381421377836e-06
+    },
+    "b": {
+     "analytic": 2.28552080683216e-12,
+     "bootstrap": 0.0,
+     "cluster": 8.240604108255768e-49
+    }
+   },
+   {
+    "seed": 1191,
+    "world": "null",
+    "a": {
+     "analytic": 0.6784317986617441,
+     "bootstrap": 0.6582914572864321,
+     "cluster": 0.6529411637701021
+    },
+    "b": {
+     "analytic": 0.7092914578533766,
+     "bootstrap": 0.8341708542713567,
+     "cluster": 0.6993977210544327
+    }
+   },
+   {
+    "seed": 1191,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0004546656631172684,
+     "bootstrap": 0.0,
+     "cluster": 0.0015001224123684686
+    },
+    "b": {
+     "analytic": 5.903163017791618e-11,
+     "bootstrap": 0.0,
+     "cluster": 3.672602295018928e-61
+    }
+   },
+   {
+    "seed": 1192,
+    "world": "null",
+    "a": {
+     "analytic": 0.7099285634602537,
+     "bootstrap": 0.6180904522613065,
+     "cluster": 0.7125649437327127
+    },
+    "b": {
+     "analytic": 0.29388976837295294,
+     "bootstrap": 0.5577889447236181,
+     "cluster": 0.2604487074532623
+    }
+   },
+   {
+    "seed": 1192,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0006078295803882287,
+     "bootstrap": 0.0,
+     "cluster": 0.006731730812941937
+    },
+    "b": {
+     "analytic": 4.178944838671915e-11,
+     "bootstrap": 0.0,
+     "cluster": 3.068136202107608e-58
+    }
+   },
+   {
+    "seed": 1193,
+    "world": "null",
+    "a": {
+     "analytic": 0.11344361234109515,
+     "bootstrap": 0.11557788944723618,
+     "cluster": 0.11137046932712102
+    },
+    "b": {
+     "analytic": 0.8991126900276398,
+     "bootstrap": 0.6934673366834171,
+     "cluster": 0.9137350447521
+    }
+   },
+   {
+    "seed": 1193,
+    "world": "positive",
+    "a": {
+     "analytic": 2.494411915421207e-05,
+     "bootstrap": 0.0,
+     "cluster": 2.392259497418016e-06
+    },
+    "b": {
+     "analytic": 3.369658469768112e-13,
+     "bootstrap": 0.0,
+     "cluster": 1.0351555375725308e-58
+    }
+   },
+   {
+    "seed": 1194,
+    "world": "null",
+    "a": {
+     "analytic": 0.9247307345460973,
+     "bootstrap": 0.8944723618090452,
+     "cluster": 0.8852964159051506
+    },
+    "b": {
+     "analytic": 0.267887548690727,
+     "bootstrap": 0.6834170854271356,
+     "cluster": 0.15966483093062786
+    }
+   },
+   {
+    "seed": 1194,
+    "world": "positive",
+    "a": {
+     "analytic": 0.003069279953575818,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.012932284666165498
+    },
+    "b": {
+     "analytic": 3.919650181600998e-11,
+     "bootstrap": 0.0,
+     "cluster": 2.595230231081683e-72
+    }
+   },
+   {
+    "seed": 1195,
+    "world": "null",
+    "a": {
+     "analytic": 0.15377666553255673,
+     "bootstrap": 0.19095477386934673,
+     "cluster": 0.2110221192698447
+    },
+    "b": {
+     "analytic": 0.4182841322054745,
+     "bootstrap": 0.3165829145728643,
+     "cluster": 0.43225491842068386
+    }
+   },
+   {
+    "seed": 1195,
+    "world": "positive",
+    "a": {
+     "analytic": 5.253041935707203e-07,
+     "bootstrap": 0.0,
+     "cluster": 1.0539323983434622e-05
+    },
+    "b": {
+     "analytic": 5.6185370233544215e-18,
+     "bootstrap": 0.0,
+     "cluster": 4.5994285010268074e-68
+    }
+   },
+   {
+    "seed": 1196,
+    "world": "null",
+    "a": {
+     "analytic": 0.6443477870804915,
+     "bootstrap": 0.5628140703517588,
+     "cluster": 0.6964649407864367
+    },
+    "b": {
+     "analytic": 0.7847218577694357,
+     "bootstrap": 0.4271356783919598,
+     "cluster": 0.7860603975745928
+    }
+   },
+   {
+    "seed": 1196,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0020688620845609735,
+     "bootstrap": 0.0,
+     "cluster": 0.0026533796493592595
+    },
+    "b": {
+     "analytic": 2.308431349656649e-15,
+     "bootstrap": 0.0,
+     "cluster": 1.5932495620768306e-56
+    }
+   },
+   {
+    "seed": 1197,
+    "world": "null",
+    "a": {
+     "analytic": 0.16878161704597258,
+     "bootstrap": 0.06532663316582915,
+     "cluster": 0.1345810667316596
+    },
+    "b": {
+     "analytic": 0.667177861656487,
+     "bootstrap": 0.6582914572864321,
+     "cluster": 0.7578363389002514
+    }
+   },
+   {
+    "seed": 1197,
+    "world": "positive",
+    "a": {
+     "analytic": 5.025647506493892e-06,
+     "bootstrap": 0.0,
+     "cluster": 2.9964175043543984e-06
+    },
+    "b": {
+     "analytic": 1.883935822106992e-11,
+     "bootstrap": 0.0,
+     "cluster": 1.5201478910786754e-60
+    }
+   },
+   {
+    "seed": 1198,
+    "world": "null",
+    "a": {
+     "analytic": 0.3355823378521138,
+     "bootstrap": 0.2814070351758794,
+     "cluster": 0.3443472291360544
+    },
+    "b": {
+     "analytic": 0.5547864309628614,
+     "bootstrap": 0.4271356783919598,
+     "cluster": 0.5485441711944116
+    }
+   },
+   {
+    "seed": 1198,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00022736223316803156,
+     "bootstrap": 0.0,
+     "cluster": 8.341587796945748e-05
+    },
+    "b": {
+     "analytic": 4.18923999308736e-11,
+     "bootstrap": 0.0,
+     "cluster": 6.756733163981162e-62
+    }
+   },
+   {
+    "seed": 1199,
+    "world": "null",
+    "a": {
+     "analytic": 0.12996673639156067,
+     "bootstrap": 0.1407035175879397,
+     "cluster": 0.1317263435442473
+    },
+    "b": {
+     "analytic": 0.8184107941743811,
+     "bootstrap": 0.8040201005025126,
+     "cluster": 0.6793416282059692
+    }
+   },
+   {
+    "seed": 1199,
+    "world": "positive",
+    "a": {
+     "analytic": 4.7159322023314785e-06,
+     "bootstrap": 0.0,
+     "cluster": 7.550759023231855e-06
+    },
+    "b": {
+     "analytic": 3.340267241275728e-15,
+     "bootstrap": 0.0,
+     "cluster": 2.021012855235266e-68
+    }
+   },
+   {
+    "seed": 1200,
+    "world": "null",
+    "a": {
+     "analytic": 0.10959271124053802,
+     "bootstrap": 0.06030150753768844,
+     "cluster": 0.12060106195146508
+    },
+    "b": {
+     "analytic": 0.778538098459454,
+     "bootstrap": 0.8592964824120602,
+     "cluster": 0.6157977304210065
+    }
+   },
+   {
+    "seed": 1200,
+    "world": "positive",
+    "a": {
+     "analytic": 1.502424841375803e-06,
+     "bootstrap": 0.0,
+     "cluster": 5.301393705979805e-06
+    },
+    "b": {
+     "analytic": 6.26590711121707e-12,
+     "bootstrap": 0.0,
+     "cluster": 1.597017206241806e-82
+    }
+   },
+   {
+    "seed": 1201,
+    "world": "null",
+    "a": {
+     "analytic": 0.4024284050863959,
+     "bootstrap": 0.4472361809045226,
+     "cluster": 0.33846486339433957
+    },
+    "b": {
+     "analytic": 0.16402431118545163,
+     "bootstrap": 0.31155778894472363,
+     "cluster": 0.17741439265226033
+    }
+   },
+   {
+    "seed": 1201,
+    "world": "positive",
+    "a": {
+     "analytic": 0.004535114162104985,
+     "bootstrap": 0.0,
+     "cluster": 0.00011630108238330174
+    },
+    "b": {
+     "analytic": 3.803878731959173e-13,
+     "bootstrap": 0.0,
+     "cluster": 6.747387888384766e-80
+    }
+   },
+   {
+    "seed": 1202,
+    "world": "null",
+    "a": {
+     "analytic": 0.7977797269290867,
+     "bootstrap": 0.7537688442211056,
+     "cluster": 0.8290448657093106
+    },
+    "b": {
+     "analytic": 0.9842486125499604,
+     "bootstrap": 0.914572864321608,
+     "cluster": 0.9265866642016856
+    }
+   },
+   {
+    "seed": 1202,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0033869269541266954,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.013223250128428548
+    },
+    "b": {
+     "analytic": 1.8963639192521422e-16,
+     "bootstrap": 0.0,
+     "cluster": 5.529529142169754e-51
+    }
+   },
+   {
+    "seed": 1203,
+    "world": "null",
+    "a": {
+     "analytic": 0.11302865060695767,
+     "bootstrap": 0.09547738693467336,
+     "cluster": 0.1496871527639526
+    },
+    "b": {
+     "analytic": 0.5354491848940857,
+     "bootstrap": 0.5577889447236181,
+     "cluster": 0.5329589017257061
+    }
+   },
+   {
+    "seed": 1203,
+    "world": "positive",
+    "a": {
+     "analytic": 6.198888282921052e-06,
+     "bootstrap": 0.0,
+     "cluster": 8.091705986287411e-06
+    },
+    "b": {
+     "analytic": 1.7965120517471196e-11,
+     "bootstrap": 0.0,
+     "cluster": 4.626799697503898e-61
+    }
+   },
+   {
+    "seed": 1204,
+    "world": "null",
+    "a": {
+     "analytic": 0.002590729093180538,
+     "bootstrap": 0.0,
+     "cluster": 0.010556796120736796
+    },
+    "b": {
+     "analytic": 0.8750429049725716,
+     "bootstrap": 0.7035175879396985,
+     "cluster": 0.9302084652935643
+    }
+   },
+   {
+    "seed": 1204,
+    "world": "positive",
+    "a": {
+     "analytic": 1.089294848951288e-09,
+     "bootstrap": 0.0,
+     "cluster": 1.6546177597177754e-08
+    },
+    "b": {
+     "analytic": 2.071430209452009e-11,
+     "bootstrap": 0.0,
+     "cluster": 6.382619902812046e-65
+    }
+   },
+   {
+    "seed": 1205,
+    "world": "null",
+    "a": {
+     "analytic": 0.2435874902337538,
+     "bootstrap": 0.03015075376884422,
+     "cluster": 0.2417339658834202
+    },
+    "b": {
+     "analytic": 0.3021596303073555,
+     "bootstrap": 0.49748743718592964,
+     "cluster": 0.32539078232582147
+    }
+   },
+   {
+    "seed": 1205,
+    "world": "positive",
+    "a": {
+     "analytic": 1.4422581707164114e-05,
+     "bootstrap": 0.0,
+     "cluster": 3.692628234122378e-06
+    },
+    "b": {
+     "analytic": 2.1568838297009356e-14,
+     "bootstrap": 0.0,
+     "cluster": 2.806804778847863e-67
+    }
+   },
+   {
+    "seed": 1206,
+    "world": "null",
+    "a": {
+     "analytic": 0.005446951045181562,
+     "bootstrap": 0.0,
+     "cluster": 0.00031457191340713783
+    },
+    "b": {
+     "analytic": 0.43582774397288315,
+     "bootstrap": 0.5678391959798995,
+     "cluster": 0.43271640730565863
+    }
+   },
+   {
+    "seed": 1206,
+    "world": "positive",
+    "a": {
+     "analytic": 3.9044001475564163e-07,
+     "bootstrap": 0.0,
+     "cluster": 3.630362140492679e-12
+    },
+    "b": {
+     "analytic": 7.238151830823032e-10,
+     "bootstrap": 0.0,
+     "cluster": 1.1630287297798948e-65
+    }
+   },
+   {
+    "seed": 1207,
+    "world": "null",
+    "a": {
+     "analytic": 0.9936000506271452,
+     "bootstrap": 1.0,
+     "cluster": 0.9985937937882727
+    },
+    "b": {
+     "analytic": 0.8413793390388884,
+     "bootstrap": 0.8442211055276382,
+     "cluster": 0.8908671991455154
+    }
+   },
+   {
+    "seed": 1207,
+    "world": "positive",
+    "a": {
+     "analytic": 0.36295159983689046,
+     "bootstrap": 0.5175879396984925,
+     "cluster": 0.35381104992045653
+    },
+    "b": {
+     "analytic": 3.4424758212611463e-15,
+     "bootstrap": 0.0,
+     "cluster": 7.3625931368563865e-68
+    }
+   },
+   {
+    "seed": 1208,
+    "world": "null",
+    "a": {
+     "analytic": 0.3997576408724987,
+     "bootstrap": 0.542713567839196,
+     "cluster": 0.2567311387252542
+    },
+    "b": {
+     "analytic": 0.33237585777944495,
+     "bootstrap": 0.04522613065326633,
+     "cluster": 0.3182059222549175
+    }
+   },
+   {
+    "seed": 1208,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00043061136762564576,
+     "bootstrap": 0.0,
+     "cluster": 9.185787905015982e-06
+    },
+    "b": {
+     "analytic": 8.066058134732597e-10,
+     "bootstrap": 0.0,
+     "cluster": 3.6740276864052326e-73
+    }
+   },
+   {
+    "seed": 1209,
+    "world": "null",
+    "a": {
+     "analytic": 0.11997851140189186,
+     "bootstrap": 0.07537688442211055,
+     "cluster": 0.1358292503355002
+    },
+    "b": {
+     "analytic": 0.08541222793121923,
+     "bootstrap": 0.2562814070351759,
+     "cluster": 0.1819527272746697
+    }
+   },
+   {
+    "seed": 1209,
+    "world": "positive",
+    "a": {
+     "analytic": 2.239769196986607e-06,
+     "bootstrap": 0.0,
+     "cluster": 1.0404752058076146e-06
+    },
+    "b": {
+     "analytic": 1.8522163263636697e-14,
+     "bootstrap": 0.0,
+     "cluster": 2.4656838870693337e-73
+    }
+   },
+   {
+    "seed": 1210,
+    "world": "null",
+    "a": {
+     "analytic": 0.05038021376240113,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.2050383112614651
+    },
+    "b": {
+     "analytic": 0.9560648807870604,
+     "bootstrap": 0.9195979899497487,
+     "cluster": 0.9669098194307243
+    }
+   },
+   {
+    "seed": 1210,
+    "world": "positive",
+    "a": {
+     "analytic": 3.082818680044881e-10,
+     "bootstrap": 0.0,
+     "cluster": 2.3031989269573517e-05
+    },
+    "b": {
+     "analytic": 2.768256773772502e-12,
+     "bootstrap": 0.0,
+     "cluster": 2.6428334953225193e-52
+    }
+   },
+   {
+    "seed": 1211,
+    "world": "null",
+    "a": {
+     "analytic": 0.9991479752095207,
+     "bootstrap": 1.0,
+     "cluster": 0.9946372078424642
+    },
+    "b": {
+     "analytic": 0.05388174662204905,
+     "bootstrap": 0.11055276381909548,
+     "cluster": 0.11713890087235629
+    }
+   },
+   {
+    "seed": 1211,
+    "world": "positive",
+    "a": {
+     "analytic": 0.2544229012578894,
+     "bootstrap": 0.2613065326633166,
+     "cluster": 0.24659829543405537
+    },
+    "b": {
+     "analytic": 3.2672326864543453e-16,
+     "bootstrap": 0.0,
+     "cluster": 2.5805749494742754e-66
+    }
+   },
+   {
+    "seed": 1212,
+    "world": "null",
+    "a": {
+     "analytic": 0.9990803544345431,
+     "bootstrap": 1.0,
+     "cluster": 0.9853209373213095
+    },
+    "b": {
+     "analytic": 0.45391342353986425,
+     "bootstrap": 0.542713567839196,
+     "cluster": 0.4432577204804153
+    }
+   },
+   {
+    "seed": 1212,
+    "world": "positive",
+    "a": {
+     "analytic": 0.24218620667654192,
+     "bootstrap": 0.18592964824120603,
+     "cluster": 0.13604959441185882
+    },
+    "b": {
+     "analytic": 5.057172224508593e-10,
+     "bootstrap": 0.0,
+     "cluster": 2.0713319021142127e-63
+    }
+   },
+   {
+    "seed": 1213,
+    "world": "null",
+    "a": {
+     "analytic": 0.87365957147407,
+     "bootstrap": 0.9095477386934674,
+     "cluster": 0.8659919605942008
+    },
+    "b": {
+     "analytic": 0.7596138995619172,
+     "bootstrap": 0.678391959798995,
+     "cluster": 0.6992938194605497
+    }
+   },
+   {
+    "seed": 1213,
+    "world": "positive",
+    "a": {
+     "analytic": 0.031324885668044485,
+     "bootstrap": 0.020100502512562814,
+     "cluster": 0.010166455993518553
+    },
+    "b": {
+     "analytic": 1.6328782694732668e-14,
+     "bootstrap": 0.0,
+     "cluster": 2.991088177570929e-60
+    }
+   },
+   {
+    "seed": 1214,
+    "world": "null",
+    "a": {
+     "analytic": 0.0570363474325042,
+     "bootstrap": 0.04020100502512563,
+     "cluster": 0.10822107571873973
+    },
+    "b": {
+     "analytic": 0.6937861561277625,
+     "bootstrap": 0.457286432160804,
+     "cluster": 0.7194220099963511
+    }
+   },
+   {
+    "seed": 1214,
+    "world": "positive",
+    "a": {
+     "analytic": 8.640359806698755e-07,
+     "bootstrap": 0.0,
+     "cluster": 3.266476756098476e-06
+    },
+    "b": {
+     "analytic": 1.0337672953780397e-10,
+     "bootstrap": 0.0,
+     "cluster": 6.234020561601846e-62
+    }
+   },
+   {
+    "seed": 1215,
+    "world": "null",
+    "a": {
+     "analytic": 0.4082155201168106,
+     "bootstrap": 0.4221105527638191,
+     "cluster": 0.5616069734011297
+    },
+    "b": {
+     "analytic": 0.10974558108175989,
+     "bootstrap": 0.33668341708542715,
+     "cluster": 0.09446461541173047
+    }
+   },
+   {
+    "seed": 1215,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0008101566186798257,
+     "bootstrap": 0.0,
+     "cluster": 0.0006106191730015249
+    },
+    "b": {
+     "analytic": 2.6978050723687763e-10,
+     "bootstrap": 0.0,
+     "cluster": 4.334960388823058e-70
+    }
+   },
+   {
+    "seed": 1216,
+    "world": "null",
+    "a": {
+     "analytic": 0.981065498255275,
+     "bootstrap": 1.0,
+     "cluster": 0.9647006869856422
+    },
+    "b": {
+     "analytic": 0.8216349062716608,
+     "bootstrap": 0.8140703517587939,
+     "cluster": 0.6402485455863578
+    }
+   },
+   {
+    "seed": 1216,
+    "world": "positive",
+    "a": {
+     "analytic": 0.08767496104157262,
+     "bootstrap": 0.1658291457286432,
+     "cluster": 0.053852851272361446
+    },
+    "b": {
+     "analytic": 1.7168624078934498e-14,
+     "bootstrap": 0.0,
+     "cluster": 1.776246070104744e-60
+    }
+   },
+   {
+    "seed": 1217,
+    "world": "null",
+    "a": {
+     "analytic": 0.8812525522694228,
+     "bootstrap": 0.8492462311557789,
+     "cluster": 0.8584948240636741
+    },
+    "b": {
+     "analytic": 0.2654826482257854,
+     "bootstrap": 0.3015075376884422,
+     "cluster": 0.35453445829785735
+    }
+   },
+   {
+    "seed": 1217,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0020494991182654454,
+     "bootstrap": 0.0,
+     "cluster": 0.013736650167121396
+    },
+    "b": {
+     "analytic": 6.960568286293451e-17,
+     "bootstrap": 0.0,
+     "cluster": 2.7062695060565703e-75
+    }
+   },
+   {
+    "seed": 1218,
+    "world": "null",
+    "a": {
+     "analytic": 0.8172726637688844,
+     "bootstrap": 0.7939698492462312,
+     "cluster": 0.8027448776052637
+    },
+    "b": {
+     "analytic": 0.04025453901781123,
+     "bootstrap": 0.25125628140703515,
+     "cluster": 0.13044154824656323
+    }
+   },
+   {
+    "seed": 1218,
+    "world": "positive",
+    "a": {
+     "analytic": 0.01552044699231997,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.0063831981710492465
+    },
+    "b": {
+     "analytic": 1.7236883264121836e-12,
+     "bootstrap": 0.0,
+     "cluster": 5.4565902858705795e-78
+    }
+   },
+   {
+    "seed": 1219,
+    "world": "null",
+    "a": {
+     "analytic": 0.6037622462417693,
+     "bootstrap": 0.7537688442211056,
+     "cluster": 0.5141129612902686
+    },
+    "b": {
+     "analytic": 0.8977063527191639,
+     "bootstrap": 0.7889447236180904,
+     "cluster": 0.9055005680583408
+    }
+   },
+   {
+    "seed": 1219,
+    "world": "positive",
+    "a": {
+     "analytic": 0.005288523031436869,
+     "bootstrap": 0.010050251256281407,
+     "cluster": 0.0006045081802120791
+    },
+    "b": {
+     "analytic": 1.2880860329726254e-16,
+     "bootstrap": 0.0,
+     "cluster": 6.433343570112902e-68
+    }
+   },
+   {
+    "seed": 1220,
+    "world": "null",
+    "a": {
+     "analytic": 0.54430801953462,
+     "bootstrap": 0.48743718592964824,
+     "cluster": 0.4454141049845457
+    },
+    "b": {
+     "analytic": 0.03253511731547853,
+     "bootstrap": 0.04020100502512563,
+     "cluster": 0.09067495399771225
+    }
+   },
+   {
+    "seed": 1220,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0005301341510719125,
+     "bootstrap": 0.0,
+     "cluster": 0.00021074670988521465
+    },
+    "b": {
+     "analytic": 5.880710567333774e-20,
+     "bootstrap": 0.0,
+     "cluster": 1.1859459310747567e-70
+    }
+   },
+   {
+    "seed": 1221,
+    "world": "null",
+    "a": {
+     "analytic": 0.07963284996775027,
+     "bootstrap": 0.04522613065326633,
+     "cluster": 0.046705206148543094
+    },
+    "b": {
+     "analytic": 0.47576192834564046,
+     "bootstrap": 0.5025125628140703,
+     "cluster": 0.49244248083763736
+    }
+   },
+   {
+    "seed": 1221,
+    "world": "positive",
+    "a": {
+     "analytic": 1.7431857310061493e-05,
+     "bootstrap": 0.0,
+     "cluster": 3.306620318964224e-07
+    },
+    "b": {
+     "analytic": 3.4534080001303373e-13,
+     "bootstrap": 0.0,
+     "cluster": 2.978075359780569e-73
+    }
+   },
+   {
+    "seed": 1222,
+    "world": "null",
+    "a": {
+     "analytic": 0.0007562327654948717,
+     "bootstrap": 0.0,
+     "cluster": 0.0007691789848207615
+    },
+    "b": {
+     "analytic": 0.9694866151100697,
+     "bootstrap": 0.864321608040201,
+     "cluster": 0.9721375210315186
+    }
+   },
+   {
+    "seed": 1222,
+    "world": "positive",
+    "a": {
+     "analytic": 3.1319392988667216e-09,
+     "bootstrap": 0.0,
+     "cluster": 1.529046984175248e-10
+    },
+    "b": {
+     "analytic": 2.545775148889909e-11,
+     "bootstrap": 0.0,
+     "cluster": 3.78328450221438e-62
+    }
+   },
+   {
+    "seed": 1223,
+    "world": "null",
+    "a": {
+     "analytic": 0.8995658971309579,
+     "bootstrap": 0.9296482412060302,
+     "cluster": 0.8750012663803746
+    },
+    "b": {
+     "analytic": 0.33972281307782864,
+     "bootstrap": 0.7035175879396985,
+     "cluster": 0.33102929613577925
+    }
+   },
+   {
+    "seed": 1223,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0023307290547764444,
+     "bootstrap": 0.0,
+     "cluster": 0.005101162809203106
+    },
+    "b": {
+     "analytic": 3.7771455710704735e-10,
+     "bootstrap": 0.0,
+     "cluster": 1.6289659892451335e-58
+    }
+   },
+   {
+    "seed": 1224,
+    "world": "null",
+    "a": {
+     "analytic": 0.7038287483134973,
+     "bootstrap": 0.7085427135678392,
+     "cluster": 0.7694472932394496
+    },
+    "b": {
+     "analytic": 0.9748210082138924,
+     "bootstrap": 0.964824120603015,
+     "cluster": 0.850639911259661
+    }
+   },
+   {
+    "seed": 1224,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00659441959529297,
+     "bootstrap": 0.0,
+     "cluster": 0.005912849889340347
+    },
+    "b": {
+     "analytic": 5.541426068784561e-16,
+     "bootstrap": 0.0,
+     "cluster": 1.1375581141870875e-69
+    }
+   },
+   {
+    "seed": 1225,
+    "world": "null",
+    "a": {
+     "analytic": 0.6163894292054533,
+     "bootstrap": 0.6180904522613065,
+     "cluster": 0.6402410191664283
+    },
+    "b": {
+     "analytic": 0.8093467070698637,
+     "bootstrap": 0.9547738693467337,
+     "cluster": 0.7896785424936585
+    }
+   },
+   {
+    "seed": 1225,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00024369054036437734,
+     "bootstrap": 0.0,
+     "cluster": 0.0015685054382786787
+    },
+    "b": {
+     "analytic": 1.930323670501863e-12,
+     "bootstrap": 0.0,
+     "cluster": 6.136867823094541e-68
+    }
+   },
+   {
+    "seed": 1226,
+    "world": "null",
+    "a": {
+     "analytic": 0.40434947544290595,
+     "bootstrap": 0.3869346733668342,
+     "cluster": 0.40677979229934724
+    },
+    "b": {
+     "analytic": 0.44682451435916043,
+     "bootstrap": 0.5125628140703518,
+     "cluster": 0.4618353211373757
+    }
+   },
+   {
+    "seed": 1226,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0005105495768873377,
+     "bootstrap": 0.0,
+     "cluster": 0.0003201858123314176
+    },
+    "b": {
+     "analytic": 4.0334169650743514e-15,
+     "bootstrap": 0.0,
+     "cluster": 7.391700101089027e-51
+    }
+   },
+   {
+    "seed": 1227,
+    "world": "null",
+    "a": {
+     "analytic": 0.9390691203485283,
+     "bootstrap": 0.9798994974874372,
+     "cluster": 0.9416008520031229
+    },
+    "b": {
+     "analytic": 0.6017282218452344,
+     "bootstrap": 0.4271356783919598,
+     "cluster": 0.6322378690609781
+    }
+   },
+   {
+    "seed": 1227,
+    "world": "positive",
+    "a": {
+     "analytic": 0.02694007331266052,
+     "bootstrap": 0.03015075376884422,
+     "cluster": 0.04361291377010002
+    },
+    "b": {
+     "analytic": 1.7323061514682554e-11,
+     "bootstrap": 0.0,
+     "cluster": 2.678296540880878e-56
+    }
+   },
+   {
+    "seed": 1228,
+    "world": "null",
+    "a": {
+     "analytic": 0.8243485197201694,
+     "bootstrap": 0.9296482412060302,
+     "cluster": 0.7050757671833771
+    },
+    "b": {
+     "analytic": 0.8919521967651615,
+     "bootstrap": 0.9597989949748744,
+     "cluster": 0.817820986688605
+    }
+   },
+   {
+    "seed": 1228,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00214840368950317,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.002463732364754454
+    },
+    "b": {
+     "analytic": 5.897963233307272e-13,
+     "bootstrap": 0.0,
+     "cluster": 5.888924779763955e-59
+    }
+   },
+   {
+    "seed": 1229,
+    "world": "null",
+    "a": {
+     "analytic": 0.2125351921488619,
+     "bootstrap": 0.21105527638190955,
+     "cluster": 0.195141470460284
+    },
+    "b": {
+     "analytic": 0.06946700071584103,
+     "bootstrap": 0.04522613065326633,
+     "cluster": 0.16502970769215053
+    }
+   },
+   {
+    "seed": 1229,
+    "world": "positive",
+    "a": {
+     "analytic": 2.864497202883372e-05,
+     "bootstrap": 0.0,
+     "cluster": 4.301134418724642e-06
+    },
+    "b": {
+     "analytic": 3.712707409059927e-11,
+     "bootstrap": 0.0,
+     "cluster": 2.193495158259418e-63
+    }
+   },
+   {
+    "seed": 1230,
+    "world": "null",
+    "a": {
+     "analytic": 0.7554416589016419,
+     "bootstrap": 0.7587939698492462,
+     "cluster": 0.8229583694582014
+    },
+    "b": {
+     "analytic": 0.9616457630041453,
+     "bootstrap": 0.7839195979899497,
+     "cluster": 0.810639313090728
+    }
+   },
+   {
+    "seed": 1230,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00462339239101183,
+     "bootstrap": 0.010050251256281407,
+     "cluster": 0.004964741322219989
+    },
+    "b": {
+     "analytic": 3.50929316267636e-14,
+     "bootstrap": 0.0,
+     "cluster": 6.246612000979042e-60
+    }
+   },
+   {
+    "seed": 1231,
+    "world": "null",
+    "a": {
+     "analytic": 0.24756645273775627,
+     "bootstrap": 0.21105527638190955,
+     "cluster": 0.3126315504495297
+    },
+    "b": {
+     "analytic": 0.1014130801057372,
+     "bootstrap": 0.07035175879396985,
+     "cluster": 0.17134008000054857
+    }
+   },
+   {
+    "seed": 1231,
+    "world": "positive",
+    "a": {
+     "analytic": 7.276176667034028e-05,
+     "bootstrap": 0.0,
+     "cluster": 4.5272696999592146e-05
+    },
+    "b": {
+     "analytic": 2.0861809161491606e-15,
+     "bootstrap": 0.0,
+     "cluster": 1.0874149379629372e-71
+    }
+   },
+   {
+    "seed": 1232,
+    "world": "null",
+    "a": {
+     "analytic": 0.8233815557908197,
+     "bootstrap": 0.7487437185929648,
+     "cluster": 0.6295884093730469
+    },
+    "b": {
+     "analytic": 0.008209836889972084,
+     "bootstrap": 0.05527638190954774,
+     "cluster": 0.2462567811818384
+    }
+   },
+   {
+    "seed": 1232,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0009598984010470825,
+     "bootstrap": 0.0,
+     "cluster": 0.0011754048121241675
+    },
+    "b": {
+     "analytic": 1.2640972123652102e-16,
+     "bootstrap": 0.0,
+     "cluster": 1.5499106571838468e-61
+    }
+   },
+   {
+    "seed": 1233,
+    "world": "null",
+    "a": {
+     "analytic": 0.3934757264478646,
+     "bootstrap": 0.4321608040201005,
+     "cluster": 0.4770851793472368
+    },
+    "b": {
+     "analytic": 0.09739414728722938,
+     "bootstrap": 0.15577889447236182,
+     "cluster": 0.1674560160711051
+    }
+   },
+   {
+    "seed": 1233,
+    "world": "positive",
+    "a": {
+     "analytic": 9.048623474000528e-05,
+     "bootstrap": 0.0,
+     "cluster": 0.0001426050101104623
+    },
+    "b": {
+     "analytic": 1.1822287360726773e-13,
+     "bootstrap": 0.0,
+     "cluster": 5.565853709369609e-78
+    }
+   },
+   {
+    "seed": 1234,
+    "world": "null",
+    "a": {
+     "analytic": 0.41505260014413775,
+     "bootstrap": 0.34673366834170855,
+     "cluster": 0.3832038915201798
+    },
+    "b": {
+     "analytic": 0.7746766771908158,
+     "bootstrap": 0.6080402010050251,
+     "cluster": 0.793001021320533
+    }
+   },
+   {
+    "seed": 1234,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0009788945909452928,
+     "bootstrap": 0.0,
+     "cluster": 0.0001222134950003791
+    },
+    "b": {
+     "analytic": 2.4215241982835112e-15,
+     "bootstrap": 0.0,
+     "cluster": 2.6514612527660568e-64
+    }
+   },
+   {
+    "seed": 1235,
+    "world": "null",
+    "a": {
+     "analytic": 0.8664013931429699,
+     "bootstrap": 0.8693467336683417,
+     "cluster": 0.8008212639052906
+    },
+    "b": {
+     "analytic": 0.5763134063081387,
+     "bootstrap": 0.6030150753768844,
+     "cluster": 0.5829101824284255
+    }
+   },
+   {
+    "seed": 1235,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00015220185241152594,
+     "bootstrap": 0.0,
+     "cluster": 0.005338002067398591
+    },
+    "b": {
+     "analytic": 8.841392104519287e-19,
+     "bootstrap": 0.0,
+     "cluster": 1.9845683869812365e-71
+    }
+   },
+   {
+    "seed": 1236,
+    "world": "null",
+    "a": {
+     "analytic": 0.530119129453835,
+     "bootstrap": 0.3869346733668342,
+     "cluster": 0.42327298261083535
+    },
+    "b": {
+     "analytic": 0.2600894196025081,
+     "bootstrap": 0.08542713567839195,
+     "cluster": 0.18242945826858076
+    }
+   },
+   {
+    "seed": 1236,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00012586180602817046,
+     "bootstrap": 0.0,
+     "cluster": 9.270169439988825e-05
+    },
+    "b": {
+     "analytic": 9.059313052325351e-08,
+     "bootstrap": 0.0,
+     "cluster": 2.8461201634512683e-64
+    }
+   },
+   {
+    "seed": 1237,
+    "world": "null",
+    "a": {
+     "analytic": 0.48922515069885797,
+     "bootstrap": 0.49246231155778897,
+     "cluster": 0.43468830398304087
+    },
+    "b": {
+     "analytic": 0.08687350545755691,
+     "bootstrap": 0.16080402010050251,
+     "cluster": 0.10224448194821786
+    }
+   },
+   {
+    "seed": 1237,
+    "world": "positive",
+    "a": {
+     "analytic": 4.4350337036191665e-06,
+     "bootstrap": 0.0,
+     "cluster": 8.680821332273865e-05
+    },
+    "b": {
+     "analytic": 6.3061512656411954e-12,
+     "bootstrap": 0.0,
+     "cluster": 7.915403120801185e-81
+    }
+   },
+   {
+    "seed": 1238,
+    "world": "null",
+    "a": {
+     "analytic": 0.970984679468899,
+     "bootstrap": 0.9698492462311558,
+     "cluster": 0.9646743567442243
+    },
+    "b": {
+     "analytic": 0.007656924139314076,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.028124846635675167
+    }
+   },
+   {
+    "seed": 1238,
+    "world": "positive",
+    "a": {
+     "analytic": 0.03324078934394331,
+     "bootstrap": 0.035175879396984924,
+     "cluster": 0.08101420879082705
+    },
+    "b": {
+     "analytic": 1.1207544808847866e-14,
+     "bootstrap": 0.0,
+     "cluster": 3.34130576544295e-84
+    }
+   },
+   {
+    "seed": 1239,
+    "world": "null",
+    "a": {
+     "analytic": 0.9184981058279884,
+     "bootstrap": 0.914572864321608,
+     "cluster": 0.95600966347375
+    },
+    "b": {
+     "analytic": 0.3882008213377419,
+     "bootstrap": 0.3316582914572864,
+     "cluster": 0.3649270227285085
+    }
+   },
+   {
+    "seed": 1239,
+    "world": "positive",
+    "a": {
+     "analytic": 0.07050018784333231,
+     "bootstrap": 0.05527638190954774,
+     "cluster": 0.05006890309217655
+    },
+    "b": {
+     "analytic": 3.498505583394381e-11,
+     "bootstrap": 0.0,
+     "cluster": 4.2972819950088126e-66
+    }
+   },
+   {
+    "seed": 1240,
+    "world": "null",
+    "a": {
+     "analytic": 0.7823928321536018,
+     "bootstrap": 0.6984924623115578,
+     "cluster": 0.7516515703945233
+    },
+    "b": {
+     "analytic": 0.5283011995752465,
+     "bootstrap": 0.592964824120603,
+     "cluster": 0.5443012925531933
+    }
+   },
+   {
+    "seed": 1240,
+    "world": "positive",
+    "a": {
+     "analytic": 0.002504560560356489,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.006445761381725949
+    },
+    "b": {
+     "analytic": 4.74949871563868e-10,
+     "bootstrap": 0.0,
+     "cluster": 7.276521328239726e-64
+    }
+   },
+   {
+    "seed": 1241,
+    "world": "null",
+    "a": {
+     "analytic": 0.3222563075095408,
+     "bootstrap": 0.3869346733668342,
+     "cluster": 0.25442296070127235
+    },
+    "b": {
+     "analytic": 0.14226480595165278,
+     "bootstrap": 0.12562814070351758,
+     "cluster": 0.17043181670253305
+    }
+   },
+   {
+    "seed": 1241,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00012421296747549358,
+     "bootstrap": 0.0,
+     "cluster": 1.9040845763782577e-05
+    },
+    "b": {
+     "analytic": 1.965264801370252e-13,
+     "bootstrap": 0.0,
+     "cluster": 6.922465821568835e-67
+    }
+   },
+   {
+    "seed": 1242,
+    "world": "null",
+    "a": {
+     "analytic": 0.5459093820903406,
+     "bootstrap": 0.6633165829145728,
+     "cluster": 0.5715579311046665
+    },
+    "b": {
+     "analytic": 0.5929924174555992,
+     "bootstrap": 0.4271356783919598,
+     "cluster": 0.5750333615055095
+    }
+   },
+   {
+    "seed": 1242,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0017361513905496224,
+     "bootstrap": 0.0,
+     "cluster": 0.00024135661345253107
+    },
+    "b": {
+     "analytic": 5.298902591053055e-19,
+     "bootstrap": 0.0,
+     "cluster": 1.582889524684076e-59
+    }
+   },
+   {
+    "seed": 1243,
+    "world": "null",
+    "a": {
+     "analytic": 0.13873239917171779,
+     "bootstrap": 0.1407035175879397,
+     "cluster": 0.2432389852665927
+    },
+    "b": {
+     "analytic": 0.3369085796087206,
+     "bootstrap": 0.36180904522613067,
+     "cluster": 0.33314697975114876
+    }
+   },
+   {
+    "seed": 1243,
+    "world": "positive",
+    "a": {
+     "analytic": 1.4086914333474331e-06,
+     "bootstrap": 0.0,
+     "cluster": 9.131529556443372e-05
+    },
+    "b": {
+     "analytic": 2.4688105439434788e-11,
+     "bootstrap": 0.0,
+     "cluster": 2.9004765973477414e-70
+    }
+   },
+   {
+    "seed": 1244,
+    "world": "null",
+    "a": {
+     "analytic": 0.8928415459006962,
+     "bootstrap": 0.864321608040201,
+     "cluster": 0.9153488098025806
+    },
+    "b": {
+     "analytic": 0.5905369456275376,
+     "bootstrap": 0.8442211055276382,
+     "cluster": 0.5527794534655667
+    }
+   },
+   {
+    "seed": 1244,
+    "world": "positive",
+    "a": {
+     "analytic": 0.08105494422541547,
+     "bootstrap": 0.04020100502512563,
+     "cluster": 0.03447211051138037
+    },
+    "b": {
+     "analytic": 2.377095953847568e-15,
+     "bootstrap": 0.0,
+     "cluster": 3.32973041935067e-79
+    }
+   },
+   {
+    "seed": 1245,
+    "world": "null",
+    "a": {
+     "analytic": 0.20758478834370184,
+     "bootstrap": 0.2663316582914573,
+     "cluster": 0.14160671761909377
+    },
+    "b": {
+     "analytic": 0.8090603012917595,
+     "bootstrap": 0.5628140703517588,
+     "cluster": 0.7665822838220084
+    }
+   },
+   {
+    "seed": 1245,
+    "world": "positive",
+    "a": {
+     "analytic": 0.001062879701868581,
+     "bootstrap": 0.0,
+     "cluster": 4.917013572311419e-06
+    },
+    "b": {
+     "analytic": 2.442920241330992e-16,
+     "bootstrap": 0.0,
+     "cluster": 7.990176288093385e-87
+    }
+   },
+   {
+    "seed": 1246,
+    "world": "null",
+    "a": {
+     "analytic": 0.7363091402068627,
+     "bootstrap": 0.6231155778894473,
+     "cluster": 0.7308034466894522
+    },
+    "b": {
+     "analytic": 0.9011335307977527,
+     "bootstrap": 0.8040201005025126,
+     "cluster": 0.8410508663029544
+    }
+   },
+   {
+    "seed": 1246,
+    "world": "positive",
+    "a": {
+     "analytic": 0.002287593666091479,
+     "bootstrap": 0.0,
+     "cluster": 0.004774455665169809
+    },
+    "b": {
+     "analytic": 5.940328442523135e-17,
+     "bootstrap": 0.0,
+     "cluster": 1.1369584866467138e-65
+    }
+   },
+   {
+    "seed": 1247,
+    "world": "null",
+    "a": {
+     "analytic": 0.5517593571734392,
+     "bootstrap": 0.5678391959798995,
+     "cluster": 0.3688777067263328
+    },
+    "b": {
+     "analytic": 0.5678922201252428,
+     "bootstrap": 0.24120603015075376,
+     "cluster": 0.5934154228574884
+    }
+   },
+   {
+    "seed": 1247,
+    "world": "positive",
+    "a": {
+     "analytic": 0.006529866457506705,
+     "bootstrap": 0.010050251256281407,
+     "cluster": 0.00018351066299838046
+    },
+    "b": {
+     "analytic": 7.510243328825246e-13,
+     "bootstrap": 0.0,
+     "cluster": 9.690360238295452e-59
+    }
+   },
+   {
+    "seed": 1248,
+    "world": "null",
+    "a": {
+     "analytic": 0.3757239676852302,
+     "bootstrap": 0.5527638190954773,
+     "cluster": 0.4046189986435048
+    },
+    "b": {
+     "analytic": 0.8056746564462862,
+     "bootstrap": 0.8090452261306532,
+     "cluster": 0.7303792531204509
+    }
+   },
+   {
+    "seed": 1248,
+    "world": "positive",
+    "a": {
+     "analytic": 2.0988709778669022e-06,
+     "bootstrap": 0.0,
+     "cluster": 0.00011952442606967976
+    },
+    "b": {
+     "analytic": 1.0037213098938316e-20,
+     "bootstrap": 0.0,
+     "cluster": 2.96555394367652e-58
+    }
+   },
+   {
+    "seed": 1249,
+    "world": "null",
+    "a": {
+     "analytic": 0.890718156738191,
+     "bootstrap": 0.9095477386934674,
+     "cluster": 0.9042920697394687
+    },
+    "b": {
+     "analytic": 0.5676733141397925,
+     "bootstrap": 0.4723618090452261,
+     "cluster": 0.5995594186023064
+    }
+   },
+   {
+    "seed": 1249,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00521493026622335,
+     "bootstrap": 0.0,
+     "cluster": 0.011639337618673265
+    },
+    "b": {
+     "analytic": 3.132484090758723e-11,
+     "bootstrap": 0.0,
+     "cluster": 9.021632988592696e-57
+    }
+   },
+   {
+    "seed": 1250,
+    "world": "null",
+    "a": {
+     "analytic": 0.08441104228248793,
+     "bootstrap": 0.07537688442211055,
+     "cluster": 0.03249529792294323
+    },
+    "b": {
+     "analytic": 0.7011663808257407,
+     "bootstrap": 0.7437185929648241,
+     "cluster": 0.6443138326097031
+    }
+   },
+   {
+    "seed": 1250,
+    "world": "positive",
+    "a": {
+     "analytic": 4.0057636245191304e-05,
+     "bootstrap": 0.0,
+     "cluster": 2.0284807024168341e-07
+    },
+    "b": {
+     "analytic": 4.149788189961048e-11,
+     "bootstrap": 0.0,
+     "cluster": 4.114190805528921e-66
+    }
+   },
+   {
+    "seed": 1251,
+    "world": "null",
+    "a": {
+     "analytic": 0.6199720555947514,
+     "bootstrap": 0.6482412060301508,
+     "cluster": 0.5962686956774549
+    },
+    "b": {
+     "analytic": 0.4187485129987729,
+     "bootstrap": 0.44221105527638194,
+     "cluster": 0.4054570010082169
+    }
+   },
+   {
+    "seed": 1251,
+    "world": "positive",
+    "a": {
+     "analytic": 0.006436016669196539,
+     "bootstrap": 0.01507537688442211,
+     "cluster": 0.0017072284157645067
+    },
+    "b": {
+     "analytic": 7.485480497548256e-15,
+     "bootstrap": 0.0,
+     "cluster": 2.6352971051183484e-60
+    }
+   },
+   {
+    "seed": 1252,
+    "world": "null",
+    "a": {
+     "analytic": 0.006411411049544301,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.039504166233305923
+    },
+    "b": {
+     "analytic": 0.023417473392118224,
+     "bootstrap": 0.10552763819095477,
+     "cluster": 0.1527590057772351
+    }
+   },
+   {
+    "seed": 1252,
+    "world": "positive",
+    "a": {
+     "analytic": 2.344834060667208e-08,
+     "bootstrap": 0.0,
+     "cluster": 6.767687777097116e-07
+    },
+    "b": {
+     "analytic": 1.3331106570995465e-12,
+     "bootstrap": 0.0,
+     "cluster": 6.607658064244208e-92
+    }
+   },
+   {
+    "seed": 1253,
+    "world": "null",
+    "a": {
+     "analytic": 0.12515819247121165,
+     "bootstrap": 0.1407035175879397,
+     "cluster": 0.08633075347335403
+    },
+    "b": {
+     "analytic": 0.22899623393286295,
+     "bootstrap": 0.3165829145728643,
+     "cluster": 0.18196406771510798
+    }
+   },
+   {
+    "seed": 1253,
+    "world": "positive",
+    "a": {
+     "analytic": 8.719624455776885e-06,
+     "bootstrap": 0.0,
+     "cluster": 1.5261492933924552e-06
+    },
+    "b": {
+     "analytic": 2.37422375961341e-13,
+     "bootstrap": 0.0,
+     "cluster": 1.5288873854749059e-63
+    }
+   },
+   {
+    "seed": 1254,
+    "world": "null",
+    "a": {
+     "analytic": 0.15269594446044965,
+     "bootstrap": 0.1306532663316583,
+     "cluster": 0.1614712659639549
+    },
+    "b": {
+     "analytic": 0.06944248684725979,
+     "bootstrap": 0.08542713567839195,
+     "cluster": 0.14900587419348027
+    }
+   },
+   {
+    "seed": 1254,
+    "world": "positive",
+    "a": {
+     "analytic": 4.3872812322610554e-05,
+     "bootstrap": 0.0,
+     "cluster": 2.280643655721022e-05
+    },
+    "b": {
+     "analytic": 6.219879214222181e-14,
+     "bootstrap": 0.0,
+     "cluster": 9.961308889994488e-59
+    }
+   },
+   {
+    "seed": 1255,
+    "world": "null",
+    "a": {
+     "analytic": 0.011649799660211747,
+     "bootstrap": 0.020100502512562814,
+     "cluster": 0.03524304683821441
+    },
+    "b": {
+     "analytic": 0.9084712331979548,
+     "bootstrap": 1.0,
+     "cluster": 0.8649094986919157
+    }
+   },
+   {
+    "seed": 1255,
+    "world": "positive",
+    "a": {
+     "analytic": 9.18122449378609e-09,
+     "bootstrap": 0.0,
+     "cluster": 1.1933709788320593e-07
+    },
+    "b": {
+     "analytic": 2.4150540170091802e-11,
+     "bootstrap": 0.0,
+     "cluster": 5.316197997000477e-54
+    }
+   },
+   {
+    "seed": 1256,
+    "world": "null",
+    "a": {
+     "analytic": 0.04940068343311032,
+     "bootstrap": 0.05025125628140704,
+     "cluster": 0.05776741603248539
+    },
+    "b": {
+     "analytic": 0.6785863023066799,
+     "bootstrap": 0.6984924623115578,
+     "cluster": 0.5860971476651022
+    }
+   },
+   {
+    "seed": 1256,
+    "world": "positive",
+    "a": {
+     "analytic": 1.238981576394843e-05,
+     "bootstrap": 0.0,
+     "cluster": 1.0755745379659322e-06
+    },
+    "b": {
+     "analytic": 5.043707762020311e-11,
+     "bootstrap": 0.0,
+     "cluster": 3.417905775737689e-73
+    }
+   },
+   {
+    "seed": 1257,
+    "world": "null",
+    "a": {
+     "analytic": 0.7992913827459144,
+     "bootstrap": 0.6984924623115578,
+     "cluster": 0.8360204066900027
+    },
+    "b": {
+     "analytic": 0.12626003411594378,
+     "bootstrap": 0.3768844221105528,
+     "cluster": 0.21192547334928516
+    }
+   },
+   {
+    "seed": 1257,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0006065105436338399,
+     "bootstrap": 0.0,
+     "cluster": 0.006391043630820686
+    },
+    "b": {
+     "analytic": 1.487106563449795e-13,
+     "bootstrap": 0.0,
+     "cluster": 1.0743124474829839e-67
+    }
+   },
+   {
+    "seed": 1258,
+    "world": "null",
+    "a": {
+     "analytic": 0.11125102984142668,
+     "bootstrap": 0.07537688442211055,
+     "cluster": 0.08068996602748318
+    },
+    "b": {
+     "analytic": 0.5846639340485471,
+     "bootstrap": 0.2914572864321608,
+     "cluster": 0.5769272848242066
+    }
+   },
+   {
+    "seed": 1258,
+    "world": "positive",
+    "a": {
+     "analytic": 6.721114562226995e-06,
+     "bootstrap": 0.0,
+     "cluster": 1.0536664842973322e-06
+    },
+    "b": {
+     "analytic": 1.1517536631362725e-13,
+     "bootstrap": 0.0,
+     "cluster": 1.5636369202957767e-66
+    }
+   },
+   {
+    "seed": 1259,
+    "world": "null",
+    "a": {
+     "analytic": 0.7970669295038442,
+     "bootstrap": 0.8391959798994975,
+     "cluster": 0.7714817596376656
+    },
+    "b": {
+     "analytic": 0.1576184311010034,
+     "bootstrap": 0.22110552763819097,
+     "cluster": 0.22948829323752815
+    }
+   },
+   {
+    "seed": 1259,
+    "world": "positive",
+    "a": {
+     "analytic": 0.002255069572544263,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.00376680107084286
+    },
+    "b": {
+     "analytic": 5.3490249441437565e-12,
+     "bootstrap": 0.0,
+     "cluster": 2.088036950595636e-65
+    }
+   },
+   {
+    "seed": 1260,
+    "world": "null",
+    "a": {
+     "analytic": 0.5291363552927164,
+     "bootstrap": 0.6582914572864321,
+     "cluster": 0.45019153841428083
+    },
+    "b": {
+     "analytic": 0.22254854430288992,
+     "bootstrap": 0.4020100502512563,
+     "cluster": 0.24597287936632017
+    }
+   },
+   {
+    "seed": 1260,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00023609362235449958,
+     "bootstrap": 0.0,
+     "cluster": 0.0006325015704529303
+    },
+    "b": {
+     "analytic": 1.5327505771231804e-11,
+     "bootstrap": 0.0,
+     "cluster": 5.2272448095989245e-82
+    }
+   },
+   {
+    "seed": 1261,
+    "world": "null",
+    "a": {
+     "analytic": 0.9118263271733265,
+     "bootstrap": 1.0,
+     "cluster": 0.8952271666432162
+    },
+    "b": {
+     "analytic": 0.8551787501564863,
+     "bootstrap": 0.9899497487437185,
+     "cluster": 0.942011600114512
+    }
+   },
+   {
+    "seed": 1261,
+    "world": "positive",
+    "a": {
+     "analytic": 0.004233026752981714,
+     "bootstrap": 0.0,
+     "cluster": 0.018418877115311108
+    },
+    "b": {
+     "analytic": 4.777077893284698e-13,
+     "bootstrap": 0.0,
+     "cluster": 9.440590216610296e-58
+    }
+   },
+   {
+    "seed": 1262,
+    "world": "null",
+    "a": {
+     "analytic": 0.07557511903262044,
+     "bootstrap": 0.035175879396984924,
+     "cluster": 0.05525468554800002
+    },
+    "b": {
+     "analytic": 0.8542648774124433,
+     "bootstrap": 0.9597989949748744,
+     "cluster": 0.8079876322601727
+    }
+   },
+   {
+    "seed": 1262,
+    "world": "positive",
+    "a": {
+     "analytic": 1.7857686964635247e-06,
+     "bootstrap": 0.0,
+     "cluster": 6.883693774170946e-07
+    },
+    "b": {
+     "analytic": 1.295345890660531e-13,
+     "bootstrap": 0.0,
+     "cluster": 5.456527138135725e-63
+    }
+   },
+   {
+    "seed": 1263,
+    "world": "null",
+    "a": {
+     "analytic": 0.7006634913757886,
+     "bootstrap": 0.7487437185929648,
+     "cluster": 0.6863696434818047
+    },
+    "b": {
+     "analytic": 0.7387669177451897,
+     "bootstrap": 0.9396984924623115,
+     "cluster": 0.7013897979248335
+    }
+   },
+   {
+    "seed": 1263,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00354630436008367,
+     "bootstrap": 0.0,
+     "cluster": 0.0017501345735787732
+    },
+    "b": {
+     "analytic": 9.267572683518187e-12,
+     "bootstrap": 0.0,
+     "cluster": 1.5200028126072548e-70
+    }
+   },
+   {
+    "seed": 1264,
+    "world": "null",
+    "a": {
+     "analytic": 0.3200795459097343,
+     "bootstrap": 0.2562814070351759,
+     "cluster": 0.2700086042649744
+    },
+    "b": {
+     "analytic": 0.8488106579075876,
+     "bootstrap": 0.8291457286432161,
+     "cluster": 0.9110823875203363
+    }
+   },
+   {
+    "seed": 1264,
+    "world": "positive",
+    "a": {
+     "analytic": 1.2060371483283454e-06,
+     "bootstrap": 0.0,
+     "cluster": 1.5009108195465131e-05
+    },
+    "b": {
+     "analytic": 1.4204084069215285e-16,
+     "bootstrap": 0.0,
+     "cluster": 3.0083836119646286e-64
+    }
+   },
+   {
+    "seed": 1265,
+    "world": "null",
+    "a": {
+     "analytic": 0.15155932030306088,
+     "bootstrap": 0.1306532663316583,
+     "cluster": 0.23709334386448605
+    },
+    "b": {
+     "analytic": 0.11938234984447087,
+     "bootstrap": 0.22110552763819097,
+     "cluster": 0.09170051391561726
+    }
+   },
+   {
+    "seed": 1265,
+    "world": "positive",
+    "a": {
+     "analytic": 2.9837335825669532e-05,
+     "bootstrap": 0.0,
+     "cluster": 3.252621208462676e-05
+    },
+    "b": {
+     "analytic": 2.2889249318134876e-11,
+     "bootstrap": 0.0,
+     "cluster": 2.3105628697500806e-79
+    }
+   },
+   {
+    "seed": 1266,
+    "world": "null",
+    "a": {
+     "analytic": 0.5179370936365097,
+     "bootstrap": 0.5829145728643216,
+     "cluster": 0.46798010208189667
+    },
+    "b": {
+     "analytic": 0.03336246820069809,
+     "bootstrap": 0.07035175879396985,
+     "cluster": 0.020385547089314216
+    }
+   },
+   {
+    "seed": 1266,
+    "world": "positive",
+    "a": {
+     "analytic": 0.002621358598097033,
+     "bootstrap": 0.0,
+     "cluster": 0.00036814642923631595
+    },
+    "b": {
+     "analytic": 1.2852117954771543e-14,
+     "bootstrap": 0.0,
+     "cluster": 4.1775415153347726e-81
+    }
+   },
+   {
+    "seed": 1267,
+    "world": "null",
+    "a": {
+     "analytic": 0.9820739176490643,
+     "bootstrap": 1.0,
+     "cluster": 0.9682638199053385
+    },
+    "b": {
+     "analytic": 0.8097588276615246,
+     "bootstrap": 0.678391959798995,
+     "cluster": 0.7180437774541953
+    }
+   },
+   {
+    "seed": 1267,
+    "world": "positive",
+    "a": {
+     "analytic": 0.039325022298995725,
+     "bootstrap": 0.07035175879396985,
+     "cluster": 0.06110236557516459
+    },
+    "b": {
+     "analytic": 1.0476799549346633e-14,
+     "bootstrap": 0.0,
+     "cluster": 1.2959947836638654e-62
+    }
+   },
+   {
+    "seed": 1268,
+    "world": "null",
+    "a": {
+     "analytic": 0.8433864116417742,
+     "bootstrap": 0.9547738693467337,
+     "cluster": 0.722681902003083
+    },
+    "b": {
+     "analytic": 0.47394637570241305,
+     "bootstrap": 0.4271356783919598,
+     "cluster": 0.47867140455084534
+    }
+   },
+   {
+    "seed": 1268,
+    "world": "positive",
+    "a": {
+     "analytic": 0.001042029234421952,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.002854329304927399
+    },
+    "b": {
+     "analytic": 1.8120097187643267e-18,
+     "bootstrap": 0.0,
+     "cluster": 3.0523336991839106e-55
+    }
+   },
+   {
+    "seed": 1269,
+    "world": "null",
+    "a": {
+     "analytic": 0.9334145732516568,
+     "bootstrap": 0.9246231155778895,
+     "cluster": 0.8900004717407767
+    },
+    "b": {
+     "analytic": 0.3049723142698936,
+     "bootstrap": 0.46733668341708545,
+     "cluster": 0.2808451893175783
+    }
+   },
+   {
+    "seed": 1269,
+    "world": "positive",
+    "a": {
+     "analytic": 0.01507158072776257,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.014807296963941443
+    },
+    "b": {
+     "analytic": 1.8103273037562769e-10,
+     "bootstrap": 0.0,
+     "cluster": 1.063966992748228e-65
+    }
+   },
+   {
+    "seed": 1270,
+    "world": "null",
+    "a": {
+     "analytic": 0.007772221020850479,
+     "bootstrap": 0.01507537688442211,
+     "cluster": 0.027538459217702243
+    },
+    "b": {
+     "analytic": 0.9220678975908192,
+     "bootstrap": 0.8140703517587939,
+     "cluster": 0.8683967330465991
+    }
+   },
+   {
+    "seed": 1270,
+    "world": "positive",
+    "a": {
+     "analytic": 1.2496608929320122e-08,
+     "bootstrap": 0.0,
+     "cluster": 2.493388672672624e-07
+    },
+    "b": {
+     "analytic": 6.359110129432662e-18,
+     "bootstrap": 0.0,
+     "cluster": 5.7186901878346495e-67
+    }
+   },
+   {
+    "seed": 1271,
+    "world": "null",
+    "a": {
+     "analytic": 0.4969581303650724,
+     "bootstrap": 0.47738693467336685,
+     "cluster": 0.4703860054082111
+    },
+    "b": {
+     "analytic": 0.12604956037281143,
+     "bootstrap": 0.05025125628140704,
+     "cluster": 0.05454920107102398
+    }
+   },
+   {
+    "seed": 1271,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0006533508828225667,
+     "bootstrap": 0.0,
+     "cluster": 0.00045704530421965023
+    },
+    "b": {
+     "analytic": 2.5979093279958097e-12,
+     "bootstrap": 0.0,
+     "cluster": 2.588914578704071e-73
+    }
+   },
+   {
+    "seed": 1272,
+    "world": "null",
+    "a": {
+     "analytic": 0.3498594118029003,
+     "bootstrap": 0.2663316582914573,
+     "cluster": 0.3885341600641976
+    },
+    "b": {
+     "analytic": 0.1557704991837366,
+     "bootstrap": 0.23115577889447236,
+     "cluster": 0.19746993591988668
+    }
+   },
+   {
+    "seed": 1272,
+    "world": "positive",
+    "a": {
+     "analytic": 0.00046065231690518594,
+     "bootstrap": 0.0,
+     "cluster": 0.0002746572564476189
+    },
+    "b": {
+     "analytic": 1.0117854054640535e-10,
+     "bootstrap": 0.0,
+     "cluster": 1.6020319069730347e-63
+    }
+   },
+   {
+    "seed": 1273,
+    "world": "null",
+    "a": {
+     "analytic": 0.3147368227411372,
+     "bootstrap": 0.33668341708542715,
+     "cluster": 0.42203719047354593
+    },
+    "b": {
+     "analytic": 0.9467751117779963,
+     "bootstrap": 0.9798994974874372,
+     "cluster": 0.8200287540433748
+    }
+   },
+   {
+    "seed": 1273,
+    "world": "positive",
+    "a": {
+     "analytic": 6.167260932869418e-05,
+     "bootstrap": 0.0,
+     "cluster": 0.00022322019692566273
+    },
+    "b": {
+     "analytic": 1.822596367326777e-12,
+     "bootstrap": 0.0,
+     "cluster": 1.577030880638795e-69
+    }
+   },
+   {
+    "seed": 1274,
+    "world": "null",
+    "a": {
+     "analytic": 0.28211304993566694,
+     "bootstrap": 0.21608040201005024,
+     "cluster": 0.34135974419388126
+    },
+    "b": {
+     "analytic": 0.7434610023931907,
+     "bootstrap": 0.914572864321608,
+     "cluster": 0.7208135054167926
+    }
+   },
+   {
+    "seed": 1274,
+    "world": "positive",
+    "a": {
+     "analytic": 5.851043243936028e-05,
+     "bootstrap": 0.0,
+     "cluster": 0.00022616563614086312
+    },
+    "b": {
+     "analytic": 3.5963964289517227e-14,
+     "bootstrap": 0.0,
+     "cluster": 7.254857029417755e-61
+    }
+   },
+   {
+    "seed": 1275,
+    "world": "null",
+    "a": {
+     "analytic": 0.7900546135053362,
+     "bootstrap": 0.7688442211055276,
+     "cluster": 0.7042509914991647
+    },
+    "b": {
+     "analytic": 0.038691864291443355,
+     "bootstrap": 0.09547738693467336,
+     "cluster": 0.026298836787082183
+    }
+   },
+   {
+    "seed": 1275,
+    "world": "positive",
+    "a": {
+     "analytic": 0.003236143326464384,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.002114700800924066
+    },
+    "b": {
+     "analytic": 4.0744189153495104e-13,
+     "bootstrap": 0.0,
+     "cluster": 6.112941655062191e-77
+    }
+   },
+   {
+    "seed": 1276,
+    "world": "null",
+    "a": {
+     "analytic": 0.8981188928256563,
+     "bootstrap": 0.9246231155778895,
+     "cluster": 0.9201771858922789
+    },
+    "b": {
+     "analytic": 0.8734606816149217,
+     "bootstrap": 0.7336683417085427,
+     "cluster": 0.8622230992506386
+    }
+   },
+   {
+    "seed": 1276,
+    "world": "positive",
+    "a": {
+     "analytic": 0.020181255487121675,
+     "bootstrap": 0.010050251256281407,
+     "cluster": 0.025039373530210855
+    },
+    "b": {
+     "analytic": 2.35301094237745e-15,
+     "bootstrap": 0.0,
+     "cluster": 2.326570572687228e-59
+    }
+   },
+   {
+    "seed": 1277,
+    "world": "null",
+    "a": {
+     "analytic": 0.4316386179683637,
+     "bootstrap": 0.32160804020100503,
+     "cluster": 0.4376789068296352
+    },
+    "b": {
+     "analytic": 0.7924640053575789,
+     "bootstrap": 0.3869346733668342,
+     "cluster": 0.7865392947932766
+    }
+   },
+   {
+    "seed": 1277,
+    "world": "positive",
+    "a": {
+     "analytic": 2.1967153157678243e-05,
+     "bootstrap": 0.0,
+     "cluster": 0.00016770863208536617
+    },
+    "b": {
+     "analytic": 5.654824977632631e-11,
+     "bootstrap": 0.0,
+     "cluster": 1.1466293739537851e-63
+    }
+   },
+   {
+    "seed": 1278,
+    "world": "null",
+    "a": {
+     "analytic": 0.20369197593059543,
+     "bootstrap": 0.08040201005025126,
+     "cluster": 0.18039274970262187
+    },
+    "b": {
+     "analytic": 0.944893785308485,
+     "bootstrap": 0.9698492462311558,
+     "cluster": 0.7857675463584397
+    }
+   },
+   {
+    "seed": 1278,
+    "world": "positive",
+    "a": {
+     "analytic": 1.7572206191965202e-05,
+     "bootstrap": 0.0,
+     "cluster": 8.976719585016998e-06
+    },
+    "b": {
+     "analytic": 2.1168832986748983e-19,
+     "bootstrap": 0.0,
+     "cluster": 8.033610723670073e-69
+    }
+   },
+   {
+    "seed": 1279,
+    "world": "null",
+    "a": {
+     "analytic": 0.15613689254616278,
+     "bootstrap": 0.08040201005025126,
+     "cluster": 0.11401002429511148
+    },
+    "b": {
+     "analytic": 0.7162406382592827,
+     "bootstrap": 0.8793969849246231,
+     "cluster": 0.6765583988450055
+    }
+   },
+   {
+    "seed": 1279,
+    "world": "positive",
+    "a": {
+     "analytic": 5.651947113541955e-06,
+     "bootstrap": 0.0,
+     "cluster": 1.1247522237507327e-06
+    },
+    "b": {
+     "analytic": 1.3881607483344812e-14,
+     "bootstrap": 0.0,
+     "cluster": 8.162788604964465e-63
+    }
+   },
+   {
+    "seed": 1280,
+    "world": "null",
+    "a": {
+     "analytic": 0.03752430033511314,
+     "bootstrap": 0.020100502512562814,
+     "cluster": 0.09715111860120801
+    },
+    "b": {
+     "analytic": 0.7590264603617741,
+     "bootstrap": 0.6231155778894473,
+     "cluster": 0.7320334769884341
+    }
+   },
+   {
+    "seed": 1280,
+    "world": "positive",
+    "a": {
+     "analytic": 2.4693542656927437e-07,
+     "bootstrap": 0.0,
+     "cluster": 2.9797804887426063e-06
+    },
+    "b": {
+     "analytic": 9.600366873045013e-10,
+     "bootstrap": 0.0,
+     "cluster": 2.297651200582183e-59
+    }
+   },
+   {
+    "seed": 1281,
+    "world": "null",
+    "a": {
+     "analytic": 0.7726140189216526,
+     "bootstrap": 0.8040201005025126,
+     "cluster": 0.7689629776543697
+    },
+    "b": {
+     "analytic": 0.9917049335658881,
+     "bootstrap": 0.9547738693467337,
+     "cluster": 0.980517823837195
+    }
+   },
+   {
+    "seed": 1281,
+    "world": "positive",
+    "a": {
+     "analytic": 0.014303598020622895,
+     "bootstrap": 0.01507537688442211,
+     "cluster": 0.0037938287247672297
+    },
+    "b": {
+     "analytic": 3.479372867293379e-14,
+     "bootstrap": 0.0,
+     "cluster": 1.2221034397750804e-39
+    }
+   },
+   {
+    "seed": 1282,
+    "world": "null",
+    "a": {
+     "analytic": 0.4407966880035695,
+     "bootstrap": 0.3165829145728643,
+     "cluster": 0.4498498567332285
+    },
+    "b": {
+     "analytic": 0.03838328260297312,
+     "bootstrap": 0.06030150753768844,
+     "cluster": 0.024763902720630858
+    }
+   },
+   {
+    "seed": 1282,
+    "world": "positive",
+    "a": {
+     "analytic": 1.6895743634709382e-06,
+     "bootstrap": 0.0,
+     "cluster": 0.0003197760693961843
+    },
+    "b": {
+     "analytic": 2.831150554209646e-11,
+     "bootstrap": 0.0,
+     "cluster": 5.773580045031479e-69
+    }
+   },
+   {
+    "seed": 1283,
+    "world": "null",
+    "a": {
+     "analytic": 0.3100603139096066,
+     "bootstrap": 0.3417085427135678,
+     "cluster": 0.3522673372795389
+    },
+    "b": {
+     "analytic": 0.0008107113346904702,
+     "bootstrap": 0.0,
+     "cluster": 0.020571164639581505
+    }
+   },
+   {
+    "seed": 1283,
+    "world": "positive",
+    "a": {
+     "analytic": 3.124080691452431e-05,
+     "bootstrap": 0.0,
+     "cluster": 6.991632523090717e-05
+    },
+    "b": {
+     "analytic": 1.0539681009135073e-18,
+     "bootstrap": 0.0,
+     "cluster": 3.8254502706644077e-79
+    }
+   },
+   {
+    "seed": 1284,
+    "world": "null",
+    "a": {
+     "analytic": 0.8333138469765405,
+     "bootstrap": 0.9346733668341709,
+     "cluster": 0.8310568727010482
+    },
+    "b": {
+     "analytic": 0.1383231878468636,
+     "bootstrap": 0.010050251256281407,
+     "cluster": 0.05109057892086481
+    }
+   },
+   {
+    "seed": 1284,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0016206244210353786,
+     "bootstrap": 0.0,
+     "cluster": 0.00944633180609438
+    },
+    "b": {
+     "analytic": 6.910951520676004e-13,
+     "bootstrap": 0.0,
+     "cluster": 5.363010655630598e-72
+    }
+   },
+   {
+    "seed": 1285,
+    "world": "null",
+    "a": {
+     "analytic": 0.8437734027614168,
+     "bootstrap": 0.6934673366834171,
+     "cluster": 0.6839289103144062
+    },
+    "b": {
+     "analytic": 0.0221641879698584,
+     "bootstrap": 0.035175879396984924,
+     "cluster": 0.023035142744826084
+    }
+   },
+   {
+    "seed": 1285,
+    "world": "positive",
+    "a": {
+     "analytic": 0.001395974130601456,
+     "bootstrap": 0.0,
+     "cluster": 0.0029690474194143173
+    },
+    "b": {
+     "analytic": 2.232666342381909e-12,
+     "bootstrap": 0.0,
+     "cluster": 1.9377024178904334e-64
+    }
+   },
+   {
+    "seed": 1286,
+    "world": "null",
+    "a": {
+     "analytic": 0.9773691595807964,
+     "bootstrap": 1.0,
+     "cluster": 0.9723150858183954
+    },
+    "b": {
+     "analytic": 0.9963811020755572,
+     "bootstrap": 0.964824120603015,
+     "cluster": 0.9596451104345577
+    }
+   },
+   {
+    "seed": 1286,
+    "world": "positive",
+    "a": {
+     "analytic": 0.017560962278885026,
+     "bootstrap": 0.035175879396984924,
+     "cluster": 0.04508453257107137
+    },
+    "b": {
+     "analytic": 1.3093059002524856e-14,
+     "bootstrap": 0.0,
+     "cluster": 4.431418476729336e-55
+    }
+   },
+   {
+    "seed": 1287,
+    "world": "null",
+    "a": {
+     "analytic": 0.9964375329950613,
+     "bootstrap": 1.0,
+     "cluster": 0.9949821878146441
+    },
+    "b": {
+     "analytic": 0.8875433624305932,
+     "bootstrap": 0.9798994974874372,
+     "cluster": 0.9264055481151031
+    }
+   },
+   {
+    "seed": 1287,
+    "world": "positive",
+    "a": {
+     "analytic": 0.1562933425736257,
+     "bootstrap": 0.17587939698492464,
+     "cluster": 0.20251629963729273
+    },
+    "b": {
+     "analytic": 2.70840008070066e-12,
+     "bootstrap": 0.0,
+     "cluster": 2.973723886665385e-63
+    }
+   },
+   {
+    "seed": 1288,
+    "world": "null",
+    "a": {
+     "analytic": 0.8487714596930457,
+     "bootstrap": 0.8743718592964824,
+     "cluster": 0.8800495110883104
+    },
+    "b": {
+     "analytic": 0.7538807252386868,
+     "bootstrap": 0.7437185929648241,
+     "cluster": 0.6945598094485492
+    }
+   },
+   {
+    "seed": 1288,
+    "world": "positive",
+    "a": {
+     "analytic": 0.01163032026241501,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.012011485108891518
+    },
+    "b": {
+     "analytic": 1.0947760396595392e-09,
+     "bootstrap": 0.0,
+     "cluster": 5.254075318696167e-68
+    }
+   },
+   {
+    "seed": 1289,
+    "world": "null",
+    "a": {
+     "analytic": 0.46254958978872235,
+     "bootstrap": 0.5226130653266332,
+     "cluster": 0.3359033106264363
+    },
+    "b": {
+     "analytic": 0.4065093958024136,
+     "bootstrap": 0.678391959798995,
+     "cluster": 0.43231214016399594
+    }
+   },
+   {
+    "seed": 1289,
+    "world": "positive",
+    "a": {
+     "analytic": 0.003887339398934665,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 4.6185874394548364e-05
+    },
+    "b": {
+     "analytic": 7.096592858537096e-11,
+     "bootstrap": 0.0,
+     "cluster": 2.875368180359094e-60
+    }
+   },
+   {
+    "seed": 1290,
+    "world": "null",
+    "a": {
+     "analytic": 0.5717583881391516,
+     "bootstrap": 0.47738693467336685,
+     "cluster": 0.5575828753794123
+    },
+    "b": {
+     "analytic": 0.42009991128379515,
+     "bootstrap": 0.6331658291457286,
+     "cluster": 0.37865695636694197
+    }
+   },
+   {
+    "seed": 1290,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0005181269319505511,
+     "bootstrap": 0.0,
+     "cluster": 0.0006713057899969476
+    },
+    "b": {
+     "analytic": 4.5534645581745505e-10,
+     "bootstrap": 0.0,
+     "cluster": 1.813238140817015e-61
+    }
+   },
+   {
+    "seed": 1291,
+    "world": "null",
+    "a": {
+     "analytic": 0.5948960595771777,
+     "bootstrap": 0.7236180904522613,
+     "cluster": 0.6185152980213384
+    },
+    "b": {
+     "analytic": 0.530101386290438,
+     "bootstrap": 0.6683417085427136,
+     "cluster": 0.546705287277217
+    }
+   },
+   {
+    "seed": 1291,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0030351555238685227,
+     "bootstrap": 0.005025125628140704,
+     "cluster": 0.002320830967506282
+    },
+    "b": {
+     "analytic": 3.6934042494565984e-13,
+     "bootstrap": 0.0,
+     "cluster": 4.447981390647648e-65
+    }
+   },
+   {
+    "seed": 1292,
+    "world": "null",
+    "a": {
+     "analytic": 0.6942559594139484,
+     "bootstrap": 0.6683417085427136,
+     "cluster": 0.8191134214613985
+    },
+    "b": {
+     "analytic": 0.0537614413687688,
+     "bootstrap": 0.21608040201005024,
+     "cluster": 0.07088495603551564
+    }
+   },
+   {
+    "seed": 1292,
+    "world": "positive",
+    "a": {
+     "analytic": 0.004432750015319924,
+     "bootstrap": 0.0,
+     "cluster": 0.006204368689770295
+    },
+    "b": {
+     "analytic": 1.1033042635228945e-13,
+     "bootstrap": 0.0,
+     "cluster": 2.170743295390036e-60
+    }
+   },
+   {
+    "seed": 1293,
+    "world": "null",
+    "a": {
+     "analytic": 0.15742120778079516,
+     "bootstrap": 0.11557788944723618,
+     "cluster": 0.15352467858138086
+    },
+    "b": {
+     "analytic": 0.18891061265425682,
+     "bootstrap": 0.10050251256281408,
+     "cluster": 0.20303501313856856
+    }
+   },
+   {
+    "seed": 1293,
+    "world": "positive",
+    "a": {
+     "analytic": 1.6704529904924297e-05,
+     "bootstrap": 0.0,
+     "cluster": 7.191930248991542e-06
+    },
+    "b": {
+     "analytic": 2.100432775132748e-16,
+     "bootstrap": 0.0,
+     "cluster": 9.452762942039663e-96
+    }
+   },
+   {
+    "seed": 1294,
+    "world": "null",
+    "a": {
+     "analytic": 0.0732497316375141,
+     "bootstrap": 0.04522613065326633,
+     "cluster": 0.11152780241616125
+    },
+    "b": {
+     "analytic": 0.22674821880409507,
+     "bootstrap": 0.15577889447236182,
+     "cluster": 0.19250037329246478
+    }
+   },
+   {
+    "seed": 1294,
+    "world": "positive",
+    "a": {
+     "analytic": 2.242505782539723e-06,
+     "bootstrap": 0.0,
+     "cluster": 1.0997799079923576e-06
+    },
+    "b": {
+     "analytic": 1.1679254970343984e-19,
+     "bootstrap": 0.0,
+     "cluster": 1.6077690480011146e-73
+    }
+   },
+   {
+    "seed": 1295,
+    "world": "null",
+    "a": {
+     "analytic": 0.9774598209668488,
+     "bootstrap": 1.0,
+     "cluster": 0.949865590796907
+    },
+    "b": {
+     "analytic": 0.4417076146172018,
+     "bootstrap": 0.2914572864321608,
+     "cluster": 0.44373133105123336
+    }
+   },
+   {
+    "seed": 1295,
+    "world": "positive",
+    "a": {
+     "analytic": 0.015111524476412825,
+     "bootstrap": 0.0,
+     "cluster": 0.06240943461519073
+    },
+    "b": {
+     "analytic": 2.906704364354061e-22,
+     "bootstrap": 0.0,
+     "cluster": 1.881048254261819e-67
+    }
+   },
+   {
+    "seed": 1296,
+    "world": "null",
+    "a": {
+     "analytic": 0.0070037674929149625,
+     "bootstrap": 0.0,
+     "cluster": 0.017707677094002165
+    },
+    "b": {
+     "analytic": 0.2937297055695026,
+     "bootstrap": 0.25125628140703515,
+     "cluster": 0.33024466922731877
+    }
+   },
+   {
+    "seed": 1296,
+    "world": "positive",
+    "a": {
+     "analytic": 1.6511011406077062e-09,
+     "bootstrap": 0.0,
+     "cluster": 5.197520904705324e-09
+    },
+    "b": {
+     "analytic": 9.819518845824523e-18,
+     "bootstrap": 0.0,
+     "cluster": 1.2426993177179216e-71
+    }
+   },
+   {
+    "seed": 1297,
+    "world": "null",
+    "a": {
+     "analytic": 0.11554146804708651,
+     "bootstrap": 0.09045226130653267,
+     "cluster": 0.153930695439035
+    },
+    "b": {
+     "analytic": 0.48062150538197806,
+     "bootstrap": 0.6231155778894473,
+     "cluster": 0.48088909013424386
+    }
+   },
+   {
+    "seed": 1297,
+    "world": "positive",
+    "a": {
+     "analytic": 5.449677702045625e-07,
+     "bootstrap": 0.0,
+     "cluster": 1.9088503428638615e-06
+    },
+    "b": {
+     "analytic": 1.4888225854719766e-15,
+     "bootstrap": 0.0,
+     "cluster": 4.830016112321324e-82
+    }
+   },
+   {
+    "seed": 1298,
+    "world": "null",
+    "a": {
+     "analytic": 0.5070627659021729,
+     "bootstrap": 0.46733668341708545,
+     "cluster": 0.4358442541099109
+    },
+    "b": {
+     "analytic": 0.7356504975572569,
+     "bootstrap": 0.7889447236180904,
+     "cluster": 0.6993528313170949
+    }
+   },
+   {
+    "seed": 1298,
+    "world": "positive",
+    "a": {
+     "analytic": 0.0004908537183483896,
+     "bootstrap": 0.0,
+     "cluster": 0.00028838552045090514
+    },
+    "b": {
+     "analytic": 9.08330391584064e-16,
+     "bootstrap": 0.0,
+     "cluster": 4.1706886138229525e-76
+    }
+   },
+   {
+    "seed": 1299,
+    "world": "null",
+    "a": {
+     "analytic": 0.9763562089085129,
+     "bootstrap": 0.9798994974874372,
+     "cluster": 0.942628508769801
+    },
+    "b": {
+     "analytic": 0.8486465730096576,
+     "bootstrap": 0.7889447236180904,
+     "cluster": 0.7304485664275957
+    }
+   },
+   {
+    "seed": 1299,
+    "world": "positive",
+    "a": {
+     "analytic": 0.008912448835566578,
+     "bootstrap": 0.0,
+     "cluster": 0.02935268580372312
+    },
+    "b": {
+     "analytic": 1.156341096688581e-10,
+     "bootstrap": 0.0,
+     "cluster": 1.755509887029579e-64
+    }
+   },
+   {
+    "seed": 1300,
+    "world": "null",
+    "a": {
+     "analytic": 0.3394282800666338,
+     "bootstrap": 0.23115577889447236,
+     "cluster": 0.41510210083886523
+    },
+    "b": {
+     "analytic": 0.024112001103761237,
+     "bootstrap": 0.08542713567839195,
+     "cluster": 0.1610305707404333
+    }
+   },
+   {
+    "seed": 1300,
+    "world": "positive",
+    "a": {
+     "analytic": 5.886780438475388e-06,
+     "bootstrap": 0.0,
+     "cluster": 0.0002234745726429697
+    },
+    "b": {
+     "analytic": 1.457167996495502e-17,
+     "bootstrap": 0.0,
+     "cluster": 3.755821556315139e-83
+    }
+   }
+  ]
+ }
+}

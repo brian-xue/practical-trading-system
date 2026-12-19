@@ -1,15 +1,23 @@
 {
  "experiment": "b1_primary",
  "mode": "plan",
- "config_sha256": "554ca2671ff47283cb2c111e634480f90453f11d6d0eac921cea89ffbf875b15",
+ "config_sha256": "0437d9f1b18471dfabcdcae24841ac369a71c65ad449ac80010b509aa4d8e077",
  "prereg_status": {
-  "b1a": "Status: **DRAFT revision 2, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No",
-  "b1b": "Status: **DRAFT revision 2, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No"
+  "b1a": "Status: **DRAFT revision 3, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No",
+  "b1b": "Status: **DRAFT revision 3, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No"
  },
  "git": {
-  "commit": "dfbb27e1a1c39af192133c966685cccc2d33570a",
-  "dirty": false,
-  "dirty_files": []
+  "commit": "7aa32e5e26f5c4fc88f7b17a3fde7916a2799794",
+  "dirty": true,
+  "dirty_files": [
+   "configs/experiments/b1_primary.yaml",
+   "docs/prereg/B1A_DISCLOSURE_SIMILARITY_DRAFT.md",
+   "docs/prereg/B1B_NEW_RISK_FACTORS_DRAFT.md",
+   "scripts/b1_run.py",
+   "src/pts/text/b1_eval.py",
+   "src/pts/text/b1_pipeline.py",
+   "tests/test_b1.py"
+  ]
  },
  "counts": {
   "source": "config assumptions (corpus snapshot not found: FileNotFoundError)"

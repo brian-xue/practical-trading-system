@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -207,6 +208,81 @@ def synthetic_world(seed: int, b1a_gamma: float, b1b_mode: str) -> tuple[pd.Data
     return panel, ev
 
 
+def _mc_rep(job: tuple[int, str, float, str, int]) -> dict:
+    """One Monte Carlo replication: every p the decision rule uses (no outcome of real data)."""
+    rep_seed, world, g, mode, draws = job
+    panel, ev = synthetic_world(rep_seed, g, mode)
+    ic = be.partial_ic(panel, "sim_rank", "label", SYN_PRICE, SYN_FUND)
+    el = ev[ev["eligible"].fillna(False).astype(bool)]
+    reg = be.b1b_regression(el, 4)
+    return {
+        "seed": rep_seed,
+        "world": world,
+        "a": {
+            "analytic": be.nw_test(ic, 3)["p"],
+            "bootstrap": be.block_bootstrap_mean_p(ic, 6, draws, rep_seed)["p"],
+            "cluster": be.cluster_p(bp._issuer_cluster_ic_t(panel, "sim_rank", SYN_PRICE, SYN_FUND, 30)),
+        },
+        "b": {
+            "analytic": reg["p"],
+            "bootstrap": be.b1b_bootstrap(el, 6, draws, rep_seed)["p"],
+            "cluster": be.cluster_p(reg.get("t_issuer")),
+        },
+    }
+
+
+def monte_carlo(seed: int, draws: int, replications: int, workers: int | None = None) -> dict:
+    """Size and power of three versions of the primary rule over ``replications`` synthetic worlds:
+    the analytic test alone, analytic AND bootstrap (draft rev 2), and analytic AND bootstrap AND
+    issuer-clustered (draft rev 3). Family-wise rate: Holm at 0.05 over {B-1a, B-1b}."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    jobs = [
+        (seed + 1000 + i, w, g, m, draws)
+        for i in range(replications)
+        for w, g, m in (("null", 0.0, "zero"), ("positive", 0.01, "positive"))
+    ]
+    workers = workers or min(4, os.cpu_count() or 1)
+    if workers == 1:
+        reps = [_mc_rep(j) for j in jobs]
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            reps = list(ex.map(_mc_rep, jobs, chunksize=4))
+    rules = {
+        "analytic_only": ("analytic",),
+        "analytic_and_bootstrap_rev2": ("analytic", "bootstrap"),
+        "analytic_bootstrap_cluster_rev3": ("analytic", "bootstrap", "cluster"),
+    }
+
+    def passes(ps: dict, hyp: str, keys: tuple) -> bool:
+        # Holm over the pair, applied to each kind of p separately, as in decide()
+        for k in keys:
+            adj = be.holm({h: ps[h][k] for h in ("a", "b") if ps[h][k] is not None})
+            if adj.get(hyp) is None or adj[hyp] >= 0.05:
+                return False
+        return True
+
+    res: dict = {}
+    for world in ("null", "positive"):
+        rw = [r for r in reps if r["world"] == world]
+        res[world] = {}
+        for rname, keys in rules.items():
+            ra = sum(passes(r, "a", keys) for r in rw)
+            rb = sum(passes(r, "b", keys) for r in rw)
+            fw = sum(passes(r, "a", keys) or passes(r, "b", keys) for r in rw)
+            res[world][rname] = {"B-1a": ra / len(rw), "B-1b": rb / len(rw), "family_any": fw / len(rw)}
+    return {
+        "replications": replications,
+        "draws": draws,
+        "replication_seeds": [seed + 1000, seed + 1000 + replications - 1],
+        "family_alpha": 0.05,
+        "rejection_rate": res,
+        "nominal": "family-wise 0.05 under the null; per hypothesis about 0.025-0.05 under Holm",
+        "positive_world": "B-1a gamma 0.01; B-1b positive mode (effect 0.25)",
+        "replications_detail": reps,
+    }
+
+
 def synthetic(cfg: dict, seed: int, draws: int, replications: int) -> dict:
     c = synthetic_cfg(cfg)
     worlds = {
@@ -229,20 +305,7 @@ def synthetic(cfg: dict, seed: int, draws: int, replications: int) -> dict:
             "decision": bp.decide(a, b, r, c),
         }
     if replications:
-        rej = {"null": {"B-1a": 0, "B-1b": 0}, "positive": {"B-1a": 0, "B-1b": 0}}
-        for i in range(replications):
-            for name, (g, mode) in (("null", (0.0, "zero")), ("positive", (0.01, "positive"))):
-                panel, ev = synthetic_world(seed + 1000 + i, g, mode)
-                ic = be.partial_ic(panel, "sim_rank", "label", SYN_PRICE, SYN_FUND)
-                rej[name]["B-1a"] += be.nw_test(ic, 3)["p"] < 0.025
-                reg = be.b1b_regression(ev[ev["eligible"].fillna(False).astype(bool)], 4)
-                rej[name]["B-1b"] += reg["p"] < 0.025
-        out["monte_carlo"] = {
-            "replications": replications,
-            "alpha": 0.025,
-            "rejection_rate": {k: {h: v / replications for h, v in d.items()} for k, d in rej.items()},
-            "positive_world": "B-1a gamma 0.01; B-1b positive mode (effect 0.25)",
-        }
+        out["monte_carlo"] = monte_carlo(seed, draws, replications)
     return out
 
 

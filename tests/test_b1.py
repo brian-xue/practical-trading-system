@@ -477,3 +477,37 @@ def test_changed_price_correction_file_is_refused():
     cfg["binding"]["price_corrections_sha256"] = "0" * 64
     chk = b1_run.checks(_fake_inputs(), cfg, require_bound=True)
     assert any("price_corrections_sha256" in p for p in chk["problems"])
+
+
+def test_issuer_cluster_must_also_pass_when_required():
+    ok = {"a": True}
+    base = be.classify(3.0, 0.01, 0.01, 0.2, 0.1, None, ok, threshold_p=0.2)
+    assert base["outcome"] == "eligible_prospective"
+    weak = be.classify(3.0, 0.01, 0.01, 0.2, 0.1, None, ok, cluster_holm_p=0.20, require_cluster=True)
+    assert weak["outcome"] == "inconclusive" and weak["cluster_holm_p"] == 0.20
+    missing = be.classify(3.0, 0.01, 0.01, 0.2, 0.1, None, ok, cluster_holm_p=None, require_cluster=True)
+    assert missing["outcome"] == "inconclusive"
+    good = be.classify(3.0, 0.01, 0.01, 0.2, 0.1, None, ok, cluster_holm_p=0.01, require_cluster=True)
+    assert good["outcome"] == "eligible_prospective"
+    assert be.cluster_p(None) is None and abs(be.cluster_p(1.959964) - 0.025) < 1e-4
+
+
+def test_primary_family_holm_on_cluster_p():
+    fam = be.primary_family(
+        {"B-1a": 0.01, "B-1b": 0.5}, {"B-1a": 0.01, "B-1b": 0.5}, {"B-1a": 0.02, "B-1b": 0.9}
+    )
+    assert abs(fam["holm_cluster"]["B-1a"] - 0.04) < 1e-12
+    assert fam["holm_cluster"]["B-1b"] == 0.9
+
+
+def test_monte_carlo_reports_all_three_rules():
+    mc = b1_run.monte_carlo(7, 19, 1, workers=1)
+    for world in ("null", "positive"):
+        assert set(mc["rejection_rate"][world]) == {
+            "analytic_only",
+            "analytic_and_bootstrap_rev2",
+            "analytic_bootstrap_cluster_rev3",
+        }
+        for v in mc["rejection_rate"][world].values():
+            assert v["family_any"] >= max(v["B-1a"], v["B-1b"])
+    assert len(mc["replications_detail"]) == 2

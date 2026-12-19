@@ -1,11 +1,12 @@
 # B-1b New risk-factor disclosure (10-K Item 1A): pre-registration DRAFT
 
-Status: **DRAFT revision 2, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
+Status: **DRAFT revision 3, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
 return, realised-volatility outcome or text-feature-against-outcome statistic has been read for any
 filing-text family. Revision 1 (2026-12-18, by the local agent) is kept at
-`docs/prereg/superseded/B1B_NEW_RISK_FACTORS_DRAFT_rev1.md`. Section 12 lists every change and why.
+`docs/prereg/superseded/B1B_NEW_RISK_FACTORS_DRAFT_rev1.md` and revision 2 at `..._rev2.md`.
+Section 12 lists every change and why; revision 3 changes only the inference rule (change 9).
 Shared definitions (periods, documents, times, parser, boilerplate, prices, family) are in
-`B1A_DISCLOSURE_SIMILARITY_DRAFT.md` revision 2, sections 2, 3 and 7, and apply here unchanged.
+`B1A_DISCLOSURE_SIMILARITY_DRAFT.md` revision 3, sections 2, 3 and 7, and apply here unchanged.
 
 ## 1. Hypotheses
 
@@ -74,15 +75,17 @@ return or volatility is read. Confirmation, if any, is prospective after a separ
   - Driscoll-Kraay allows any cross-sectional correlation within a month and serial correlation
     across nearby months, which is the dependence the overlapping windows create.
 - **Second inference.** Moving-block bootstrap over calendar months (6-month blocks, empty months
-  included, 10,000 draws, seed 20261219), refitting the within estimator, one-sided p. Both must
-  pass after Holm (B-1a section 7).
+  included, 10,000 draws, seed 20261219), refitting the within estimator, one-sided p.
+- **Third inference (revision 3).** Issuer-clustered t of the same within estimator, one-sided p
+  from the normal. The primary, the bootstrap and the issuer-clustered p must each pass after Holm
+  (B-1a section 7).
 - **Effect scale.** β is the change in log variance from the bottom to the top of the cohort rank.
   The economic threshold is 0.10 (about a 5% change in volatility). The TOST equivalence margin is
   ±0.10.
 
 **Dependence diagnostics (reported).**
-- Issuer-clustered t. Required ≥ 1.645 for eligibility; persistent issuer effects across distant
-  months are the dependence the month-based errors may miss.
+- Issuer-clustered t: now the third inference above (revision 3), because persistent issuer
+  effects across distant months are the dependence the month-based errors miss.
 - Two-way issuer × calendar-quarter clustered t.
 - Non-overlapping sensitivity: one cross-sectional regression per year on February-April origins.
   Windows from different years do not overlap, giving 5 independent slopes. Required positive in
@@ -93,9 +96,7 @@ return or volatility is read. Confirmation, if any, is prospective after a separ
   number of events; section 9 sets power on that basis.
 
 **When the inference methods disagree.**
-- Driscoll-Kraay and the bootstrap disagree: inconclusive.
-- Both pass but the issuer-clustered t is below 1.645: at most supported_meaningful, never
-  eligible_prospective.
+- Any of Driscoll-Kraay, the bootstrap and the issuer-clustered test fails after Holm: inconclusive.
 - The non-overlapping yearly check fails: at most supported_meaningful.
 
 ## 6. Forecast comparison (pre-specified secondary and diagnostics)
@@ -148,8 +149,8 @@ the pipeline can tell claims 1 and 2 apart (section 10).
 - The same six mutually exclusive outcomes and evidence levels as B-1a section 6, with:
   - the economic threshold 0.10 log variance per unit of rank on the point estimate;
   - `threshold_p` for "true β > 0.10" reported separately;
-  - eligibility checks: issuer-clustered t ≥ 1.645; at least 4 of 5 positive February-April yearly
-    slopes; the forecast secondary passes after BH.
+  - eligibility checks: at least 4 of 5 positive February-April yearly slopes; the forecast
+    secondary passes after BH (the issuer-clustered test is now part of support, revision 3).
 - t between 1 and the critical value is inconclusive.
 - An opposite sign is a stop for the registered direction, flagged if t ≤ −1.645, never reversed.
 - A lack of effect is claimed only if TOST passes (stop_equivalent).
@@ -178,10 +179,12 @@ data, so a grid is shown:
   the middle of the grid (sd 0.4, design effect 2) power at the economic threshold is about 0.63.
 - The `inputs` run reports the real eligible count. The residual sd stays a grid: measuring it
   would need outcome-period or pre-2017 price data, and neither is used for planning.
-- **Synthetic Monte Carlo** of the actual pipeline: 40 replications, 1,000 draws.
-  - Null world: rejection rate 0.075 at α 0.025 (3 of 40; Monte Carlo SE about 0.025).
-  - Planted effect 0.25: rejection rate 1.0.
-  - A 200-replication null run is reported before the freeze.
+- **Synthetic Monte Carlo** of the actual pipeline, 200 replications, 199 draws (B-1a section 8 has
+  the table). B-1b null rejection after Holm: 7.0% for Driscoll-Kraay alone, 4.0% with the
+  bootstrap (revision 2), 1.0% with all three (revision 3). Planted effect 0.25: 1.0 under every
+  rule. The planted effect is far above the economic threshold, so it shows only that the rule can
+  detect a large effect; the grid above is the power evidence. The revision 3 rule lowers real power
+  somewhat below the grid, by an amount the synthetic data cannot pin down.
 
 ## 10. Synthetic checks of the pipeline (seed 11; `reports/b1/synthetic/`)
 
@@ -231,7 +234,10 @@ In the lagged world over seeds 20-35:
 7. **Outcome accounting stated:** at least 21 observed returns, otherwise counted as missing, never
    imputed.
 8. **Student t references** for few time clusters (about 59 origin months, uneven).
+9. **Revision 3: issuer-clustered test required to agree** (as B-1a change 9). Revision 2 used it
+   only as an eligibility check. The synthetic null check showed the B-1a and B-1b rules together
+   rejecting at least one true null in 10% of worlds against 5%; requiring it brings that to 5%.
 
 ## 13. Before freezing (not done)
 
-As B-1a section 12, plus the 200-replication null run.
+As B-1a section 12. The 200-replication null run is done (section 9).

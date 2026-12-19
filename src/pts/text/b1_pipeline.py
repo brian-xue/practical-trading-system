@@ -179,7 +179,12 @@ def decide(b1a: dict, b1b: dict, b1b_ret: dict | None, cfg: dict) -> dict:
     fam = be.primary_family(
         {"B-1a": b1a["partial_ic"]["p"], "B-1b": b1b["regression"]["p"]},
         {"B-1a": b1a["bootstrap"]["p"], "B-1b": b1b["bootstrap"]["p"]},
+        {
+            "B-1a": be.cluster_p(b1a.get("issuer_cluster_t")),
+            "B-1b": be.cluster_p(b1b["regression"].get("t_issuer")),
+        },
     )
+    req = bool(cfg["inference"].get("require_issuer_cluster", True))
     sec_p = {
         "B-1b-return": (b1b_ret or {}).get("partial_ic", {}).get("p"),
         "B-1b-forecast-oos": (b1b["forecast"].get("se_improvement") or {}).get("p"),
@@ -191,6 +196,8 @@ def decide(b1a: dict, b1b: dict, b1b_ret: dict | None, cfg: dict) -> dict:
     out = {
         "primary_holm": fam["holm"],
         "primary_holm_bootstrap": fam["holm_bootstrap"],
+        "primary_holm_cluster": fam["holm_cluster"],
+        "require_issuer_cluster": req,
         "secondary_bh_q": sec_q,
         "secondary_pass": sec_pass,
     }
@@ -208,6 +215,8 @@ def decide(b1a: dict, b1b: dict, b1b_ret: dict | None, cfg: dict) -> dict:
             "net_economic_secondary": sec_pass["B-1a-net-economic"],
         },
         threshold_p=(b1a.get("economics") or {}).get("net_vs_threshold", {}).get("p"),
+        cluster_holm_p=fam["holm_cluster"].get("B-1a"),
+        require_cluster=req,
     )
     yb = b1b["yearly_feb_apr"]
     out["B-1b"] = be.classify(
@@ -223,6 +232,8 @@ def decide(b1a: dict, b1b: dict, b1b_ret: dict | None, cfg: dict) -> dict:
             "forecast_secondary": sec_pass["B-1b-forecast-oos"],
         },
         threshold_p=_threshold_p(b1b["regression"], b["economic_threshold"]),
+        cluster_holm_p=fam["holm_cluster"].get("B-1b"),
+        require_cluster=req,
     )
     out["evidence_levels"] = {
         "B-1a": _level(out["B-1a"]["outcome"]),

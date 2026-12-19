@@ -465,6 +465,8 @@ def classify(
     eligible_checks: dict,
     alpha: float = 0.05,
     threshold_p: float | None = None,
+    cluster_holm_p: float | None = None,
+    require_cluster: bool = False,
 ) -> dict:
     """One of six mutually exclusive outcomes for a primary hypothesis (prereg rev 2, section 6).
 
@@ -472,7 +474,8 @@ def classify(
     stop_insufficient    t < 1 and equivalence not shown: not evidence of absence
     inconclusive         t >= 1 but not statistically supported (t between 1 and the critical
                          value, or the primary and the bootstrap disagree)
-    supported_small      both inferences pass after Holm; point estimate below the economic threshold
+    supported_small      the inferences pass after Holm; point estimate below the economic threshold
+                         (draft rev 3, ``require_cluster``: the issuer-clustered test must pass too)
     supported_meaningful both pass and the point estimate reaches the threshold, but a
                          prospective-eligibility check fails
     eligible_prospective supported_meaningful and every eligibility check passes
@@ -498,8 +501,17 @@ def classify(
             **extra,
         }
     supported = holm_p is not None and boot_holm_p is not None and holm_p < alpha and boot_holm_p < alpha
+    if require_cluster:
+        supported = supported and cluster_holm_p is not None and cluster_holm_p < alpha
     if not supported:
-        return {"outcome": "inconclusive", "t": t, "holm_p": holm_p, "bootstrap_holm_p": boot_holm_p, **extra}
+        return {
+            "outcome": "inconclusive",
+            "t": t,
+            "holm_p": holm_p,
+            "bootstrap_holm_p": boot_holm_p,
+            "cluster_holm_p": cluster_holm_p,
+            **extra,
+        }
     if est is None or est < threshold:
         return {"outcome": "supported_small", "t": t, "estimate": est, **extra}
     failed = [k for k, v in eligible_checks.items() if not v]
@@ -512,11 +524,25 @@ def classify(
     }
 
 
-def primary_family(p: dict[str, float | None], p_boot: dict[str, float | None]) -> dict:
-    """Holm over the two primary hypotheses, separately for the primary and bootstrap p."""
-    clean = {k: v for k, v in p.items() if v is not None}
-    clean_b = {k: v for k, v in p_boot.items() if v is not None}
-    return {"holm": holm(clean) if clean else {}, "holm_bootstrap": holm(clean_b) if clean_b else {}}
+def primary_family(
+    p: dict[str, float | None],
+    p_boot: dict[str, float | None],
+    p_cluster: dict[str, float | None] | None = None,
+) -> dict:
+    """Holm over the two primary hypotheses, separately for the primary, the bootstrap and the
+    issuer-clustered p (draft rev 3: all three must pass; see ``cluster_p``)."""
+    out = {}
+    for key, d in (("holm", p), ("holm_bootstrap", p_boot), ("holm_cluster", p_cluster or {})):
+        clean = {k: v for k, v in d.items() if v is not None}
+        out[key] = holm(clean) if clean else {}
+    return out
+
+
+def cluster_p(t: float | None) -> float | None:
+    """One-sided p of an issuer-clustered t (normal reference: hundreds of issuer clusters)."""
+    if t is None or (isinstance(t, float) and math.isnan(t)):
+        return None
+    return _norm_sf(t)
 
 
 # ----------------------------------------------------------------------------- power

@@ -1,10 +1,11 @@
 # B-1a Year-over-year disclosure similarity ("lazy prices"): pre-registration DRAFT
 
-Status: **DRAFT revision 2, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
+Status: **DRAFT revision 3, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No
 return, price outcome or text-feature-against-return statistic has been read for any filing-text
 family (period registry: no text family has any access). Revision 1 (2026-12-18, by the local
-agent) is kept at `docs/prereg/superseded/B1A_DISCLOSURE_SIMILARITY_DRAFT_rev1.md`. Section 11
-lists every change from revision 1 and why. The machine-readable version of everything below is
+agent) is kept at `docs/prereg/superseded/B1A_DISCLOSURE_SIMILARITY_DRAFT_rev1.md` and revision 2
+(earlier the same day) at `..._rev2.md`. Section 11 lists every change and why; revision 3 changes
+only the inference rule (change 9), after a 200-replication synthetic null check. The machine-readable version of everything below is
 `configs/experiments/b1_primary.yaml`; the code is `scripts/b1_run.py` and `src/pts/text/b1_*.py`.
 
 ## 1. Hypothesis and mechanism
@@ -113,7 +114,13 @@ the residual of the similarity rank after regressing it on the controls (partial
   months minus 1 degrees of freedom. Lag 3 is floor(4(T/100)^(2/9)) for T = 59 months, and covers the
   serial correlation from signals carried for up to 6 months.
 - Second inference: a moving-block bootstrap of the monthly ICs (6-month blocks, 10,000 draws,
-  seed 20261219), one-sided p. Both must pass (section 6).
+  seed 20261219), one-sided p.
+- Third inference (revision 3): issuer-clustered t of the pooled firm-month partial correlation
+  (label rank on the control-residualised signal, both standardised within month), one-sided p from
+  the normal (hundreds of issuer clusters). It catches persistent issuer effects that a monthly IC
+  series cannot see: a fixed issuer effect correlated with a persistent signal shifts every month's
+  IC the same way, and demeaning removes it from the serial-correlation estimate. All three must
+  pass (section 6).
 - About 59 months.
 
 **Economic test (secondary, BH family).** Top fifth by signal, equal weight, minus all names with a
@@ -124,7 +131,6 @@ Reported with gross and net means, turnover, cost, break-even half-spread, by-ye
 **Equivalence.** TOST on the mean partial IC with margin ±0.02, Student t reference.
 
 **Reported diagnostics (no decision rides on them except as section 6 says).**
-- Issuer-clustered t of the pooled firm-month partial correlation.
 - IC by year (2017-2021) and number of positive years.
 - Sensitivities, each with the same test, none can replace the primary: raw TF cosine; point-in-time
   TF-IDF cosine; full-document cosine (full documents carry exhibits and tables and were not
@@ -139,9 +145,9 @@ Outcomes are mutually exclusive and assigned by `pts.text.b1_eval.classify`:
 |---|---|
 | stop_equivalent | t < 1 and TOST shows the IC inside ±0.02 |
 | stop_insufficient | t < 1 and equivalence not shown. Not evidence of absence |
-| inconclusive | t ≥ 1 but not supported: Holm-adjusted primary or bootstrap p ≥ 0.05, or the two disagree |
-| supported_small | both pass after Holm; net active return point estimate below 0.10% a month |
-| supported_meaningful | both pass and the net point estimate reaches 0.10% a month, but an eligibility check fails |
+| inconclusive | t ≥ 1 but not supported: any of the Holm-adjusted primary, bootstrap or issuer-clustered p ≥ 0.05 |
+| supported_small | all three pass after Holm; net active return point estimate below 0.10% a month |
+| supported_meaningful | all three pass and the net point estimate reaches 0.10% a month, but an eligibility check fails |
 | eligible_prospective | supported_meaningful and every eligibility check passes |
 
 - **Eligibility checks:** issuer-clustered t ≥ 1.645; positive IC in at least 3 of 5 years; the net
@@ -168,8 +174,8 @@ Outcomes are mutually exclusive and assigned by `pts.text.b1_eval.classify`:
 
 - **Primary family:** {B-1a, B-1b volatility}. Two separate scientific claims (returns,
   volatility) tested once on the same discovery window. Holm at family-wise 0.05, one-sided, applied
-  separately to the primary p-values and to the bootstrap p-values; a hypothesis is supported only
-  if both Holm decisions pass.
+  separately to the primary, the bootstrap and the issuer-clustered p-values; a hypothesis is
+  supported only if all three Holm decisions pass (revision 3).
 - **Secondary family:** {B-1b return, B-1b forecast out-of-sample, B-1a net economic}.
   Benjamini-Hochberg at q 0.10. A secondary can never rescue a failed primary.
 - **Sensitivities and diagnostics** are not tested for decisions and are not corrected.
@@ -193,12 +199,27 @@ one-sided α = 0.025 (the first Holm step).
   IC is 0.
 - That is accepted, not fixed by relaxing thresholds. The admission MDE for event studies (1.0%)
   does not apply to an IC test; this table is the B-1a admission evidence.
-- **Synthetic Monte Carlo** of the actual pipeline (`reports/b1/synthetic/`): 40 replications,
-  1,000 bootstrap draws.
-  - Null world: rejection rate 0.05 at α 0.025.
-  - Planted effect with a realised partial IC of about 0.045: rejection rate 0.93.
-  - The synthetic worlds check the code, not the real power. A 200-replication null run is
-    reported in `reports/b1/synthetic/` before the freeze.
+- **Synthetic Monte Carlo** of the actual pipeline, 200 replications per world, 199 bootstrap
+  draws, seeds 1101-1300 (`reports/b1/synthetic/b1_primary__synthetic__seed101.json`,
+  `reports/b1/synthetic/NULL_SIZE_CHECK.md`). Rejection rates after Holm at family-wise 0.05:
+
+  | Rule | Null B-1a | Null B-1b | Null family (nominal 0.05) | Planted B-1a | Planted B-1b |
+  |---|---|---|---|---|---|
+  | analytic test alone | 0.060 | 0.070 | 0.125 | 0.950 | 1.000 |
+  | analytic and bootstrap (revision 2) | 0.060 | 0.040 | 0.100 | 0.930 | 1.000 |
+  | analytic, bootstrap and issuer-clustered (revision 3) | 0.040 | 0.010 | 0.050 | 0.915 | 1.000 |
+
+  - Revision 2's rule falsely rejected at least one primary in 10% of null worlds, twice the
+    nominal 5% (20 of 200; binomial 95% interval about 6% to 15%). Revision 3 holds the family at
+    5% (10 of 200) and costs about 1.5 points of power in the planted world.
+  - Longer Newey-West lags do not fix it: B-1a null rejection was 6.0%, 7.5% and 8.5% at lags 3, 6
+    and 12, and the null IC autocorrelation is near zero (−0.03 at lag 1). The cause is a constant
+    per-world offset, not serial correlation.
+  - B-1a alone under revision 3 is 4.0% (8 of 200; interval about 2% to 8%), still above 2.5% in
+    point estimate; the family-wise rate is the controlled quantity.
+  - The planted world (partial IC about 0.045) is far stronger than the realistic 0.01 to 0.02, so
+    the table above, not these simulations, is the power evidence. The synthetic worlds check the
+    code and the rule's size under one dependence model; real dependence may differ.
 - The effective sample size is the number of months (59), not firm-months: cross-sectional
   dependence is absorbed by computing one IC per month.
 
@@ -255,6 +276,12 @@ one-sided α = 0.025 (the first Holm step).
    primary already waits 30 minutes plus a full session.
 8. **2021 separate reporting** is kept as the by-year IC; the Regulation S-K and COVID treatment is
    stated in section 9.
+9. **Revision 3: issuer-clustered test required to agree.** The 200-replication synthetic null
+   check (section 8) showed revision 2's analytic-plus-bootstrap rule rejecting a true null primary
+   in 10% of worlds against a nominal 5%. Both of its tests resample or weight by month and miss a
+   persistent issuer effect. Requiring the issuer-clustered test as a third agreeing inference
+   brings the family to 5%. Measured on synthetic data only; no outcome was read. The
+   issuer-clustered eligibility check (t ≥ 1.645) stays and is now implied.
 
 ## 12. Before freezing (not done)
 
