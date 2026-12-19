@@ -1,0 +1,79 @@
+# B-1a / B-1b primary experiment configuration (pre-registration revision 2, NOT FROZEN).
+# Read by scripts/b1_run.py. At freeze: every snapshot below must be an exact id (no "latest"),
+# binding hashes filled from the inputs check, and the config sha256 written into both
+# pre-registrations. Changing anything here after the freeze changes the config hash, and the
+# real run refuses.
+experiment: b1_primary
+prereg_files:
+  b1a: docs/prereg/B1A_DISCLOSURE_SIMILARITY_DRAFT.md
+  b1b: docs/prereg/B1B_NEW_RISK_FACTORS_DRAFT.md
+discovery:
+  start: "2017-01-01"
+  end: "2021-12-31"          # last session from the XNYS calendar: 2021-12-31
+  first_decision: "2017-01-31"
+snapshots:
+  text_corpus: latest:b1_text_corpus_v1      # exact id after the Mac corpus run
+  prices: "20261218-9f8669cb0850"             # sp500_daily_v1 patch 2 (C-1)
+  facts: latest:xbrl_fundamentals_v1          # exact id at freeze
+  aux: "20261216-68454a05e4e7"                # xbrl_pit_aux_v1 (A-3)
+binding:
+  b1a_signal_set_sha256: null                 # from the inputs check, at freeze
+  b1b_event_set_sha256: null
+  price_corrections_sha256: null
+timing:
+  processing_minutes: 30
+  usable_delay_sessions: 1
+inference:
+  bootstrap_draws: 10000
+  seed: 20261219
+  primary_fwer_alpha: 0.05                    # Holm over {B-1a, B-1b}, one-sided
+  secondary_fdr_q: 0.10                       # BH over the three secondary tests
+b1a:
+  signal: sim_rank                            # cohort rank of stop-word-free TF cosine, v3, PIT boilerplate
+  max_age_days: 183
+  min_cohort: 30
+  min_names: 30
+  price_controls: [mom_12_1, mom_6_1, rev_1m, vol_252, vol_63, max_ret_21, high_52w, dollar_vol_63]
+  fundamental_controls: [gross_profitability, roa, net_share_issuance, book_to_market]
+  nw_lag: 3
+  bootstrap_block_months: 6
+  tost_margin_ic: 0.02
+  economic_threshold_net_monthly: 0.001       # 0.10% a month, top fifth minus all, net
+  half_spread: 0.0003
+  min_positive_years: 3
+  sensitivity_signals:
+    raw_tf: sim_raw_tf_rank
+    tfidf_pit: sim_tfidf_rank
+    full_document: full_cosine_rank
+    mdna_only: mdna_cosine_rank
+    risk_factors_only: rf_cosine_rank
+    parser_v2: sim_v2_rank
+b1b:
+  horizon: 63
+  dk_lag: 4
+  bootstrap_block_months: 6
+  tost_margin: 0.10
+  economic_threshold: 0.10                    # log variance per unit of rank (about 5% volatility)
+  min_positive_years: 4
+  min_train: 200
+  reg_sk_break: "2020-11-09"
+  sensitivity_ranks:
+    removed_share: rf_removed_rank
+    jaccard_distance: rf_jaccard_distance_rank
+    no_boilerplate_removal: rf_new_share_nobp_rank
+    parser_v2: rf_new_share_v2_rank
+b1b_return:
+  signal: rf_new_share_rank_reversed
+  max_age_days: 400
+  nw_lag: 3
+  extra_controls: [sim_rank]
+power:
+  b1a_months: 59
+  b1a_ic_monthly_sd: 0.079
+  b1a_nw_inflation: 1.2
+  b1a_effects: [0.01, 0.02, 0.03]
+  b1b_events: 2000
+  b1b_x_var: 0.0833
+  b1b_resid_sd: [0.3, 0.4, 0.5]
+  b1b_design_effects: [1.0, 2.0, 4.0]
+  b1b_effects: [0.05, 0.1, 0.15]

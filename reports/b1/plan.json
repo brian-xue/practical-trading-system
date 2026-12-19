@@ -1,0 +1,143 @@
+{
+ "experiment": "b1_primary",
+ "mode": "plan",
+ "config_sha256": "f9702369f0e47be079c6ed682b7bcb223e973f4438b3a1a066eb6990146f8926",
+ "prereg_status": {
+  "b1a": "Status: **DRAFT 1, 2026-12-18, for Brian's review. Not frozen; nothing runs.** No return, price",
+  "b1b": "Status: **DRAFT 1, 2026-12-18, for Brian's review. Not frozen; nothing runs.** No return, realised"
+ },
+ "git": {
+  "commit": "505fdaf65e12de18f2d869211b60c660b4a61e84",
+  "dirty": false,
+  "dirty_files": []
+ },
+ "counts": {
+  "source": "config assumptions (corpus snapshot not found: FileNotFoundError)"
+ },
+ "power": {
+  "b1a_inflation_1.0": {
+   "assumption": "monthly partial-IC sd 0.079 (A-3 calibration), 59 months, serial-correlation inflation 1.0",
+   "se": 0.0103,
+   "mde80_alpha_0025": 0.0288,
+   "mde80_alpha_005": 0.0256,
+   "power_alpha_0025": {
+    "0.01": 0.162,
+    "0.02": 0.494,
+    "0.03": 0.831
+   },
+   "tost_pass_at_zero": 0.236
+  },
+  "b1a_inflation_1.2": {
+   "assumption": "monthly partial-IC sd 0.079 (A-3 calibration), 59 months, serial-correlation inflation 1.2",
+   "se": 0.0123,
+   "mde80_alpha_0025": 0.0346,
+   "mde80_alpha_005": 0.0307,
+   "power_alpha_0025": {
+    "0.01": 0.125,
+    "0.02": 0.367,
+    "0.03": 0.681
+   },
+   "tost_pass_at_zero": 0.0
+  },
+  "b1b_sd0.3_deff1.0": {
+   "assumption": "residual sd 0.3, var(x) 0.0833, 2000 events, design effect 1.0",
+   "se": 0.0232,
+   "mde80_alpha_0025": 0.0651,
+   "power_alpha_0025": {
+    "0.05": 0.576,
+    "0.1": 0.99,
+    "0.15": 1.0
+   },
+   "tost_pass_at_zero": 0.992
+  },
+  "b1b_sd0.3_deff2.0": {
+   "assumption": "residual sd 0.3, var(x) 0.0833, 2000 events, design effect 2.0",
+   "se": 0.0329,
+   "mde80_alpha_0025": 0.0921,
+   "power_alpha_0025": {
+    "0.05": 0.33,
+    "0.1": 0.86,
+    "0.15": 0.995
+   },
+   "tost_pass_at_zero": 0.838
+  },
+  "b1b_sd0.3_deff4.0": {
+   "assumption": "residual sd 0.3, var(x) 0.0833, 2000 events, design effect 4.0",
+   "se": 0.0465,
+   "mde80_alpha_0025": 0.1302,
+   "power_alpha_0025": {
+    "0.05": 0.188,
+    "0.1": 0.576,
+    "0.15": 0.897
+   },
+   "tost_pass_at_zero": 0.387
+  },
+  "b1b_sd0.4_deff1.0": {
+   "assumption": "residual sd 0.4, var(x) 0.0833, 2000 events, design effect 1.0",
+   "se": 0.031,
+   "mde80_alpha_0025": 0.0868,
+   "power_alpha_0025": {
+    "0.05": 0.364,
+    "0.1": 0.897,
+    "0.15": 0.998
+   },
+   "tost_pass_at_zero": 0.886
+  },
+  "b1b_sd0.4_deff2.0": {
+   "assumption": "residual sd 0.4, var(x) 0.0833, 2000 events, design effect 2.0",
+   "se": 0.0438,
+   "mde80_alpha_0025": 0.1228,
+   "power_alpha_0025": {
+    "0.05": 0.206,
+    "0.1": 0.626,
+    "0.15": 0.928
+   },
+   "tost_pass_at_zero": 0.476
+  },
+  "b1b_sd0.4_deff4.0": {
+   "assumption": "residual sd 0.4, var(x) 0.0833, 2000 events, design effect 4.0",
+   "se": 0.062,
+   "mde80_alpha_0025": 0.1736,
+   "power_alpha_0025": {
+    "0.05": 0.124,
+    "0.1": 0.364,
+    "0.15": 0.677
+   },
+   "tost_pass_at_zero": 0.0
+  },
+  "b1b_sd0.5_deff1.0": {
+   "assumption": "residual sd 0.5, var(x) 0.0833, 2000 events, design effect 1.0",
+   "se": 0.0387,
+   "mde80_alpha_0025": 0.1085,
+   "power_alpha_0025": {
+    "0.05": 0.252,
+    "0.1": 0.733,
+    "0.15": 0.972
+   },
+   "tost_pass_at_zero": 0.651
+  },
+  "b1b_sd0.5_deff2.0": {
+   "assumption": "residual sd 0.5, var(x) 0.0833, 2000 events, design effect 2.0",
+   "se": 0.0548,
+   "mde80_alpha_0025": 0.1535,
+   "power_alpha_0025": {
+    "0.05": 0.147,
+    "0.1": 0.446,
+    "0.15": 0.782
+   },
+   "tost_pass_at_zero": 0.143
+  },
+  "b1b_sd0.5_deff4.0": {
+   "assumption": "residual sd 0.5, var(x) 0.0833, 2000 events, design effect 4.0",
+   "se": 0.0775,
+   "mde80_alpha_0025": 0.2171,
+   "power_alpha_0025": {
+    "0.05": 0.094,
+    "0.1": 0.252,
+    "0.15": 0.49
+   },
+   "tost_pass_at_zero": 0.0
+  }
+ },
+ "note": "analytic approximations; the synthetic Monte Carlo runs the actual pipeline"
+}

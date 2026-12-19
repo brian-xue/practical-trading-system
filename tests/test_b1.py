@@ -1,0 +1,471 @@
+"""B-1a / B-1b: point-in-time features, temporal boundaries, decisions and real-mode guards.
+
+Everything here runs on synthetic data or temporary fixtures; no real outcome is read.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import b1_run  # noqa: E402
+
+from pts import run_guard as rg  # noqa: E402
+from pts.text import b1_corpus as bc  # noqa: E402
+from pts.text import b1_eval as be  # noqa: E402
+from pts.text import b1_features as bf  # noqa: E402
+from pts.text import b1_synthetic as bs  # noqa: E402
+from pts.text import pit  # noqa: E402
+
+# ----------------------------------------------------------------------------- features
+
+
+def _filings(n=40, seed=0):
+    rng = np.random.default_rng(seed)
+    rows = []
+    for i in range(n):
+        for y in (2018, 2019):
+            rows.append(
+                {
+                    "cik": 100 + i,
+                    "accession": f"{i}-{y}",
+                    "base_form": "10-K",
+                    "report_date": pd.Timestamp(y - 1, 12, 31),
+                    "usable_session": pd.Timestamp(y, 3, 1) + pd.Timedelta(days=int(rng.integers(0, 20))),
+                    "is_amendment": False,
+                    "v": float(rng.normal()),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def test_cohort_ranks_ignore_later_filings():
+    f = _filings()
+    asof = pd.Timestamp("2018-03-25")
+    before = bf.cohort_ranks(f, asof, "v", 30)
+    later = f.copy()
+    extra = later[later["accession"].str.endswith("2019")].copy()
+    extra["accession"] += "-x"
+    extra["usable_session"] = pd.Timestamp("2018-06-01")  # usable after asof, same cohort
+    extra["report_date"] = pd.Timestamp("2017-12-31")
+    after = bf.cohort_ranks(pd.concat([later, extra]), asof, "v", 30)
+    pd.testing.assert_series_equal(before.sort_index(), after.sort_index())
+    assert before.between(-0.5, 0.5).all()
+
+
+def test_small_cohort_pools_with_previous_quarter_or_gets_no_rank():
+    f = _filings(n=20)
+    assert bf.cohort_ranks(f, pd.Timestamp("2018-12-31"), "v", 30).empty
+
+
+def test_monthly_signal_max_age_and_no_fallback_and_amendments():
+    f = _filings()
+    amend = f.iloc[[0]].copy()
+    amend["accession"] = "amend"
+    amend["is_amendment"] = True
+    amend["usable_session"] = pd.Timestamp("2018-04-15")
+    amend["v"] = 99.0
+    f = pd.concat([f, amend], ignore_index=True)
+    dates = pd.DatetimeIndex(["2018-04-30", "2018-08-31", "2018-10-31"])
+    s = bf.monthly_signal(f, dates, "v", forms=("10-K",), max_age_days=183, min_cohort=30)
+    assert "amend" not in set(s["accession"])
+    assert set(s.loc[s["date"] == "2018-10-31", "cik"]) == set()  # every filing older than 183 days
+    first = s[s["date"] == "2018-04-30"].set_index("cik")
+    assert first["fresh"].all()
+    assert not s[s["date"] == "2018-08-31"]["fresh"].any()
+
+
+def test_monthly_signal_never_uses_a_filing_after_the_formation_date():
+    f = _filings()
+    s = bf.monthly_signal(f, pd.DatetimeIndex(["2018-03-10"]), "v", forms=("10-K",), min_cohort=1)
+    used = f.set_index("accession")["usable_session"]
+    assert (s["accession"].map(used) <= s["date"]).all()
+
+
+def test_fiscal_change_flag():
+    f = pd.DataFrame(
+        {
+            "accession": ["a1", "a2", "b1", "b2"],
+            "report_date": pd.to_datetime(["2018-12-31", "2019-12-31", "2018-12-31", "2019-09-30"]),
+            "prior": [None, "a1", None, "b1"],
+        }
+    )
+    assert bf.fiscal_change_flag(f).tolist() == [False, False, False, True]
+
+
+def test_pair_measures_count_unique_sentences():
+    s = "The company faces significant competition in all markets. "
+    cur = s * 3 + "New regulation may materially increase compliance costs for us."
+    prior = s
+    m = bf.pair_measures(cur, prior)
+    assert m["sentences_current"] == 2  # duplicates count once
+    assert m["new_share"] == pytest.approx(0.5)
+    assert m["removed_share"] == pytest.approx(0.0)
+
+
+# ----------------------------------------------------------------------------- corpus
+
+
+def _texts(seed=0, n=60):
+    rng = np.random.default_rng(seed)
+    shared = [f"Shared boilerplate sentence number {k} about general risks we face." for k in range(5)]
+    out = []
+    for i in range(n):
+        own = [f"Firm {i} specific sentence {k} describing a unique business matter today." for k in range(3)]
+        pick = [shared[k] for k in range(5) if rng.random() < 0.6]
+        out.append(
+            (i % 15, pd.Timestamp("2017-01-01") + pd.Timedelta(days=int(10 * i)), " ".join(pick + own))
+        )
+    return out
+
+
+def test_compact_boilerplate_matches_reference_index():
+    docs = _texts()
+    ref, comp = pit.BoilerplateIndex(min_firms=5), bc.CompactBoilerplate(min_firms=5)
+    for firm, t, text in docs:
+        ref.add(("10-K", "mdna"), firm, t, text)
+        comp.add(("10-K", "mdna"), firm, t, text)
+    comp.finalize()
+    for _firm, t, text in docs:
+        for s in pit.sentences(text):
+            k = pit.sentence_key(s)
+            assert ref.is_boilerplate(("10-K", "mdna"), k, t) == comp.is_boilerplate(("10-K", "mdna"), k, t)
+
+
+def test_boilerplate_status_unchanged_when_later_documents_are_appended():
+    docs = _texts()
+    asof = docs[30][1]
+    a = bc.CompactBoilerplate(min_firms=5)
+    for firm, t, text in docs[:31]:
+        a.add(("10-K", "mdna"), firm, t, text)
+    a.finalize()
+    b = bc.CompactBoilerplate(min_firms=5)
+    for firm, t, text in docs:
+        b.add(("10-K", "mdna"), firm, t, text)
+    future = "A brand new sentence that every later firm repeats in its filing."
+    for j in range(20):
+        b.add(("10-K", "mdna"), 500 + j, asof + pd.Timedelta(days=5 + j), future)
+    b.finalize()
+    for _firm, _t, text in docs[:31]:
+        assert a.strip(("10-K", "mdna"), text, asof) == b.strip(("10-K", "mdna"), text, asof)
+
+
+def test_quarter_docfreq_uses_only_earlier_quarters():
+    q = bc.QuarterDocFreq(12)
+    q.add(("10-K", "mdna"), pd.Timestamp("2017-02-01"), "alpha beta gamma")
+    before = q.known(("10-K", "mdna"), pd.Timestamp("2017-05-15"))
+    q.add(("10-K", "mdna"), pd.Timestamp("2017-05-10"), "delta epsilon")  # same quarter as asof
+    q.add(("10-K", "mdna"), pd.Timestamp("2018-01-10"), "zeta")
+    after = q.known(("10-K", "mdna"), pd.Timestamp("2017-05-15"))
+    assert before == after
+    assert q.known(("10-K", "mdna"), pd.Timestamp("2017-02-15"))[1] == 0
+
+
+# ----------------------------------------------------------------------------- volatility targets
+
+
+def _returns(n_sessions=300, firms=(1, 2, 3), seed=0):
+    sess = pd.bdate_range("2021-01-04", periods=n_sessions)
+    rng = np.random.default_rng(seed)
+    return pd.DataFrame(rng.normal(0, 0.01, (n_sessions, len(firms))), index=sess, columns=list(firms))
+
+
+def test_vol_targets_boundaries_and_reasons():
+    R = _returns()
+    last = R.index[200]
+    R.iloc[100:110, 1] = np.nan  # firm 2: missing HAR inputs before origin 105
+    R.iloc[61:110, 2] = np.nan  # firm 3: stops trading right after origin 60
+    ev = pd.DataFrame(
+        {
+            "cik": [1, 1, 2, 3, 1, 9],
+            "accession": ["ok", "late", "har", "gone", "short", "noprice"],
+            "origin": [R.index[60], R.index[160], R.index[105], R.index[60], R.index[10], R.index[60]],
+        }
+    )
+    v = be.vol_targets(R, ev, 63, last).set_index("accession")
+    assert v.loc["ok", "eligible"] and np.isfinite(v.loc["ok", "y"])
+    assert v.loc["ok", "window_end"] == R.index[123]
+    assert v.loc["late", "reason"] == "window_past_discovery_end"
+    assert v.loc["har", "reason"] == "har_inputs_missing"
+    assert v.loc["gone", "reason"] == "outcome_missing" and v.loc["gone", "eligible"]
+    assert v.loc["short", "reason"] == "har_history_short"
+    assert v.loc["noprice", "reason"] == "no_price_series"
+    assert (v.loc[v["eligible"], "window_end"] <= last).all()
+
+
+def test_vol_targets_last_eligible_origin_comes_from_the_calendar():
+    R = _returns()
+    last = R.index[200]
+    ev = pd.DataFrame({"cik": [1, 1], "accession": ["edge", "over"], "origin": [R.index[137], R.index[138]]})
+    v = be.vol_targets(R, ev, 63, last).set_index("accession")
+    assert v.loc["edge", "eligible"] and v.loc["edge", "window_end"] == last
+    assert v.loc["over", "reason"] == "window_past_discovery_end"
+
+
+def test_inputs_mode_reads_nothing_after_the_origin():
+    R = _returns()
+    poisoned = R.copy()
+    poisoned.iloc[61:] = np.inf
+    ev = pd.DataFrame({"cik": [1], "accession": ["a"], "origin": [R.index[60]]})
+    v = be.vol_targets(poisoned, ev, 63, R.index[-1], read_outcomes=False)
+    assert v.loc[0, "eligible"] and "y" not in v.columns
+    clean = be.vol_targets(R, ev, 63, R.index[-1], read_outcomes=False)
+    pd.testing.assert_frame_equal(v, clean)
+
+
+def test_training_labels_must_have_matured():
+    ends = pd.Series(pd.to_datetime(["2019-01-10", "2019-03-01", "2019-03-04"]))
+    assert be.matured_mask(ends, pd.Timestamp("2019-03-01")).tolist() == [True, False, False]
+
+
+def test_forecast_comparison_uses_identical_rows_and_matured_training():
+    f, R = bs.b1b_world(3, "zero", n_firms=150)
+    ev = bf.b1b_events(f, "new_share", 30)
+    ev = ev[ev["origin"] >= "2017-01-01"]
+    v = be.vol_targets(R, ev, 63, R.index[-1])
+    e = v[v["eligible"] & v["y"].notna()]
+    fc = be.forecast_comparison(e, 100, 4)
+    assert fc["n"] > 0
+    assert abs(fc["oos_r2_vs_har"]) < 0.05
+    # labels that mature 400 days after their origin cannot train a forecast before then
+    late = e.copy()
+    late["window_end"] = pd.to_datetime(late["origin"]) + pd.Timedelta(days=400)
+    fl = be.forecast_comparison(late, 100, 4)
+    assert pd.Timestamp(fl["first_forecast"]) > pd.to_datetime(e["origin"]).min() + pd.Timedelta(days=400)
+
+
+@pytest.mark.parametrize("mode,sign", [("positive", 1), ("negative", -1)])
+def test_b1b_regression_finds_planted_effects(mode, sign):
+    f, R = bs.b1b_world(5, mode, n_firms=200)
+    ev = bf.b1b_events(f, "new_share", 30)
+    ev = ev[ev["origin"] >= "2017-01-01"]
+    v = be.vol_targets(R, ev, 63, R.index[-1])
+    reg = be.b1b_regression(v[v["eligible"] & v["y"].notna()], 4)
+    assert sign * reg["t"] > 3
+    assert reg["df"] == reg["months"] - 1
+
+
+def test_associated_feature_without_forecast_value_is_not_eligible():
+    """Lagged world, seed 20: the rank of past volatility is significant against the linear HAR
+    in sample, but adds no out-of-sample forecast value; it must not become a candidate."""
+    f, R = bs.b1b_world(20, "lagged")
+    ev = bf.b1b_events(f, "new_share", 30)
+    ev = ev[ev["origin"] >= "2017-01-01"]
+    v = be.vol_targets(R, ev, 63, R.index[-1])
+    e = v[v["eligible"] & v["y"].notna()]
+    reg = be.b1b_regression(e, 4)
+    fc = be.forecast_comparison(e, 200, 4)
+    assert reg["t"] > 2
+    assert fc["se_improvement"]["p"] > 0.10
+    out = be.classify(
+        reg["t"],
+        0.01,
+        0.01,
+        reg["beta_x"],
+        0.10,
+        None,
+        {
+            "forecast_secondary": fc["se_improvement"]["p"] < 0.10,
+            "issuer_cluster_t": True,
+            "positive_years": True,
+        },
+    )
+    assert out["outcome"] != "eligible_prospective"
+
+
+# ----------------------------------------------------------------------------- decisions
+
+
+def test_classify_outcomes_are_exclusive_and_cover_intermediate_cases():
+    ok = {"a": True}
+    assert be.classify(0.3, 0.5, 0.5, 0.0, 0.1, {"equivalent": True}, ok)["outcome"] == "stop_equivalent"
+    assert be.classify(0.3, 0.5, 0.5, 0.0, 0.1, {"equivalent": False}, ok)["outcome"] == "stop_insufficient"
+    opp = be.classify(-2.5, 0.99, 0.99, -0.2, 0.1, None, ok)
+    assert opp["outcome"] == "stop_insufficient" and opp["opposite_sign_beyond_critical"]
+    assert be.classify(1.5, 0.07, 0.08, 0.2, 0.1, None, ok)["outcome"] == "inconclusive"
+    assert (
+        be.classify(3.0, 0.01, 0.20, 0.2, 0.1, None, ok)["outcome"] == "inconclusive"
+    )  # bootstrap disagrees
+    small = be.classify(3.0, 0.01, 0.01, 0.05, 0.1, None, ok, threshold_p=0.9)
+    assert small["outcome"] == "supported_small" and not small["threshold_exceeded_with_confidence"]
+    assert be.classify(3.0, 0.01, 0.01, 0.2, 0.1, None, {"a": False})["outcome"] == "supported_meaningful"
+    top = be.classify(3.0, 0.01, 0.01, 0.2, 0.1, None, ok, threshold_p=0.2)
+    assert top["outcome"] == "eligible_prospective" and not top["threshold_exceeded_with_confidence"]
+
+
+def test_student_t_reference_is_more_conservative_with_few_months():
+    assert be.t_sf(2.0, 15) > be.t_sf(2.0, None)
+    assert be.tost_from(0.0, 0.05, 0.1, 15)["p"] > be.tost_from(0.0, 0.05, 0.1)["p"]
+
+
+def test_power_helpers():
+    assert be.power_one_sided(0.0, 1.0, 0.025) == pytest.approx(0.025, abs=1e-6)
+    m = be.mde(0.01, 0.025)
+    assert be.power_one_sided(m, 0.01, 0.025) == pytest.approx(0.8, abs=1e-3)
+
+
+# ----------------------------------------------------------------------------- real-mode guards
+
+
+def test_real_mode_refuses_scientific_overrides():
+    for flag in (["--draws", "10000"], ["--seed", "1"], ["--config", "x.yaml"], ["--out", "/tmp/x"]):
+        with pytest.raises(SystemExit, match="refused"):
+            b1_run.main(["real", *flag])
+    with pytest.raises(SystemExit, match="synthetic"):
+        b1_run.main(["inputs", "--draws", "5"])
+
+
+def test_mutable_refs_are_found():
+    cfg = b1_run.load_config()
+    assert "text_corpus" in rg.mutable_refs(cfg["snapshots"])  # not frozen yet
+    assert rg.mutable_refs({"prices": "20261218-9f8669cb0850"}) == {}
+
+
+def test_prereg_must_be_frozen_and_hash_must_match(tmp_path):
+    p = tmp_path / "pre.md"
+    p.write_text("# draft\n\nStatus: DRAFT, NOT FROZEN\n")
+    with pytest.raises(SystemExit, match="refused"):
+        rg.check_prereg_frozen(p, None, {})
+
+
+def test_prior_attempts_and_overwrite(tmp_path):
+    att = {"hypothesis": "B1", "experiment": "b1_primary"}
+    trials = [
+        {"trial_id": "B1-0001", **att},
+        {"hypothesis": "B1-outcome", "attempt": "B1-0001", "status": "completed"},
+    ]
+    with pytest.raises(SystemExit, match="already completed"):
+        rg.check_prior_attempts(trials, att, "B1-outcome", None)
+    trials[1]["status"] = "failed"
+    with pytest.raises(SystemExit, match="did not complete"):
+        rg.check_prior_attempts(trials, att, "B1-outcome", None)
+    rg.check_prior_attempts(trials, att, "B1-outcome", "B1-0001")
+    (tmp_path / "r.json").write_text("{}")
+    with pytest.raises(SystemExit, match="never overwritten"):
+        rg.check_no_overwrite(tmp_path / "r.json")
+
+
+def _fake_inputs():
+    feats = pd.DataFrame(
+        {"accession": ["a"], "usable_session": [pd.Timestamp("2018-01-05")], "fiscal_change": [False]}
+    )
+    sig = pd.DataFrame(
+        {"date": [pd.Timestamp("2018-01-31")], "cik": [1], "sim_rank": [0.1], "sim_rank_accession": ["a"]}
+    )
+    ev = pd.DataFrame(
+        {
+            "cik": [1],
+            "accession": ["k"],
+            "origin": [pd.Timestamp("2018-03-01")],
+            "eligible": [True],
+            "window_end": [pd.Timestamp("2018-05-31")],
+        }
+    )
+    ident = {"text_corpus": {"snapshot_id": "20261219-aaaaaaaaaaaa", "id_matches_content": True}}
+    return {
+        "identity": ident,
+        "feats": feats,
+        "signals": sig,
+        "events": ev,
+        "events_all": ev,
+        "last_session": pd.Timestamp("2021-12-31"),
+        "corpus_manifest": {},
+        "dates": pd.DatetimeIndex([]),
+    }
+
+
+def _frozen_cfg():
+    cfg = b1_run.load_config()
+    cfg["snapshots"] = {k: "20261219-aaaaaaaaaaaa" for k in cfg["snapshots"]}
+    inp = _fake_inputs()
+    cfg["binding"] = {
+        "b1a_signal_set_sha256": b1_run.signal_set_sha(inp["signals"]),
+        "b1b_event_set_sha256": b1_run.event_set_sha(inp["events"]),
+    }
+    return cfg
+
+
+@pytest.fixture
+def real_env(monkeypatch, tmp_path):
+    led = tmp_path / "trials.jsonl"
+    monkeypatch.setattr(b1_run, "LEDGER", led)
+    monkeypatch.setattr(b1_run, "OUT", tmp_path / "out")
+    monkeypatch.setattr(
+        b1_run.ledger, "git_info", lambda root: {"commit": "abc", "dirty": False, "dirty_files": []}
+    )
+    monkeypatch.setattr(b1_run.rg, "check_prereg_frozen", lambda p, s, c: "f" * 64)
+    return led
+
+
+def test_failed_preflight_writes_no_trial(real_env, monkeypatch):
+    cfg = _frozen_cfg()
+    monkeypatch.setattr(b1_run, "real_inputs", lambda c, read_outcomes: _fake_inputs())
+    monkeypatch.setattr(b1_run, "checks", lambda inp, c, require_bound: {"problems": ["event count differs"]})
+    with pytest.raises(SystemExit, match="before any outcome"):
+        b1_run.run_real(cfg, "x", "y", None)
+    assert not real_env.exists()
+
+
+def test_event_identity_mismatch_with_equal_counts_is_refused():
+    cfg = _frozen_cfg()
+    inp = _fake_inputs()
+    inp["events"] = inp["events"].assign(accession=["other"])  # same count, different event
+    chk = b1_run.checks(inp, cfg, require_bound=True)
+    assert any("b1b_event_set_sha256" in p for p in chk["problems"])
+
+
+def test_mutable_alias_and_missing_binding_are_problems_in_real_mode():
+    cfg = b1_run.load_config()
+    chk = b1_run.checks(_fake_inputs(), cfg, require_bound=True)
+    assert any("mutable alias" in p for p in chk["problems"])
+    assert any("binding." in p for p in chk["problems"])
+    soft = b1_run.checks(_fake_inputs(), cfg, require_bound=False)
+    assert any("mutable alias" in p for p in soft["pending"])
+
+
+def test_signal_using_a_future_filing_is_a_problem():
+    cfg = _frozen_cfg()
+    inp = _fake_inputs()
+    inp["feats"]["usable_session"] = pd.Timestamp("2018-02-15")  # after the formation date
+    assert any("not yet usable" in p for p in b1_run.checks(inp, cfg, require_bound=True)["problems"])
+
+
+def test_failed_run_is_recorded_as_failed_and_blocks_a_silent_repeat(real_env, monkeypatch):
+    cfg = _frozen_cfg()
+    monkeypatch.setattr(
+        b1_run, "real_inputs", lambda c, read_outcomes: {**_fake_inputs(), "panel": pd.DataFrame()}
+    )
+    monkeypatch.setattr(
+        b1_run,
+        "checks",
+        lambda inp, c, require_bound: {
+            "problems": [],
+            "b1a_signal_set_sha256": "s",
+            "b1b_event_set_sha256": "e",
+        },
+    )
+
+    def boom(*a, **k):
+        raise ValueError("synthetic failure")
+
+    monkeypatch.setattr(b1_run.bp, "run_b1a", boom)
+    with pytest.raises(ValueError):
+        b1_run.run_real(cfg, "x", "y", None)
+    rows = [json.loads(x) for x in real_env.read_text().splitlines()]
+    assert [r["status"] for r in rows] == ["started", "failed"]
+    with pytest.raises(SystemExit, match="did not complete"):
+        b1_run.run_real(cfg, "x", "y", None)
+
+
+def test_forecast_differential_weights_events_not_months():
+    diff = np.r_[np.full(200, 0.1), [-5.0, -5.0]]
+    month = np.r_[np.repeat([f"2019-{m:02d}" for m in range(1, 11)], 20), ["2019-11", "2019-12"]]
+    r = be.event_mean_test(diff, month, 2)
+    assert r["mean"] == pytest.approx((200 * 0.1 - 10) / 202)
+    assert r["df"] == 11

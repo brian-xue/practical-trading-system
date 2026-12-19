@@ -1,0 +1,1425 @@
+{
+ "experiment": "b1_primary",
+ "mode": "synthetic",
+ "config_sha256": "f9702369f0e47be079c6ed682b7bcb223e973f4438b3a1a066eb6990146f8926",
+ "prereg_status": {
+  "b1a": "Status: **DRAFT 1, 2026-12-18, for Brian's review. Not frozen; nothing runs.** No return, price",
+  "b1b": "Status: **DRAFT 1, 2026-12-18, for Brian's review. Not frozen; nothing runs.** No return, realised"
+ },
+ "git": {
+  "commit": "505fdaf65e12de18f2d869211b60c660b4a61e84",
+  "dirty": false,
+  "dirty_files": []
+ },
+ "seed": 11,
+ "draws": 1000,
+ "worlds": {
+  "null_both": {
+   "planted": {
+    "b1a_gamma": 0.0,
+    "b1b_mode": "zero"
+   },
+   "b1a": {
+    "months": 60,
+    "names_per_month_median": 270.0,
+    "partial_ic": {
+     "n": 60,
+     "mean": -0.005857886269528952,
+     "se": 0.006923321229574731,
+     "t": -0.8461092697108286,
+     "p": 0.7995447650506123,
+     "df": 59,
+     "lag": 3
+    },
+    "bootstrap": {
+     "draws": 1000,
+     "block": 6,
+     "seed": 11,
+     "p": 0.925
+    },
+    "tost": {
+     "margin": 0.02,
+     "p": 0.022780240496409025,
+     "df": 59,
+     "equivalent": true
+    },
+    "ic_by_year": {
+     "2017": -0.009887825716444568,
+     "2018": -0.010745920056773356,
+     "2019": 0.0028092469541790947,
+     "2020": -0.015227278347628269,
+     "2021": 0.0037623458190223485
+    },
+    "positive_years": 2,
+    "issuer_cluster_t": -0.6985211466072643,
+    "economics": {
+     "months": 60,
+     "gross_mean": -7.027311498225401e-06,
+     "net_mean": -0.00021066332583558563,
+     "turnover_mean": 0.6787867144578675,
+     "cost_mean": 0.0002036360143373602,
+     "net_vs_threshold": {
+      "n": 60,
+      "mean": -0.0012106633258355856,
+      "se": 0.001248571812826665,
+      "t": -0.9696385209071332,
+      "p": 0.8319074844050403,
+      "df": 59,
+      "lag": 3
+     },
+     "net_test": {
+      "n": 60,
+      "mean": -0.00021066332583558563,
+      "se": 0.001248571812826665,
+      "t": -0.1687234355857041,
+      "p": 0.566704356236317,
+      "df": 59,
+      "lag": 3
+     },
+     "break_even_half_spread": -1.035275344750665e-05
+    },
+    "sensitivities": {
+     "fresh_filings_only": {
+      "n": 32,
+      "mean": -0.03354537718064404,
+      "se": 0.010014528491086494,
+      "t": -3.3496711513179434,
+      "p": 0.9989309935076424,
+      "df": 31,
+      "lag": 3
+     }
+    },
+    "effective": {
+     "draws": 1000,
+     "seed": 11,
+     "nw_lag": 3,
+     "min_names": 30,
+     "bootstrap_block_months": 6
+    }
+   },
+   "b1b": {
+    "events": 1600,
+    "reasons": {
+     "eligible": 1322,
+     "window_past_discovery_end": 272,
+     "har_inputs_missing": 6
+    },
+    "regression": {
+     "n": 1322,
+     "months": 18,
+     "df": 17,
+     "issuers": 276,
+     "beta_x": -0.00652102730259329,
+     "har_betas": {
+      "lrv1": 0.019456187531335566,
+      "lrv5": 0.13887440123335718,
+      "lrv22": 0.4757644577439164
+     },
+     "se_dk": 0.05104858928679288,
+     "t": -0.12774157706803443,
+     "p": 0.5500737958542576,
+     "ci90": [
+      -0.09532549658254208,
+      0.08228344197735549
+     ],
+     "se_issuer": 0.07505441425944576,
+     "t_issuer": -0.08688399432512532,
+     "se_twoway": 0.054948254430136095,
+     "t_twoway": -0.11867578634157422,
+     "resid_sd": 0.8580845219974693,
+     "lag": 4
+    },
+    "bootstrap": {
+     "draws": 1000,
+     "block_months": 6,
+     "seed": 11,
+     "p": 0.355
+    },
+    "tost": {
+     "margin": 0.1,
+     "p": 0.0423291377064155,
+     "df": 17,
+     "equivalent": true
+    },
+    "yearly_feb_apr": {
+     "by_year": {
+      "2017": 0.15664788787855857,
+      "2018": -0.12876761162911876,
+      "2019": 0.10463653478865868,
+      "2020": -0.09280256716503811,
+      "2021": -0.01705703290523374
+     },
+     "years": 5,
+     "positive_years": 2,
+     "mean": 0.004531442193565326,
+     "se": 0.05516749586316326,
+     "t": 0.0821397114852749
+    },
+    "monthly_slopes": {
+     "months_used": 10,
+     "n": 10,
+     "mean": -0.016736519370541464,
+     "se": 0.03452958343282008,
+     "t": -0.4847008769481285,
+     "p": 0.680266534860821,
+     "df": 9,
+     "lag": 4
+    },
+    "forecast": {
+     "n": 1083,
+     "months": 16,
+     "first_forecast": "2017-11-29",
+     "base": {
+      "mse_log": 1.5114188962551873,
+      "mae_log": 1.0012647668546069,
+      "qlike": 0.7824418665759685,
+      "bias_log": -0.4924711533666048,
+      "mincer_zarnowitz": {
+       "intercept": -0.9408001495268913,
+       "slope": 0.9388771856616044
+      }
+     },
+     "aug": {
+      "mse_log": 1.5079198962295943,
+      "mae_log": 0.997953479195862,
+      "qlike": 0.7840543348918603,
+      "bias_log": -0.48950779622136376,
+      "mincer_zarnowitz": {
+       "intercept": -0.9648360692561344,
+       "slope": 0.9352224171311815
+      }
+     },
+     "oos_r2_vs_har": 0.0023150431917069447,
+     "se_improvement": {
+      "n": 1083,
+      "months": 16,
+      "mean": 0.003499000025592823,
+      "se": 0.003524320047822815,
+      "t": 0.9928156291464977,
+      "p": 0.16827315110627145,
+      "df": 15,
+      "lag": 4
+     },
+     "ae_improvement": {
+      "n": 1083,
+      "months": 16,
+      "mean": 0.0033112876587448456,
+      "se": 0.001181510468340107,
+      "t": 2.8025885063861034,
+      "p": 0.00669480534072936,
+      "df": 15,
+      "lag": 4
+     },
+     "ql_improvement": {
+      "n": 1083,
+      "months": 16,
+      "mean": -0.0016124683158917459,
+      "se": 0.004087123021564052,
+      "t": -0.39452404720489415,
+      "p": 0.6506265948192584,
+      "df": 15,
+      "lag": 4
+     },
+     "by_year": {
+      "2017": {
+       "oos_r2": -0.006458815020251141,
+       "qlike_diff": -0.001570118802784841,
+       "n": 32
+      },
+      "2018": {
+       "oos_r2": 0.005522017499167253,
+       "qlike_diff": 0.0049588163221397485,
+       "n": 272
+      },
+      "2019": {
+       "oos_r2": 0.009548697261591688,
+       "qlike_diff": 0.004721443562508133,
+       "n": 274
+      },
+      "2020": {
+       "oos_r2": -0.003074153437419014,
+       "qlike_diff": -0.01644245354221091,
+       "n": 271
+      },
+      "2021": {
+       "oos_r2": -0.0010301818276385877,
+       "qlike_diff": 0.0005015895289242333,
+       "n": 234
+      }
+     }
+    },
+    "sensitivities": {
+     "before_reg_sk_change": {
+      "n": 1055,
+      "months": 14,
+      "df": 13,
+      "issuers": 276,
+      "beta_x": 0.0019605361906084853,
+      "har_betas": {
+       "lrv1": 0.022162485994566335,
+       "lrv5": 0.1581366972153936,
+       "lrv22": 0.42776685025537964
+      },
+      "se_dk": 0.056754015700733074,
+      "t": 0.03454444881832673,
+      "p": 0.48648389096890127,
+      "ci90": [
+       -0.09854704557018301,
+       0.10246811795139998
+      ],
+      "se_issuer": 0.08879492990256664,
+      "t_issuer": 0.022079370891556,
+      "se_twoway": 0.07519041623458732,
+      "t_twoway": 0.026074282984307324,
+      "resid_sd": 0.8606624963897742,
+      "lag": 4
+     },
+     "after_reg_sk_change": {
+      "n": 267,
+      "months": 4,
+      "df": 3,
+      "issuers": 267,
+      "beta_x": -0.065007897735407,
+      "har_betas": {
+       "lrv1": 0.008738142159390254,
+       "lrv5": 0.09271169180958458,
+       "lrv22": 0.6273155052626836
+      },
+      "se_dk": 0.06334828296497276,
+      "t": -1.0261982597279218,
+      "p": 0.8098447021417647,
+      "ci90": [
+       -0.2140894305226531,
+       0.08407363505183912
+      ],
+      "se_issuer": 0.1766923259832488,
+      "t_issuer": -0.36791579585391854,
+      "se_twoway": 0.09233945387995728,
+      "t_twoway": -0.7040099871060346,
+      "resid_sd": 0.8385507569006767,
+      "lag": 4
+     }
+    },
+    "effective": {
+     "draws": 1000,
+     "seed": 11,
+     "dk_lag": 4,
+     "bootstrap_block_months": 6,
+     "min_train": 200
+    }
+   },
+   "b1b_return": {
+    "months": 60,
+    "partial_ic": {
+     "n": 60,
+     "mean": -0.0037929680700155934,
+     "se": 0.00638619904016851,
+     "t": -0.5939320159234357,
+     "p": 0.7225859605389133,
+     "df": 59,
+     "lag": 3
+    }
+   },
+   "decision": {
+    "primary_holm": {
+     "B-1a": 1.0,
+     "B-1b": 1.0
+    },
+    "primary_holm_bootstrap": {
+     "B-1a": 0.925,
+     "B-1b": 0.71
+    },
+    "secondary_bh_q": {
+     "B-1b-return": 0.8319074844050403,
+     "B-1b-forecast-oos": 0.5048194533188144,
+     "B-1a-net-economic": 0.8319074844050403
+    },
+    "secondary_pass": {
+     "B-1b-return": false,
+     "B-1b-forecast-oos": false,
+     "B-1a-net-economic": false
+    },
+    "B-1a": {
+     "outcome": "stop_equivalent",
+     "t": -0.8461092697108286,
+     "opposite_sign": true,
+     "opposite_sign_beyond_critical": false,
+     "threshold_p": 0.8319074844050403,
+     "threshold_exceeded_with_confidence": false
+    },
+    "B-1b": {
+     "outcome": "stop_equivalent",
+     "t": -0.12774157706803443,
+     "opposite_sign": true,
+     "opposite_sign_beyond_critical": false,
+     "threshold_p": 0.9738543354224083,
+     "threshold_exceeded_with_confidence": false
+    },
+    "evidence_levels": {
+     "B-1a": "0 (effect within the equivalence margin)",
+     "B-1b": "0 (effect within the equivalence margin)",
+     "note": "no historical outcome is level 3 (independently demonstrated profitability or usefulness); that needs a separately frozen prospective record"
+    }
+   }
+  },
+  "positive_both": {
+   "planted": {
+    "b1a_gamma": 0.02,
+    "b1b_mode": "positive"
+   },
+   "b1a": {
+    "months": 60,
+    "names_per_month_median": 270.0,
+    "partial_ic": {
+     "n": 60,
+     "mean": 0.04535958895286729,
+     "se": 0.006948174484687923,
+     "t": 6.528274304686609,
+     "p": 8.460937624370133e-09,
+     "df": 59,
+     "lag": 3
+    },
+    "bootstrap": {
+     "draws": 1000,
+     "block": 6,
+     "seed": 11,
+     "p": 0.0
+    },
+    "tost": {
+     "margin": 0.02,
+     "p": 0.9997210687514045,
+     "df": 59,
+     "equivalent": false
+    },
+    "ic_by_year": {
+     "2017": 0.04100351474707265,
+     "2018": 0.0400944328927021,
+     "2019": 0.054995753601412574,
+     "2020": 0.0349232420863485,
+     "2021": 0.055781001436800724
+    },
+    "positive_years": 5,
+    "issuer_cluster_t": 5.55830913900586,
+    "economics": {
+     "months": 60,
+     "gross_mean": 0.007969582407513972,
+     "net_mean": 0.007765946393176609,
+     "turnover_mean": 0.6787867144578675,
+     "cost_mean": 0.0002036360143373602,
+     "net_vs_threshold": {
+      "n": 60,
+      "mean": 0.006765946393176609,
+      "se": 0.0012467086749518856,
+      "t": 5.427046854741528,
+      "p": 5.640224449626266e-07,
+      "df": 59,
+      "lag": 3
+     },
+     "net_test": {
+      "n": 60,
+      "mean": 0.007765946393176609,
+      "se": 0.0012467086749518856,
+      "t": 6.229158863819023,
+      "p": 2.685155718993072e-08,
+      "df": 59,
+      "lag": 3
+     },
+     "break_even_half_spread": 0.011740922793221
+    },
+    "sensitivities": {
+     "fresh_filings_only": {
+      "n": 32,
+      "mean": 0.01557425433916589,
+      "se": 0.009975216838233294,
+      "t": 1.5612948161159212,
+      "p": 0.06430313990015321,
+      "df": 31,
+      "lag": 3
+     }
+    },
+    "effective": {
+     "draws": 1000,
+     "seed": 11,
+     "nw_lag": 3,
+     "min_names": 30,
+     "bootstrap_block_months": 6
+    }
+   },
+   "b1b": {
+    "events": 1600,
+    "reasons": {
+     "eligible": 1322,
+     "window_past_discovery_end": 272,
+     "har_inputs_missing": 6
+    },
+    "regression": {
+     "n": 1322,
+     "months": 18,
+     "df": 17,
+     "issuers": 276,
+     "beta_x": 1.31002452760197,
+     "har_betas": {
+      "lrv1": 0.009830547335178462,
+      "lrv5": 0.14300796666309704,
+      "lrv22": 0.49776205825106584
+     },
+     "se_dk": 0.05061779030331674,
+     "t": 25.880713475478014,
+     "p": 2.137293396304961e-15,
+     "ci90": [
+      1.2219694791312625,
+      1.3980795760726774
+     ],
+     "se_issuer": 0.07325755851705396,
+     "t_issuer": 17.882448639030244,
+     "se_twoway": 0.06739088437583045,
+     "t_twoway": 19.43919477738456,
+     "resid_sd": 0.7724587059286447,
+     "lag": 4
+    },
+    "bootstrap": {
+     "draws": 1000,
+     "block_months": 6,
+     "seed": 11,
+     "p": 0.0
+    },
+    "tost": {
+     "margin": 0.1,
+     "p": 0.999999999999992,
+     "df": 17,
+     "equivalent": false
+    },
+    "yearly_feb_apr": {
+     "by_year": {
+      "2017": 1.4932455493264831,
+      "2018": 1.0498085298513615,
+      "2019": 1.3937410320396408,
+      "2020": 1.3407829705078864,
+      "2021": 1.3018180194050863
+     },
+     "years": 5,
+     "positive_years": 5,
+     "mean": 1.3158792202260916,
+     "se": 0.07386907433444291,
+     "t": 17.813668738671833
+    },
+    "monthly_slopes": {
+     "months_used": 10,
+     "n": 10,
+     "mean": 1.1693102564772044,
+     "se": 0.0802782837486024,
+     "t": 14.565710698786104,
+     "p": 7.278159303264018e-08,
+     "df": 9,
+     "lag": 4
+    },
+    "forecast": {
+     "n": 1083,
+     "months": 16,
+     "first_forecast": "2017-11-29",
+     "base": {
+      "mse_log": 1.5114188962551873,
+      "mae_log": 1.0012647668546069,
+      "qlike": 0.7824418665759685,
+      "bias_log": -0.4924711533666048,
+      "mincer_zarnowitz": {
+       "intercept": -0.9408001495268913,
+       "slope": 0.9388771856616044
+      }
+     },
+     "aug": {
+      "mse_log": 1.33588088610813,
+      "mae_log": 0.9461794406256219,
+      "qlike": 0.6984128775037637,
+      "bias_log": -0.4657324726145468,
+      "mincer_zarnowitz": {
+       "intercept": -1.0330627466188693,
+       "slope": 0.9229341149460759
+      }
+     },
+     "oos_r2_vs_har": 0.1161412038594889,
+     "se_improvement": {
+      "n": 1083,
+      "months": 16,
+      "mean": 0.17553801014705744,
+      "se": 0.029568197889617908,
+      "t": 5.936716562922253,
+      "p": 1.3639992537402982e-05,
+      "df": 15,
+      "lag": 4
+     },
+     "ae_improvement": {
+      "n": 1083,
+      "months": 16,
+      "mean": 0.05508532622898501,
+      "se": 0.012863124616691762,
+      "t": 4.282421874192515,
+      "p": 0.00032727630682351905,
+      "df": 15,
+      "lag": 4
+     },
+     "ql_improvement": {
+      "n": 1083,
+      "months": 16,
+      "mean": 0.08402898907220475,
+      "se": 0.012856248465852755,
+      "t": 6.53604271070154,
+      "p": 4.7111790250044956e-06,
+      "df": 15,
+      "lag": 4
+     },
+     "by_year": {
+      "2017": {
+       "oos_r2": -0.0028180168103315584,
+       "qlike_diff": 0.054160566129540844,
+       "n": 32
+      },
+      "2018": {
+       "oos_r2": 0.12837550912454143,
+       "qlike_diff": 0.11535054204759763,
+       "n": 272
+      },
+      "2019": {
+       "oos_r2": 0.18087647733145173,
+       "qlike_diff": 0.09680615254782957,
+       "n": 274
+      },
+      "2020": {
+       "oos_r2": 0.10066493029297396,
+       "qlike_diff": 0.06260679990563753,
+       "n": 271
+      },
+      "2021": {
+       "oos_r2": 0.07561467297124702,
+       "qlike_diff": 0.06155376512637955,
+       "n": 234
+      }
+     }
+    },
+    "sensitivities": {
+     "before_reg_sk_change": {
+      "n": 1055,
+      "months": 14,
+      "df": 13,
+      "issuers": 276,
+      "beta_x": 1.3039019776440217,
+      "har_betas": {
+       "lrv1": 0.016704838170408826,
+       "lrv5": 0.15034897626858174,
+       "lrv22": 0.47225479931971265
+      },
+      "se_dk": 0.06153955162836502,
+      "t": 21.188031812747607,
+      "p": 9.158593244410086e-12,
+      "ci90": [
+       1.1949195304912918,
+       1.4128844247967516
+      ],
+      "se_issuer": 0.08557803899383876,
+      "t_issuer": 15.236408697538593,
+      "se_twoway": 0.08673498449627005,
+      "t_twoway": 15.033172429979446,
+      "resid_sd": 0.7758931359103952,
+      "lag": 4
+     },
+     "after_reg_sk_change": {
+      "n": 267,
+      "months": 4,
+      "df": 3,
+      "issuers": 267,
+      "beta_x": 1.322446815700133,
+      "har_betas": {
+       "lrv1": -0.016817686016029038,
+       "lrv5": 0.13105316914244655,
+       "lrv22": 0.5761632541148317
+      },
+      "se_dk": 0.016920201653684387,
+      "t": 78.15786376353081,
+      "p": 2.30816486480222e-06,
+      "ci90": [
+       1.2826274318188788,
+       1.3622661995813872
+      ],
+      "se_issuer": 0.16315098937175576,
+      "t_issuer": 8.10566225060889,
+      "se_twoway": 0.03679376310510036,
+      "t_twoway": 35.942146279590936,
+      "resid_sd": 0.7539248209071249,
+      "lag": 4
+     }
+    },
+    "effective": {
+     "draws": 1000,
+     "seed": 11,
+     "dk_lag": 4,
+     "bootstrap_block_months": 6,
+     "min_train": 200
+    }
+   },
+   "b1b_return": {
+    "months": 60,
+    "partial_ic": {
+     "n": 60,
+     "mean": -0.0034072971181161272,
+     "se": 0.006475637615849665,
+     "t": -0.5261716791836039,
+     "p": 0.6996293344175832,
+     "df": 59,
+     "lag": 3
+    }
+   },
+   "decision": {
+    "primary_holm": {
+     "B-1a": 8.460937624370133e-09,
+     "B-1b": 4.274586792609922e-15
+    },
+    "primary_holm_bootstrap": {
+     "B-1a": 0.0,
+     "B-1b": 0.0
+    },
+    "secondary_bh_q": {
+     "B-1b-return": 0.6996293344175832,
+     "B-1b-forecast-oos": 2.0459988806104472e-05,
+     "B-1a-net-economic": 1.6920673348878798e-06
+    },
+    "secondary_pass": {
+     "B-1b-return": false,
+     "B-1b-forecast-oos": true,
+     "B-1a-net-economic": true
+    },
+    "B-1a": {
+     "outcome": "eligible_prospective",
+     "t": 6.528274304686609,
+     "estimate": 0.007765946393176609,
+     "failed_checks": [],
+     "threshold_p": 5.640224449626266e-07,
+     "threshold_exceeded_with_confidence": true
+    },
+    "B-1b": {
+     "outcome": "eligible_prospective",
+     "t": 25.880713475478014,
+     "estimate": 1.31002452760197,
+     "failed_checks": [],
+     "threshold_p": 7.966070632029897e-15,
+     "threshold_exceeded_with_confidence": true
+    },
+    "evidence_levels": {
+     "B-1a": "2b (candidate for a frozen prospective evaluation)",
+     "B-1b": "2b (candidate for a frozen prospective evaluation)",
+     "note": "no historical outcome is level 3 (independently demonstrated profitability or usefulness); that needs a separately frozen prospective record"
+    }
+   }
+  },
+  "negative_both": {
+   "planted": {
+    "b1a_gamma": -0.02,
+    "b1b_mode": "negative"
+   },
+   "b1a": {
+    "months": 60,
+    "names_per_month_median": 270.0,
+    "partial_ic": {
+     "n": 60,
+     "mean": -0.05772318980216269,
+     "se": 0.006925696698541597,
+     "t": -8.334640154588051,
+     "p": 0.9999999999925501,
+     "df": 59,
+     "lag": 3
+    },
+    "bootstrap": {
+     "draws": 1000,
+     "block": 6,
+     "seed": 11,
+     "p": 1.0
+    },
+    "tost": {
+     "margin": 0.02,
+     "p": 0.9999994761700417,
+     "df": 59,
+     "equivalent": false
+    },
+    "ic_by_year": {
+     "2017": -0.0624863123280718,
+     "2018": -0.06136246905651663,
+     "2019": -0.0485545115965835,
+     "2020": -0.06726993055369603,
+     "2021": -0.04894272547594553
+    },
+    "positive_years": 0,
+    "issuer_cluster_t": -6.955437818831035,
+    "economics": {
+     "months": 60,
+     "gross_mean": -0.00798363703051042,
+     "net_mean": -0.00818727304484778,
+     "turnover_mean": 0.6787867144578675,
+     "cost_mean": 0.0002036360143373602,
+     "net_vs_threshold": {
+      "n": 60,
+      "mean": -0.009187273044847778,
+      "se": 0.0012504990532436076,
+      "t": -7.3468852463481396,
+      "p": 0.9999999996504388,
+      "df": 59,
+      "lag": 3
+     },
+     "net_test": {
+      "n": 60,
+      "mean": -0.00818727304484778,
+      "se": 0.0012504990532436076,
+      "t": -6.547204512959221,
+      "p": 0.999999992137293,
+      "df": 59,
+      "lag": 3
+     },
+     "break_even_half_spread": -0.011761628300116012
+    },
+    "sensitivities": {
+     "fresh_filings_only": {
+      "n": 32,
+      "mean": -0.07990834709841695,
+      "se": 0.00998396449752495,
+      "t": -8.00366899523996,
+      "p": 0.9999999975537474,
+      "df": 31,
+      "lag": 3
+     }
+    },
+    "effective": {
+     "draws": 1000,
+     "seed": 11,
+     "nw_lag": 3,
+     "min_names": 30,
+     "bootstrap_block_months": 6
+    }
+   },
+   "b1b": {
+    "events": 1600,
+    "reasons": {
+     "eligible": 1322,
+     "window_past_discovery_end": 272,
+     "har_inputs_missing": 6
+    },
+    "regression": {
+     "n": 1322,
+     "months": 18,
+     "df": 17,
+     "issuers": 276,
+     "beta_x": -1.2969785096950097,
+     "har_betas": {
+      "lrv1": 0.020819714532280036,
+      "lrv5": 0.11301993306292973,
+      "lrv22": 0.4893729020144613
+     },
+     "se_dk": 0.02041155434411931,
+     "t": -63.54138875605408,
+     "p": 1.0,
+     "ci90": [
+      -1.3324865869216866,
+      -1.2614704324683328
+     ],
+     "se_issuer": 0.06583783663909525,
+     "t_issuer": -19.6995918441957,
+     "se_twoway": 0.0,
+     "t_twoway": null,
+     "resid_sd": 0.7715833994590182,
+     "lag": 4
+    },
+    "bootstrap": {
+     "draws": 1000,
+     "block_months": 6,
+     "seed": 11,
+     "p": 1.0
+    },
+    "tost": {
+     "margin": 0.1,
+     "p": 1.0,
+     "df": 17,
+     "equivalent": false
+    },
+    "yearly_feb_apr": {
+     "by_year": {
+      "2017": -1.2999566384315095,
+      "2018": -1.3263871406275807,
+      "2019": -1.2672604588351277,
+      "2020": -1.371544283043668,
+      "2021": -1.2816523054868805
+     },
+     "years": 5,
+     "positive_years": 0,
+     "mean": -1.3093601652849531,
+     "se": 0.018419174093567157,
+     "t": -71.08680110376085
+    },
+    "monthly_slopes": {
+     "months_used": 10,
+     "n": 10,
+     "mean": -1.2336721925069207,
+     "se": 0.04499921194818911,
+     "t": -27.415417717255536,
+     "p": 0.9999999997228357,
+     "df": 9,
+     "lag": 4
+    },
+    "forecast": {
+     "n": 1083,
+     "months": 16,
+     "first_forecast": "2017-11-29",
+     "base": {
+      "mse_log": 1.5114188962551873,
+      "mae_log": 1.0012647668546069,
+      "qlike": 0.7824418665759685,
+      "bias_log": -0.4924711533666048,
+      "mincer_zarnowitz": {
+       "intercept": -0.9408001495268913,
+       "slope": 0.9388771856616044
+      }
+     },
+     "aug": {
+      "mse_log": 1.4105047708598013,
+      "mae_log": 0.9902032133120691,
+      "qlike": 0.7098867150590025,
+      "bias_log": -0.5058846887908621,
+      "mincer_zarnowitz": {
+       "intercept": -0.8063937674202679,
+       "slope": 0.9589551147207787
+      }
+     },
+     "oos_r2_vs_har": 0.06676780715486552,
+     "se_improvement": {
+      "n": 1083,
+      "months": 16,
+      "mean": 0.10091412539538618,
+      "se": 0.015783501137028946,
+      "t": 6.393646410848363,
+      "p": 6.0377741102379234e-06,
+      "df": 15,
+      "lag": 4
+     },
+     "ae_improvement": {
+      "n": 1083,
+      "months": 16,
+      "mean": 0.011061553542537777,
+      "se": 0.005724791384779697,
+      "t": 1.932219499202494,
+      "p": 0.03622201315977522,
+      "df": 15,
+      "lag": 4
+     },
+     "ql_improvement": {
+      "n": 1083,
+      "months": 16,
+      "mean": 0.07255515151696597,
+      "se": 0.022559002591569087,
+      "t": 3.216239336045903,
+      "p": 0.0028843972487767604,
+      "df": 15,
+      "lag": 4
+     },
+     "by_year": {
+      "2017": {
+       "oos_r2": 0.04141135640687188,
+       "qlike_diff": 0.06129213992380684,
+       "n": 32
+      },
+      "2018": {
+       "oos_r2": 0.06616252214205098,
+       "qlike_diff": 0.05607448301775486,
+       "n": 272
+      },
+      "2019": {
+       "oos_r2": 0.031239632165026454,
+       "qlike_diff": 0.023586201568262844,
+       "n": 274
+      },
+      "2020": {
+       "oos_r2": 0.0882002917286463,
+       "qlike_diff": 0.162182052832582,
+       "n": 271
+      },
+      "2021": {
+       "oos_r2": 0.08058381253792268,
+       "qlike_diff": 0.046793443107475435,
+       "n": 234
+      }
+     }
+    },
+    "sensitivities": {
+     "before_reg_sk_change": {
+      "n": 1055,
+      "months": 14,
+      "df": 13,
+      "issuers": 276,
+      "beta_x": -1.2971815560638709,
+      "har_betas": {
+       "lrv1": 0.02252682453014399,
+       "lrv5": 0.13108332022398056,
+       "lrv22": 0.443298864666321
+      },
+      "se_dk": 0.02048101755548971,
+      "t": -63.33579630745327,
+      "p": 1.0,
+      "ci90": [
+       -1.333452074036681,
+       -1.2609110380910606
+      ],
+      "se_issuer": 0.07330681282722154,
+      "t_issuer": -17.69523876479567,
+      "se_twoway": 0.0,
+      "t_twoway": null,
+      "resid_sd": 0.7749167535135647,
+      "lag": 4
+     },
+     "after_reg_sk_change": {
+      "n": 267,
+      "months": 4,
+      "df": 3,
+      "issuers": 267,
+      "beta_x": -1.2929810699574398,
+      "har_betas": {
+       "lrv1": 0.013203184510195618,
+       "lrv5": 0.07100870693955383,
+       "lrv22": 0.6338897742435906
+      },
+      "se_dk": 0.0295528377756645,
+      "t": -43.75150297824037,
+      "p": 0.9999868584784712,
+      "ci90": [
+       -1.3625296377733187,
+       -1.2234325021415609
+      ],
+      "se_issuer": 0.16405249213881418,
+      "t_issuer": -7.881508248368301,
+      "se_twoway": 0.031319988605712425,
+      "t_twoway": -41.28293551555169,
+      "resid_sd": 0.7486723099244836,
+      "lag": 4
+     }
+    },
+    "effective": {
+     "draws": 1000,
+     "seed": 11,
+     "dk_lag": 4,
+     "bootstrap_block_months": 6,
+     "min_train": 200
+    }
+   },
+   "b1b_return": {
+    "months": 60,
+    "partial_ic": {
+     "n": 60,
+     "mean": -0.0043082256469516335,
+     "se": 0.006321450280079122,
+     "t": -0.6815248805370197,
+     "p": 0.7508970106948449,
+     "df": 59,
+     "lag": 3
+    }
+   },
+   "decision": {
+    "primary_holm": {
+     "B-1a": 1.0,
+     "B-1b": 1.0
+    },
+    "primary_holm_bootstrap": {
+     "B-1a": 1.0,
+     "B-1b": 1.0
+    },
+    "secondary_bh_q": {
+     "B-1b-return": 0.9999999996504388,
+     "B-1b-forecast-oos": 1.811332233071377e-05,
+     "B-1a-net-economic": 0.9999999996504388
+    },
+    "secondary_pass": {
+     "B-1b-return": false,
+     "B-1b-forecast-oos": true,
+     "B-1a-net-economic": false
+    },
+    "B-1a": {
+     "outcome": "stop_insufficient",
+     "t": -8.334640154588051,
+     "opposite_sign": true,
+     "opposite_sign_beyond_critical": true,
+     "threshold_p": 0.9999999996504388,
+     "threshold_exceeded_with_confidence": false
+    },
+    "B-1b": {
+     "outcome": "stop_insufficient",
+     "t": -63.54138875605408,
+     "opposite_sign": true,
+     "opposite_sign_beyond_critical": true,
+     "threshold_p": 1.0,
+     "threshold_exceeded_with_confidence": false
+    },
+    "evidence_levels": {
+     "B-1a": "0 (insufficient evidence; not evidence of absence)",
+     "B-1b": "0 (insufficient evidence; not evidence of absence)",
+     "note": "no historical outcome is level 3 (independently demonstrated profitability or usefulness); that needs a separately frozen prospective record"
+    }
+   }
+  },
+  "lagged_feature": {
+   "planted": {
+    "b1a_gamma": 0.0,
+    "b1b_mode": "lagged"
+   },
+   "b1a": {
+    "months": 60,
+    "names_per_month_median": 270.0,
+    "partial_ic": {
+     "n": 60,
+     "mean": -0.005857886269528952,
+     "se": 0.006923321229574731,
+     "t": -0.8461092697108286,
+     "p": 0.7995447650506123,
+     "df": 59,
+     "lag": 3
+    },
+    "bootstrap": {
+     "draws": 1000,
+     "block": 6,
+     "seed": 11,
+     "p": 0.925
+    },
+    "tost": {
+     "margin": 0.02,
+     "p": 0.022780240496409025,
+     "df": 59,
+     "equivalent": true
+    },
+    "ic_by_year": {
+     "2017": -0.009887825716444568,
+     "2018": -0.010745920056773356,
+     "2019": 0.0028092469541790947,
+     "2020": -0.015227278347628269,
+     "2021": 0.0037623458190223485
+    },
+    "positive_years": 2,
+    "issuer_cluster_t": -0.6985211466072643,
+    "economics": {
+     "months": 60,
+     "gross_mean": -7.027311498225401e-06,
+     "net_mean": -0.00021066332583558563,
+     "turnover_mean": 0.6787867144578675,
+     "cost_mean": 0.0002036360143373602,
+     "net_vs_threshold": {
+      "n": 60,
+      "mean": -0.0012106633258355856,
+      "se": 0.001248571812826665,
+      "t": -0.9696385209071332,
+      "p": 0.8319074844050403,
+      "df": 59,
+      "lag": 3
+     },
+     "net_test": {
+      "n": 60,
+      "mean": -0.00021066332583558563,
+      "se": 0.001248571812826665,
+      "t": -0.1687234355857041,
+      "p": 0.566704356236317,
+      "df": 59,
+      "lag": 3
+     },
+     "break_even_half_spread": -1.035275344750665e-05
+    },
+    "sensitivities": {
+     "fresh_filings_only": {
+      "n": 32,
+      "mean": -0.03354537718064404,
+      "se": 0.010014528491086494,
+      "t": -3.3496711513179434,
+      "p": 0.9989309935076424,
+      "df": 31,
+      "lag": 3
+     }
+    },
+    "effective": {
+     "draws": 1000,
+     "seed": 11,
+     "nw_lag": 3,
+     "min_names": 30,
+     "bootstrap_block_months": 6
+    }
+   },
+   "b1b": {
+    "events": 1600,
+    "reasons": {
+     "eligible": 1322,
+     "window_past_discovery_end": 272,
+     "har_inputs_missing": 6
+    },
+    "regression": {
+     "n": 1322,
+     "months": 18,
+     "df": 17,
+     "issuers": 276,
+     "beta_x": 0.020535621233023545,
+     "har_betas": {
+      "lrv1": 0.019725253715759453,
+      "lrv5": 0.12010562269073168,
+      "lrv22": 0.1469570548486332
+     },
+     "se_dk": 0.20976603995908255,
+     "t": 0.09789773996319552,
+     "p": 0.4615792516435528,
+     "ci90": [
+      -0.3443747927819289,
+      0.385446035247976
+     ],
+     "se_issuer": 0.2466053649348105,
+     "t_issuer": 0.08327321361581928,
+     "se_twoway": 0.2821832800815175,
+     "t_twoway": 0.07277405389536612,
+     "resid_sd": 0.7771109338012696,
+     "lag": 4
+    },
+    "bootstrap": {
+     "draws": 1000,
+     "block_months": 6,
+     "seed": 11,
+     "p": 0.402
+    },
+    "tost": {
+     "margin": 0.1,
+     "p": 0.3547541474068708,
+     "df": 17,
+     "equivalent": false
+    },
+    "yearly_feb_apr": {
+     "by_year": {
+      "2017": 0.19458652803354376,
+      "2018": -0.2624135781770848,
+      "2019": -0.8360189325243926,
+      "2020": 0.5738912695722262,
+      "2021": -0.053299414880166006
+     },
+     "years": 5,
+     "positive_years": 2,
+     "mean": -0.0766508255951747,
+     "se": 0.23542172053983842,
+     "t": -0.3255894376245701
+    },
+    "monthly_slopes": {
+     "months_used": 10,
+     "n": 10,
+     "mean": -0.09808305667593457,
+     "se": 0.2918092858076205,
+     "t": -0.33612040961779827,
+     "p": 0.6277581070833433,
+     "df": 9,
+     "lag": 4
+    },
+    "forecast": {
+     "n": 1083,
+     "months": 16,
+     "first_forecast": "2017-11-29",
+     "base": {
+      "mse_log": 1.060031010760971,
+      "mae_log": 0.7980972983413519,
+      "qlike": 0.730863866456746,
+      "bias_log": 0.21251043124898103,
+      "mincer_zarnowitz": {
+       "intercept": 1.3117672576247141,
+       "slope": 1.1388648673996544
+      }
+     },
+     "aug": {
+      "mse_log": 1.0282341781875042,
+      "mae_log": 0.7856399115691513,
+      "qlike": 0.6985740583978446,
+      "bias_log": 0.20018548498251273,
+      "mincer_zarnowitz": {
+       "intercept": 2.073521165279254,
+       "slope": 1.237020289794671
+      }
+     },
+     "oos_r2_vs_har": 0.029996134311807254,
+     "se_improvement": {
+      "n": 1083,
+      "months": 16,
+      "mean": 0.03179683257346707,
+      "se": 0.025360651380050073,
+      "t": 1.253786115228886,
+      "p": 0.11455448384247294,
+      "df": 15,
+      "lag": 4
+     },
+     "ae_improvement": {
+      "n": 1083,
+      "months": 16,
+      "mean": 0.012457386772200544,
+      "se": 0.009929065255669445,
+      "t": 1.254638422794879,
+      "p": 0.11440389791423712,
+      "df": 15,
+      "lag": 4
+     },
+     "ql_improvement": {
+      "n": 1083,
+      "months": 16,
+      "mean": 0.03228980805890117,
+      "se": 0.022082955561005348,
+      "t": 1.462205001033437,
+      "p": 0.08215984320032454,
+      "df": 15,
+      "lag": 4
+     },
+     "by_year": {
+      "2017": {
+       "oos_r2": -0.003243732773100305,
+       "qlike_diff": -0.0013142979183880313,
+       "n": 32
+      },
+      "2018": {
+       "oos_r2": -0.0018773262486992959,
+       "qlike_diff": 3.7476224900231134e-05,
+       "n": 272
+      },
+      "2019": {
+       "oos_r2": 0.0023999395223092135,
+       "qlike_diff": -0.0006707047846794399,
+       "n": 274
+      },
+      "2020": {
+       "oos_r2": 0.05816067869243102,
+       "qlike_diff": 0.12005743550426232,
+       "n": 271
+      },
+      "2021": {
+       "oos_r2": -0.013815223144561184,
+       "qlike_diff": 0.011324505202361565,
+       "n": 234
+      }
+     }
+    },
+    "sensitivities": {
+     "before_reg_sk_change": {
+      "n": 1055,
+      "months": 14,
+      "df": 13,
+      "issuers": 276,
+      "beta_x": 0.06947704823011756,
+      "har_betas": {
+       "lrv1": 0.019073712809899585,
+       "lrv5": 0.1282237498318902,
+       "lrv22": 0.07404908136509922
+      },
+      "se_dk": 0.2383854106324003,
+      "t": 0.29144840720665544,
+      "p": 0.3876534285100505,
+      "ci90": [
+       -0.3526876365748442,
+       0.49164173303507935
+      ],
+      "se_issuer": 0.2729431177781161,
+      "t_issuer": 0.25454771967028533,
+      "se_twoway": 0.26882286379195636,
+      "t_twoway": 0.258449178206383,
+      "resid_sd": 0.771806542499496,
+      "lag": 4
+     },
+     "after_reg_sk_change": {
+      "n": 267,
+      "months": 4,
+      "df": 3,
+      "issuers": 267,
+      "beta_x": -0.5216515426808943,
+      "har_betas": {
+       "lrv1": 0.015363974779811967,
+       "lrv5": 0.09599507766349302,
+       "lrv22": 0.5849868546457948
+      },
+      "se_dk": 0.2931391254932972,
+      "t": -1.7795357129590066,
+      "p": 0.9134007851787497,
+      "ci90": [
+       -1.2115144419266028,
+       0.16821135656481423
+      ],
+      "se_issuer": 0.6793088438406728,
+      "t_issuer": -0.7679151352300723,
+      "se_twoway": 0.8183452392155242,
+      "t_twoway": -0.6374467861277667,
+      "resid_sd": 0.7827225837905742,
+      "lag": 4
+     }
+    },
+    "effective": {
+     "draws": 1000,
+     "seed": 11,
+     "dk_lag": 4,
+     "bootstrap_block_months": 6,
+     "min_train": 200
+    }
+   },
+   "b1b_return": {
+    "months": 60,
+    "partial_ic": {
+     "n": 60,
+     "mean": -0.0037929680700155934,
+     "se": 0.00638619904016851,
+     "t": -0.5939320159234357,
+     "p": 0.7225859605389133,
+     "df": 59,
+     "lag": 3
+    }
+   },
+   "decision": {
+    "primary_holm": {
+     "B-1a": 0.9231585032871056,
+     "B-1b": 0.9231585032871056
+    },
+    "primary_holm_bootstrap": {
+     "B-1a": 0.925,
+     "B-1b": 0.804
+    },
+    "secondary_bh_q": {
+     "B-1b-return": 0.8319074844050403,
+     "B-1b-forecast-oos": 0.34366345152741884,
+     "B-1a-net-economic": 0.8319074844050403
+    },
+    "secondary_pass": {
+     "B-1b-return": false,
+     "B-1b-forecast-oos": false,
+     "B-1a-net-economic": false
+    },
+    "B-1a": {
+     "outcome": "stop_equivalent",
+     "t": -0.8461092697108286,
+     "opposite_sign": true,
+     "opposite_sign_beyond_critical": false,
+     "threshold_p": 0.8319074844050403,
+     "threshold_exceeded_with_confidence": false
+    },
+    "B-1b": {
+     "outcome": "stop_insufficient",
+     "t": 0.09789773996319552,
+     "opposite_sign": false,
+     "opposite_sign_beyond_critical": false,
+     "threshold_p": 0.6452458525931293,
+     "threshold_exceeded_with_confidence": false
+    },
+    "evidence_levels": {
+     "B-1a": "0 (effect within the equivalence margin)",
+     "B-1b": "0 (insufficient evidence; not evidence of absence)",
+     "note": "no historical outcome is level 3 (independently demonstrated profitability or usefulness); that needs a separately frozen prospective record"
+    }
+   }
+  }
+ },
+ "monte_carlo": {
+  "replications": 40,
+  "alpha": 0.025,
+  "rejection_rate": {
+   "null": {
+    "B-1a": 0.05,
+    "B-1b": 0.075
+   },
+   "positive": {
+    "B-1a": 0.925,
+    "B-1b": 1.0
+   }
+  },
+  "positive_world": "B-1a gamma 0.01; B-1b positive mode (effect 0.25)"
+ }
+}
