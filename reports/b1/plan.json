@@ -1,13 +1,13 @@
 {
  "experiment": "b1_primary",
  "mode": "plan",
- "config_sha256": "f9702369f0e47be079c6ed682b7bcb223e973f4438b3a1a066eb6990146f8926",
+ "config_sha256": "554ca2671ff47283cb2c111e634480f90453f11d6d0eac921cea89ffbf875b15",
  "prereg_status": {
-  "b1a": "Status: **DRAFT 1, 2026-12-18, for Brian's review. Not frozen; nothing runs.** No return, price",
-  "b1b": "Status: **DRAFT 1, 2026-12-18, for Brian's review. Not frozen; nothing runs.** No return, realised"
+  "b1a": "Status: **DRAFT revision 2, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No",
+  "b1b": "Status: **DRAFT revision 2, 2026-12-19, for Brian's review. Not frozen; nothing has been run on outcomes.** No"
  },
  "git": {
-  "commit": "505fdaf65e12de18f2d869211b60c660b4a61e84",
+  "commit": "dfbb27e1a1c39af192133c966685cccc2d33570a",
   "dirty": false,
   "dirty_files": []
  },
