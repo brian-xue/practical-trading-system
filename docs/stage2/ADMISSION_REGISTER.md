@@ -166,3 +166,17 @@ month; B-1b 2,284 eligible 10-K events (461, 466, 469, 462 and 426 in 2017-2021)
 B-1b about 15% at the threshold β 0.10, and B-1b cannot reach an equivalence conclusion. The 64
 combined filings were all assigned by S&P membership at the filing date
 (`reports/b1/combined_filings_check__20261219-9937b0a1a223.json`). One historical look is allowed.
+
+## B-1 result (2026-12-19)
+
+Run by Brian (ledger `B1-0002`, a recorded repeat of the failed attempt `B1-0001`; outcome
+`B1-outcome-0002` completed; report SHA-256 `9790994c…`). Full reading in
+`docs/results/B1_PRIMARY_RESULT.md`.
+
+| Candidate | Frozen outcome | Key numbers | Next |
+|---|---|---|---|
+| B-1a similarity | stop_equivalent (level 0) | IC +0.0027, t 0.34; robust TOST 90% interval −0.011 to +0.017 inside ±0.02; net 0.056% a month vs 0.10% bar | closed; IC below 0.02 shown, 0.01 neither shown nor ruled out |
+| B-1b new risk-factor share | stop_insufficient (level 0) | β −0.031 (opposite sign), t −0.85; robust TOST fails; forecasts slightly worse than HAR (OOS R² −0.07%) | closed for the registered direction; not evidence of absence |
+
+No secondary passed (BH q 0.33, 0.99, 0.98). Neither is eligible for a forward specification. The
+2017-2021 window is used for these estimands; no rerun under changed settings.
