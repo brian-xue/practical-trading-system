@@ -338,7 +338,11 @@ def _selection_stats(world: World, targets) -> dict[str, float]:
     """False discoveries of an asset-selection rule against the truth.
 
     An asset is "truly attractive" at a decision if its true expected excess return for
-    the next session is positive. Rates are pooled over all decisions on the path."""
+    the next session is positive. Rates are pooled over all decisions on the path.
+
+    Only the session's continuous return is used, not overnight gaps, so these statistics
+    describe signal-selection rules; they are not meaningful for event rules, whose edge
+    sits in a gap (use ``attr_gap_expected`` for those)."""
     tr, o = world.truth, world.observable
     names = world.spec.names
     col = {a: j for j, a in enumerate(names)}
@@ -352,7 +356,7 @@ def _selection_stats(world: World, targets) -> dict[str, float]:
         for a, x in targets[t].items():
             sel[r_, col[a]] = x > 0
     ex_mu = tr.mu.to_numpy()[ts_a + 1] - o.cash_rate.to_numpy()[ts_a + 1][:, None]
-    pos = ex_mu > 0
+    pos = ex_mu > 1e-12  # ignore floating-point residue of mu - rf (a zero edge stays zero)
     tp, fp = int((sel & pos).sum()), int((sel & ~pos).sum())
     fn, tn = int((~sel & pos).sum()), int((~sel & ~pos).sum())
     bias = nan
@@ -383,6 +387,19 @@ _SEL_KEYS = (
 def _tail_mean(x: np.ndarray, q: float) -> tuple[float, int]:
     n = max(1, math.floor(q * len(x)))
     return float(np.sort(x)[:n].mean()), n
+
+
+def _tail_se(x: np.ndarray, q: float) -> float:
+    """Asymptotic standard error of the lower-tail mean (expected shortfall) at level q:
+    sqrt((Var(X | X <= VaR) + (1 - q) (ES - VaR)^2) / (n q)). NaN with fewer than two tail
+    observations, where no error estimate is meaningful."""
+    xs = np.sort(x)
+    k = max(1, math.floor(q * len(xs)))
+    if k < 2:
+        return float("nan")
+    tail = xs[:k]
+    es, var = float(tail.mean()), float(xs[k - 1])
+    return math.sqrt((float(tail.var(ddof=1)) + (1 - q) * (es - var) ** 2) / (len(xs) * q))
 
 
 def summarize(per_path: pd.DataFrame) -> dict:
@@ -416,8 +433,10 @@ def summarize(per_path: pd.DataFrame) -> dict:
         p20, p40 = float((dd <= -0.20).mean()), float((dd <= -0.40).mean())
         st["tails"] = {
             "es05_ann_log_growth": es5,
+            "es05_se": _tail_se(lg, 0.05),
             "es05_n_tail": n5,
             "es01_ann_log_growth": es1,
+            "es01_se": _tail_se(lg, 0.01),
             "es01_n_tail": n1,
             "p_drawdown_20": p20,
             "p_drawdown_20_se": math.sqrt(p20 * (1 - p20) / n),

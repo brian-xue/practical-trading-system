@@ -56,6 +56,15 @@ class Observation:
         self.next_session: pd.Timestamp = idx[t + 1]  # the session in which the decision executes
 
     @property
+    def first_exposed_session(self) -> pd.Timestamp | None:
+        """The session whose overnight gap a position bought on this decision is first
+        exposed to. The decision fills at the open of ``next_session``, after that
+        session's gap, so the first gap it carries is the one into the session after.
+        Only the trading calendar is read (known in advance), never prices."""
+        idx = self._o.close.index
+        return idx[self.t + 2] if self.t + 2 < len(idx) else None
+
+    @property
     def assets(self) -> list[str]:
         return list(self._o.close.columns)
 
@@ -222,9 +231,43 @@ class ForecastThresholdEW(Policy):
 
 
 @dataclass
+class ForecastTopKEW(Policy):
+    """Equal weights over the ``k`` assets with the highest forecast, among those above
+    ``threshold``; cash if none. A rank-based eligibility rule: unlike a fixed threshold, its
+    selections get more extreme as the number of candidates grows, which is where the
+    winner's curse and multiple-comparison effects show. Ties break by asset name."""
+
+    name: str = "forecast_topk"
+    k: int = 1
+    threshold: float = 0.0
+    gross: float = 1.0
+
+    def __post_init__(self):
+        if self.k < 1:
+            raise ValueError(f"{self.name}: k must be >= 1")
+
+    def params(self):
+        return {"k": self.k, "threshold": self.threshold, "gross": self.gross}
+
+    def decide(self, obs, oracle):
+        f = obs.forecast_now
+        if f is None:
+            raise ValueError(f"{self.name}: the market has no forecast (MarketSpec.signal is None)")
+        cand = sorted(
+            ((float(f[a]), a) for a in obs.assets if np.isfinite(f[a]) and f[a] > self.threshold),
+            key=lambda x: (-x[0], x[1]),
+        )
+        return _even([a for _, a in cand[: self.k]], self.gross)
+
+
+@dataclass
 class StatedEventEW(Policy):
-    """Equal weights over assets with an event in the next session whose stated expected
-    move p_s * up - (1 - p_s) * down exceeds ``hurdle``; cash otherwise."""
+    """Equal weights over assets with an event in the first overnight gap the new position
+    carries (``Observation.first_exposed_session``) whose stated expected move
+    p_s * up - (1 - p_s) * down exceeds ``hurdle``; cash otherwise. Meant for daily
+    decisions: with a longer rebalance interval it sees only events right after a
+    rebalance. (Before 2026-12-23 it looked at ``next_session``, whose gap occurs before
+    the fill, so it could never capture an event.)"""
 
     name: str = "stated_event"
     hurdle: float = 0.0
@@ -237,7 +280,10 @@ class StatedEventEW(Policy):
         ev = obs.events
         if ev.empty:
             return {}
-        nxt = ev[ev["session"] == obs.next_session]
+        target = obs.first_exposed_session
+        if target is None:
+            return {}
+        nxt = ev[ev["session"] == target]
         edge = nxt["stated_p"] * nxt["up"] - (1 - nxt["stated_p"]) * nxt["down"]
         return _even(list(nxt.loc[edge > self.hurdle, "asset"]), self.gross)
 

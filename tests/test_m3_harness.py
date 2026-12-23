@@ -19,6 +19,7 @@ from pts.portfolio.harness import (
     ExecutionSpec,
     ExperimentConfig,
     ForecastThresholdEW,
+    ForecastTopKEW,
     InverseVol,
     LiquiditySpec,
     MarketSpec,
@@ -38,6 +39,7 @@ from pts.portfolio.harness import (
     stream,
 )
 from pts.portfolio.harness.calibration import run_calibration
+from pts.portfolio.harness.policies import Observation
 from pts.portfolio.harness.rng import spawn_key
 from pts.portfolio.harness.runner import decision_positions, execute_engine, execute_fast
 
@@ -188,7 +190,14 @@ def test_unknown_access_level_refused():
 
 
 @pytest.mark.parametrize(
-    "pol", [EqualWeight(), InverseVol(lookback=30, min_obs=20), ForecastThresholdEW(), StatedEventEW()]
+    "pol",
+    [
+        EqualWeight(),
+        InverseVol(lookback=30, min_obs=20),
+        ForecastThresholdEW(),
+        ForecastTopKEW(k=2),
+        StatedEventEW(),
+    ],
 )
 def test_future_perturbation_does_not_change_past_decisions(pol):
     w = generate(RICH, 13, 1)
@@ -326,6 +335,50 @@ def test_parameter_oracle_has_perfect_precision_and_noise_creates_winners_curse(
     assert s["oracle_threshold"]["sel_fp_rate"]["mean"] == 0.0
     assert 0.5 < s["forecast_threshold"]["sel_precision"]["mean"] < 1.0
     assert s["forecast_threshold"]["sel_winners_curse"]["mean"] > 0.0  # selected forecasts overstate s
+
+
+def test_topk_picks_highest_forecasts_breaks_ties_by_name_and_refuses_bad_k():
+    w = generate(RICH, 3, 0)
+    t = 100
+    f = w.observable.forecast
+    f.iloc[t] = [0.003, 0.001, 0.003, -0.002]  # A00 and A02 tie at the top; A03 below zero
+    obs = Observation(w.observable, t)
+    assert ForecastTopKEW(k=1).decide(obs, None) == {"A00": 1.0}
+    assert ForecastTopKEW(k=3).decide(obs, None) == {"A00": 1 / 3, "A01": 1 / 3, "A02": 1 / 3}
+    f.iloc[t] = [-0.001] * 4
+    assert ForecastTopKEW(k=2).decide(obs, None) == {}
+    with pytest.raises(ValueError, match="k must be"):
+        ForecastTopKEW(k=0)
+
+
+def test_topk_winners_curse_grows_with_candidates_threshold_does_not():
+    curse = {}
+    for n in (4, 24):
+        cfg = ExperimentConfig(
+            f"curse{n}", MarketSpec(n_assets=n, n_days=200, signal=SIG), EX, n_paths=8, seed=3
+        )
+        s = run_experiment(cfg, [ForecastThresholdEW(), ForecastTopKEW(k=1)]).summary
+        curse[n] = {p: s[p]["sel_winners_curse"]["mean"] for p in s}
+    assert curse[24]["forecast_topk"] > 1.5 * curse[4]["forecast_topk"]
+    assert curse[24]["forecast_threshold"] == pytest.approx(curse[4]["forecast_threshold"], rel=0.3)
+
+
+def test_event_policy_targets_the_first_gap_the_position_carries():
+    """A decision at close t fills at the open of t+1, after that session's gap, so the event
+    it can capture is the one in the gap into t+2 (regression for the next_session bug)."""
+    spec = MarketSpec(n_assets=4, n_days=300, events=EventSpec(per_year=12, p_low=0.6, p_high=0.9))
+    w = generate(spec, 5, 0)
+    ev = w.observable.events
+    idx = w.observable.close.index
+    t = next(int(idx.get_loc(s_)) - 2 for s_ in ev["session"] if idx.get_loc(s_) >= 2)
+    got = StatedEventEW().decide(Observation(w.observable, t), None)
+    want = set(ev.loc[ev["session"] == idx[t + 2], "asset"])
+    assert set(got) == want and want
+    daily = ExecutionSpec(rebalance_every=1, warmup=5, cost_bps=5.0)
+    cfg = ExperimentConfig("ev", spec, daily, n_paths=20, seed=4)
+    s = run_experiment(cfg, [Cash(), StatedEventEW()]).summary
+    assert s["stated_event"]["attr_gap_expected"]["mean"] > 0.05  # captures the edge
+    assert s["stated_event"]["ann_log_growth"]["mean"] > s["cash"]["ann_log_growth"]["mean"]
 
 
 def test_summary_reports_tail_sample_sizes_and_paired_differences():
