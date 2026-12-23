@@ -14,6 +14,7 @@ from pts.portfolio import (
     ExternalBook,
     PortfolioState,
     PortfolioTargets,
+    PricePolicy,
     SleeveState,
     SleeveTarget,
     cash_only,
@@ -75,6 +76,7 @@ def test_single_sleeve_matches_simulator(fill, band):
         band=band,
         cash_rate=rate,
         volume=vol,
+        price_policy=PricePolicy.legacy(),
     )
     assert np.allclose(a.equity, b.equity, rtol=1e-12, atol=1e-7)
     assert np.allclose(a.positions, b.positions, atol=1e-8)
