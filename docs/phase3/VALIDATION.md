@@ -9,9 +9,11 @@ backtest was run.
 From the repository root:
 
 ```bash
-uv run python -m pytest tests/test_portfolio_accounting.py tests/test_portfolio_allocation.py tests/test_portfolio_synthetic.py -q
-uv run ruff check src/pts/portfolio tests/test_portfolio_accounting.py tests/test_portfolio_allocation.py tests/test_portfolio_synthetic.py
-uv run python -m pytest -q   # whole suite
+uv sync --frozen --all-extras          # environment from uv.lock
+uv run python -m pytest tests/test_portfolio_*.py -q
+uv run python -m pytest tests/test_portfolio_*.py -q -W error   # no warnings allowed in the portfolio layer
+uv run ruff check src tests scripts
+uv run python -m pytest -q             # whole suite (about 6 min alone on 4 cores)
 ```
 
 All synthetic fixtures use fixed seeds; reruns are identical.
@@ -23,16 +25,44 @@ All synthetic fixtures use fixed seeds; reruns are identical.
 | `test_portfolio_accounting.py` | 30 | single sleeve equals the existing simulator (fill × band grid); hand calculation; opposing orders (sell 100 / buy 80 → external sale 20); complete and partial internal netting; cost charged once; changing budgets; unchanged and inactive sleeves; cash-only; cash interest; insufficient cash; no-trade band; missing price; drift; repeated identical inputs; participation shortfall; whole shares; 8 random multi-sleeve runs; checker catches broken books; strict mode raises; input validation |
 | `test_portfolio_allocation.py` | 41 | equal and different volatility; volatility floor; insufficient history; stale prices; missing observation; no eligible / one eligible; conflicting masks; causality by perturbing later prices; determinism; single-name across sleeves; overlapping drivers; infeasible full investment; liquidity and unknown ADV; gross; simultaneously binding limits; fixed exposure and drift breach; 25 random constraint sets (always feasible, only scale down, deterministic) |
 | `test_portfolio_synthetic.py` | 9 | V-a no eligible sources → cash, no trades; equal-risk assets; heterogeneous volatility (equal weight: one asset carries > 70% of variance; inverse vol: each 17–35%); correlated and duplicated assets (inverse vol puts > 85% of variance on one driver; a driver cap fixes it and leaves the rest in cash, no redistribution); V-c pure-noise eligibility with 10 bp costs (turnover > 10× buy-and-hold, costs exactly turnover × rate); overlapping driver limits at every rebalance; 30% and 100% overnight gaps (loss = pre-gap weight × move, not the stress number); end-to-end causality and identical reruns |
+| `test_portfolio_execution.py` | 97 | realized-proceeds funding: the reviewer's illiquid rotation (rebalance and engine); restricted sells / restricted buys / both; multi-sleeve overlap; crossing with external partial fills; commissions, spread, impact and minimum commission; zero liquidity; whole shares; budget cuts and liquidation under illiquidity; missing ADV; 60 seeded random multi-sleeve runs (cash ≥ 0, conservation, determinism). Prices: carried marks, stale limit (raise / flag), delisting at a value and at zero, non-positive prints, missing opens (no fill, no close substitute), legacy policy, `missing_price_report`. Timing: future-dated targets, key outside the index, duplicate / unsorted / misaligned inputs, last-session decision, perturbation of later opens, closes and volumes, irregular calendar, identical reruns. Audit: NaN targets, post-trade breach flag, cost split by fills |
 
-## Results on 2026-12-23 (cloud container, Python 3.13)
+## Results on 2026-12-23, first round (superseded)
 
-- New portfolio tests: 80 passed.
-- `ruff check` on the new files: clean. Whole repository: one pre-existing finding in
-  `src/pts/methods/c1_event.py` (B008), unrelated and left untouched.
-- Whole suite in the container: 406 passed, 1 skipped, 47 failed, 25 errors. Every failure
-  and error traces to modules missing from the container (`exchange_calendars`, `scipy`,
-  and no Parquet engine), not to this change, which only adds new files. The suite should
-  be run on a machine with the project's full environment (`uv run`) to confirm.
+80 new tests passed; the whole suite could not run because the container lacked
+`scipy`, `exchange_calendars` and a Parquet engine. That environment problem is fixed below.
+
+## Results on 2026-12-23, correction round
+
+Environment: cloud container, 4 cores, Linux x86-64; `uv sync --frozen --all-extras` from
+the committed `uv.lock`; uv 0.11.32, Python 3.13.18, pandas 3.1.2, numpy 2.5.5, scipy
+1.18.1, ruff 0.17.7. Seeds are fixed in each test (synthetic fixtures 0–59 and named
+seeds); the 300-run engine fuzz in the audit used seeds 0–299.
+
+| Run | Result |
+|---|---|
+| Portfolio tests (accounting, allocation, synthetic, execution) | 177 passed; also with `-W error` |
+| Whole suite, this branch at 4e9228d | **718 passed, 0 failed** (1,136 s while a second suite ran beside it) |
+| Whole suite, unchanged `main` (51caa7e), same environment | 541 passed, 0 failed, the same 4,826 warnings (336 s alone). 718 − 541 = 177, exactly the portfolio tests this branch adds |
+| Whole suite, this branch before the corrections (57e4f88) | 621 passed (`-W default`) |
+| `ruff check src tests scripts` | all checks passed |
+| Engine fuzz, 300 seeded runs with gaps, bad prints, missing ADV, costs, delistings | 0 failures (cash ≥ 0, no shorts, finite equity, strict invariants) |
+
+Classification: no pre-existing failures, no environment failures, no regressions, no new
+correctness failures in the full suite. The earlier 72 failures were all environment
+failures (missing packages), confirmed by their passing here unchanged.
+
+Warnings: every warning in the full suite comes from two older modules, not from this
+branch: `pts/data/panel.py:80` (pandas `Pandas4Warning`, `fillna(pd.Timestamp.max)` on a
+`datetime64[us]` column; 4,800 occurrences across the E-1, E-2, E-RR, panel and
+corrections tests) and `pts/evaluate.py:94` (`sqrt` of a negative variance estimate). Both
+modules feed frozen research results and are outside the M1–M2 scope, so they were not
+changed. The panel fix would be a cast of the fill value to the column's unit; it should
+not change results but would need its own check before it touches frozen code.
+
+Synthetic experiments (V-a, equal risk, heterogeneous volatility, correlated and
+duplicated assets, V-c pure noise with costs, overlapping drivers, gaps) are in
+`test_portfolio_synthetic.py` and all pass unchanged under the corrected engine.
 
 ## Deferred to M3+
 

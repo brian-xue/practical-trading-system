@@ -124,3 +124,22 @@ M2 implements driver limits on invested weight with binary tags. Scenario-loss l
 | 2 Loss terms | POSITION_SIZING §3, RISK_MANAGEMENT §1 | Names used in M1–M2 interfaces and logs |
 | 3 Eligibility vs allocation | VALIDATION_PLAN §3 (S1, S10) | M1 interfaces, M2 allocators, tests V-a, V-c |
 | 4 Multiple drivers | RISK_MANAGEMENT §5, ARCHITECTURE | M2 driver limits and tests |
+
+## Addendum B, 2026-12-23 (after the independent review)
+
+Sections 1–6 above are unchanged. The review found that three assumptions of the M1–M2
+design were wrong, not just its code:
+
+1. **"Buy scaling against an estimated cost bound keeps cash ≥ 0."** It assumed every
+   planned sale fills. With participation limits, sales can fill partly or not at all.
+   Replaced by a sequence that plans fills (crosses and market capacity included) and funds
+   purchases only from realized proceeds and available cash.
+2. **"A missing price is an asset to leave out."** Leaving it out valued the holding at
+   zero and shrank every other target. Replaced by an explicit price policy: carried marks
+   with an age limit, explicit delisting events, and no fill without an execution price.
+3. **"The caller's schedule key is the decision date."** Nothing enforced it. The engine
+   now rejects targets dated differently from their key.
+
+Details, repros and the remaining limitations:
+[CORRECTNESS_AUDIT_2026-12-23.md](CORRECTNESS_AUDIT_2026-12-23.md). The existing simulator
+keeps its old conventions; a versioning path is proposed there (§5) and needs a decision.
