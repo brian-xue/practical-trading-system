@@ -4,7 +4,7 @@ Usage:
     uv run python scripts/m3_smoke.py smoke   [--paths 500] [--out runs/m3_smoke]
     uv run python scripts/m3_smoke.py select  [--paths 200] [--out runs/m3_smoke]
     uv run python scripts/m3_smoke.py scale   [--out runs/m3_smoke]
-    uv run python scripts/m3_smoke.py calib   [--paths 200]
+    uv run python scripts/m3_smoke.py calib   [--paths 200] [--seed 20261223]
 
 Writes per-experiment results (result.json, per_path.csv) under --out (git-ignored) and a
 compact summary JSON next to them. Exploratory runs only: no confirmation grid, no sizing
@@ -323,7 +323,7 @@ def cmd_scale(a) -> None:
 
 def cmd_calib(a) -> None:
     t = time.perf_counter()
-    checks = run_calibration(n_paths=a.paths, seed=20261223)
+    checks = run_calibration(n_paths=a.paths, seed=a.seed)
     for c in checks:
         print(json.dumps(c.as_dict()))
     bad = [c for c in checks if not c.passed]
@@ -335,6 +335,7 @@ def main() -> None:
     ap.add_argument("cmd", choices=("smoke", "select", "scale", "calib"))
     ap.add_argument("--paths", type=int, default=500)
     ap.add_argument("--out", default="runs/m3_smoke")
+    ap.add_argument("--seed", type=int, default=20261223, help="calib: generator seed")
     ap.add_argument(
         "--only", nargs="*", default=[], help="smoke: rerun environments with these name prefixes"
     )
