@@ -81,7 +81,9 @@ def one(cash=0.0, residual=0.0, **shares):
 
 
 def reasons(rep):
-    return {(r.get("sleeve"), r["symbol"], r["reason"]) for r in rep.shortfalls}
+    """(sleeve, symbol, reason) per shortfall; a combined reason such as
+    ``cash+risk:sleeve_budget:s`` contributes one entry per component."""
+    return {(r.get("sleeve"), r["symbol"], part) for r in rep.shortfalls for part in r["reason"].split("+")}
 
 
 # ---------- 1.1 realized-proceeds execution ----------
@@ -98,6 +100,8 @@ def test_reviewer_case_rotation_from_illiquid_to_liquid_stays_cash_feasible():
     assert bk.cash == pytest.approx(0.0, abs=1e-6)
     assert ("s", "A", "participation") in reasons(rep)
     assert ("s", "B", "cash") in reasons(rep)
+    # the sleeve is also at its capital (99,000 of A still held): both limits bind
+    assert ("s", "B", "risk:sleeve_budget:s") in reasons(rep)
     left = {r["symbol"]: r for r in rep.residual}
     assert left["A"]["actual"] == pytest.approx(0.99) and left["A"]["target"] == 0.0
 

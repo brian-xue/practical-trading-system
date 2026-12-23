@@ -26,8 +26,14 @@ Conventions (shared with ``pts.backtest.simulator`` where they overlap):
   of the trailing average daily dollar volume; unknown or zero ADV means zero capacity
   (no external trade). The unfilled part is not carried over;
   the sleeves on the net side simply hold fewer (buy) or more (sell) shares, and the
-  shortfall is recorded. Optional ``round_shares`` truncates sleeve deltas and external
-  quantities toward zero to whole shares.
+  shortfall is recorded. Optional ``round_shares`` works in whole shares throughout:
+  target holdings are floored, external capacity is floored, and buys scaled down for
+  cash or risk are floored and then topped up one share at a time while the plan stays
+  feasible (revised 2026-12-23b: no safety factor on whole-share quantities).
+- Risk headroom (2026-12-23b): purchases never take a sleeve above its capital, nor the
+  portfolio above an execution limit, unless the position was already there after the
+  session's realized sales. A sale that cannot fill leaves the old exposure in place
+  (recorded); it does not free capacity for new purchases. Sales are never blocked.
 - A sleeve trade smaller than ``dust`` x the sleeve's capital is skipped. This removes the
   1e-12-sized trades that the buy-scaling safety factor would otherwise create when the
   same targets are repeated (the simulator does make those trades; they change equity by
@@ -43,7 +49,14 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from pts.backtest.costs import CostModel
-from pts.portfolio.types import CASH, PortfolioState, PortfolioTargets, SleeveState, Tolerances
+from pts.portfolio.types import (
+    CASH,
+    ConstraintSet,
+    PortfolioState,
+    PortfolioTargets,
+    SleeveState,
+    Tolerances,
+)
 
 _EPS = 1e-12
 
@@ -70,6 +83,10 @@ class StepReport:
     shortfalls: list[dict] = field(default_factory=list)  # unfilled quantity, with reason
     residual: list[dict] = field(default_factory=list)  # sleeve weights left off target
     notes: list[str] = field(default_factory=list)
+    # Gross exposure (fraction of equity) at each stage: "pre" before trading, "target"
+    # as requested, "executed" after the fills (fill prices / reference marks, post-cost
+    # equity); the engine adds "realized" at the valuation close. Per sleeve and total.
+    exposure: dict[str, dict[str, float]] = field(default_factory=dict)
 
     @property
     def external_cost(self) -> float:
@@ -89,6 +106,21 @@ def _unit_cost(cm: CostModel, a: str, qty: float, px: float, is_sell: bool, dvol
 
 def _trunc(x: float) -> float:
     return float(math.trunc(x))
+
+
+# Whole-share snapping. A share count computed as weight x capital / price carries a few
+# ulps of floating-point error (each operation <= 1.1e-16 relative), so an intended 30
+# can arrive as 29.999999999999996. Treating anything within 1e-12 relative of the next
+# integer as that integer recovers the intended count with ~1e3 margin over the error,
+# and overstates a genuinely fractional count by at most 1e-12 of itself (far below one
+# share for any realistic position). Affordability and limits are never decided here:
+# they are checked exactly on the resulting whole quantities.
+_SNAP = 1e-12
+
+
+def _ifloor(x: float) -> float:
+    """Floor to a whole number, snapping float error just below an integer."""
+    return float(math.floor(x + _SNAP * max(1.0, abs(x))))
 
 
 def _split(total: float, wants: Mapping[str, float], whole: bool) -> dict[str, float]:
@@ -125,6 +157,8 @@ class _Plan:
     buy_spend: dict[str, float]  # notional + cost of each sleeve's buys
     held_post: dict[str, float]  # sleeve holdings value after the fills
     market_short: list[dict]  # per sleeve and asset: quantity the market could not take
+    held_sold: dict[str, float]  # sleeve holdings value after realized sells only
+    eq_post: float  # portfolio equity after costs, at fill prices / reference marks
 
 
 def rebalance(
@@ -144,6 +178,8 @@ def rebalance(
     dust: float = 1e-9,
     ref_marks: Mapping[str, float] | None = None,
     max_passes: int = 60,
+    limits: ConstraintSet | None = None,
+    budget_headroom: bool = True,
 ) -> StepReport:
     """Apply ``targets`` at fill prices ``px``; mutate ``state`` and ``book`` in place.
 
@@ -168,6 +204,16 @@ def rebalance(
        first, then other sleeves' cash above target, pro rata), return each sleeve's cash
        above its target cash (``capital - holdings``) to residual cash, then top up sleeves
        below their target cash from residual cash.
+
+    Risk headroom (step 3, same loop). Cash feasibility is necessary but not sufficient:
+    residual cash is not risk capacity. With ``budget_headroom`` (default) a sleeve's
+    holdings after the fills may not exceed ``max(capital, holdings after its realized
+    sells)``. With ``limits``, gross, single-name and driver exposures after the fills may
+    not exceed ``max(limit x post-trade equity, exposure after realized sells)``. Only buys
+    are cut (pro rata across the external buy side of the assets in the breached group);
+    sells are never blocked, so a risk-reducing trade always goes through, and a position
+    trapped by illiquidity stays as an unavoidable, recorded breach that purchases do not
+    add to. Cuts are reported as shortfalls with reason ``risk:<limit>``.
 
     ``ref_marks`` values positions that cannot trade this session (no valid fill price);
     without it they count as 0 for sizing, as in the legacy simulator.
@@ -204,6 +250,7 @@ def rebalance(
         return sum(q * refm.get(a, 0.0) for a, q in shares.items())
 
     equity = state.cash + sum(held(st.shares) for st in state.sleeves.values())
+    state_pre_shares = {sl: dict(st.shares) for sl, st in state.sleeves.items()}
     absent_eq = sum(state.sleeves[s].cash + held(state.sleeves[s].shares) for s in absent)
     feas_tol = 1e-12 * max(1.0, abs(equity))
 
@@ -244,10 +291,20 @@ def rebalance(
             cur_w = q * p[a] / cap[s] if cap[s] > 0 else 0.0
             if cap[s] > 0 and abs(want_w - cur_w) <= band:
                 continue
-            x = (want_w * cap[s] / p[a]) - q if cap[s] > 0 else -q
-            x = max(x, -q)  # never sell more than held (long-only)
             if round_shares:
-                x = _trunc(x)
+                exact = want_w * cap[s] / p[a] if cap[s] > 0 else 0.0
+                tgt = _ifloor(exact)
+                # whole-share band: a held whole count just above a fractional target (by
+                # less than one share) is already a nearest integer, so it is not sold down
+                # one share every time costs or drift nudge the target below it
+                if cap[s] > 0 and q == math.floor(q) and tgt < q and exact > q - 1 + _SNAP * max(1.0, exact):
+                    continue
+                x = tgt - q
+                if x != math.floor(x):  # fractional holding from outside: trade toward zero
+                    x = _ifloor(x) if x > 0 else -_ifloor(-x)
+            else:
+                x = (want_w * cap[s] / p[a]) - q if cap[s] > 0 else -q
+            x = max(x, -q)  # never sell more than held (long-only)
             if abs(x) > _EPS and abs(x) * p[a] > dust * max(cap[s], 1.0):
                 d[a] = x
         desired[s] = d
@@ -262,9 +319,9 @@ def rebalance(
             capq[a] = 0.0
         else:
             c = participation * advd[a] / p[a]
-            capq[a] = _trunc(c) if round_shares else c
+            capq[a] = _ifloor(c) if round_shares else c
 
-    def plan(lam: Mapping[str, float], no_sell: set[str]) -> _Plan:
+    def plan(lam: Mapping[str, Mapping[str, float]], no_sell: set[str]) -> _Plan:
         sells = {
             s: ({} if s in no_sell else {a: -x for a, x in desired[s].items() if x < 0}) for s in present
         }
@@ -273,7 +330,7 @@ def rebalance(
             b = {}
             for a, x in desired[s].items():
                 if x > 0:
-                    y = _trunc(x * lam[s]) if round_shares else x * lam[s]
+                    y = _ifloor(x * lam[s][a]) if round_shares else x * lam[s][a]
                     if y > _EPS:
                         b[a] = y
             buys[s] = b
@@ -300,7 +357,7 @@ def rebalance(
             want = abs(net)
             got = want if capq[a] is None else min(want, capq[a])
             if round_shares:
-                got = _trunc(got)
+                got = _ifloor(got)
             crossed[a] = x
             sides[a] = (sorted(sellers), sorted(buyers))
             if net > 0:
@@ -346,7 +403,7 @@ def rebalance(
                     scost[s] += c
                     if side == "buy":
                         buy_cost[s] += c
-        cash_post, spend, hpost = {}, {}, {}
+        cash_post, spend, hpost, hsold = {}, {}, {}, {}
         for s in present:
             st = state.sleeves[s]
             proceeds = sum(q * p[a] for a, q in sf[s].items())
@@ -356,61 +413,185 @@ def rebalance(
             sh = dict(st.shares)
             for a, q in sf[s].items():
                 sh[a] = sh.get(a, 0.0) - q
+            hsold[s] = held(sh)
             for a, q in bf[s].items():
                 sh[a] = sh.get(a, 0.0) + q
             hpost[s] = held(sh)
-        return _Plan(sf, bf, ext, scost, crossed, sides, cash_post, spend, hpost, short)
+        eq_post = equity - sum(scost.values())
+        return _Plan(sf, bf, ext, scost, crossed, sides, cash_post, spend, hpost, short, hsold, eq_post)
 
     def target_cash(pl: _Plan, s: str) -> float:
         return max(0.0, cap[s] - pl.held_post[s])
 
-    # Buy scale per sleeve. Like the legacy simulator, every buy carries a (1 - 1e-12) safety
-    # factor, and the first scaling uses min(1, available / need) with need = notional +
-    # cost of the unscaled buys; with one sleeve this reproduces the simulator exactly.
-    lam = dict.fromkeys(present, 1.0)
-    no_sell: set[str] = set()
-    cash_limited: set[str] = set()
-    pl = plan(lam, no_sell)
-    for k in range(max_passes + 2 * len(present) + 2):
+    # Portfolio shares before trading (all sleeves, listed or not), for the risk groups.
+    pre_q: dict[str, float] = {}
+    for st in state.sleeves.values():
+        for a, q in st.shares.items():
+            pre_q[a] = pre_q.get(a, 0.0) + q
+    risk_tol = 1e-9 * max(1.0, abs(equity))
+    tags = dict(limits.drivers) if limits is not None else {}
+
+    def buy_qty(lam: Mapping[str, Mapping[str, float]], s: str, a: str) -> float:
+        x = desired[s][a]
+        return _ifloor(x * lam[s][a]) if round_shares else x * lam[s][a]
+
+    def risk_groups(pl: _Plan) -> list[tuple[str, str, list, float]]:
+        """Breached headroom groups: (name, kind, members, excess dollars)."""
+        out: list[tuple[str, str, list, float]] = []
+        if budget_headroom:
+            for s in present:
+                exc = pl.held_post[s] - max(cap[s], pl.held_sold[s])
+                pairs = [(s, a) for a, q in pl.buy_fill[s].items() if q > _EPS]
+                if exc > risk_tol and pairs:
+                    out.append((f"sleeve_budget:{s}", "sleeve", pairs, exc))
+        if limits is None:
+            return out
+        base, post, ebuy = {}, {}, {}
+        for a in assets:
+            q0 = pre_q.get(a, 0.0)
+            side, got, _c = pl.ext.get(a, ("none", 0.0, 0.0))
+            sold = got if side == "sell" else 0.0
+            bought = got if side == "buy" else 0.0
+            base[a] = (q0 - sold) * refm[a]
+            post[a] = (q0 - sold + bought) * refm[a]
+            if bought > _EPS:
+                ebuy[a] = bought * p[a]
+        eq = pl.eq_post
+
+        def group(name: str, members: list[str], lim: float) -> None:
+            bought = [a for a in members if a in ebuy]
+            if not bought:
+                return
+            exc = sum(post[a] for a in members) - max(lim * eq, sum(base[a] for a in members))
+            if exc > risk_tol:
+                out.append((name, "assets", bought, exc))
+
+        if limits.max_gross is not None:
+            group("gross", list(assets), limits.max_gross)
+        if limits.max_single_name is not None:
+            for a in assets:
+                group(f"single_name:{a}", [a], limits.max_single_name)
+        for dl in limits.driver_limits:
+            members = [a for a in assets if dl.driver in tags.get(a, frozenset())]
+            group(f"driver:{dl.driver}", members, dl.max_weight)
+        return out
+
+    def cash_need(pl: _Plan) -> tuple[dict[str, float], float]:
         need = {s: -c for s, c in pl.cash_post.items() if c < -feas_tol}
         surplus = sum(max(0.0, c - target_cash(pl, s)) for s, c in pl.cash_post.items() if s not in need)
-        fund = max(0.0, state.residual_cash) + surplus
+        return need, max(0.0, state.residual_cash) + surplus
+
+    def feasible(pl: _Plan) -> bool:
+        need, fund = cash_need(pl)
+        return not (need and sum(need.values()) > fund) and not risk_groups(pl)
+
+    # Buy scale per (sleeve, asset). In fractional mode every buy carries the legacy
+    # simulator's (1 - 1e-12) safety factor and the first cash scaling uses
+    # min(1, available / need); with one sleeve and no limits this reproduces the
+    # simulator exactly. Whole-share mode uses no safety factor: quantities are exact
+    # integers and the cash check below is exact on them.
+    lam = {s: {a: 1.0 for a, x in desired[s].items() if x > 0} for s in present}
+    no_sell: set[str] = set()
+    cash_limited: set[str] = set()
+    risk_hits: dict[tuple[str, str], set[str]] = {}
+    pl = plan(lam, no_sell)
+    for k in range(max_passes + 2 * len(present) + 2):
+        need, fund = cash_need(pl)
         total = sum(need.values())
         short = bool(need) and total > fund
-        if k > 0 and not short:
+        groups = risk_groups(pl)
+        if not short and not groups and (k > 0 or round_shares):
             break
+        final = k >= max_passes
+        shrink = 1.0 if k == 0 else 1.0 - 1e-9
+        # Each breached constraint proposes a factor for its buys; a buy takes the smallest
+        # factor proposed for it (factors are computed on the same plan, so compounding
+        # them would cut more than any single constraint requires).
+        fac: dict[tuple[str, str], float] = {}
+
+        def propose(sl: str, a: str, f: float, fac: dict = fac) -> None:
+            fac[(sl, a)] = min(fac.get((sl, a), 1.0), f)
+
         for s, n in need.items() if short else ():
             gap = n - fund * n / total
             cash_limited.add(s)
-            if pl.buy_spend[s] > _EPS and k < max_passes:
-                f = max(0.0, (pl.buy_spend[s] - gap) / pl.buy_spend[s])
-                lam[s] *= f if k == 0 else f * (1.0 - 1e-9)
+            if pl.buy_spend[s] > _EPS and not final:
+                f = max(0.0, (pl.buy_spend[s] - gap) / pl.buy_spend[s]) * shrink
+                for a in lam[s]:
+                    propose(s, a, f)
             elif pl.buy_spend[s] > _EPS:
-                lam[s] = 0.0
+                for a in lam[s]:
+                    propose(s, a, 0.0)
             else:
                 no_sell.add(s)
-        if k == 0:
-            lam = {s: v * (1.0 - 1e-12) for s, v in lam.items()}
+        for name, kind, members, exc in groups:
+            if kind == "sleeve":
+                tot = sum(pl.buy_fill[sl][a] * p[a] for sl, a in members)
+                f = 0.0 if final or tot <= _EPS else max(0.0, (tot - exc) / tot) * shrink
+                for sl, a in members:
+                    propose(sl, a, f)
+                    risk_hits.setdefault((sl, a), set()).add(name)
+                continue
+            tot = sum(pl.ext[a][1] * p[a] for a in members)
+            for a in members:
+                got = pl.ext[a][1]
+                cut = exc * (got * p[a]) / tot / p[a] if tot > _EPS else got
+                buyers = [sl for sl in present if a in lam[sl]]
+                want_b = sum(buy_qty(lam, sl, a) for sl in buyers)
+                keep = 0.0 if final else max(0.0, pl.crossed.get(a, 0.0) + got - cut)
+                f = min(1.0, (keep / want_b if want_b > _EPS else 0.0) * shrink)
+                for sl in buyers:
+                    propose(sl, a, f)
+                    risk_hits.setdefault((sl, a), set()).add(name)
+        for (sl, a), f in fac.items():
+            lam[sl][a] *= f
+        if k == 0 and not round_shares:
+            lam = {sl: {a: v * (1.0 - 1e-12) for a, v in d.items()} for sl, d in lam.items()}
         pl = plan(lam, no_sell)
     else:
         raise AccountingError(f"{session.date()}: execution plan did not reach a feasible state")
 
+    # Whole shares: flooring a scaled quantity can drop a share the cash and limits would
+    # allow. Add shares back one at a time (sleeves and assets in name order) while the
+    # plan stays feasible; a share is kept only if it actually fills.
+    if round_shares:
+        for _ in range(8):
+            added = False
+            for sl in present:
+                for a in sorted(lam[sl]):
+                    x = desired[sl][a]
+                    y = buy_qty(lam, sl, a)
+                    if y >= x or lam[sl][a] >= 1.0:
+                        continue
+                    old = lam[sl][a]
+                    lam[sl][a] = min(1.0, (y + 1.0) / x)
+                    trial = plan(lam, no_sell)
+                    if trial.buy_fill[sl].get(a, 0.0) > pl.buy_fill[sl].get(a, 0.0) and feasible(trial):
+                        pl, added = trial, True
+                    else:
+                        lam[sl][a] = old
+            if not added:
+                break
+
+    lam_s = {sl: (min(d.values()) if d else 1.0) for sl, d in lam.items()}
+    market_keys = {(r["sleeve"], r["symbol"], r["side"]) for r in pl.market_short}
     for s in present:
         if s in cash_limited and s not in no_sell:
-            rep.notes.append(f"sleeve {s}: buys scaled to {lam[s]:.6f} by realized cash")
-            for a, x in desired[s].items():
-                got = pl.buy_fill[s].get(a, 0.0)
-                if x > 0 and x - got > 1e-9 * max(1.0, x):
-                    rep.shortfalls.append(
-                        {
-                            "sleeve": s,
-                            "symbol": a,
-                            "side": "buy",
-                            "wanted": x,
-                            "filled": got,
-                            "reason": "cash",
-                        }
-                    )
+            rep.notes.append(f"sleeve {s}: buys scaled to {lam_s[s]:.6f} by realized cash")
+        for a, x in desired[s].items():
+            got = pl.buy_fill[s].get(a, 0.0)
+            if x <= 0 or x - got <= 1e-9 * max(1.0, x) or (s, a, "buy") in market_keys:
+                continue
+            why = (["cash"] if s in cash_limited and s not in no_sell else []) + [
+                f"risk:{n}" for n in sorted(risk_hits.get((s, a), ()))
+            ]
+            if not why:
+                # never hide a missed buy: a split of scarce market capacity can leave a
+                # sleeve with nothing before any limit binds
+                why = ["participation"] if capq.get(a) is not None else ["unattributed"]
+            rep.shortfalls.append(
+                {"sleeve": s, "symbol": a, "side": "buy", "wanted": x, "filled": got, "reason": "+".join(why)}
+            )
         if s in no_sell:
             rep.notes.append(f"sleeve {s}: no buys, external sells dropped (costs exceed proceeds)")
             for a, x in desired[s].items():
@@ -508,6 +689,25 @@ def rebalance(
             f"sleeves below target cash by {tot - avail:.2f}: residual cash is short "
             "(restricted sales left other sleeves overweight)"
         )
+
+    # exposure at each stage (gross, fraction of equity)
+    def _gross(vals: Mapping[str, float], eq: float) -> dict[str, float]:
+        out = {sl: v / eq for sl, v in vals.items()} if eq > 0 else {}
+        out["total"] = sum(vals.values()) / eq if eq > 0 else 0.0
+        return out
+
+    pre_vals = {sl: held(state_pre_shares[sl]) for sl in state_pre_shares}
+    tgt_vals = {
+        sl: (sum(targets.sleeve_weights(sl).values()) * cap[sl] if cap[sl] > 0 else 0.0) for sl in present
+    }
+    for sl in absent:
+        tgt_vals[sl] = pre_vals.get(sl, 0.0)
+    post_vals = {sl: held(state.sleeves[sl].shares) for sl in state.sleeves}
+    rep.exposure = {
+        "pre": _gross(pre_vals, equity),
+        "target": _gross(tgt_vals, equity),
+        "executed": _gross(post_vals, pl.eq_post),
+    }
 
     # residual exposure left by recorded shortfalls
     flagged = {(r.get("sleeve"), r["symbol"]) for r in rep.shortfalls}

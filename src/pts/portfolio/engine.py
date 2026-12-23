@@ -171,6 +171,8 @@ def run_portfolio(
     price_policy: PricePolicy | None = None,
     delistings: Mapping[str, Delisting] | None = None,
     post_trade_constraints: ConstraintSet | None = None,
+    execution_limits: ConstraintSet | None = None,
+    budget_headroom: bool = True,
 ) -> PortfolioResult:
     """Run decisions in ``schedule`` (keyed by decision date) through the sleeve books.
 
@@ -184,6 +186,14 @@ def run_portfolio(
     prices) are checked against these limits. A breach left by execution (for example a
     sale the market could not absorb) is recorded in ``flags`` as ``post_trade_breach``
     together with the session's shortfalls; it is never presented as implemented.
+
+    ``execution_limits``: the same kind of limits enforced at execution on purchases only
+    (see ``rebalance``): a buy may not raise gross, single-name or driver exposure above
+    ``max(limit, exposure after the session's realized sales)``. ``budget_headroom``
+    (default on) does the same for each sleeve's capital. Sales are never blocked, so a
+    breach left by a sale that could not fill is recorded but not compounded. Each report's
+    ``exposure`` holds gross exposure before trading, as targeted, as executed and, from
+    the engine, as realized at the valuation close.
     """
     if fill not in ("next_open", "next_close"):
         raise ValueError("fill must be 'next_open' or 'next_close'")
@@ -212,6 +222,7 @@ def run_portfolio(
     state = PortfolioState.all_cash(initial_cash, sleeves)
     book = ExternalBook(cash=float(initial_cash))
     pending: PortfolioTargets | None = None
+    traded_rep: StepReport | None = None
     charged = allocated = 0.0
     eq_out, cash_out, pos_out, cost_out, sleeve_eq, sleeve_cost = [], [], [], [], [], []
     mark_rows, age_rows, stale_out = [], [], []
@@ -261,7 +272,10 @@ def run_portfolio(
                 dust=dust,
                 assets=symbols,
                 ref_marks=None if policy.is_legacy else prev_marks,
+                limits=execution_limits,
+                budget_headroom=budget_headroom,
             )
+            traded_rep = rep
             if post_trade_constraints is not None:
                 bad = _post_trade_check(state, px, prev_marks, post_trade_constraints, adv.loc[day].to_dict())
                 if bad:
@@ -330,6 +344,15 @@ def run_portfolio(
             raise AccountingError(f"{day.date()}: " + "; ".join(problems))
         m = {a: (v if np.isfinite(v) else 0.0) for a, v in marks.items()}
         eq_out.append(book.cash + sum(book.shares.get(a, 0.0) * m[a] for a in symbols))
+        if traded_rep is not None:  # realized exposure at this close, for the session's report
+            eq_c = eq_out[-1]
+            vals = {
+                s: sum(q * m.get(a, 0.0) for a, q in st.shares.items()) for s, st in state.sleeves.items()
+            }
+            real = {s: v / eq_c for s, v in vals.items()} if eq_c > 0 else {}
+            real["total"] = sum(vals.values()) / eq_c if eq_c > 0 else 0.0
+            traded_rep.exposure["realized"] = real
+            traded_rep = None
         cash_out.append(book.cash)
         pos_out.append([book.shares.get(a, 0.0) for a in symbols])
         cost_out.append(day_cost)
