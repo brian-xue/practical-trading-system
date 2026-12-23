@@ -1,6 +1,7 @@
 # Phase 3 portfolio layer: interfaces and semantics (M1–M2)
 
-Status: research configuration, 2026-12-23. Engineering only. Nothing here places orders,
+Status: research configuration, 2026-12-23 (execution, pricing and timing revised the same day after review; see
+[CORRECTNESS_AUDIT_2026-12-23.md](CORRECTNESS_AUDIT_2026-12-23.md)). Engineering only. Nothing here places orders,
 connects to a broker or claims that any strategy is profitable.
 
 Code: `src/pts/portfolio/`. Corrections to the earlier design documents are in
@@ -64,33 +65,42 @@ M1–M2 compute only invested weight. A stress move is a scenario, not a bound.
 | Sleeve absent from `PortfolioTargets` on a rebalance date | **unchanged**: keeps its shares and capital, is not traded |
 | Sleeve present with budget 0 | **inactive**: liquidated, its cash returns to residual cash |
 | No `PortfolioTargets` on a date | no rebalance; positions drift with prices |
-| Asset without a valid fill price | not traded that session; left out of sizing equity |
+| Asset without a valid fill price | not traded that session (reason `no_execution_price`); sized at its previous valid mark |
 
 ## 4. Multi-sleeve accounting (`accounting.py`)
 
-One `rebalance` call:
+One `rebalance` call spends only money that its fills produce:
 
-1. **Capital transfers.** Each listed sleeve's equity is moved to `budget × E` through
-   residual cash. If unchanged sleeves have grown so that budgets cannot all be met, the
-   transfers are scaled down; nothing borrows.
+1. **Sizing.** Each listed sleeve is sized at `budget × E`, where E values untradeable
+   holdings at the previous session's valid mark (`ref_marks`). No cash moves yet. If
+   unchanged sleeves have grown so that budgets cannot all be met, sizing is scaled down.
 2. **Desired trades per sleeve**, from sleeve weights × sleeve capital, after the no-trade
-   band (per sleeve, on sleeve weights) and the dust threshold.
-3. **Buy scaling.** Sells come first. Each sleeve's buys are scaled so its cash stays ≥ 0,
-   using an upper bound on the cost it can be charged. Deficits are funded first from
-   residual cash, then from other sleeves, and recorded as transfers.
-4. **Netting per asset.** Sells S and buys B across sleeves. `crossed = min(S, B)` moves
-   between sleeves at the day's fill price (the **internal transfer price**). Only
-   `|B − S|` trades externally. Example from the brief: sleeve A sells 100, sleeve B buys
-   80 → external sale of 20, 80 crossed, cost charged on 20 shares only.
-5. **Costs.** The existing `CostModel` (half spread + impact) is applied once, to the
-   external quantity, and allocated to the sleeves on the net side in proportion to their
-   share of it. Crosses cost nothing and change no sleeve's equity at the transfer price.
-6. **External book.** An independent `ExternalBook` changes only through market fills,
-   costs and interest. `check_invariants` compares it with the sum of sleeve books.
+   band (per sleeve, on sleeve weights), the dust threshold and optional whole shares.
+3. **Capacity.** With `participation` set, the market can take at most
+   `participation × ADV ÷ price` shares of an asset; missing or zero ADV gives zero.
+4. **Plan.** Per asset, sells S and buys B across sleeves: `min(S, B)` crosses between
+   sleeves at the session's fill price (the internal transfer price, no cost); the net
+   goes to the market, capped by capacity, filled pro rata across the sleeves on that side
+   (largest-remainder split when rounding). Example: sleeve A sells 100, sleeve B buys 80 →
+   80 crossed, external sale of 20, cost on 20 shares only.
+5. **Feasibility.** Each sleeve's cash after the plan must be covered by its own realized
+   proceeds, residual cash and other sleeves' surplus over their targets. Otherwise its buys
+   are scaled down and the plan is recomputed. The first pass equals the existing
+   simulator's buy scale; the loop has a hard bound and raises `AccountingError` if it is
+   ever exceeded. A sale whose fees exceed its proceeds is dropped.
+6. **Costs.** `CostModel` (half spread + impact + commissions and minimum commission) on the
+   actual external quantity, once, allocated to the sleeves on that side by their fills.
+7. **Apply and settle.** Fills are booked sells first, then buys. Cash then moves between
+   sleeves from realized amounts: deficits from residual cash, then from donors pro rata;
+   cash above a sleeve's target back to residual; top-ups from residual (a note records any
+   top-up that residual cash could not cover).
+8. **Record.** `StepReport.shortfalls` lists every unfilled quantity with a reason
+   (`participation`, `adv_unavailable`, `cash`, `cost_exceeds_proceeds`,
+   `no_execution_price`); `StepReport.residual` lists the (sleeve, asset) exposure left
+   different from target. Fills are not carried to the next session.
 
-Options: `participation` caps the external quantity at a fraction of ADV (the unfilled
-part is not carried over and is recorded as a shortfall); `round_shares` truncates to whole
-shares; `cash_rate` accrues interest on every cash account.
+An independent `ExternalBook` changes only through market fills, costs, interest and
+delisting cash; `check_invariants` compares it with the sum of sleeve books.
 
 ### Invariants checked every session
 
@@ -103,6 +113,40 @@ shares; `cash_rate` accrues interest on every cash account.
 
 Tolerances: shares 1e-9; money `1e-6 + 1e-9 × equity` dollars; weights 1e-9.
 Internal transfers are tested to leave total equity unchanged at the transfer price.
+
+## 4a. Timing, prices and diagnostics (`engine.py`, `pricing.py`)
+
+Timing contract:
+
+- `schedule[d]` is a decision made with information up to the close of `d`.
+  `schedule[d].date` must equal `d`, and `d` must be in the price index; otherwise
+  `ValueError` before anything runs.
+- The price index must be a unique, increasing `DatetimeIndex`; `open_` and `volume` must
+  share it.
+- Execution is on the next session at its open (`fill="next_open"`) or close
+  (`fill="next_close"`). A decision on the last session is flagged `decision_not_executed`.
+- Volatility and ADV are lagged one session; returns use `pct_change(fill_method=None)`.
+- Marks are taken at each session's close, after fills and interest.
+
+`PricePolicy` (default in brackets):
+
+| Field | Meaning |
+|---|---|
+| `max_stale_sessions` [5] | how many sessions a held asset may be valued at its last valid close |
+| `on_stale_limit` ["raise"] | `"raise"` → `StalePriceError`; `"carry_flagged"` → keep the mark, flag each session |
+| `execution_fallback` ["none"] | `"close"` reproduces the old same-day-close fallback |
+| `unpriced_marks` ["carry"] | `"zero"` reproduces the old zero mark |
+
+`PricePolicy.legacy()` = `(0, "close", "zero")`, the existing simulator's conventions; it is
+used only by the equivalence test. A valid price is finite and positive. A holding is valued
+at zero only through `Delisting(date, final_value=0.0)`; any `Delisting` converts the
+shares to cash at `final_value` at the start of that session.
+
+`PortfolioResult` adds `mark_age` (sessions since the mark was observed), `stale_value`
+(dollars of holdings at carried marks) and `flags` (`stale_mark`, `stale_beyond_limit`,
+`delisted`, `decision_not_executed`, `post_trade_breach`). Passing
+`post_trade_constraints=ConstraintSet(...)` checks realized weights after each rebalance.
+`missing_price_report(close)` audits a price panel (missing closes, longest gap).
 
 ## 5. Allocation (`allocation.py`)
 
@@ -144,20 +188,21 @@ Target constraints are not post-execution limits. Weights drift between rebalanc
 
 ## 7. Known limitations
 
-1. The buy-scaling cost bound is conservative with several sleeves: a sleeve may hold a
-   little uninvested cash (of the order of its cost estimate) that an exact solve would
-   invest. With one sleeve it reproduces the simulator exactly.
+1. The feasibility loop is iterative. With several sleeves it may leave a little cash
+   uninvested that an exact solve would invest. With one sleeve it reproduces the simulator.
 2. Partial fills from the participation cap are dropped, not carried to the next session.
    There is no order book or order persistence (none is in scope before M5).
-3. The transfer price is the fill price. Crossing sleeves therefore both avoid the spread;
-   the saving is not split or attributed. Exact attribution of a cross to a "better" side
-   is not defined by the existing simulator.
-4. Constraints apply to targets, not to drifted weights. The engine reports drift; it does
-   not trade to correct it between scheduled rebalances.
+3. The transfer price is the fill price. Crossing sleeves both avoid the spread; the saving
+   is not split or attributed.
+4. Target constraints are not post-execution limits. Drift is reported, and realized
+   breaches are flagged if `post_trade_constraints` is given, but nothing trades between
+   scheduled rebalances to correct them.
 5. The caller builds targets and applies constraints (including passing `fixed` for
    unchanged sleeves). `run_portfolio` does not call the allocator or constraints itself.
 6. Prices are the same adjusted prices the existing simulator uses. No separate corporate
-   action, dividend or currency handling is added.
-7. Tiny sleeve trades below `dust × sleeve capital` (default 1e-9) are skipped. The existing
-   simulator makes such trades; the difference is below 1e-9 of equity and is tested.
-8. Liquidity limits need ADV in dollars. Without volume data the limit sets the asset to 0.
+   action, dividend or currency handling. A halt cannot be told apart from missing data.
+7. Tiny sleeve trades below `dust × sleeve capital` (default 1e-9) are skipped.
+8. Liquidity limits need ADV in dollars. Without volume data a liquidity limit or a
+   participation cap sets the asset to zero.
+9. The existing simulator (`pts.backtest.simulator`) keeps its old missing-price
+   conventions on purpose; see the audit, §5.
