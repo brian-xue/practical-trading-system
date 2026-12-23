@@ -145,10 +145,13 @@ class PortfolioTargets:
     def __post_init__(self) -> None:
         if set(self.weights) - set(self.budgets):
             raise ValueError("every sleeve with weights needs a budget")
+        for s, b in self.budgets.items():
+            if not (0 <= b <= 1):  # also rejects NaN (2026-12-23 audit)
+                raise ValueError(f"budget for sleeve {s} must be in [0, 1], got {b}")
         for s, ws in self.weights.items():
+            if any(not (w >= -1e-12) or w == float("inf") for w in ws.values()):
+                raise ValueError(f"target weights in sleeve {s} must be finite and >= 0")
             tot = sum(ws.values())
-            if any(w < -1e-12 for w in ws.values()):
-                raise ValueError(f"negative target weight in sleeve {s}")
             if tot > self.budgets[s] + 1e-9:
                 raise ValueError(f"sleeve {s}: weights {tot:.6g} exceed budget {self.budgets[s]:.6g}")
         if sum(self.budgets.values()) > 1 + 1e-9:
