@@ -143,3 +143,40 @@ design were wrong, not just its code:
 Details, repros and the remaining limitations:
 [CORRECTNESS_AUDIT_2026-12-23.md](CORRECTNESS_AUDIT_2026-12-23.md). The existing simulator
 keeps its old conventions; a versioning path is proposed there (§5) and needs a decision.
+
+## Addendum C, 2026-12-23 (final M1–M2 round)
+
+Sections 1–6 and addendum B are unchanged. Two more design assumptions were wrong.
+
+1. **"One safety factor serves fractional and whole shares."** The `(1 − 1e-12)` factor
+   protects a fractional quantity from rounding a hair above available cash. Applied
+   before truncating to whole shares it removes a share whenever the order is an exact
+   integer. Whole-share mode now works on integers throughout:
+   - a computed count `x` becomes `floor(x + 1e-12 × max(1, |x|))`. One floating operation
+     has relative error ≤ 1.1e-16, and a count passes through a handful of them (weight ×
+     capital ÷ price), so a true integer arrives within ~1e-15 relative of itself. The
+     1e-12 margin is about a thousand times that error and still a millionth of a share
+     at a million shares, so it only ever undoes float error. A genuinely fractional count
+     such as 29.99999 is still floored to 29;
+   - affordability and limits are then checked exactly on those integers, with costs, so
+     the snap can never make an order unaffordable; and after the feasibility loop shares
+     are added back one at a time while the plan stays feasible.
+   Fractional mode keeps the factor, so it still reproduces the existing simulator.
+2. **"Cash that is available can be spent."** Residual cash that the targets leave
+   unallocated is a risk decision, not spare money. When a sale cannot fill, purchases
+   that would have been funded by it must not draw on that cash. Purchases are now capped
+   by realized risk headroom (INTERFACES §4b): a sleeve may not exceed
+   `max(capital, holdings after its realized sales)`, and with `execution_limits` a gross,
+   single-name or driver group may not exceed `max(limit, exposure after realized
+   sales)`. Sales are never blocked, so a breach can always be reduced. The rule is on by
+   default (`budget_headroom=True`); the old behaviour needs an explicit opt-out.
+
+Interface changes (all keyword arguments with backward-compatible defaults):
+`rebalance(..., limits=None, budget_headroom=True)`,
+`run_portfolio(..., execution_limits=None, budget_headroom=True)`, and the new
+`StepReport.exposure` (pre, target, executed, realized). The one behaviour change for
+existing callers is the default sleeve headroom: a sleeve that could not sell no longer
+buys past its capital with other money. In the existing tests, the helper that lists
+shortfall reasons now splits a combined reason (`cash+risk:sleeve_budget:s`) into its
+parts; the one test whose buy now has two reasons keeps its `cash` check and gained a check
+for the `risk:` part. No other existing test changed.

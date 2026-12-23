@@ -27,6 +27,8 @@ All synthetic fixtures use fixed seeds; reruns are identical.
 | `test_portfolio_synthetic.py` | 9 | V-a no eligible sources → cash, no trades; equal-risk assets; heterogeneous volatility (equal weight: one asset carries > 70% of variance; inverse vol: each 17–35%); correlated and duplicated assets (inverse vol puts > 85% of variance on one driver; a driver cap fixes it and leaves the rest in cash, no redistribution); V-c pure-noise eligibility with 10 bp costs (turnover > 10× buy-and-hold, costs exactly turnover × rate); overlapping driver limits at every rebalance; 30% and 100% overnight gaps (loss = pre-gap weight × move, not the stress number); end-to-end causality and identical reruns |
 | `test_portfolio_execution.py` | 97 | realized-proceeds funding: the reviewer's illiquid rotation (rebalance and engine); restricted sells / restricted buys / both; multi-sleeve overlap; crossing with external partial fills; commissions, spread, impact and minimum commission; zero liquidity; whole shares; budget cuts and liquidation under illiquidity; missing ADV; 60 seeded random multi-sleeve runs (cash ≥ 0, conservation, determinism). Prices: carried marks, stale limit (raise / flag), delisting at a value and at zero, non-positive prints, missing opens (no fill, no close substitute), legacy policy, `missing_price_report`. Timing: future-dated targets, key outside the index, duplicate / unsorted / misaligned inputs, last-session decision, perturbation of later opens, closes and volumes, irregular calendar, identical reruns. Audit: NaN targets, post-trade breach flag, cost split by fills |
 
+| `test_portfolio_constrained.py` | 124 | final M1–M2 round: whole-share execution (the reviewer's lost share, every count 1–400 at four prices, integer boundaries, costs and minimum commissions, competing sleeves, crossing with partial fills, repeated rebalances, rounding bias, an exhaustive maximality grid) and risk headroom (the reviewer's 99% gross case, every scenario in the brief, engine `realized` exposure, 80 random books with overlapping limits) |
+
 ## Results on 2026-12-23, first round (superseded)
 
 80 new tests passed; the whole suite could not run because the container lacked
@@ -63,6 +65,23 @@ not change results but would need its own check before it touches frozen code.
 Synthetic experiments (V-a, equal risk, heterogeneous volatility, correlated and
 duplicated assets, V-c pure noise with costs, overlapping drivers, gaps) are in
 `test_portfolio_synthetic.py` and all pass unchanged under the corrected engine.
+
+## Results on 2026-12-23, final M1–M2 round
+
+Same environment as the correction round. Seeds: constrained random books 5000–5079 in the
+suite and 5000–7999 outside it; engine fuzz 0–199.
+
+| Run | Result |
+|---|---|
+| Portfolio tests (five files) | 301 passed; also with `-W error` |
+| Whole suite, this branch (uncommitted tree on a4b0d2c, committed unchanged) | **842 passed, 0 failed**, 4,826 warnings, 323 s alone. 842 − 718 = 124, exactly the new constrained tests |
+| `ruff check src tests scripts` | all checks passed |
+| Random constrained books, 3,000 seeds (outside the suite) | 0 failures |
+| Engine fuzz, 200 seeds | 0 failures |
+
+Classification: no failures of any kind. The warnings are the same 4,826 from
+`pts/data/panel.py:80` and `pts/evaluate.py:94` as on `main`. The three bugs this round's
+tests found were in its own new code and are listed in the audit, §8.2.
 
 ## Deferred to M3+
 

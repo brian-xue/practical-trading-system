@@ -150,3 +150,57 @@ still proves the new accounting matches the simulator under the simulator's conv
 - The feasibility loop is iterative, not an exact solve. With several sleeves it can leave
   a little cash uninvested (bounded by the shrink factor); with one sleeve it equals the
   simulator.
+
+## 8. Final M1–M2 round, 2026-12-23 (evening)
+
+Sections 1–7 are kept as written. This round started from a second independent review that
+reproduced all 177 portfolio tests and found two more P0s.
+
+### 8.1 Reviewer findings
+
+| # | Finding | Reproduced | Verdict | Fix |
+|---|---|---|---|---|
+| R6 | Whole-share orders lose one share: $100k, price $100, zero costs, unlimited liquidity; desired 1/3/10/500/1000 → 0/2/9/499/999, no shortfall | yes, exactly | **P0, confirmed**. Cause: every buy carried the `(1 − 1e-12)` safety factor from the legacy simulator, then `trunc` dropped the share | whole-share mode has no safety factor; counts are snapped with `_ifloor` and checked exactly (addendum C) |
+| R7 | Blocked sale lets purchases use unallocated cash: $100k, budget 50%, max gross 50%, $50k A + $50k residual cash, rotate to B, A sells $1k → A $49k, B $50k, cash $1k, gross 99% | yes, exactly | **P0, confirmed**. Cash feasibility was treated as risk feasibility | risk headroom (INTERFACES §4b): A $49k, B $1k, cash $50k, gross 50%; B's shortfall reads `risk:sleeve_budget:s` |
+
+No finding was rejected.
+
+### 8.2 Found by this round's adversarial tests
+
+All three were in this round's own new code and were fixed before it was committed; none
+reached the pushed branch. They are listed because the tests that found them stay.
+
+| # | Sev. | Finding | Fix |
+|---|---|---|---|
+| A9 | P1 | Taking the whole-share target as `floor(target count)` made repeated identical targets with costs sell one share every session (costs shrink equity, the floor drops by one). The old code truncated the *difference* toward zero, which hid this but also caused R6 | whole-share band: a held count less than one share above the exact target is kept |
+| A10 | P2 | A buyer that got nothing from a split of scarce market capacity, and was then cut by a portfolio limit, had no shortfall record (random case, seed 5049) | every buyer of a limited asset is tagged with the limit; a missed buy with no other reason is recorded as `participation`, or as `unattributed`, which the tests forbid |
+| A11 | P2 | `exposure["target"]` multiplied sleeve weights by portfolio equity instead of sleeve capital (reported 100% instead of 50% in R7) | uses sleeve capital |
+
+### 8.3 What the new tests check
+
+`tests/test_portfolio_constrained.py`, 124 cases:
+
+- R6 exactly, every count 1–400 at four prices, targets just below and above integer
+  boundaries, fully invested books, a $3,000 share in a $25,000 account, commissions and
+  minimum commissions (largest affordable count, never one more), three sleeves competing
+  for one asset, crossing with a partial external fill, repeated rebalances with and
+  without costs (no trades), and 300 random targets (count always equals the snapped floor);
+- R7 exactly, with the sleeve rule and with the gross limit separately; zero liquidity in
+  the asset being sold; partial liquidity in two assets; budget increase and fresh budget
+  (residual cash used in full); budget cut and sleeve closure with trapped positions; two
+  sleeves sharing a driver; gross and single name binding together; overlapping drivers
+  (an untagged asset is not cut); an unchanged drifted sleeve counting against gross; a
+  passive breach (risk-reducing sale allowed; no buy on top); costs plus whole shares;
+  missing execution price; engine run with `execution_limits` and the `realized` stage;
+- 80 random books (sleeves, costs, whole shares, NaN prices, zero ADV, random gross,
+  single-name and overlapping driver limits) checking: no group or sleeve above
+  `max(limit, level after realized sales)`; no fill of zero shares; sleeve costs equal
+  external cost; integer holdings in whole-share mode; every missed buy has a reason. The
+  same check ran on 3,000 seeds outside the suite with no failure;
+- an exhaustive grid (3 cash levels × 4 prices × 3 weights, per-share and minimum
+  commission): no affordable share is left unbought.
+
+Rounding bias: whole-share mode always rounds the target count down, so it leaves on
+average about half a share per position in cash. That is intended (it never rounds up into
+an unaffordable or over-limit order) and the band only keeps an existing count; it never
+buys an extra share.

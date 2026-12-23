@@ -76,6 +76,11 @@ One `rebalance` call spends only money that its fills produce:
    unchanged sleeves have grown so that budgets cannot all be met, sizing is scaled down.
 2. **Desired trades per sleeve**, from sleeve weights × sleeve capital, after the no-trade
    band (per sleeve, on sleeve weights), the dust threshold and optional whole shares.
+   With `round_shares=True` the target is a whole count, `floor(weight × capital ÷ price)`,
+   taken with `_ifloor`, which snaps a value within 1e-12 (relative) below an integer up to
+   that integer (amendment, addendum C). A held whole count that sits less than one share
+   above a fractional target is kept rather than sold down by one share (whole-share band),
+   so repeating the same targets with costs does not churn one share per session.
 3. **Capacity.** With `participation` set, the market can take at most
    `participation × ADV ÷ price` shares of an asset; missing or zero ADV gives zero.
 4. **Plan.** Per asset, sells S and buys B across sleeves: `min(S, B)` crosses between
@@ -83,11 +88,18 @@ One `rebalance` call spends only money that its fills produce:
    goes to the market, capped by capacity, filled pro rata across the sleeves on that side
    (largest-remainder split when rounding). Example: sleeve A sells 100, sleeve B buys 80 →
    80 crossed, external sale of 20, cost on 20 shares only.
-5. **Feasibility.** Each sleeve's cash after the plan must be covered by its own realized
-   proceeds, residual cash and other sleeves' surplus over their targets. Otherwise its buys
-   are scaled down and the plan is recomputed. The first pass equals the existing
-   simulator's buy scale; the loop has a hard bound and raises `AccountingError` if it is
-   ever exceeded. A sale whose fees exceed its proceeds is dropped.
+5. **Feasibility.** Two tests, both on the realized plan. *Cash:* each sleeve's cash after
+   the plan must be covered by its own realized proceeds, residual cash and other sleeves'
+   surplus over their targets. *Risk headroom* (§4b): buys may not take a sleeve above its
+   capital, or a portfolio limit above its level, beyond what the realized sales left in
+   place. Each breached test proposes a scale for the buys it covers; each buy takes the
+   smallest scale proposed (scales are not multiplied together), and the plan is
+   recomputed. Sells are never scaled. In fractional mode the first pass equals the
+   existing simulator's buy scale, including its `(1 − 1e-12)` factor. In whole-share mode
+   there is no such factor: quantities are integers and the checks are exact on them, and
+   after the loop shares are added back one at a time while the plan stays feasible. The
+   loop has a hard bound and raises `AccountingError` if it is ever exceeded. A sale whose
+   fees exceed its proceeds is dropped.
 6. **Costs.** `CostModel` (half spread + impact + commissions and minimum commission) on the
    actual external quantity, once, allocated to the sleeves on that side by their fills.
 7. **Apply and settle.** Fills are booked sells first, then buys. Cash then moves between
@@ -95,9 +107,14 @@ One `rebalance` call spends only money that its fills produce:
    cash above a sleeve's target back to residual; top-ups from residual (a note records any
    top-up that residual cash could not cover).
 8. **Record.** `StepReport.shortfalls` lists every unfilled quantity with a reason
-   (`participation`, `adv_unavailable`, `cash`, `cost_exceeds_proceeds`,
-   `no_execution_price`); `StepReport.residual` lists the (sleeve, asset) exposure left
-   different from target. Fills are not carried to the next session.
+   (`participation`, `adv_unavailable`, `cash`, `risk:<limit>`, `cost_exceeds_proceeds`,
+   `no_execution_price`; several binding reasons are joined with `+`, for example
+   `cash+risk:sleeve_budget:s`). A missed buy is never left without a reason (the last
+   resort is `unattributed`, which the tests require never to appear).
+   `StepReport.residual` lists the (sleeve, asset) exposure left different from target.
+   `StepReport.exposure` gives gross exposure per sleeve and in total at four stages:
+   `pre` (before trading), `target`, `executed` (after fills and costs) and, from the
+   engine, `realized` (at the valuation close). Fills are not carried to the next session.
 
 An independent `ExternalBook` changes only through market fills, costs, interest and
 delisting cash; `check_invariants` compares it with the sum of sleeve books.
@@ -113,6 +130,50 @@ delisting cash; `check_invariants` compares it with the sum of sleeve books.
 
 Tolerances: shares 1e-9; money `1e-6 + 1e-9 × equity` dollars; weights 1e-9.
 Internal transfers are tested to leave total equity unchanged at the transfer price.
+
+## 4b. Constraint semantics under constrained execution
+
+Available cash is not available risk. When a sale cannot fill, the cash it would have
+raised does not exist, and residual cash that the targets leave unallocated is not risk
+capacity either. Four questions are kept apart:
+
+| Level | Question | Where it is checked |
+|---|---|---|
+| Cash feasibility | Can the fills be paid for with realized money? | `rebalance` feasibility loop; invariants |
+| Target risk feasibility | Do the targets respect the limits? | `apply_constraints` → `ConstraintLog` |
+| Execution feasibility | Given blocked sales, may each buy go ahead without adding avoidable exposure? | `rebalance` risk headroom (`budget_headroom`, `limits`) |
+| Realized risk feasibility | Do post-trade holdings respect the limits? | engine `post_trade_constraints` → `post_trade_breach`; `StepReport.exposure["realized"]` |
+
+Kinds of constraint:
+
+- **Hard execution constraints** always hold: long-only, no negative cash, no leverage,
+  participation capacity, no trade without a valid execution price.
+- **Sleeve capital budgets** (`PortfolioTargets.budgets`): with `budget_headroom=True`
+  (default) a sleeve's buys may not take its holdings above
+  `max(budget × E, holdings after its realized sales)`.
+- **Portfolio risk limits** (`execution_limits: ConstraintSet` for gross, single name and
+  drivers): buys may not take a group above `max(limit × post-trade equity, group
+  exposure after realized external sales)`. Crossed shares move between sleeves and are
+  neutral for these groups.
+- **Soft allocation targets**: sleeve weights. Missing them is recorded, not enforced.
+
+Kinds of breach:
+
+- **Passive**: prices moved holdings above a limit. Not traded between rebalances; risk
+  reducing sales are always allowed.
+- **Unavoidable**: a sale could not fill, so an existing position stays above its target.
+  Recorded as a `participation`, `adv_unavailable` or `no_execution_price` shortfall and in
+  `residual`.
+- **Avoidable**: a new purchase would add exposure on top of either kind above. Blocked;
+  the buy is recorded with a `risk:<limit>` reason.
+
+Residual cash stays usable where the targets ask for it: a budget increase, a new sleeve
+or any purchase that keeps every group within its limit is funded as before. Turning
+`budget_headroom` off and passing no `limits` restores the previous behaviour, which is
+the only way to reach the 99% gross outcome of the reviewer's example.
+
+Not covered: exposure that moves because of prices or costs after the fills (it shows in
+`realized`), and limits given only to `apply_constraints` but not to `execution_limits`.
 
 ## 4a. Timing, prices and diagnostics (`engine.py`, `pricing.py`)
 
@@ -189,7 +250,9 @@ Target constraints are not post-execution limits. Weights drift between rebalanc
 ## 7. Known limitations
 
 1. The feasibility loop is iterative. With several sleeves it may leave a little cash
-   uninvested that an exact solve would invest. With one sleeve it reproduces the simulator.
+   uninvested that an exact solve would invest. With one sleeve, fractional shares and no
+   limits it reproduces the simulator. When a portfolio-limit cut has to be shared among
+   several buyers of one asset, it is shared pro rata by quantity, not optimized.
 2. Partial fills from the participation cap are dropped, not carried to the next session.
    There is no order book or order persistence (none is in scope before M5).
 3. The transfer price is the fill price. Crossing sleeves both avoid the spread; the saving
@@ -206,3 +269,6 @@ Target constraints are not post-execution limits. Weights drift between rebalanc
    participation cap sets the asset to zero.
 9. The existing simulator (`pts.backtest.simulator`) keeps its old missing-price
    conventions on purpose; see the audit, §5.
+10. Whole-share mode keeps a held count up to one share above a fractional target (the
+    whole-share band). A sleeve can therefore sit up to one share's value above its
+    capital without trading; this is passive and never funded by new purchases.
