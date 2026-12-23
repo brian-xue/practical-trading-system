@@ -83,8 +83,53 @@ Classification: no failures of any kind. The warnings are the same 4,826 from
 `pts/data/panel.py:80` and `pts/evaluate.py:94` as on `main`. The three bugs this round's
 tests found were in its own new code and are listed in the audit, §8.2.
 
+## Results on 2026-12-23, M3.0 and M3.1 round
+
+Same environment (uv 0.11.32, Python 3.13.18, pandas 3.1.2, numpy 2.5.5, scipy 1.18.1,
+ruff 0.17.7, `uv sync --frozen --all-extras`). M3.0 and M3.1 add modules only; no M1–M2
+source line changed in this round.
+
+| Run | Result |
+|---|---|
+| `tests/test_m3_harness.py` | 36 passed, also with `-W error` |
+| `tests/test_portfolio_scenario.py` | 24 passed, also with `-W error` |
+| Whole suite, this branch | **902 passed, 0 failed**, 4,826 warnings, 351 s alone. 902 − 842 = 60, exactly the new M3 tests |
+| `ruff check src tests scripts`; `ruff format --check` on new files | all passed |
+| Generator calibration (`scripts/m3_smoke.py calib`), seeds 20261223, 20270101, 7 | 32/32 checks at each seed, max abs z 2.36 / 2.41 / 2.24 |
+| Smoke grid, 14 environments × 500 paths, seeds 1000–1013 | completed; numbers in the design amendment §1–§5 and `docs/phase3/m3/smoke_summary.json` |
+| Selection grid, 96 cells × 200 paths, seeds 5000 + cell | completed; `docs/phase3/m3/selection_grid.json` |
+| Scaling, seed 9 | `docs/phase3/m3/scaling.json`; summary in the calibration report §4 |
+
+Classification:
+
+1. Pre-existing: the same 4,826 warnings from `pts/data/panel.py:80` and
+   `pts/evaluate.py:94` as on `main`.
+2. Environment: none.
+3. Regression from this branch: one. `tests/test_portfolio_constrained.py` (added in the
+   final M1–M2 round) imported `tests.test_portfolio_execution`, which only works when the
+   repository root is on `sys.path` (`python -m pytest`). Plain `pytest` failed collection.
+   The 842-pass figure above came from `python -m pytest`. Fixed by importing the sibling
+   module directly; the file passes 124/124 both ways and the 902 figure above is plain
+   `pytest`.
+4. New correctness failures: the event rule's timing bug, found by the smoke grid and fixed
+   with a regression test (review memo §3). No M1–M2 failure.
+
+Commands:
+
+```
+uv sync --frozen --all-extras
+uv run --frozen pytest -q
+uv run --frozen pytest -q -W error tests/test_m3_harness.py tests/test_portfolio_scenario.py
+uv run --frozen python scripts/m3_smoke.py calib --paths 200 --seed 20261223   # also 20270101, 7
+uv run --frozen python scripts/m3_smoke.py smoke --paths 500
+uv run --frozen python scripts/m3_smoke.py select --paths 200
+uv run --frozen python scripts/m3_smoke.py scale
+```
+
 ## Deferred to M3+
 
-V-b (explicit expected returns and an eligibility policy that consumes them), V-d
-(positive-edge synthetic signals), Kelly and loss-budget sizing, scenario-loss limits by
-driver, regime shifts, fat tails beyond the gap test, liquidity shocks, strategy decay.
+Kelly and loss-budget sizing, and scenario-loss limits by driver (M3.2 and later, not
+authorized). Now covered by the M3.0 harness as experiments rather than M1–M2 tests: V-b
+and V-d (forecast rules with explicit, noisy expected returns), regime shifts, fat tails
+and jumps, liquidity shocks and strategy decay. Still open before M3.2: total-loss paths,
+a slower test signal, a leverage-effect DGP (review memo §7).

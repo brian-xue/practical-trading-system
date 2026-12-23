@@ -272,3 +272,72 @@ Target constraints are not post-execution limits. Weights drift between rebalanc
 10. Whole-share mode keeps a held count up to one share above a fractional target (the
     whole-share band). A sleeve can therefore sit up to one share's value above its
     capital without trading; this is passive and never funded by new purchases.
+
+## 8. Scenario risk reporting, M3.1 (`scenario.py`)
+
+Added 2026-12-23. **Reporting only:** nothing in this module resizes a position, filters
+an asset or produces a target, and nothing reads an expected return or a forecast
+(approved decision 8).
+
+**Holdings.** `Holdings(stage, as_of, price_basis, equity, values)` holds dollar values per
+`(sleeve, asset)` at one pricing timestamp and the denominator (`equity`, cash plus
+holdings at the same marks). Builders: `from_state` (an engine `PortfolioState` at stated
+marks), `from_positions`, `from_targets` (target weights × capital), `from_weights`.
+`stage` is one of `pre`, `target`, `executed`, `realized`, `drifted` (or a free label);
+`price_basis` names the prices used (decision close, fill price, valuation close). Cash
+carries no shock.
+
+**Scenario.** A map from asset to a simple-return shock (finite, ≥ −1), each asset once.
+Builders:
+
+| Builder | Shocks | Other assets |
+|---|---|---|
+| `single_asset(a, s)` | `a` at `s` | declared 0 (standalone stress) |
+| `driver(d, s, tags)` | every asset tagged `d` at `s`, once even if it has several tags | declared 0 |
+| `combined_drivers(name, {d: s}, tags)` | members of every stressed driver; an asset with several stressed tags takes the worst shock once, never the sum | declared 0 |
+| `joint(name, pairs, default=None)` | as written; an asset listed twice is an error | **missing** unless the caller declares a default |
+| `floor_all(f, assets)` | every listed asset at −f | declared 0 |
+
+A missing shock is not a zero. A scenario that leaves a held asset missing is
+*incomplete*: `loss` is `None` and two labelled bounds are reported (missing at 0 and
+missing at −100%). **Single-asset and driver scenarios declare other assets at zero,
+which understates the loss when assets are correlated;** write a joint scenario to state a
+correlated stress.
+
+**ScenarioResult.** `loss = −Σ wᵢ sᵢ` as a fraction of equity (positive = loss), with
+`by_asset` and `by_sleeve` contributions that add exactly to `loss`.
+
+**RiskReport** (`risk_report(holdings, scenarios, tags, liquidity)`), reported separately:
+
+| Field | Meaning |
+|---|---|
+| `invested_weight`, `cash_weight`, `gross_exposure` | long-only, so gross = invested |
+| `max_possible_loss` | every position to zero = invested weight; not a scenario |
+| `driver_exposure` | each driver's own total weight; drivers overlap, **never sum them** |
+| `untagged_weight` | weight with no driver tag |
+| `scenarios` | one `ScenarioResult` each |
+| `worst_scenario` | the maximum over complete scenarios, never a sum |
+| `incomplete_scenarios` | names with a missing shock for a held asset |
+| `days_to_exit`, `liquidity_missing` | value / (participation × ADV dollars); missing ADV is listed, not zero |
+| `stale_assets`, `notes` | carried marks and other caveats |
+
+**Stages.** `compare_stages({stage: report})` tabulates pre, target, executed, realized and
+drifted risk side by side; `residual_exposure(actual, target)` lists what execution left
+different from the target (trapped positions, shortfalls).
+
+**Downside floors.** `floor_sensitivity(holdings, floors=FLOOR_GRID, tags)` with
+`FLOOR_GRID = (0.20, 0.35, 0.50, 0.75, 1.00)` (approved decision 4): worst standalone
+single-name loss, worst single driver at that floor, all names at that floor, and maximum
+possible loss. The 50% floor is a reference point, not a calibrated limit.
+`standard_scenarios` builds a small default set (each name at −50% alone, each driver at
+−25% alone, total loss); these are stress assumptions chosen by the caller, not forecasts.
+
+Tests: `tests/test_m3_scenario.py` (overlapping drivers counted once, joint scenarios,
+total loss, cash-only, partly invested, an asset shared by sleeves, trapped positions,
+passive breaches, malformed inputs, reconciliation of asset, sleeve and portfolio totals).
+
+## 9. Synthetic experiment harness, M3.0
+
+See [M3_HARNESS.md](M3_HARNESS.md). The harness drives the M1–M2 engine (`engine` mode)
+or a vectorised book (`fast` mode); it adds no portfolio interface and changes no M1–M2
+behaviour. Known limitations are listed there (§8).

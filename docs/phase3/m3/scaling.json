@@ -1,0 +1,141 @@
+[
+ {
+  "mode": "fast",
+  "n_paths": 50,
+  "n_policies": 7,
+  "n_assets": 5,
+  "n_days": 504,
+  "seconds": 2.323730846000217,
+  "seconds_per_path_policy": 0.006639230988572048,
+  "peak_traced_mb": NaN,
+  "timing": {
+   "generate": 0.1788835309971546,
+   "decide": 1.5884747809950568,
+   "execute": 0.38682714899550774,
+   "evaluate": 0.1263469130080921,
+   "paths": 50,
+   "total": 2.280532373995811
+  }
+ },
+ {
+  "mode": "fast",
+  "n_paths": 100,
+  "n_policies": 7,
+  "n_assets": 5,
+  "n_days": 504,
+  "seconds": 4.838016931000311,
+  "seconds_per_path_policy": 0.006911452758571873,
+  "peak_traced_mb": 2.404552459716797,
+  "timing": {
+   "generate": 0.3707403139960661,
+   "decide": 3.3388736350043473,
+   "execute": 0.8183281939964218,
+   "evaluate": 0.27404534299421357,
+   "paths": 100,
+   "total": 4.801987485991049
+  }
+ },
+ {
+  "mode": "fast",
+  "n_paths": 200,
+  "n_policies": 7,
+  "n_assets": 5,
+  "n_days": 504,
+  "seconds": 12.149212688000262,
+  "seconds_per_path_policy": 0.00867800906285733,
+  "peak_traced_mb": NaN,
+  "timing": {
+   "generate": 0.9488931579899145,
+   "decide": 8.300600086997292,
+   "execute": 2.1004725320053694,
+   "evaluate": 0.7511445340151113,
+   "paths": 200,
+   "total": 12.101110311007687
+  }
+ },
+ {
+  "mode": "fast",
+  "n_paths": 400,
+  "n_policies": 7,
+  "n_assets": 5,
+  "n_days": 504,
+  "seconds": 23.69195607399979,
+  "seconds_per_path_policy": 0.008461412883571353,
+  "peak_traced_mb": NaN,
+  "timing": {
+   "generate": 1.9027739139974074,
+   "decide": 16.141861348997736,
+   "execute": 4.067828868041943,
+   "evaluate": 1.509090496951103,
+   "paths": 400,
+   "total": 23.62155462798819
+  }
+ },
+ {
+  "mode": "engine",
+  "n_paths": 20,
+  "n_policies": 7,
+  "n_assets": 5,
+  "n_days": 504,
+  "seconds": 20.629808464000234,
+  "seconds_per_path_policy": 0.14735577474285882,
+  "peak_traced_mb": 2.8521652221679688,
+  "timing": {
+   "generate": 0.09811547000117571,
+   "decide": 0.8146867340010431,
+   "execute": 19.569956004997948,
+   "evaluate": 0.0998499549987173,
+   "paths": 20,
+   "total": 20.582608163998884
+  }
+ },
+ {
+  "mode": "engine",
+  "n_paths": 40,
+  "n_policies": 7,
+  "n_assets": 5,
+  "n_days": 504,
+  "seconds": 39.13022847499997,
+  "seconds_per_path_policy": 0.13975081598214273,
+  "peak_traced_mb": NaN,
+  "timing": {
+   "generate": 0.17563958700156945,
+   "decide": 1.540266146005706,
+   "execute": 37.1790856099924,
+   "evaluate": 0.19081518900566152,
+   "paths": 40,
+   "total": 39.085806532005336
+  }
+ },
+ {
+  "mode": "fast",
+  "n_paths": 40,
+  "n_policies": 7,
+  "n_assets": 20,
+  "n_days": 504,
+  "seconds": 3.203429817000142,
+  "seconds_per_path_policy": 0.011440820775000507
+ },
+ {
+  "mode": "fast",
+  "n_paths": 40,
+  "n_policies": 7,
+  "n_assets": 50,
+  "n_days": 504,
+  "seconds": 4.70759593099956,
+  "seconds_per_path_policy": 0.016812842610712714
+ },
+ {
+  "mode": "fast",
+  "n_paths": 40,
+  "n_policies": 7,
+  "n_assets": 5,
+  "n_days": 2520,
+  "seconds": 9.694494977000431,
+  "seconds_per_path_policy": 0.03462319634643011
+ },
+ {
+  "max_rss_mb": 183.7109375,
+  "cpu": "x86_64"
+ }
+]
