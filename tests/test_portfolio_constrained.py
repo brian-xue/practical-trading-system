@@ -18,7 +18,7 @@ import math
 import numpy as np
 import pandas as pd
 import pytest
-from tests.test_portfolio_execution import FREE, RICH, check_feasible
+from test_portfolio_execution import FREE, RICH, check_feasible  # tests/ is on sys.path (rootdir prepend)
 
 from pts.backtest.costs import CostModel
 from pts.portfolio import (
