@@ -25,7 +25,7 @@ cores).
    estimated-covariance rule, 500 for unrestricted regression) when outcome noise is three times that
    spread. These are readings of one simulated world, not general requirements (section 3). A drift
    of the error correlation from 0.9 to 0.6 between calibration and use turns the estimated
-   negative-weight rules into losers (-0.32 to -0.47 per round), and a drift to 0.3 costs about a full unit.
+   negative-weight rules into losers (-0.28 to -0.47 per round, depending on the rule and n), and a drift to 0.3 costs about a full unit.
 4. **What matters more is the precision of the second source and knowing which candidates the screen is
    unreliable for.** With heterogeneous screen precision, confirmation is worth +0.85 to +0.89 per round,
    four times the whole cancellation effect.
@@ -244,7 +244,7 @@ The negative-weight premium at n = 50 (+0.019) is about 2 SEs; treat it as indic
 
 ## 8. Corrections (2026-12-24, editorial round)
 
-Version 1 of this document (same date, commit 3f4376d) contained two statements that the stored results
+Version 1 of this document (same date, commit 3f4376d) contained statements that the stored results
 do not support. Both are corrected above; the original wording is kept here.
 
 | original (version 1) | corrected | evidence |
@@ -252,6 +252,7 @@ do not support. Both are corrected above; the original wording is kept here.
 | "With 10 to 20 resolved forecasts and outcome noise equal to the edge spread, every fitted rule is worse than accepting everything" | True at n = 10. At n = 20, source 2 alone (+0.055), estimated covariance (+0.052), its shrunk version (+0.033) and the non-negative combination (+0.037) beat accepting everything; unrestricted regression (-0.007) and ridge (-0.015) are within one SE of it. | `fusion_results.json`, F2 cells `r0.9_sy1.0_n10` and `_n20`; table in section 3 |
 | "about 50 resolved shortlisted forecasts at sigma_y/tau = 1, about 300 to 500 at sigma_y/tau = 3" | between 20 and 50 at 1; between 100 and 200 (estimated covariance) and 200 and 500 (unrestricted regression) at 3; simulation-specific | `fusion_audit_pairs.json` (paired differences against source 2, recomputed from the stored cells with the same seed; every stored mean reproduced to within 0.0001, the rounding of the stored values) |
 | negative-weight premium "+0.032 at 500" (sigma_y = 3) | +0.031 (0.1557 - 0.1243) | F2 cell `r0.9_sy3.0_n500` |
+| summary: drift to 0.6 makes estimated negative-weight rules lose "-0.32 to -0.47 per round" | -0.28 to -0.47 (estimated covariance -0.275 at n = 1,000 to OLS -0.473 at n = 30) | F3 cells `time_varying_r_cal0.9_now0.6_n*` |
 
-The first error was found by an independent review passed on by the owner; the other two were found while
+The first error was found by an independent review passed on by the owner; the others were found while
 checking it.
