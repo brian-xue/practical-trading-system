@@ -1,6 +1,9 @@
 # Phase 4 — Constructed demonstrations
 
-Status: 2026-12-24. **Every result here is synthetic.** Paths come from stated
+Status: 2026-12-24, corrected the same day after an independent review (grid capacity
+diagnostics, the no-trade band statement, timing labels, the stop benchmark's costs, strict
+JSON; details in `exp1/EXECUTION_AND_ACCOUNTING_AUDIT.md` §1). **Every result here is
+synthetic.** Paths come from stated
 data-generating processes or are drawn by hand; none of this is market evidence.
 Label: [T] where a demo checks a theorem, [S-c] for a constructed path, [S-e] for a
 many-path synthetic run.
@@ -12,10 +15,14 @@ uv run --frozen python scripts/p4_demos.py --paths 20000 --figdir docs/phase4/fi
 ```
 
 Output: `docs/phase4/demos/p4_demos.json` (seed 20261224; runs in about 30 seconds on 4
-CPUs). Checks: `tests/test_p4_demos.py` (25 tests).
+CPUs). Checks: `tests/test_p4_demos.py` (31 tests). The JSON is strict (no `NaN` tokens;
+unavailable values are `null`), and a test checks every JSON file under `docs/phase4`.
 
 Common conventions: daily steps, 252 per year; trades fill at the daily close, which is the
-only observed price; cash earns zero; no taxes; costs as stated. All economic comparisons use
+only observed price; cash earns zero; no taxes; costs as stated. **These are theoretical
+demonstrations:** each rule observes a close and trades at that same close, which no real
+investor can do. The formal Experiment 1 runs observe at the close and trade at the next open
+(`exp1/CLOSED_LOOP_ARCHITECTURE.md`); D5 is re-run that way in `exp1/EXPLORATORY_RESULTS.md` §1. All economic comparisons use
 **marked-to-market total wealth**.
 
 Benchmark note. An "exposure-matched" benchmark holds one constant weight, equal to the
@@ -101,7 +108,11 @@ is the floor its 5th percentile reflects; constant mix keeps buying the falling 
 
 A long-only geometric grid: 10 levels spaced 5% apart below the starting price, each worth 10%
 of capital; it starts in cash, buys a lot when the close reaches an empty level, and sells that
-lot one level higher. When every level is filled, it has no cash left (cash exhaustion).
+lot one level higher. If one close crosses several empty levels and the cash pays for only some
+lots, it buys the highest levels first. "Every level held", "not enough cash for the next
+buy" and "no cash at all" are different events and are reported separately. (The first version
+of this table labelled "every level held" as cash exhaustion; with full starting capital and no
+costs, the grid in fact never lacked cash for a buy.)
 
 **Constructed path** (`p4_grid_realized_vs_wealth.png`): the price halves over two years with a
 ±5% oscillation every 15 days.
@@ -113,7 +124,8 @@ lot one level higher. When every level is filled, it has no cash left (cash exha
 | Cumulative realised profit | **+13.1%** of capital |
 | Unrealised loss on held lots | −34.4% |
 | Total wealth change | **−21.3%** |
-| Cash exhausted | yes |
+| Every level held at some point | yes |
+| Lowest cash balance | 11.9% of capital (never short of cash for a buy) |
 
 ![Grid realised profit versus marked-to-market wealth](figures/p4_grid_realized_vs_wealth.png)
 
@@ -123,12 +135,17 @@ alone would show a 100% win rate.
 **Many paths** (two years, 10,000 paths per environment; matched benchmark = constant weight
 at the grid's ensemble-average exposure, rebalanced daily).
 
-| Environment | Grid mean wealth | Matched mean | Grid 1st pct | Matched 1st pct | Mean log gap vs matched (SE) | P(realised > 0) | P(realised > 0 and wealth < start) | P(cash exhausted) |
-|---|---|---|---|---|---|---|---|---|
-| Martingale, σ 40% | 0.999 | 0.998 | 0.362 | 0.687 | −1.8% (0.2) | 93% | 29% | 44% |
-| 6% premium, σ 40% | 1.026 | 1.030 | 0.408 | 0.745 | −1.7% (0.2) | 91% | 22% | 38% |
-| Mean-reverting around a fixed level (half-life 20 days) | **1.152** | 1.010 | 1.043 | 0.995 | +13.1% (0.04) | 100% | 0% | 0% |
-| Mean-reverting around a level falling 30% a year | 0.955 | 0.785 | 0.764 | 0.704 | +19.2% (0.05) | 100% | 70% | 100% |
+| Environment | Grid mean wealth | Matched mean | Grid 1st pct | Matched 1st pct | Mean log gap vs matched (SE) | P(realised > 0) | P(realised > 0 and wealth < start) | P(every level held) | P(cash < one lot) | P(cash ≤ 1%) | Mean lowest cash |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Martingale, σ 40% | 0.999 | 0.998 | 0.362 | 0.687 | −1.8% (0.20) | 93% | 29% | 44% | 29% | 3.0% | 0.37 |
+| 6% premium, σ 40% | 1.026 | 1.030 | 0.408 | 0.745 | −1.7% (0.18) | 91% | 22% | 38% | 25% | 2.7% | 0.42 |
+| Mean-reverting around a fixed level (half-life 20 days) | **1.152** | 1.010 | 1.043 | 0.995 | +13.1% (0.04) | 100% | 0% | 0% | 0% | 0.0% | 0.65 |
+| Mean-reverting around a level falling 30% a year | 0.955 | 0.785 | 0.764 | 0.704 | +19.2% (0.05) | 100% | 70% | 100% | 12% | 0.0% | 0.15 |
+
+No path in any environment was ever short of cash for a triggered buy (full starting capital,
+no costs). A second constructed case checks the partial-funding rule: one close falls from 1.00
+to 0.70, crossing six empty levels, with starting cash 0.35; the grid buys the three highest
+levels and records three unfunded lots.
 
 Reading the table:
 
@@ -150,19 +167,23 @@ Reading the table:
 
 Fully invested; exit at the close when the price falls a set fraction below its peak since
 entry; wait 21 sessions in cash, then re-enter. 10 bp per side. Ten years, 5,000 paths.
-Matched benchmark = constant weight at the stop rule's ensemble-average exposure.
+Matched benchmark = constant weight at the stop rule's ensemble-average exposure, rebalanced
+daily. **Correction:** the first version charged the stop rule 10 bp per side and the matched
+benchmark nothing. The table below keeps that frictionless comparison (a diagnostic) and adds
+the same benchmark paying the same 10 bp, daily and monthly. The costs change each comparison
+by at most 0.12 pp a year and change no conclusion.
 
-| World | Rule | Mean annual log growth | Median max DD | Stops per year | Avg exposure | vs matched, pp/yr (SE) | vs buy-and-hold, pp/yr (SE) | Matched: median max DD |
-|---|---|---|---|---|---|---|---|---|
-| i.i.d., 6% premium, σ 20% | buy-and-hold | 4.11% | 43.8% | | 100% | | | |
-| | 10% trailing | 3.00% | 41.8% | 2.1 | 83% | **−0.68 (0.04)** | −1.11 (0.04) | **37.4%** |
-| | 20% trailing | 3.81% | 43.3% | 0.6 | 95% | −0.20 (0.02) | −0.30 (0.02) | 42.2% |
-| i.i.d., 6% premium, σ 40% | buy-and-hold | −2.28% | 78.1% | | 100% | | | |
-| | 10% trailing | −2.43% | 69.4% | 5.1 | 57% | **−3.08 (0.09)** | −0.16 (0.12) | **54.8%** |
-| | 20% trailing | −2.30% | 75.2% | 2.1 | 83% | −1.58 (0.07) | −0.03 (0.08) | 70.0% |
-| Regime switching (bull 15%/15%, bear −25%/35%) | buy-and-hold | 4.92% | 47.6% | | 100% | | | |
-| | 10% trailing | **5.93%** | **38.7%** | 1.8 | 85% | **+1.47 (0.04)** | +1.01 (0.05) | 42.0% |
-| | 20% trailing | 5.48% | 43.9% | 0.6 | 95% | +0.69 (0.03) | +0.56 (0.03) | 45.9% |
+| World | Rule | Mean annual log growth | Median max DD | Stops per year | Avg exposure | vs matched, frictionless (diagnostic) | vs matched, 10 bp daily | vs matched, 10 bp monthly (SE) | vs buy-and-hold, pp/yr (SE) | Matched: median max DD |
+|---|---|---|---|---|---|---|---|---|---|---|
+| i.i.d., 6% premium, σ 20% | buy-and-hold | 4.11% | 43.8% | | 100% | | | | | |
+| | 10% trailing | 3.00% | 41.8% | 2.1 | 83% | −0.68 | −0.65 | **−0.68 (0.03)** | −1.11 (0.04) | **37.4%** |
+| | 20% trailing | 3.81% | 43.3% | 0.6 | 95% | −0.20 | −0.19 | −0.20 (0.02) | −0.30 (0.02) | 42.2% |
+| i.i.d., 6% premium, σ 40% | buy-and-hold | −2.28% | 78.1% | | 100% | | | | | |
+| | 10% trailing | −2.43% | 69.4% | 5.1 | 57% | −3.08 | −2.96 | **−3.05 (0.09)** | −0.16 (0.12) | **54.8%** |
+| | 20% trailing | −2.30% | 75.2% | 2.1 | 83% | −1.57 | −1.50 | −1.56 (0.07) | −0.03 (0.08) | 70.0% |
+| Regime switching (bull 15%/15%, bear −25%/35%) | buy-and-hold | 4.92% | 47.6% | | 100% | | | | | |
+| | 10% trailing | **5.93%** | **38.7%** | 1.8 | 85% | +1.47 | +1.50 | **+1.46 (0.04)** | +1.01 (0.05) | 42.0% |
+| | 20% trailing | 5.48% | 43.9% | 0.6 | 95% | +0.69 | +0.70 | +0.69 (0.03) | +0.56 (0.03) | 45.9% |
 
 ![Stop rules against exposure-matched benchmarks](figures/p4_stops_vs_matched.png)
 
@@ -188,7 +209,10 @@ Three findings, each matching Kaminski and Lo (2014):
 Excess return `r_t = s_{t−1} + e_t`; the signal `s` follows an AR(1) with half-life 5 or 60
 days and explains 0.5% of daily variance; the target weight is `0.5 + s / (γ σ_e²)` with
 `γ = 3`, clipped to [0, 1]; the position moves a fraction `α` of the way each day, optionally
-only when the gap exceeds a 10-point band. 2,000 paths × 10 years. The number reported is the
+only when the gap exceeds a 10-point band. 2,000 paths × 10 years. Theoretical timing: the
+signal seen at a close is traded at that same close, and the weight does not drift with returns
+between trades; the formal re-run (drift, one-day lag, next-open fills) is in
+`exp1/EXPLORATORY_RESULTS.md` §1. The number reported is the
 arithmetic mean annual excess return of the position net of costs (not log growth).
 
 | Signal half-life | Cost per side | α = 1 | α = 0.5 | α = 0.2 | α = 0.1 | α = 0.05 | α = 0.02 | Static 50% |
@@ -205,8 +229,13 @@ Turnover per year at α = 1: 41 (fast signal) and 12 (slow signal); at α = 0.2:
   much as full adjustment: partial adjustment smooths the noisy part of the target.
 - With a slow signal, the penalty for slow adjustment is small over a wide range of α; the
   slow signal tolerates slow trading, as Gârleanu and Pedersen predict.
-- The fixed 10-point band lowered net return in every cell here; a band sized to costs and
-  signal speed is an experiment, not a default.
+- **Corrected:** the fixed 10-point band did *not* lower net return in every cell, as the first
+  version said. It lowered it in 21 of 24 cells and raised it in three: half-life 5, 20 bp,
+  α = 1 (0.84% → 0.91%), half-life 60, 20 bp, α = 1 (6.38% → 6.39%) and half-life 5, 20 bp,
+  α = 0.02 (0.881% → 0.882%). Only the first is more than rounding, and the first round
+  computed no paired standard errors, so none of the three is established. The band helps
+  only where trading is otherwise heavy relative to costs (full adjustment at 20 bp), which is
+  the expected direction. A band sized to costs and signal speed is tested in Experiment 1.
 
 This is the most encouraging demo for Phase 4: it is the one place where position management
 adds value without any extra forecast, by spending less to follow the same forecast.

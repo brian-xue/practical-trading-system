@@ -136,7 +136,14 @@
    "mean_realized": 0.03696,
    "mean_unrealized": -0.03697,
    "p_total_below_initial": 0.22575,
-   "p_cash_exhausted": 0.1026
+   "p_all_slots_occupied": 0.1026,
+   "p_insufficient_cash_event": 0.0,
+   "p_cash_below_one_lot": 0.1026,
+   "p_cash_depleted": 0.0223,
+   "p_risk_budget_reached_90pct": 0.1026,
+   "mean_min_cash": 0.59543,
+   "q05_min_cash": 0.02306,
+   "mean_max_inventory": 0.41847
   },
   "trailing_stop_15_cool21": {
    "mean_terminal": 1.002,
@@ -160,7 +167,7 @@
    "median_mdd": 0.18392,
    "p_mdd_ge_30": 0.0942
   },
-  "setup": "GBM mu=0 (martingale), sigma=30%/yr, 1 year daily, rf=0, no costs"
+  "setup": "THEORETICAL (same-close fills). GBM mu=0 (martingale), sigma=30%/yr, 1 year daily, rf=0, no costs"
  },
  "constant_mix": {
   "deterministic": {
@@ -186,7 +193,7 @@
    }
   },
   "stochastic_zero_log_drift": {
-   "setup": "GBM sigma=40%, mu=sigma^2/2 (zero expected log growth), 10 years, monthly rebalance",
+   "setup": "THEORETICAL (same-close fills). GBM sigma=40%, mu=sigma^2/2 (zero expected log growth), 10 years, monthly rebalance",
    "constant_mix_50": {
     "mean_terminal": 1.498,
     "se_mean_terminal": 0.01517,
@@ -244,7 +251,14 @@
    "mean_realized": 0.12518,
    "mean_unrealized": -0.12588,
    "p_realized_pos_and_total_neg": 0.2881,
-   "p_cash_exhausted": 0.4411,
+   "p_all_slots_occupied": 0.4411,
+   "p_insufficient_cash_event": 0.0,
+   "p_cash_below_one_lot": 0.2884,
+   "p_cash_depleted": 0.0298,
+   "p_risk_budget_reached_90pct": 0.2724,
+   "mean_min_cash": 0.37016,
+   "q05_min_cash": 0.01715,
+   "mean_max_inventory": 0.68681,
    "mean_round_trips": 14.963,
    "mean_exposure": 0.27381,
    "worst_1pct_total_over_mean_realized": -5.09797
@@ -278,7 +292,14 @@
    "mean_realized": 0.12063,
    "mean_unrealized": -0.09494,
    "p_realized_pos_and_total_neg": 0.223,
-   "p_cash_exhausted": 0.3783,
+   "p_all_slots_occupied": 0.3783,
+   "p_insufficient_cash_event": 0.0,
+   "p_cash_below_one_lot": 0.2495,
+   "p_cash_depleted": 0.0268,
+   "p_risk_budget_reached_90pct": 0.2394,
+   "mean_min_cash": 0.4166,
+   "q05_min_cash": 0.01991,
+   "mean_max_inventory": 0.63474,
    "mean_round_trips": 14.4371,
    "mean_exposure": 0.23618,
    "worst_1pct_total_over_mean_realized": -4.90965
@@ -312,7 +333,14 @@
    "mean_realized": 0.15304,
    "mean_unrealized": -0.00115,
    "p_realized_pos_and_total_neg": 0.0,
-   "p_cash_exhausted": 0.0,
+   "p_all_slots_occupied": 0.0,
+   "p_insufficient_cash_event": 0.0,
+   "p_cash_below_one_lot": 0.0,
+   "p_cash_depleted": 0.0,
+   "p_risk_budget_reached_90pct": 0.0,
+   "mean_min_cash": 0.65431,
+   "q05_min_cash": 0.4725,
+   "mean_max_inventory": 0.39406,
    "mean_round_trips": 18.2459,
    "mean_exposure": 0.06494,
    "worst_1pct_total_over_mean_realized": 0.27972
@@ -346,7 +374,14 @@
    "mean_realized": 0.20459,
    "mean_unrealized": -0.24984,
    "p_realized_pos_and_total_neg": 0.7039,
-   "p_cash_exhausted": 0.9989,
+   "p_all_slots_occupied": 0.9989,
+   "p_insufficient_cash_event": 0.0,
+   "p_cash_below_one_lot": 0.122,
+   "p_cash_depleted": 0.0,
+   "p_risk_budget_reached_90pct": 0.0974,
+   "mean_min_cash": 0.15135,
+   "q05_min_cash": 0.079,
+   "mean_max_inventory": 0.99989,
    "mean_round_trips": 24.5991,
    "mean_exposure": 0.47227,
    "worst_1pct_total_over_mean_realized": -1.15296
@@ -357,9 +392,24 @@
    "unrealized": -0.34435,
    "total_wealth": 0.78695,
    "round_trips": 20.0,
-   "cash_exhausted": true
+   "all_slots_occupied": true,
+   "insufficient_cash_event": false,
+   "cash_below_one_lot": false,
+   "cash_depleted": false,
+   "risk_budget_reached_90pct": false,
+   "min_cash": 0.11907,
+   "max_inventory": 1.0
   },
-  "setup": "geometric grid 5% spacing, 10 levels, starts in cash, close fills, rf=0, no costs, 2 years"
+  "constructed_gap_partial_funding": {
+   "path": "1.00 -> 0.70 -> 0.70 (one close crosses levels 1-6), starting cash 0.35",
+   "levels_triggered": 6,
+   "lots_bought": 3,
+   "unfunded_lots": 3.0,
+   "insufficient_cash_event": true,
+   "cash_below_one_lot": true,
+   "min_cash": 0.05
+  },
+  "setup": "THEORETICAL (same-close observation and fill). geometric grid 5% spacing, 10 levels, starts in cash, close fills, rf=0, no costs, 2 years"
  },
  "stops": {
   "iid_premium6_sigma20": {
@@ -399,6 +449,32 @@
     },
     "ann_log_diff_vs_matched": -0.00684,
     "se_ann_log_diff_vs_matched": 0.00035,
+    "exposure_matched_costed_daily": {
+     "mean_terminal": 1.64633,
+     "se_mean_terminal": 0.01294,
+     "median_terminal": 1.43691,
+     "q05_terminal": 0.61404,
+     "q01_terminal": 0.43719,
+     "mean_ann_log_growth": 0.03647,
+     "se_ann_log_growth": 0.00073,
+     "median_mdd": 0.37495,
+     "p_mdd_ge_30": 0.7616
+    },
+    "ann_log_diff_vs_matched_costed_daily": -0.00647,
+    "se_ann_log_diff_vs_matched_costed_daily": 0.00035,
+    "exposure_matched_costed_monthly": {
+     "mean_terminal": 1.65141,
+     "se_mean_terminal": 0.013,
+     "median_terminal": 1.4404,
+     "q05_terminal": 0.61695,
+     "q01_terminal": 0.43658,
+     "mean_ann_log_growth": 0.03676,
+     "se_ann_log_growth": 0.00073,
+     "median_mdd": 0.37466,
+     "p_mdd_ge_30": 0.761
+    },
+    "ann_log_diff_vs_matched_costed_monthly": -0.00676,
+    "se_ann_log_diff_vs_matched_costed_monthly": 0.00035,
     "ann_log_diff_vs_buy_hold": -0.01111,
     "se_ann_log_diff_vs_buy_hold": 0.00037
    },
@@ -427,6 +503,32 @@
     },
     "ann_log_diff_vs_matched": -0.00202,
     "se_ann_log_diff_vs_matched": 0.00019,
+    "exposure_matched_costed_daily": {
+     "mean_terminal": 1.78289,
+     "se_mean_terminal": 0.01659,
+     "median_terminal": 1.48688,
+     "q05_terminal": 0.55729,
+     "q01_terminal": 0.37697,
+     "mean_ann_log_growth": 0.03997,
+     "se_ann_log_growth": 0.00084,
+     "median_mdd": 0.42199,
+     "p_mdd_ge_30": 0.8828
+    },
+    "ann_log_diff_vs_matched_costed_daily": -0.00191,
+    "se_ann_log_diff_vs_matched_costed_daily": 0.00019,
+    "exposure_matched_costed_monthly": {
+     "mean_terminal": 1.78458,
+     "se_mean_terminal": 0.01661,
+     "median_terminal": 1.48753,
+     "q05_terminal": 0.55825,
+     "q01_terminal": 0.37671,
+     "mean_ann_log_growth": 0.04006,
+     "se_ann_log_growth": 0.00084,
+     "median_mdd": 0.42179,
+     "p_mdd_ge_30": 0.8834
+    },
+    "ann_log_diff_vs_matched_costed_monthly": -0.002,
+    "se_ann_log_diff_vs_matched_costed_monthly": 0.00019,
     "ann_log_diff_vs_buy_hold": -0.00304,
     "se_ann_log_diff_vs_buy_hold": 0.00019
    }
@@ -468,6 +570,32 @@
     },
     "ann_log_diff_vs_matched": -0.03081,
     "se_ann_log_diff_vs_matched": 0.00089,
+    "exposure_matched_costed_daily": {
+     "mean_terminal": 1.37822,
+     "se_mean_terminal": 0.01659,
+     "median_terminal": 1.04349,
+     "q05_terminal": 0.32007,
+     "q01_terminal": 0.18966,
+     "mean_ann_log_growth": 0.00523,
+     "se_ann_log_growth": 0.00103,
+     "median_mdd": 0.55028,
+     "p_mdd_ge_30": 0.9874
+    },
+    "ann_log_diff_vs_matched_costed_daily": -0.02957,
+    "se_ann_log_diff_vs_matched_costed_daily": 0.00089,
+    "exposure_matched_costed_monthly": {
+     "mean_terminal": 1.39195,
+     "se_mean_terminal": 0.0169,
+     "median_terminal": 1.05277,
+     "q05_terminal": 0.32237,
+     "q01_terminal": 0.19415,
+     "mean_ann_log_growth": 0.00614,
+     "se_ann_log_growth": 0.00103,
+     "median_mdd": 0.54744,
+     "p_mdd_ge_30": 0.988
+    },
+    "ann_log_diff_vs_matched_costed_monthly": -0.03048,
+    "se_ann_log_diff_vs_matched_costed_monthly": 0.00088,
     "ann_log_diff_vs_buy_hold": -0.00158,
     "se_ann_log_diff_vs_buy_hold": 0.00116
    },
@@ -496,6 +624,32 @@
     },
     "ann_log_diff_vs_matched": -0.01575,
     "se_ann_log_diff_vs_matched": 0.00068,
+    "exposure_matched_costed_daily": {
+     "mean_terminal": 1.60862,
+     "se_mean_terminal": 0.0333,
+     "median_terminal": 0.91044,
+     "q05_terminal": 0.16647,
+     "q01_terminal": 0.07842,
+     "mean_ann_log_growth": -0.008,
+     "se_ann_log_growth": 0.00148,
+     "median_mdd": 0.70057,
+     "p_mdd_ge_30": 1.0
+    },
+    "ann_log_diff_vs_matched_costed_daily": -0.01502,
+    "se_ann_log_diff_vs_matched_costed_daily": 0.00068,
+    "exposure_matched_costed_monthly": {
+     "mean_terminal": 1.61838,
+     "se_mean_terminal": 0.03373,
+     "median_terminal": 0.91338,
+     "q05_terminal": 0.16714,
+     "q01_terminal": 0.07969,
+     "mean_ann_log_growth": -0.00743,
+     "se_ann_log_growth": 0.00148,
+     "median_mdd": 0.70003,
+     "p_mdd_ge_30": 1.0
+    },
+    "ann_log_diff_vs_matched_costed_monthly": -0.01559,
+    "se_ann_log_diff_vs_matched_costed_monthly": 0.00068,
     "ann_log_diff_vs_buy_hold": -0.00025,
     "se_ann_log_diff_vs_buy_hold": 0.00075
    }
@@ -537,6 +691,32 @@
     },
     "ann_log_diff_vs_matched": 0.01471,
     "se_ann_log_diff_vs_matched": 0.00042,
+    "exposure_matched_costed_daily": {
+     "mean_terminal": 1.86249,
+     "se_mean_terminal": 0.0166,
+     "median_terminal": 1.60146,
+     "q05_terminal": 0.54637,
+     "q01_terminal": 0.34184,
+     "mean_ann_log_growth": 0.04426,
+     "se_ann_log_growth": 0.00086,
+     "median_mdd": 0.41999,
+     "p_mdd_ge_30": 0.8388
+    },
+    "ann_log_diff_vs_matched_costed_daily": 0.01501,
+    "se_ann_log_diff_vs_matched_costed_daily": 0.00042,
+    "exposure_matched_costed_monthly": {
+     "mean_terminal": 1.86927,
+     "se_mean_terminal": 0.01666,
+     "median_terminal": 1.60524,
+     "q05_terminal": 0.55012,
+     "q01_terminal": 0.34472,
+     "mean_ann_log_growth": 0.04466,
+     "se_ann_log_growth": 0.00086,
+     "median_mdd": 0.4191,
+     "p_mdd_ge_30": 0.8376
+    },
+    "ann_log_diff_vs_matched_costed_monthly": 0.01461,
+    "se_ann_log_diff_vs_matched_costed_monthly": 0.00042,
     "ann_log_diff_vs_buy_hold": 0.0101,
     "se_ann_log_diff_vs_buy_hold": 0.00049
    },
@@ -565,11 +745,37 @@
     },
     "ann_log_diff_vs_matched": 0.00694,
     "se_ann_log_diff_vs_matched": 0.00028,
+    "exposure_matched_costed_daily": {
+     "mean_terminal": 2.01721,
+     "se_mean_terminal": 0.02049,
+     "median_terminal": 1.66247,
+     "q05_terminal": 0.49751,
+     "q01_terminal": 0.29318,
+     "mean_ann_log_growth": 0.04771,
+     "se_ann_log_growth": 0.00097,
+     "median_mdd": 0.45924,
+     "p_mdd_ge_30": 0.9054
+    },
+    "ann_log_diff_vs_matched_costed_daily": 0.00705,
+    "se_ann_log_diff_vs_matched_costed_daily": 0.00028,
+    "exposure_matched_costed_monthly": {
+     "mean_terminal": 2.0198,
+     "se_mean_terminal": 0.02052,
+     "median_terminal": 1.66467,
+     "q05_terminal": 0.49844,
+     "q01_terminal": 0.29502,
+     "mean_ann_log_growth": 0.04786,
+     "se_ann_log_growth": 0.00097,
+     "median_mdd": 0.45896,
+     "p_mdd_ge_30": 0.9052
+    },
+    "ann_log_diff_vs_matched_costed_monthly": 0.00691,
+    "se_ann_log_diff_vs_matched_costed_monthly": 0.00028,
     "ann_log_diff_vs_buy_hold": 0.00559,
     "se_ann_log_diff_vs_buy_hold": 0.00029
    }
   },
-  "setup": "10 years daily, rf=0, trailing stop on close from peak since entry, 21-day cooldown then re-entry, 10 bp per side; regime: bull mu 15% sd 15%, bear mu -25% sd 35%, mean durations 200 and 50 days"
+  "setup": "THEORETICAL (same-close observation and fill). 10 years daily, rf=0, trailing stop on close from peak since entry, 21-day cooldown then re-entry, 10 bp per side; benchmarks: 'exposure_matched' is frictionless (diagnostic only), the costed ones pay the same 10 bp; regime: bull mu 15% sd 15%, bear mu -25% sd 35%, mean durations 200 and 50 days"
  },
  "partial_adjustment": {
   "half_life_5": {
@@ -832,7 +1038,7 @@
     "turnover_ann": 0.0
    }
   },
-  "setup": "10 years daily, 2000 paths, sigma 20%, signal R^2 0.5%/day, gamma 3, target clipped to [0,1] around 0.5; reported net mean is the arithmetic excess return of the position, not log growth"
+  "setup": "THEORETICAL (the signal observed at a close is traded at that same close; the weight is held fixed between trades, i.e. no drift with returns). 10 years daily, 2000 paths, sigma 20%, signal R^2 0.5%/day, gamma 3, target clipped to [0,1] around 0.5; reported net mean is the arithmetic excess return of the position, not log growth. The formal version with drift, lag and next-open execution is docs/phase4/exp1 (reviewer reproduction)"
  },
  "dca": {
   "premium6_sigma16": {
@@ -885,6 +1091,6 @@
    },
    "p_lump_sum_beats_dca": 0.4692
   },
-  "setup": "rf=0, no costs, 1 year, DCA invests 1/12 of the remaining cash every 21 sessions"
+  "setup": "THEORETICAL (same-close fills). rf=0, no costs, 1 year, DCA invests 1/12 of the remaining cash every 21 sessions"
  }
 }

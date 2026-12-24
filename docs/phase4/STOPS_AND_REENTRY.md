@@ -60,14 +60,16 @@ cut volatility substantially and added return in some specifications. Lo and Rem
 add costs and serial correlation and find that tight stops are hurt most by transaction costs
 and that the benefit depends on the asset's autocorrelation profile.
 
-Synthetic replication (D4, 5,000 paths × 10 years): 10% trailing stop, 21-day cooldown, 10 bp
-per side.
+Synthetic replication (D4, 5,000 paths × 10 years, theoretical same-close fills): 10% trailing
+stop, 21-day cooldown, 10 bp per side. The benchmark below now pays the same 10 bp (rebalanced
+monthly); the first version compared against a cost-free benchmark, which moved each figure by
+at most 0.12 pp (corrected 2026-12-24).
 
 | World | Growth vs exposure-matched, pp/yr | Median drawdown: stop vs matched |
 |---|---|---|
 | i.i.d., σ 20% | −0.68 | 41.8% vs 37.4% |
-| i.i.d., σ 40% | −3.08 | 69.4% vs 54.8% |
-| Persistent regimes | **+1.47** | 38.7% vs 42.0% |
+| i.i.d., σ 40% | −3.05 | 69.4% vs 54.8% |
+| Persistent regimes | **+1.46** | 38.7% vs 42.0% |
 
 ## 3. The practitioner evidence and its critiques [H]
 

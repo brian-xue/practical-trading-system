@@ -130,8 +130,10 @@ w_post(t) = w_pre(t) + α · (w_target(t) − w_pre(t)),   α ∈ [0, 1].
 
 D5 suggests yes for the cases tried: with a fast signal and 20 bp costs, α = 0.2 earns a net
 mean excess return of 3.3% a year against 0.8% at α = 1, and the result changes little between
-α = 0.1 and 0.5 (2.6% to 3.3%). The fixed 10-point band lowered net return in every D5 cell, so
-band width has to be set from costs and signal speed. The question for the
+α = 0.1 and 0.5 (2.6% to 3.3%). The fixed 10-point band lowered net return in 21 of the 24 D5
+cells (corrected 2026-12-24: the first version said "every cell"; it raised net return at full
+adjustment with 20 bp costs, 0.84% → 0.91% for the fast signal, and by rounding amounts in two
+other cells), so band width has to be set from costs and signal speed. The question for the
 experiment programme is how close a single tuned α (or a single band) gets to a
 Gârleanu–Pedersen aim portfolio across signal half-lives and cost levels, and how sensitive the
 tuned value is to misestimating costs. This is Phase 4's first recommended experiment

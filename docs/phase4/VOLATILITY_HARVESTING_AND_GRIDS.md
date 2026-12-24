@@ -116,9 +116,12 @@ will measure timing luck.
   short call (it sells on the way up). Neither is neutral.
 - **Capital requirement and cash exhaustion.** A long-only grid with `K` levels needs cash for
   all `K` lots. Once the price falls through the bottom level, the grid stops trading, holds
-  its maximum inventory and becomes a levered-into-the-decline buy-and-hold. In D3, cash ran
-  out on 44% of martingale paths over two years at σ 40%, and on 100% of paths with a falling
-  equilibrium.
+  its maximum inventory and becomes a levered-into-the-decline buy-and-hold. In D3, every level
+  was held at some point on 44% of martingale paths over two years at σ 40%, and on 100% of
+  paths with a falling equilibrium. (Corrected 2026-12-24: the first version called this "cash
+  ran out". With full starting capital and no costs the grid always had cash for its next buy;
+  what it ran out of was levels. Cash fell below one lot on 29% and 12% of paths, and to 1% of
+  capital or less on 3.0% and 0%.)
 - **Maximum inventory and averaging down.** Each lower level adds exposure after a loss: the
   grid is an averaging-down rule with a cap. Without a cap it is a betting system with a ruin
   probability (math note §3).

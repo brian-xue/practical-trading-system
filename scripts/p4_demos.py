@@ -16,12 +16,13 @@ Conventions
 from __future__ import annotations
 
 import argparse
-import json
 import math
 import platform
 from pathlib import Path
 
 import numpy as np
+
+from pts.strict_json import dumps_strict
 
 D = 252
 SEED = 20261224
@@ -137,26 +138,54 @@ def constant_mix(
 
 
 def grid(
-    S: np.ndarray, spacing: float = 0.05, levels: int = 10, rf: float = 0.0, cost: float = 0.0
+    S: np.ndarray,
+    spacing: float = 0.05,
+    levels: int = 10,
+    rf: float = 0.0,
+    cost: float = 0.0,
+    capital: float = 1.0,
+    risk_budget: float = 0.9,
 ) -> dict[str, np.ndarray]:
     """Long-only geometric grid that starts in cash.
 
     Level k (k = 1..levels) sits at S0 * (1 - spacing)**k. When the close is at or below an
-    empty level, buy 1/levels of initial capital at the close. A held lot is sold when the
-    close is at or above its buy level / (1 - spacing) (one grid step up). When every level
-    is held the grid has no cash left to buy with (cash exhaustion).
+    empty level, buy one lot (1/levels of the nominal capital of 1) at the close. A held lot
+    is sold when the close is at or above its buy level / (1 - spacing) (one grid step up).
+    ``capital`` is the starting cash (1 = enough for every lot; less models a grid that was
+    given less cash than its levels need).
+
+    When one close crosses several empty levels and the cash cannot pay for all of them, the
+    grid buys as many whole lots as the cash pays for, highest level first (the levels the
+    price crossed first), and records the shortfall. Diagnostics, kept separate because they
+    are different events (corrected 2026-12-24; the first version reported "every slot
+    held" as cash exhaustion):
+
+    - ``all_slots_occupied``: every level held at some close;
+    - ``insufficient_cash_event``: at some close a triggered buy could not be paid for;
+    - ``cash_below_one_lot``: at some close the cash could not pay for one more lot;
+    - ``cash_depleted``: cash fell to 1% of nominal capital or less;
+    - ``risk_budget_reached``: the asset's share of marked wealth reached ``risk_budget``;
+    - ``max_inventory``: largest share of levels held; ``min_cash``: lowest cash (fraction of
+      nominal capital); ``unfunded_lots``: most triggered levels left unbought at one close.
     """
     P, T = S.shape[0], S.shape[1] - 1
     g = math.exp(rf / D)
     lot = 1.0 / levels
-    lv = S[:, :1] * (1 - spacing) ** np.arange(1, levels + 1)[None, :]  # (P, K)
+    lot_cost = lot * (1 + cost)
+    lv = S[:, :1] * (1 - spacing) ** np.arange(1, levels + 1)[None, :]  # (P, K), highest first
     held = np.zeros((P, levels), dtype=bool)
     sh = np.zeros((P, levels))
     basis = np.zeros((P, levels))
-    cash = np.ones(P)
+    cash = np.full(P, float(capital))
     realized = np.zeros(P)
-    exhausted = np.zeros(P, dtype=bool)
-    W = np.ones((P, T + 1))
+    all_slots = np.zeros(P, dtype=bool)
+    short_evt = np.zeros(P, dtype=bool)
+    below_lot = np.zeros(P, dtype=bool)
+    depleted = np.zeros(P, dtype=bool)
+    budget_hit = np.zeros(P, dtype=bool)
+    unfunded = np.zeros(P)
+    min_cash = cash.copy()
+    W = np.ones((P, T + 1)) * capital
     expo = np.zeros((P, T + 1))
     max_inv = np.zeros(P)
     n_round = np.zeros(P)
@@ -171,29 +200,55 @@ def grid(
         held &= ~sell
         sh = np.where(sell, 0.0, sh)
         basis = np.where(sell, 0.0, basis)
-        buy = (~held) & (px <= lv)
-        # cash is enough for every lot by construction unless costs or rf < 0 bite
-        nb = buy.sum(1)
-        afford = cash >= nb * lot * (1 + cost) - 1e-12
-        buy &= afford[:, None]
+        want = (~held) & (px <= lv)
+        n_afford = np.floor((cash + 1e-12) / lot_cost)
+        rank = np.cumsum(want, axis=1)  # 1, 2, ... over triggered levels, highest level first
+        buy = want & (rank <= n_afford[:, None])
+        miss = want.sum(1) - buy.sum(1)
+        short_evt |= miss > 0
+        unfunded = np.maximum(unfunded, miss)
         sh = np.where(buy, lot / px, sh)
-        basis = np.where(buy, lot * (1 + cost), basis)
-        cash -= (buy.sum(1)) * lot * (1 + cost)
+        basis = np.where(buy, lot_cost, basis)
+        cash -= buy.sum(1) * lot_cost
         held |= buy
-        exhausted |= held.all(1)
+        all_slots |= held.all(1)
+        below_lot |= cash < lot_cost - 1e-12
+        depleted |= cash <= 0.01
+        min_cash = np.minimum(min_cash, cash)
         inv = (sh * px).sum(1)
         W[:, t] = cash + inv
         expo[:, t] = inv / W[:, t]
+        budget_hit |= expo[:, t] >= risk_budget
         max_inv = np.maximum(max_inv, held.sum(1) / levels)
-    unreal = W[:, -1] - 1.0 - realized
+    unreal = W[:, -1] - capital - realized
     return {
         "W": W,
         "realized": realized,
         "unrealized": unreal,
         "exposure": expo,
-        "exhausted": exhausted,
+        "all_slots_occupied": all_slots,
+        "insufficient_cash_event": short_evt,
+        "cash_below_one_lot": below_lot,
+        "cash_depleted": depleted,
+        "risk_budget_reached": budget_hit,
+        "unfunded_lots": unfunded,
+        "min_cash": min_cash,
         "max_inventory": max_inv,
         "round_trips": n_round,
+    }
+
+
+def grid_diagnostics(g: dict) -> dict:
+    """Ensemble shares of the separate grid capacity events (see ``grid``)."""
+    return {
+        "p_all_slots_occupied": float(g["all_slots_occupied"].mean()),
+        "p_insufficient_cash_event": float(g["insufficient_cash_event"].mean()),
+        "p_cash_below_one_lot": float(g["cash_below_one_lot"].mean()),
+        "p_cash_depleted": float(g["cash_depleted"].mean()),
+        "p_risk_budget_reached_90pct": float(g["risk_budget_reached"].mean()),
+        "mean_min_cash": float(g["min_cash"].mean()),
+        "q05_min_cash": float(np.quantile(g["min_cash"], 0.05)),
+        "mean_max_inventory": float(g["max_inventory"].mean()),
     }
 
 
@@ -240,8 +295,15 @@ def trailing_stop(
     return {"W": W, "exposure": expo, "stops": n_stop}
 
 
-def constant_exposure(S: np.ndarray, w: float, rf: float = 0.0) -> np.ndarray:
-    """Daily-rebalanced fixed weight ``w`` (exposure-matched benchmark, no costs).
+def constant_exposure(
+    S: np.ndarray, w: float, rf: float = 0.0, cost: float = 0.0, every: int = 1
+) -> np.ndarray:
+    """Fixed weight ``w``, rebalanced every ``every`` closes (exposure-matched benchmark).
+
+    ``cost`` is charged per side on the traded notional, solved exactly (the trade is sized on
+    wealth after its own cost). ``cost=0`` with ``every=1`` is the frictionless diagnostic used
+    in the first round; the corrected comparison (2026-12-24) charges the benchmark the same
+    per-side cost as the strategy it is compared with.
 
     ``w`` must be one number for the whole ensemble (the strategy's average exposure across
     all paths and days). Matching each path to its own realized average exposure would use
@@ -250,9 +312,22 @@ def constant_exposure(S: np.ndarray, w: float, rf: float = 0.0) -> np.ndarray:
     """
     r = S[:, 1:] / S[:, :-1] - 1
     g = math.exp(rf / D) - 1
-    growth = 1 + w * r + (1 - w) * g
+    P, T = r.shape
     out = np.ones(S.shape)
-    out[:, 1:] = np.cumprod(growth, axis=1)
+    W = np.ones(P)
+    cur = np.full(P, w)
+    for t in range(T):
+        Wn = W * (1 + cur * r[:, t] + (1 - cur) * g)
+        cur = np.where(Wn > 0, cur * (1 + r[:, t]) / np.where(Wn > 0, Wn / W, 1.0), 0.0)
+        if (t + 1) % every == 0 and t + 1 < T:
+            if cost:
+                up = w >= cur  # buying: e = W (1 + k cur) / (1 + k w); selling: (1 - k cur) / (1 - k w)
+                Wn = np.where(
+                    up, Wn * (1 + cost * cur) / (1 + cost * w), Wn * (1 - cost * cur) / (1 - cost * w)
+                )
+            cur = np.full(P, w)
+        W = Wn
+        out[:, t + 1] = W
     return out
 
 
@@ -349,10 +424,12 @@ def demo_martingale(n: int) -> dict:
             "mean_realized": float(gr["realized"].mean()),
             "mean_unrealized": float(gr["unrealized"].mean()),
             "p_total_below_initial": float((gr["W"][:, -1] < 1).mean()),
-            "p_cash_exhausted": float(gr["exhausted"].mean()),
+            **grid_diagnostics(gr),
         }
     )
-    out["setup"] = "GBM mu=0 (martingale), sigma=30%/yr, 1 year daily, rf=0, no costs"
+    out["setup"] = (
+        "THEORETICAL (same-close fills). GBM mu=0 (martingale), sigma=30%/yr, 1 year daily, rf=0, no costs"
+    )
     return out
 
 
@@ -404,7 +481,8 @@ def demo_constant_mix(n: int) -> dict:
     cm, _ = constant_mix(S, 0.5, every=21)
     bh = buy_hold(S, 0.5)
     sto = {
-        "setup": "GBM sigma=40%, mu=sigma^2/2 (zero expected log growth), 10 years, monthly rebalance",
+        "setup": "THEORETICAL (same-close fills). GBM sigma=40%, mu=sigma^2/2 (zero expected log growth), "
+        "10 years, monthly rebalance",
         "constant_mix_50": summ(cm, yrs),
         "buy_hold_50_50": summ(bh, yrs),
         "theory_constant_mix_log_growth": 0.5 * (sig**2 / 2) - 0.25 * sig**2 / 2,
@@ -442,7 +520,7 @@ def demo_grid(n: int) -> dict:
             "mean_realized": float(g["realized"].mean()),
             "mean_unrealized": float(g["unrealized"].mean()),
             "p_realized_pos_and_total_neg": float(((g["realized"] > 0) & (tot < 0)).mean()),
-            "p_cash_exhausted": float(g["exhausted"].mean()),
+            **grid_diagnostics(g),
             "mean_round_trips": float(g["round_trips"].mean()),
             "mean_exposure": float(avg_expo.mean()),
             "worst_1pct_total_over_mean_realized": float(
@@ -458,10 +536,29 @@ def demo_grid(n: int) -> dict:
         "unrealized": float(g["unrealized"][0]),
         "total_wealth": float(g["W"][0, -1]),
         "round_trips": float(g["round_trips"][0]),
-        "cash_exhausted": bool(g["exhausted"][0]),
+        "all_slots_occupied": bool(g["all_slots_occupied"][0]),
+        "insufficient_cash_event": bool(g["insufficient_cash_event"][0]),
+        "cash_below_one_lot": bool(g["cash_below_one_lot"][0]),
+        "cash_depleted": bool(g["cash_depleted"][0]),
+        "risk_budget_reached_90pct": bool(g["risk_budget_reached"][0]),
+        "min_cash": float(g["min_cash"][0]),
+        "max_inventory": float(g["max_inventory"][0]),
+    }
+    # partial funding: one close crosses six empty levels, cash pays for three
+    gap = np.array([[1.0, 0.70, 0.70]])
+    gp = grid(gap, 0.05, 10, capital=0.35)
+    out["constructed_gap_partial_funding"] = {
+        "path": "1.00 -> 0.70 -> 0.70 (one close crosses levels 1-6), starting cash 0.35",
+        "levels_triggered": 6,
+        "lots_bought": round(gp["max_inventory"][0] * 10),
+        "unfunded_lots": float(gp["unfunded_lots"][0]),
+        "insufficient_cash_event": bool(gp["insufficient_cash_event"][0]),
+        "cash_below_one_lot": bool(gp["cash_below_one_lot"][0]),
+        "min_cash": float(gp["min_cash"][0]),
     }
     out["setup"] = (
-        "geometric grid 5% spacing, 10 levels, starts in cash, close fills, rf=0, no costs, 2 years"
+        "THEORETICAL (same-close observation and fill). geometric grid 5% spacing, 10 levels, "
+        "starts in cash, close fills, rf=0, no costs, 2 years"
     )
     return out
 
@@ -481,8 +578,12 @@ def demo_stops(n: int) -> dict:
         for stop in (0.10, 0.20):
             st = trailing_stop(S, stop, 21, cost=0.001)
             avg = st["exposure"][:, 1:].mean(1)
-            bench = constant_exposure(S, float(avg.mean()))
+            bench = constant_exposure(S, float(avg.mean()))  # frictionless diagnostic (first round)
+            bench_c = constant_exposure(S, float(avg.mean()), cost=0.001)  # same 10 bp, daily
+            bench_m = constant_exposure(S, float(avg.mean()), cost=0.001, every=21)  # same 10 bp, monthly
             diff = np.log(st["W"][:, -1]) - np.log(bench[:, -1])
+            diff_c = np.log(st["W"][:, -1]) - np.log(bench_c[:, -1])
+            diff_m = np.log(st["W"][:, -1]) - np.log(bench_m[:, -1])
             dbh = np.log(st["W"][:, -1]) - np.log(S[:, -1])
             res[f"trailing_{int(stop * 100)}_cool21"] = {
                 **summ(st["W"], yrs),
@@ -491,13 +592,21 @@ def demo_stops(n: int) -> dict:
                 "exposure_matched": summ(bench, yrs),
                 "ann_log_diff_vs_matched": float(diff.mean() / yrs),
                 "se_ann_log_diff_vs_matched": float(diff.std(ddof=1) / math.sqrt(n) / yrs),
+                "exposure_matched_costed_daily": summ(bench_c, yrs),
+                "ann_log_diff_vs_matched_costed_daily": float(diff_c.mean() / yrs),
+                "se_ann_log_diff_vs_matched_costed_daily": float(diff_c.std(ddof=1) / math.sqrt(n) / yrs),
+                "exposure_matched_costed_monthly": summ(bench_m, yrs),
+                "ann_log_diff_vs_matched_costed_monthly": float(diff_m.mean() / yrs),
+                "se_ann_log_diff_vs_matched_costed_monthly": float(diff_m.std(ddof=1) / math.sqrt(n) / yrs),
                 "ann_log_diff_vs_buy_hold": float(dbh.mean() / yrs),
                 "se_ann_log_diff_vs_buy_hold": float(dbh.std(ddof=1) / math.sqrt(n) / yrs),
             }
         out[k] = res
     out["setup"] = (
-        "10 years daily, rf=0, trailing stop on close from peak since entry, 21-day cooldown "
-        "then re-entry, 10 bp per side; regime: bull mu 15% sd 15%, bear mu -25% sd 35%, "
+        "THEORETICAL (same-close observation and fill). 10 years daily, rf=0, trailing stop on "
+        "close from peak since entry, 21-day cooldown then re-entry, 10 bp per side; benchmarks: "
+        "'exposure_matched' is frictionless (diagnostic only), the costed ones pay the same 10 bp; regime: "
+        "bull mu 15% sd 15%, bear mu -25% sd 35%, "
         "mean durations 200 and 50 days"
     )
     return out
@@ -557,9 +666,11 @@ def demo_partial_adjustment(n: int) -> dict:
             }
         out[f"half_life_{hl}"] = rows
     out["setup"] = (
-        "10 years daily, 2000 paths, sigma 20%, signal R^2 0.5%/day, gamma 3, target clipped to "
-        "[0,1] around 0.5; reported net mean is the arithmetic excess return of the position, "
-        "not log growth"
+        "THEORETICAL (the signal observed at a close is traded at that same close; the weight is "
+        "held fixed between trades, i.e. no drift with returns). 10 years daily, 2000 paths, "
+        "sigma 20%, signal R^2 0.5%/day, gamma 3, target clipped to [0,1] around 0.5; reported "
+        "net mean is the arithmetic excess return of the position, not log growth. The formal "
+        "version with drift, lag and next-open execution is docs/phase4/exp1 (reviewer reproduction)"
     )
     return out
 
@@ -576,7 +687,10 @@ def demo_dca(n: int) -> dict:
             "dca_12": summ(dc, 1.0),
             "p_lump_sum_beats_dca": float((ls[:, -1] > dc[:, -1]).mean()),
         }
-    out["setup"] = "rf=0, no costs, 1 year, DCA invests 1/12 of the remaining cash every 21 sessions"
+    out["setup"] = (
+        "THEORETICAL (same-close fills). rf=0, no costs, 1 year, DCA invests 1/12 of the "
+        "remaining cash every 21 sessions"
+    )
     return out
 
 
@@ -637,8 +751,8 @@ def figures(res: dict, figdir: Path, n: int) -> list[str]:
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
     xs = np.arange(len(worlds))
     for j, (stop, col) in enumerate(((10, blue), (20, orange))):
-        vals = [st[w][f"trailing_{stop}_cool21"]["ann_log_diff_vs_matched"] * 100 for w in worlds]
-        ses = [st[w][f"trailing_{stop}_cool21"]["se_ann_log_diff_vs_matched"] * 100 for w in worlds]
+        vals = [st[w][f"trailing_{stop}_cool21"]["ann_log_diff_vs_matched_costed_monthly"] * 100 for w in worlds]
+        ses = [st[w][f"trailing_{stop}_cool21"]["se_ann_log_diff_vs_matched_costed_monthly"] * 100 for w in worlds]
         ax.bar(
             xs + (j - 0.5) * 0.36,
             vals,
@@ -650,7 +764,7 @@ def figures(res: dict, figdir: Path, n: int) -> list[str]:
         )
     ax.axhline(0, color=gray, lw=1)
     ax.set_xticks(xs, labels)
-    ax.set_ylabel("annual log growth vs exposure-matched (pp)")
+    ax.set_ylabel("annual log growth vs exposure-matched, same costs (pp)")
     ax.set_title("Synthetic: stops lose growth under i.i.d. returns, gain under persistent regimes")
     ax.legend(frameon=False)
     ax.spines[["top", "right"]].set_visible(False)
@@ -686,7 +800,7 @@ def main() -> None:
     res = r(res, 5)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(res, indent=1, sort_keys=False) + "\n")
+    out.write_text(dumps_strict(res, indent=1) + "\n")
     print(f"wrote {out}")
     if a.figdir:
         print("figures:", figures(res, Path(a.figdir), n))
