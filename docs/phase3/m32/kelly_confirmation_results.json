@@ -1,0 +1,1369 @@
+{
+ "protocol_sha256": "053f7fa38ec05240ca672f77bc9f1fcdacb62db1f1eb66fbe182cee098e601f0",
+ "git_head": "e9bf0b9d5b92a7d83ac6207d9e95ec5d6b197a23",
+ "smoke": false,
+ "cells": {
+  "base_5bp": {
+   "role": "primary",
+   "n_paths": 6000,
+   "paths": [
+    0,
+    5999
+   ],
+   "policy_means": {
+    "ew_elig": {
+     "ann_log_growth_pct": 9.68168761104727,
+     "median_ann_log_growth_pct": 9.671801830626523,
+     "mean_gross": 0.9990474613686535,
+     "turnover_ann": 53.83559340374958,
+     "cost_drag_ann_pct": 2.6917796701874788,
+     "mean_eff_positions": 4.999120877852371,
+     "p_dd20_pct": 69.81666666666668,
+     "p_dd40_pct": 5.966666666666667,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 18.648799863759187
+    },
+    "g70:eq": {
+     "ann_log_growth_pct": 7.053608069875464,
+     "median_ann_log_growth_pct": 7.130286402457381,
+     "mean_gross": 0.686413626607871,
+     "turnover_ann": 36.40924019283536,
+     "cost_drag_ann_pct": 1.8204620096417683,
+     "mean_eff_positions": 4.999120877852371,
+     "p_dd20_pct": 29.65,
+     "p_dd40_pct": 0.44999999999999996,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 12.765708031675995
+    },
+    "g70:lin": {
+     "ann_log_growth_pct": 8.574514965985994,
+     "median_ann_log_growth_pct": 8.637974014849435,
+     "mean_gross": 0.6864801745049433,
+     "turnover_ann": 41.56266466171839,
+     "cost_drag_ann_pct": 2.0781332330859192,
+     "mean_eff_positions": 3.8756307399107324,
+     "p_dd20_pct": 27.85,
+     "p_dd40_pct": 0.4,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 13.13598571477895
+    },
+    "gk:ck": {
+     "ann_log_growth_pct": 9.525224115618174,
+     "median_ann_log_growth_pct": 9.701786202389181,
+     "mean_gross": 0.7122307754081557,
+     "turnover_ann": 45.66654657655226,
+     "cost_drag_ann_pct": 2.2833273288276126,
+     "mean_eff_positions": 3.0409821101186165,
+     "p_dd20_pct": 35.75,
+     "p_dd40_pct": 0.8166666666666665,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.467744970188697
+    },
+    "gk:dk": {
+     "ann_log_growth_pct": 9.119913777771458,
+     "median_ann_log_growth_pct": 9.24897605467139,
+     "mean_gross": 0.7122147676210289,
+     "turnover_ann": 43.13589202571599,
+     "cost_drag_ann_pct": 2.1567946012857995,
+     "mean_eff_positions": 3.7391060751577467,
+     "p_dd20_pct": 33.58333333333333,
+     "p_dd40_pct": 0.7000000000000001,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.054826032840936
+    },
+    "gk:eq": {
+     "ann_log_growth_pct": 7.412346633378346,
+     "median_ann_log_growth_pct": 7.4806036554083715,
+     "mean_gross": 0.7121485215318012,
+     "turnover_ann": 37.608853258159236,
+     "cost_drag_ann_pct": 1.880442662907962,
+     "mean_eff_positions": 4.999120877852371,
+     "p_dd20_pct": 35.766666666666666,
+     "p_dd40_pct": 0.8833333333333334,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 13.62970110367781
+    },
+    "gk:krp": {
+     "ann_log_growth_pct": 9.486514948545333,
+     "median_ann_log_growth_pct": 9.705203535609087,
+     "mean_gross": 0.7122308996178144,
+     "turnover_ann": 45.713977025199554,
+     "cost_drag_ann_pct": 2.285698851259978,
+     "mean_eff_positions": 3.077543277198114,
+     "p_dd20_pct": 35.78333333333333,
+     "p_dd40_pct": 0.7833333333333333,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.4470249963463
+    },
+    "gk:kshf": {
+     "ann_log_growth_pct": 6.7609658596320354,
+     "median_ann_log_growth_pct": 6.821215728705102,
+     "mean_gross": 0.7121424407958046,
+     "turnover_ann": 48.40333197454701,
+     "cost_drag_ann_pct": 2.420166598727351,
+     "mean_eff_positions": 3.0777749471672475,
+     "p_dd20_pct": 45.36666666666667,
+     "p_dd40_pct": 1.5833333333333335,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.444259077079014
+    },
+    "gk:kshp": {
+     "ann_log_growth_pct": 7.131487002681966,
+     "median_ann_log_growth_pct": 7.22822326987882,
+     "mean_gross": 0.7121410732417583,
+     "turnover_ann": 40.48096821315628,
+     "cost_drag_ann_pct": 2.024048410657814,
+     "mean_eff_positions": 3.0777746078202943,
+     "p_dd20_pct": 44.166666666666664,
+     "p_dd40_pct": 1.5333333333333332,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.449363147935044
+    },
+    "gk:ksup": {
+     "ann_log_growth_pct": 9.104088625007353,
+     "median_ann_log_growth_pct": 9.317356488749184,
+     "mean_gross": 0.7122161759810368,
+     "turnover_ann": 44.88224697882264,
+     "cost_drag_ann_pct": 2.2441123489411323,
+     "mean_eff_positions": 3.3329547899712684,
+     "p_dd20_pct": 36.25,
+     "p_dd40_pct": 0.8166666666666665,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.307559423896418
+    },
+    "gk:lin": {
+     "ann_log_growth_pct": 9.148493688989102,
+     "median_ann_log_growth_pct": 9.302041202939046,
+     "mean_gross": 0.7122155386650506,
+     "turnover_ann": 43.219103162750166,
+     "cost_drag_ann_pct": 2.160955158137508,
+     "mean_eff_positions": 3.7545459630283027,
+     "p_dd20_pct": 33.233333333333334,
+     "p_dd40_pct": 0.75,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.0479810671437
+    },
+    "kelly_raw_0.5": {
+     "ann_log_growth_pct": 9.482138953206992,
+     "median_ann_log_growth_pct": 9.699759488446357,
+     "mean_gross": 0.7122307754081557,
+     "turnover_ann": 45.614439710417436,
+     "cost_drag_ann_pct": 2.280721985520872,
+     "mean_eff_positions": 3.0775525180433463,
+     "p_dd20_pct": 35.78333333333333,
+     "p_dd40_pct": 0.8,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.447361943064333
+    },
+    "vk:lin": {
+     "ann_log_growth_pct": 9.32771831180894,
+     "median_ann_log_growth_pct": 9.449554847663274,
+     "mean_gross": 0.7261472832770629,
+     "turnover_ann": 43.794234360747424,
+     "cost_drag_ann_pct": 2.1897117180373713,
+     "mean_eff_positions": 3.7700932317824263,
+     "p_dd20_pct": 34.56666666666667,
+     "p_dd40_pct": 0.8166666666666665,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.257718625857347
+    }
+   },
+   "comparisons": [
+    {
+     "id": "C1",
+     "a": "kelly_raw_0.5",
+     "b": "gk:eq",
+     "question": "Does Kelly's relative allocation beat equal weight on the same eligible names at Kelly's own gross exposure?",
+     "growth_pp": {
+      "mean_diff": 2.069792319828643,
+      "se": 0.036591811946411534,
+      "sim_ci": [
+       1.9755380583471256,
+       2.164046581310161
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 0.0,
+      "p_tost_margin": 1.0,
+      "median_diff": 2.0629289612252233,
+      "classification": "better_by_at_least_margin",
+      "p_holm": 0.0
+     },
+     "p_dd20_pp": {
+      "a": 35.78333333333333,
+      "b": 35.766666666666666,
+      "diff": 0.016666666666666666,
+      "se": 0.48049117126607827,
+      "ci95": [
+       -0.9250787239043136,
+       0.958412057237647
+      ],
+      "sim_ci": [
+       -1.2209965723770313,
+       1.2543299057103645
+      ],
+      "classification": "practically_equivalent"
+     },
+     "p_dd40_pp": {
+      "a": 0.8,
+      "b": 0.8833333333333334,
+      "diff": -0.08333333333333333,
+      "se": 0.10929445510495867,
+      "ci95": [
+       -0.29754652904898216,
+       0.13087986238231553
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -5.438664923307968,
+      "b": -6.601739702009882,
+      "diff": 1.1630747787019136,
+      "boot_se": 0.11015208861056919,
+      "sim_ci": [
+       0.8793418010116943,
+       1.4468077563921327
+      ],
+      "classification": "better_size_uncertain"
+     }
+    },
+    {
+     "id": "C2",
+     "a": "kelly_raw_0.5",
+     "b": "gk:lin",
+     "question": "Does Kelly beat linear signal weighting at the same gross exposure?",
+     "growth_pp": {
+      "mean_diff": 0.3336452642178874,
+      "se": 0.016692940367072355,
+      "sim_ci": [
+       0.2906470992579881,
+       0.37664342917778676
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 7.116872333703133e-89,
+      "p_tost_margin": 0.9999997290023794,
+      "median_diff": 0.31897029208028904,
+      "classification": "better_by_at_least_margin",
+      "p_holm": 1.4233744667406266e-88
+     },
+     "p_dd20_pp": {
+      "a": 35.78333333333333,
+      "b": 33.233333333333334,
+      "diff": 2.55,
+      "se": 0.32709270423191833,
+      "ci95": [
+       1.908910080099628,
+       3.1910899199003717
+      ],
+      "sim_ci": [
+       1.707465027462371,
+       3.3925349725376286
+      ],
+      "classification": "worse_size_uncertain"
+     },
+     "p_dd40_pp": {
+      "a": 0.8,
+      "b": 0.75,
+      "diff": 0.05,
+      "se": 0.0799345804084799,
+      "ci95": [
+       -0.1066688987199416,
+       0.2066688987199416
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -5.438664923307968,
+      "b": -5.423207505474309,
+      "diff": -0.015457417833658837,
+      "boot_se": 0.05210210492196551,
+      "sim_ci": [
+       -0.14966354646823699,
+       0.11874871080091931
+      ],
+      "classification": "practically_equivalent"
+     }
+    },
+    {
+     "id": "C3",
+     "a": "gk:ck",
+     "b": "gk:dk",
+     "question": "Does covariance-aware Kelly beat diagonal Kelly at the same gross exposure?",
+     "growth_pp": {
+      "mean_diff": 0.4053103378467155,
+      "se": 0.016324852570302206,
+      "sim_ci": [
+       0.3632603042200155,
+       0.4473603714734155
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 4.491229652966423e-136,
+      "p_tost_margin": 1.0,
+      "median_diff": 0.3984979757123863,
+      "classification": "better_by_at_least_margin",
+      "p_holm": 1.3473688958899268e-135
+     },
+     "p_dd20_pp": {
+      "a": 35.75,
+      "b": 33.58333333333333,
+      "diff": 2.1666666666666665,
+      "se": 0.32371378291687947,
+      "ci95": [
+       1.5321993108503653,
+       2.8011340224829677
+      ],
+      "sim_ci": [
+       1.332835218666701,
+       3.000498114666632
+      ],
+      "classification": "worse_size_uncertain"
+     },
+     "p_dd40_pp": {
+      "a": 0.8166666666666665,
+      "b": 0.7000000000000001,
+      "diff": 0.11666666666666667,
+      "se": 0.0763677734450314,
+      "ci95": [
+       -0.03301141886510919,
+       0.26634475219844256
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -5.430369097602299,
+      "b": -5.443327947425978,
+      "diff": 0.012958849823678342,
+      "boot_se": 0.05051446799072201,
+      "sim_ci": [
+       -0.11715779708000637,
+       0.14307549672736306
+      ],
+      "classification": "practically_equivalent"
+     }
+    },
+    {
+     "id": "C4",
+     "a": "kelly_raw_0.5",
+     "b": "gk:kshp",
+     "question": "Does assigning Kelly's weights to the assets Kelly chose beat a persistent random assignment of the same weights?",
+     "growth_pp": {
+      "mean_diff": 2.3506519505250236,
+      "se": 0.05148709861432957,
+      "sim_ci": [
+       2.2180299731595214,
+       2.483273927890526
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 0.0,
+      "p_tost_margin": 1.0,
+      "median_diff": 2.34427413922113,
+      "classification": "better_by_at_least_margin",
+      "p_holm": 0.0
+     },
+     "p_dd20_pp": {
+      "a": 35.78333333333333,
+      "b": 44.166666666666664,
+      "diff": -8.383333333333333,
+      "se": 0.5747052396665889,
+      "ci95": [
+       -9.509734904806308,
+       -7.256931761860359
+      ],
+      "sim_ci": [
+       -9.863675930569627,
+       -6.902990736097039
+      ],
+      "classification": "better_by_at_least_margin"
+     },
+     "p_dd40_pp": {
+      "a": 0.8,
+      "b": 1.5333333333333332,
+      "diff": -0.7333333333333333,
+      "se": 0.13913317776507267,
+      "ci95": [
+       -1.0060293508074847,
+       -0.46063731585918183
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -5.438664923307968,
+      "b": -7.718619083165786,
+      "diff": 2.2799541598578177,
+      "boot_se": 0.14527351557281848,
+      "sim_ci": [
+       1.9057543814157842,
+       2.654153938299851
+      ],
+      "classification": "better_by_at_least_margin"
+     }
+    },
+    {
+     "id": "C5",
+     "a": "kelly_raw_0.5",
+     "b": "gk:krp",
+     "question": "Is Kelly practically equivalent to its own sorted weights assigned by simple signal rank?",
+     "growth_pp": {
+      "mean_diff": -0.004375995338342319,
+      "se": 0.008103167118509743,
+      "sim_ci": [
+       -0.025248370653753623,
+       0.016496379977068983
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 0.589172769145776,
+      "p_tost_margin": 3.9706992012003104e-202,
+      "median_diff": 0.002799857253021454,
+      "classification": "practically_equivalent",
+      "p_holm": 0.589172769145776
+     },
+     "p_dd20_pp": {
+      "a": 35.78333333333333,
+      "b": 35.78333333333333,
+      "diff": 0.0,
+      "se": 0.2147528755974504,
+      "ci95": [
+       -0.42090790174741344,
+       0.42090790174741344
+      ],
+      "sim_ci": [
+       -0.5531667499853044,
+       0.5531667499853044
+      ],
+      "classification": "practically_equivalent"
+     },
+     "p_dd40_pp": {
+      "a": 0.8,
+      "b": 0.7833333333333333,
+      "diff": 0.016666666666666666,
+      "se": 0.04409900530087086,
+      "ci95": [
+       -0.06976579547708116,
+       0.10309912881041448
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -5.438664923307968,
+      "b": -5.464817457634172,
+      "diff": 0.026152534326204346,
+      "boot_se": 0.026083170570833418,
+      "sim_ci": [
+       -0.041033260759612666,
+       0.09333832941202136
+      ],
+      "classification": "practically_equivalent"
+     }
+    }
+   ],
+   "runtime_s": 1317.325564011
+  },
+  "base_20bp": {
+   "role": "secondary",
+   "n_paths": 2000,
+   "paths": [
+    0,
+    1999
+   ],
+   "policy_means": {
+    "ew_elig": {
+     "ann_log_growth_pct": 1.6726700715339462,
+     "median_ann_log_growth_pct": 1.77919494833486,
+     "mean_gross": 0.9990927152317881,
+     "turnover_ann": 53.80718091829901,
+     "cost_drag_ann_pct": 10.761436183659802,
+     "mean_eff_positions": 4.998508650413595,
+     "p_dd20_pct": 85.5,
+     "p_dd40_pct": 16.5,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 18.69060796670694
+    },
+    "g70:eq": {
+     "ann_log_growth_pct": 1.6320929717527646,
+     "median_ann_log_growth_pct": 1.8163286976183433,
+     "mean_gross": 0.6864253334992813,
+     "turnover_ann": 36.38248783819175,
+     "cost_drag_ann_pct": 7.27649756763835,
+     "mean_eff_positions": 4.998508650413596,
+     "p_dd20_pct": 51.7,
+     "p_dd40_pct": 2.45,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 12.792074275543767
+    },
+    "g70:lin": {
+     "ann_log_growth_pct": 2.3427529696996983,
+     "median_ann_log_growth_pct": 2.491989430426492,
+     "mean_gross": 0.6864905251633272,
+     "turnover_ann": 41.544933707448564,
+     "cost_drag_ann_pct": 8.308986741489713,
+     "mean_eff_positions": 3.876934358290359,
+     "p_dd20_pct": 52.6,
+     "p_dd40_pct": 2.85,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 13.169392924632769
+    },
+    "gk:ck": {
+     "ann_log_growth_pct": 2.643110679221428,
+     "median_ann_log_growth_pct": 2.9044783423065894,
+     "mean_gross": 0.7132577451743612,
+     "turnover_ann": 45.68518070659473,
+     "cost_drag_ann_pct": 9.137036141318946,
+     "mean_eff_positions": 3.0455532023651957,
+     "p_dd20_pct": 60.3,
+     "p_dd40_pct": 4.45,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.521218919334524
+    },
+    "gk:dk": {
+     "ann_log_growth_pct": 2.651739937373349,
+     "median_ann_log_growth_pct": 2.8129194052768147,
+     "mean_gross": 0.7132427522408202,
+     "turnover_ann": 43.145694600733826,
+     "cost_drag_ann_pct": 8.629138920146767,
+     "mean_eff_positions": 3.742297243763272,
+     "p_dd20_pct": 57.8,
+     "p_dd40_pct": 3.85,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.104849351565418
+    },
+    "gk:eq": {
+     "ann_log_growth_pct": 1.8082909290742262,
+     "median_ann_log_growth_pct": 1.7901735708639837,
+     "mean_gross": 0.7131779257489227,
+     "turnover_ann": 37.63222043833266,
+     "cost_drag_ann_pct": 7.5264440876665315,
+     "mean_eff_positions": 4.998508650413596,
+     "p_dd20_pct": 57.15,
+     "p_dd40_pct": 3.6999999999999997,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 13.671828336971842
+    },
+    "gk:krp": {
+     "ann_log_growth_pct": 2.5982491957064093,
+     "median_ann_log_growth_pct": 2.7993954437317647,
+     "mean_gross": 0.7132575512214027,
+     "turnover_ann": 45.7349874438878,
+     "cost_drag_ann_pct": 9.146997488777558,
+     "mean_eff_positions": 3.0827925383796546,
+     "p_dd20_pct": 61.150000000000006,
+     "p_dd40_pct": 4.5,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.500611584720124
+    },
+    "gk:kshf": {
+     "ann_log_growth_pct": -0.4283029951401401,
+     "median_ann_log_growth_pct": -0.31834322873744003,
+     "mean_gross": 0.7131752004192919,
+     "turnover_ann": 48.44204525087046,
+     "cost_drag_ann_pct": 9.688409050174092,
+     "mean_eff_positions": 3.083017651886014,
+     "p_dd20_pct": 70.6,
+     "p_dd40_pct": 8.25,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.499681835734911
+    },
+    "gk:kshp": {
+     "ann_log_growth_pct": 1.0872707320998307,
+     "median_ann_log_growth_pct": 1.0875949965817682,
+     "mean_gross": 0.7131699371843085,
+     "turnover_ann": 40.499191926554865,
+     "cost_drag_ann_pct": 8.099838385310974,
+     "mean_eff_positions": 3.0830307895031486,
+     "p_dd20_pct": 66.35,
+     "p_dd40_pct": 5.4,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.496609689030947
+    },
+    "gk:ksup": {
+     "ann_log_growth_pct": 2.345918270725563,
+     "median_ann_log_growth_pct": 2.6146856027694385,
+     "mean_gross": 0.713242393853751,
+     "turnover_ann": 44.89630973111228,
+     "cost_drag_ann_pct": 8.979261946222458,
+     "mean_eff_positions": 3.3374897509246813,
+     "p_dd20_pct": 60.9,
+     "p_dd40_pct": 4.5,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.358618825795014
+    },
+    "gk:lin": {
+     "ann_log_growth_pct": 2.665738071768419,
+     "median_ann_log_growth_pct": 2.835646205516434,
+     "mean_gross": 0.7132435526275167,
+     "turnover_ann": 43.23384444634027,
+     "cost_drag_ann_pct": 8.646768889268053,
+     "mean_eff_positions": 3.7576890402449323,
+     "p_dd20_pct": 57.699999999999996,
+     "p_dd40_pct": 3.8,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.097929690389321
+    },
+    "kelly_raw_0.5": {
+     "ann_log_growth_pct": 2.618873691029794,
+     "median_ann_log_growth_pct": 2.8895416237666987,
+     "mean_gross": 0.7132577451743612,
+     "turnover_ann": 45.628916221116796,
+     "cost_drag_ann_pct": 9.12578324422336,
+     "mean_eff_positions": 3.0828009466393897,
+     "p_dd20_pct": 60.35,
+     "p_dd40_pct": 4.6,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.50065392947169
+    },
+    "vk:lin": {
+     "ann_log_growth_pct": 2.757753115689167,
+     "median_ann_log_growth_pct": 2.9350018473549904,
+     "mean_gross": 0.7270542393946221,
+     "turnover_ann": 43.80289870793057,
+     "cost_drag_ann_pct": 8.760579741586113,
+     "mean_eff_positions": 3.7731281219140196,
+     "p_dd20_pct": 59.0,
+     "p_dd40_pct": 4.2,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.305424172595849
+    }
+   },
+   "comparisons": [
+    {
+     "id": "C1",
+     "a": "kelly_raw_0.5",
+     "b": "gk:eq",
+     "question": "Does Kelly's relative allocation beat equal weight on the same eligible names at Kelly's own gross exposure?",
+     "growth_pp": {
+      "mean_diff": 0.8105827619555682,
+      "se": 0.06213526463591579,
+      "sim_ci": [
+       0.6505329265226106,
+       0.9706325973885258
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 6.745361486784697e-39,
+      "p_tost_margin": 1.0,
+      "median_diff": 0.8074734420477878,
+      "classification": "better_by_at_least_margin",
+      "p_holm": 2.6981445947138787e-38
+     },
+     "p_dd20_pp": {
+      "a": 60.35,
+      "b": 57.15,
+      "diff": 3.2,
+      "se": 0.8277817413459014,
+      "ci95": [
+       1.5775775999021828,
+       4.8224224000978175
+      ],
+      "sim_ci": [
+       1.0677755336984909,
+       5.3322244663015095
+      ],
+      "classification": "worse_size_uncertain"
+     },
+     "p_dd40_pp": {
+      "a": 4.6,
+      "b": 3.6999999999999997,
+      "diff": 0.9,
+      "se": 0.3669636646394064,
+      "ci95": [
+       0.18076443367192896,
+       1.619235566328071
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -12.29731231322688,
+      "b": -11.972747198117895,
+      "diff": -0.3245651151089852,
+      "boot_se": 0.18005149036687493,
+      "sim_ci": [
+       -0.7883470201436342,
+       0.13921678992566378
+      ],
+      "classification": "practically_equivalent"
+     }
+    },
+    {
+     "id": "C2",
+     "a": "kelly_raw_0.5",
+     "b": "gk:lin",
+     "question": "Does Kelly beat linear signal weighting at the same gross exposure?",
+     "growth_pp": {
+      "mean_diff": -0.04686438073862487,
+      "se": 0.02892388726747861,
+      "sim_ci": [
+       -0.1213673771347412,
+       0.02763861565749147
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 0.10517522630852436,
+      "p_tost_margin": 1.0849223037258023e-12,
+      "median_diff": -0.0579066095741112,
+      "classification": "practically_equivalent",
+      "p_holm": 0.31552567892557304
+     },
+     "p_dd20_pp": {
+      "a": 60.35,
+      "b": 57.699999999999996,
+      "diff": 2.65,
+      "se": 0.5823730154845622,
+      "ci95": [
+       1.5085698640822707,
+       3.791430135917729
+      ],
+      "sim_ci": [
+       1.149906521118727,
+       4.1500934788812724
+      ],
+      "classification": "worse_size_uncertain"
+     },
+     "p_dd40_pp": {
+      "a": 4.6,
+      "b": 3.8,
+      "diff": 0.8,
+      "se": 0.27334476157288917,
+      "ci95": [
+       0.26425411195444914,
+       1.335745888045551
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -12.29731231322688,
+      "b": -11.88338006484244,
+      "diff": -0.413932248384441,
+      "boot_se": 0.0917381693152055,
+      "sim_ci": [
+       -0.6502341131604779,
+       -0.1776303836084041
+      ],
+      "classification": "worse_but_below_margin"
+     }
+    },
+    {
+     "id": "C3",
+     "a": "gk:ck",
+     "b": "gk:dk",
+     "question": "Does covariance-aware Kelly beat diagonal Kelly at the same gross exposure?",
+     "growth_pp": {
+      "mean_diff": -0.00862925815192047,
+      "se": 0.0282596848493603,
+      "sim_ci": [
+       -0.08142138249595962,
+       0.0641628661921187
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 0.7600951957283032,
+      "p_tost_margin": 6.643540736659374e-18,
+      "median_diff": 0.029230197923934442,
+      "classification": "practically_equivalent",
+      "p_holm": 0.7600951957283032
+     },
+     "p_dd20_pp": {
+      "a": 60.3,
+      "b": 57.8,
+      "diff": 2.5,
+      "se": 0.5585973643938484,
+      "ci95": [
+       1.4051692839290604,
+       3.5948307160709394
+      ],
+      "sim_ci": [
+       1.061148539909142,
+       3.938851460090858
+      ],
+      "classification": "worse_size_uncertain"
+     },
+     "p_dd40_pp": {
+      "a": 4.45,
+      "b": 3.85,
+      "diff": 0.6,
+      "se": 0.28259499281654393,
+      "ci95": [
+       0.04612399186821858,
+       1.1538760081317814
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -12.301698023623976,
+      "b": -11.910470491784965,
+      "diff": -0.3912275318390108,
+      "boot_se": 0.08619817912034641,
+      "sim_ci": [
+       -0.6132593275297561,
+       -0.16919573614826555
+      ],
+      "classification": "worse_but_below_margin"
+     }
+    },
+    {
+     "id": "C4",
+     "a": "kelly_raw_0.5",
+     "b": "gk:kshp",
+     "question": "Does assigning Kelly's weights to the assets Kelly chose beat a persistent random assignment of the same weights?",
+     "growth_pp": {
+      "mean_diff": 1.5316029589299638,
+      "se": 0.08940179344171811,
+      "sim_ci": [
+       1.3013191995929603,
+       1.7618867182669673
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 8.613052578231402e-66,
+      "p_tost_margin": 1.0,
+      "median_diff": 1.3894080441782766,
+      "classification": "better_by_at_least_margin",
+      "p_holm": 4.306526289115701e-65
+     },
+     "p_dd20_pp": {
+      "a": 60.35,
+      "b": 66.35,
+      "diff": -6.0,
+      "se": 0.9393834257694272,
+      "ci95": [
+       -7.841157682181933,
+       -4.158842317818067
+      ],
+      "sim_ci": [
+       -8.419691355365044,
+       -3.580308644634956
+      ],
+      "classification": "better_by_at_least_margin"
+     },
+     "p_dd40_pp": {
+      "a": 4.6,
+      "b": 5.4,
+      "diff": -0.8,
+      "se": 0.4793692704468282,
+      "ci95": [
+       -1.7395465053710242,
+       0.1395465053710241
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -12.29731231322688,
+      "b": -13.51169250700585,
+      "diff": 1.21438019377897,
+      "boot_se": 0.252662340054732,
+      "sim_ci": [
+       0.5635651343627542,
+       1.8651952531951856
+      ],
+      "classification": "better_size_uncertain"
+     }
+    },
+    {
+     "id": "C5",
+     "a": "kelly_raw_0.5",
+     "b": "gk:krp",
+     "question": "Is Kelly practically equivalent to its own sorted weights assigned by simple signal rank?",
+     "growth_pp": {
+      "mean_diff": 0.020624495323385148,
+      "se": 0.0141103161986581,
+      "sim_ci": [
+       -0.01572127062345911,
+       0.0569702612702294
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 0.14383419867574748,
+      "p_tost_margin": 1.014787345686512e-59,
+      "median_diff": 0.031991837833270864,
+      "classification": "practically_equivalent",
+      "p_holm": 0.31552567892557304
+     },
+     "p_dd20_pp": {
+      "a": 60.35,
+      "b": 61.150000000000006,
+      "diff": -0.8,
+      "se": 0.38698175336664037,
+      "ci95": [
+       -1.558470299272777,
+       -0.04152970072722306
+      ],
+      "sim_ci": [
+       -1.7967989402605258,
+       0.19679894026052558
+      ],
+      "classification": "practically_equivalent"
+     },
+     "p_dd40_pp": {
+      "a": 4.6,
+      "b": 4.5,
+      "diff": 0.1,
+      "se": 0.14143904164427382,
+      "ci95": [
+       -0.17721542763063755,
+       0.37721542763063753
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -12.29731231322688,
+      "b": -12.357786353832173,
+      "diff": 0.0604740406052926,
+      "boot_se": 0.04511569832008524,
+      "sim_ci": [
+       -0.05573629717765485,
+       0.17668437838824005
+      ],
+      "classification": "practically_equivalent"
+     }
+    }
+   ],
+   "runtime_s": 399.0421644899998
+  },
+  "het_vol_5bp": {
+   "role": "secondary",
+   "n_paths": 2000,
+   "paths": [
+    0,
+    1999
+   ],
+   "policy_means": {
+    "ew_elig": {
+     "ann_log_growth_pct": 9.29602891645124,
+     "median_ann_log_growth_pct": 9.195672116735068,
+     "mean_gross": 0.9990927152317881,
+     "turnover_ann": 53.81951376363391,
+     "cost_drag_ann_pct": 2.690975688181695,
+     "mean_eff_positions": 4.996064916088621,
+     "p_dd20_pct": 84.25,
+     "p_dd40_pct": 13.15,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 21.582543577580964
+    },
+    "g70:eq": {
+     "ann_log_growth_pct": 6.922267683269609,
+     "median_ann_log_growth_pct": 6.991788775425981,
+     "mean_gross": 0.6864081371238202,
+     "turnover_ann": 36.39784509942638,
+     "cost_drag_ann_pct": 1.8198922549713188,
+     "mean_eff_positions": 4.996064916088621,
+     "p_dd20_pct": 47.05,
+     "p_dd40_pct": 1.7999999999999998,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.69243718522743
+    },
+    "g70:lin": {
+     "ann_log_growth_pct": 8.287322344063277,
+     "median_ann_log_growth_pct": 8.221259109548617,
+     "mean_gross": 0.6864666440433838,
+     "turnover_ann": 41.54666957451322,
+     "cost_drag_ann_pct": 2.077333478725661,
+     "mean_eff_positions": 3.8756765677829015,
+     "p_dd20_pct": 49.75,
+     "p_dd40_pct": 1.95,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 15.419874021159075
+    },
+    "gk:ck": {
+     "ann_log_growth_pct": 8.851435742663558,
+     "median_ann_log_growth_pct": 9.117857399988198,
+     "mean_gross": 0.6890831501315474,
+     "turnover_ann": 43.86530215966435,
+     "cost_drag_ann_pct": 2.1932651079832177,
+     "mean_eff_positions": 3.0614536955033835,
+     "p_dd20_pct": 51.0,
+     "p_dd40_pct": 2.15,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 15.950418941819787
+    },
+    "gk:dk": {
+     "ann_log_growth_pct": 8.48180302885094,
+     "median_ann_log_growth_pct": 8.648760712530338,
+     "mean_gross": 0.6890695923489459,
+     "turnover_ann": 41.06759797033139,
+     "cost_drag_ann_pct": 2.0533798985165697,
+     "mean_eff_positions": 3.554129633639202,
+     "p_dd20_pct": 43.8,
+     "p_dd40_pct": 1.35,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 14.926279134081655
+    },
+    "gk:eq": {
+     "ann_log_growth_pct": 7.065039004026167,
+     "median_ann_log_growth_pct": 6.927314456271175,
+     "mean_gross": 0.6890076093843391,
+     "turnover_ann": 36.519011848283725,
+     "cost_drag_ann_pct": 1.8259505924141863,
+     "mean_eff_positions": 4.996064916088621,
+     "p_dd20_pct": 49.95,
+     "p_dd40_pct": 1.7500000000000002,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 15.109481154907753
+    },
+    "gk:krp": {
+     "ann_log_growth_pct": 8.789061935617767,
+     "median_ann_log_growth_pct": 8.920964909017565,
+     "mean_gross": 0.6890828789173288,
+     "turnover_ann": 44.49146487968117,
+     "cost_drag_ann_pct": 2.2245732439840586,
+     "mean_eff_positions": 3.0958881095579525,
+     "p_dd20_pct": 54.75,
+     "p_dd40_pct": 2.65,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 16.322164966745007
+    },
+    "gk:kshf": {
+     "ann_log_growth_pct": 6.305835637740071,
+     "median_ann_log_growth_pct": 6.389494753743902,
+     "mean_gross": 0.68899583760826,
+     "turnover_ann": 47.15529656128188,
+     "cost_drag_ann_pct": 2.3577648280640946,
+     "mean_eff_positions": 3.0962127516739026,
+     "p_dd20_pct": 63.6,
+     "p_dd40_pct": 4.45,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 16.59645304932785
+    },
+    "gk:kshp": {
+     "ann_log_growth_pct": 6.6828529935150955,
+     "median_ann_log_growth_pct": 6.602222280886452,
+     "mean_gross": 0.6889901131379184,
+     "turnover_ann": 39.503428903592436,
+     "cost_drag_ann_pct": 1.9751714451796218,
+     "mean_eff_positions": 3.0962605281827256,
+     "p_dd20_pct": 62.5,
+     "p_dd40_pct": 3.85,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 16.599682511177022
+    },
+    "gk:ksup": {
+     "ann_log_growth_pct": 8.273434873747188,
+     "median_ann_log_growth_pct": 8.292844786369644,
+     "mean_gross": 0.6890611126396771,
+     "turnover_ann": 42.63374422318971,
+     "cost_drag_ann_pct": 2.1316872111594853,
+     "mean_eff_positions": 3.539897442948366,
+     "p_dd20_pct": 53.0,
+     "p_dd40_pct": 2.4,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 15.98760785632576
+    },
+    "gk:lin": {
+     "ann_log_growth_pct": 8.550030182082862,
+     "median_ann_log_growth_pct": 8.580796564148601,
+     "mean_gross": 0.6890672480840387,
+     "turnover_ann": 41.93450098875059,
+     "cost_drag_ann_pct": 2.0967250494375302,
+     "mean_eff_positions": 3.764356238666095,
+     "p_dd20_pct": 52.05,
+     "p_dd40_pct": 2.0500000000000003,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 15.90285950540928
+    },
+    "kelly_raw_0.5": {
+     "ann_log_growth_pct": 8.808858701341032,
+     "median_ann_log_growth_pct": 8.995126685828087,
+     "mean_gross": 0.6890831501315475,
+     "turnover_ann": 43.85783405564604,
+     "cost_drag_ann_pct": 2.1928917027823016,
+     "mean_eff_positions": 3.0960712879460526,
+     "p_dd20_pct": 50.949999999999996,
+     "p_dd40_pct": 2.0500000000000003,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 15.961313024977752
+    },
+    "vk:lin": {
+     "ann_log_growth_pct": 8.433770742307498,
+     "median_ann_log_growth_pct": 8.475314507260979,
+     "mean_gross": 0.6667681006957342,
+     "turnover_ann": 40.81639696651752,
+     "cost_drag_ann_pct": 2.0408198483258766,
+     "mean_eff_positions": 3.710521030117423,
+     "p_dd20_pct": 48.5,
+     "p_dd40_pct": 1.55,
+     "p_ruin": 0.0,
+     "ann_vol_pct": 15.449207150319074
+    }
+   },
+   "comparisons": [
+    {
+     "id": "C1",
+     "a": "kelly_raw_0.5",
+     "b": "gk:eq",
+     "question": "Does Kelly's relative allocation beat equal weight on the same eligible names at Kelly's own gross exposure?",
+     "growth_pp": {
+      "mean_diff": 1.743819697314864,
+      "se": 0.08617540848154669,
+      "sim_ci": [
+       1.5218465549027997,
+       1.9657928397269284
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 4.748377186726441e-91,
+      "p_tost_margin": 1.0,
+      "median_diff": 1.667553397141483,
+      "classification": "better_by_at_least_margin",
+      "p_holm": 2.3741885933632205e-90
+     },
+     "p_dd20_pp": {
+      "a": 50.949999999999996,
+      "b": 49.95,
+      "diff": 1.0,
+      "se": 0.9353809217288789,
+      "ci95": [
+       -0.8333129184144819,
+       2.8333129184144816
+      ],
+      "sim_ci": [
+       -1.4093815881698264,
+       3.4093815881698264
+      ],
+      "classification": "inconclusive"
+     },
+     "p_dd40_pp": {
+      "a": 2.0500000000000003,
+      "b": 1.7500000000000002,
+      "diff": 0.3,
+      "se": 0.3,
+      "ci95": [
+       -0.2879891953620162,
+       0.8879891953620163
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -7.597157664101051,
+      "b": -8.06270249893248,
+      "diff": 0.4655448348314284,
+      "boot_se": 0.2426404035315838,
+      "sim_ci": [
+       -0.15945542681015523,
+       1.090545096473012
+      ],
+      "classification": "inconclusive"
+     }
+    },
+    {
+     "id": "C2",
+     "a": "kelly_raw_0.5",
+     "b": "gk:lin",
+     "question": "Does Kelly beat linear signal weighting at the same gross exposure?",
+     "growth_pp": {
+      "mean_diff": 0.25882851925816897,
+      "se": 0.04198532824820734,
+      "sim_ci": [
+       0.15068148043731708,
+       0.3669755580790208
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 7.06002470665952e-10,
+      "p_tost_margin": 0.5832739821376628,
+      "median_diff": 0.26494823324020256,
+      "classification": "better_size_uncertain",
+      "p_holm": 1.412004941331904e-09
+     },
+     "p_dd20_pp": {
+      "a": 50.949999999999996,
+      "b": 52.05,
+      "diff": -1.1,
+      "se": 0.6667963022200459,
+      "ci95": [
+       -2.4068967373757753,
+       0.2068967373757753
+      ],
+      "sim_ci": [
+       -2.8175534547564434,
+       0.617553454756443
+      ],
+      "classification": "inconclusive"
+     },
+     "p_dd40_pp": {
+      "a": 2.0500000000000003,
+      "b": 2.0500000000000003,
+      "diff": 0.0,
+      "se": 0.2121850872602215,
+      "ci95": [
+       -0.4158751290865228,
+       0.4158751290865228
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -7.597157664101051,
+      "b": -7.696341090400124,
+      "diff": 0.0991834262990734,
+      "boot_se": 0.12975697510406417,
+      "sim_ci": [
+       -0.23504839251384024,
+       0.43341524511198704
+      ],
+      "classification": "practically_equivalent"
+     }
+    },
+    {
+     "id": "C3",
+     "a": "gk:ck",
+     "b": "gk:dk",
+     "question": "Does covariance-aware Kelly beat diagonal Kelly at the same gross exposure?",
+     "growth_pp": {
+      "mean_diff": 0.3696327138126142,
+      "se": 0.04377935126754949,
+      "sim_ci": [
+       0.25686457792729955,
+       0.48240084969792885
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 3.0907442450369936e-17,
+      "p_tost_margin": 0.9968584445151364,
+      "median_diff": 0.3751443796355045,
+      "classification": "better_by_at_least_margin",
+      "p_holm": 9.272232735110981e-17
+     },
+     "p_dd20_pp": {
+      "a": 51.0,
+      "b": 43.8,
+      "diff": 7.2,
+      "se": 0.7344042993048302,
+      "ci95": [
+       5.7605940232711585,
+       8.639405976728842
+      ],
+      "sim_ci": [
+       5.308299885198322,
+       9.091700114801679
+      ],
+      "classification": "worse_by_at_least_margin"
+     },
+     "p_dd40_pp": {
+      "a": 2.15,
+      "b": 1.35,
+      "diff": 0.8,
+      "se": 0.2114293053850099,
+      "ci95": [
+       0.3856061761690601,
+       1.21439382383094
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -7.5248548322275015,
+      "b": -6.8429089163091,
+      "diff": -0.6819459159184014,
+      "boot_se": 0.13909554437643426,
+      "sim_ci": [
+       -1.0402322951163072,
+       -0.3236595367204955
+      ],
+      "classification": "worse_size_uncertain"
+     }
+    },
+    {
+     "id": "C4",
+     "a": "kelly_raw_0.5",
+     "b": "gk:kshp",
+     "question": "Does assigning Kelly's weights to the assets Kelly chose beat a persistent random assignment of the same weights?",
+     "growth_pp": {
+      "mean_diff": 2.126005707825937,
+      "se": 0.12489603137734631,
+      "sim_ci": [
+       1.8042948503072056,
+       2.4477165653446686
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 5.6214351921196405e-65,
+      "p_tost_margin": 1.0,
+      "median_diff": 2.1030325455667604,
+      "classification": "better_by_at_least_margin",
+      "p_holm": 2.2485740768478562e-64
+     },
+     "p_dd20_pp": {
+      "a": 50.949999999999996,
+      "b": 62.5,
+      "diff": -11.55,
+      "se": 1.0846137300770886,
+      "ci95": [
+       -13.675803848088742,
+       -9.424196151911259
+      ],
+      "sim_ci": [
+       -14.343779828964042,
+       -8.75622017103596
+      ],
+      "classification": "better_by_at_least_margin"
+     },
+     "p_dd40_pp": {
+      "a": 2.0500000000000003,
+      "b": 3.85,
+      "diff": -1.8,
+      "se": 0.4224561925422666,
+      "ci95": [
+       -2.627998922428761,
+       -0.972001077571239
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -7.597157664101051,
+      "b": -9.881952286236917,
+      "diff": 2.284794622135866,
+      "boot_se": 0.3305602438011214,
+      "sim_ci": [
+       1.4333278595646688,
+       3.1362613847070637
+      ],
+      "classification": "better_by_at_least_margin"
+     }
+    },
+    {
+     "id": "C5",
+     "a": "kelly_raw_0.5",
+     "b": "gk:krp",
+     "question": "Is Kelly practically equivalent to its own sorted weights assigned by simple signal rank?",
+     "growth_pp": {
+      "mean_diff": 0.019796765723264043,
+      "se": 0.037806120679680776,
+      "sim_ci": [
+       -0.07758534777696377,
+       0.11717887922349185
+      ],
+      "sim_ci_level": 0.95,
+      "p_two_sided": 0.60052953084083,
+      "p_tost_margin": 5.679249399984299e-10,
+      "median_diff": -0.005862913977038406,
+      "classification": "practically_equivalent",
+      "p_holm": 0.60052953084083
+     },
+     "p_dd20_pp": {
+      "a": 50.949999999999996,
+      "b": 54.75,
+      "diff": -3.8,
+      "se": 0.6308557596588521,
+      "ci95": [
+       -5.036454568371006,
+       -2.5635454316289934
+      ],
+      "sim_ci": [
+       -5.424976752041873,
+       -2.1750232479581264
+      ],
+      "classification": "better_by_at_least_margin"
+     },
+     "p_dd40_pp": {
+      "a": 2.0500000000000003,
+      "b": 2.65,
+      "diff": -0.6,
+      "se": 0.19959939869643897,
+      "ci95": [
+       -0.9912076327808714,
+       -0.20879236721912858
+      ]
+     },
+     "es_growth_pp": {
+      "tail": 0.1,
+      "a": -7.597157664101051,
+      "b": -8.18071287229157,
+      "diff": 0.5835552081905195,
+      "boot_se": 0.12469958514113169,
+      "sim_ci": [
+       0.2623503626436015,
+       0.9047600537374376
+      ],
+      "classification": "better_but_below_margin"
+     }
+    }
+   ],
+   "runtime_s": 427.6371290060006
+  }
+ }
+}
