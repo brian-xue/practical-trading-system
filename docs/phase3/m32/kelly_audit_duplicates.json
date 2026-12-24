@@ -87,5 +87,23 @@
   "p50": 5.0,
   "p95": 8.0,
   "n": 2996
+ },
+ "E_cap_structure": {
+  "share_of_held_names_at_cap": 0.600519740606523,
+  "share_decisions_all_held_at_cap_but_at_most_one": 0.5654205607476636,
+  "n_held": {
+   "mean": 3.6278371161548733,
+   "p5": 1.0,
+   "p50": 4.0,
+   "p95": 6.0,
+   "n": 2996
+  },
+  "gross_minus_min_1_quarter_times_n_held": {
+   "mean": -0.07500205511434595,
+   "p5": -0.3777777573668662,
+   "p50": 0.0,
+   "p95": 0.0,
+   "n": 2996
+  }
  }
 }

@@ -117,6 +117,10 @@ def main() -> None:
             "elog_err",
             "elog_gap_box",
             "n_elig",
+            "share_at_cap",
+            "all_at_cap_but_one",
+            "n_support",
+            "gross_minus_cap_count",
         )
     }
     n_dec = 0
@@ -152,6 +156,14 @@ def main() -> None:
             rec["l1_box"].append(float(np.abs(w_b - w_s).sum()))
             rec["gross_sizer"].append(float(w_s.sum()))
             rec["gross_box"].append(float(w_b.sum()))
+            # E: how much of the sizer's output is the cap: share of held names at 25%, and how
+            # far gross is from 0.25 x (number of held names)
+            nz = w_s[w_s > 1e-12]
+            if len(nz):
+                rec["share_at_cap"].append(float(np.isclose(nz, 0.25, atol=1e-9).mean()))
+                rec["all_at_cap_but_one"].append(float((~np.isclose(nz, 0.25, atol=1e-9)).sum() <= 1))
+                rec["n_support"].append(len(nz))
+                rec["gross_minus_cap_count"].append(float(w_s.sum() - min(1.0, 0.25 * len(nz))))
             # C: quadratic approximation vs exact Gaussian expected log growth, at full Kelly scale
             w_full = np.minimum(x_ex, 1.0)
             if w_full.sum() > 1:
@@ -188,6 +200,12 @@ def main() -> None:
         "D_cov_condition_number": s(rec["cond"]),
         "D_min_eigenvalue": s(rec["mineig"]),
         "n_eligible": s(rec["n_elig"]),
+        "E_cap_structure": {
+            "share_of_held_names_at_cap": float(np.mean(rec["share_at_cap"])),
+            "share_decisions_all_held_at_cap_but_at_most_one": float(np.mean(rec["all_at_cap_but_one"])),
+            "n_held": s(rec["n_support"]),
+            "gross_minus_min_1_quarter_times_n_held": s(rec["gross_minus_cap_count"]),
+        },
     }
     suffix = "" if a.market == "base" else f"_{a.market}"
     p = ROOT / "docs" / "phase3" / "m32" / f"kelly_audit{suffix}.json"
