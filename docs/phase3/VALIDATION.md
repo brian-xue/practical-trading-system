@@ -126,10 +126,56 @@ uv run --frozen python scripts/m3_smoke.py select --paths 200
 uv run --frozen python scripts/m3_smoke.py scale
 ```
 
+## Results on 2026-12-24, M3 correction and selection round
+
+Same environment (uv 0.11.32, Python 3.13.18, pandas 3.1.2, numpy 2.5.5, scipy 1.18.1,
+ruff 0.17.7, `uv sync --frozen --all-extras`). Changes: M3.0 harness timing, oracle, ruin
+and turnover (`src/pts/portfolio/harness/`), weight validation in
+`src/pts/portfolio/scenario.py`, new module `src/pts/selection/`. No M1–M2 engine line
+changed.
+
+| Run | Result |
+|---|---|
+| `tests/test_m3_harness.py` | 38 passed (36 before, 2 new), also with `-W error` |
+| `tests/test_m3_timing.py` (new) | 31 passed, also with `-W error` |
+| `tests/test_m3_scenario.py` | 24 passed, also with `-W error` |
+| `tests/test_selection.py` (new) | 24 passed, also with `-W error` |
+| Whole suite, this branch | **959 passed, 0 failed**, 4,826 warnings, 667 s (run beside the selection-grid job). 959 − 902 = 57, exactly the new tests (2 harness, 31 timing, 24 selection) |
+| `ruff check src tests scripts`; `ruff format --check src tests scripts` | all passed |
+| Generator calibration, seeds 20261223 and 20261224 | 32/32 at each, max abs z 2.36 / 3.32 |
+| Adversarial checks (`runs/adv/adv1224.py`, scratch): 120 random policies, fast and engine; 80 linear-cost cases | 0 failures (one-asset benchmark identity and implementable-benchmark identity to 1e-9; equity finite and non-negative) |
+| Smoke grid rerun, 14 environments × 500 paths, same seeds | completed; changes listed in `M3_CALIBRATION_REPORT_2026-12-24.md` §4 |
+| Selection grid rerun, 96 cells × 200 paths | completed; only the selected-edge statistic changed (calibration report §6) |
+| Event calibration (`scripts/m3_event_calibration.py`), seed 20261224 | event level 400,000 events per variant (paired); portfolio level 300 paths; closed form matched to 1.2e-5 |
+| Opportunity selection study (`scripts/selection_study.py`), explore seed 20261224 × 2,000 paths, confirm seed 99991231 × 20,000 paths | 774 confirmed cells, all within 3 standard errors of the exploratory values; analytical values matched |
+
+Classification:
+
+1. Pre-existing: the warnings from `pts/data/panel.py:80` and `pts/evaluate.py:94`, as on
+   `main`.
+2. Environment: none.
+3. Regressions from this branch: none found.
+4. New correctness failures: the five review findings (all reproduced and fixed), plus two
+   found while fixing them: the selection statistics shared the oracle's timing error, and the
+   oracle used raw instead of excess returns. One test-only issue: the decision comparison in
+   the inverse-volatility perturbation test now uses a 1e-12 tolerance (reason in the
+   calibration report §1).
+
+Commands added:
+
+```
+uv run --frozen pytest -q -W error tests/test_m3_harness.py tests/test_m3_timing.py tests/test_m3_scenario.py tests/test_selection.py
+uv run --frozen python scripts/m3_event_calibration.py events
+uv run --frozen python scripts/m3_event_calibration.py portfolio --paths 300
+uv run --frozen python scripts/selection_study.py explore
+uv run --frozen python scripts/selection_study.py confirm
+```
+
 ## Deferred to M3+
 
 Kelly and loss-budget sizing, and scenario-loss limits by driver (M3.2 and later, not
 authorized). Now covered by the M3.0 harness as experiments rather than M1–M2 tests: V-b
 and V-d (forecast rules with explicit, noisy expected returns), regime shifts, fat tails
-and jumps, liquidity shocks and strategy decay. Still open before M3.2: total-loss paths,
+and jumps, liquidity shocks and strategy decay. Total-loss paths are handled since 2026-12-24.
+Still open before M3.2:
 a slower test signal, a leverage-effect DGP (review memo §7).
