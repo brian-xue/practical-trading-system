@@ -67,9 +67,12 @@ screening failure, not a small one [Speculative].
 4. **Combination.** Average the two estimates by default. If one evaluation is clearly more detailed on
    this case (it did a bottom-up model; the other did not), lean toward it, but with a weight between
    0 and 1. **No negative weights and no correlation-based weighting** until there are at least a few
-   hundred resolved paired cases. [Sim F2: about 50 resolved forecasts at low outcome noise, 300 to 500
-   at realistic noise, before estimated weights beat simple ones; F3: correlation drift turns the
-   optimal rule into a loss]
+   hundred resolved paired cases. [Sim F2, corrected 2026-12-24: in that simulated world, fitted
+   covariance-based weights first beat the better source alone between 20 and 50 resolved forecasts
+   when outcome noise equals the spread of true edges, and between 100 and 500 when it is three times
+   that spread; the gain was 0.1% to 0.4% of round value. F3: correlation drift turns the optimal rule
+   into a loss. The "few hundred" here is a judgement that adds margin for drift and for noisier real
+   outcomes, not a simulated threshold.]
 5. **Disagreement.** A large disagreement triggers a search for its cause (a misread number, different
    horizon or definition), not a split-the-difference. Record both views anyway: the spread of
    disagreements across cases estimates the combined error without outcome data. [Math, FUSION_HUMAN_AI

@@ -1,6 +1,6 @@
 # Information Fusion under Uncertainty: reproduction and robustness (Track B, B1 and B3)
 
-Version 1, 2026-12-24. All results are synthetic simulation evidence. Code:
+Version 1.1, 2026-12-24 (version 1 of the same day, corrected in the editorial round; see section 8). All results are synthetic simulation evidence. Code:
 `src/pts/fusion/sim.py`, `scripts/fusion_study.py`; results `fusion_results.json` (same folder); tests
 `tests/test_fusion.py`. Reproduce with `uv run python scripts/fusion_study.py` (about 4 minutes on four
 cores).
@@ -19,8 +19,11 @@ cores).
    error covariance.
 3. **The negative weight is worth little and is fragile.** The part of the gain that needs a negative
    weight (unrestricted regression minus the best non-negative combination) is +0.04 per round at best,
-   about 0.4% of round value. It needs roughly 50 to 100 resolved shortlisted forecasts when outcome noise
-   equals the spread of true edges, and about 500 when outcome noise is three times that spread. A drift
+   about 0.4% of round value. In this simulation, fitted covariance-based rules first beat the
+   confirmation source alone by a clear margin somewhere between 20 and 50 resolved shortlisted forecasts
+   when outcome noise equals the spread of true edges, and between 100 and 500 (200 for the
+   estimated-covariance rule, 500 for unrestricted regression) when outcome noise is three times that
+   spread. These are readings of one simulated world, not general requirements (section 3). A drift
    of the error correlation from 0.9 to 0.6 between calibration and use turns the estimated
    negative-weight rules into losers (-0.32 to -0.47 per round), and a drift to 0.3 costs about a full unit.
 4. **What matters more is the precision of the second source and knowing which candidates the screen is
@@ -120,21 +123,44 @@ Readings:
 
 * **The negative-weight premium** (OLS minus non-negative, which here almost always collapses to source 2
   alone) at sigma_y = 1 is -0.044 at n = 20, +0.019 at 50, +0.034 at 100, +0.042 at 1,000. At sigma_y = 3
-  it is +0.003 at 200 and +0.032 at 500. A round is worth about 9.75, so the premium is at most 0.4% of
+  it is +0.003 at 200 and +0.031 at 500. A round is worth about 9.75, so the premium is at most 0.4% of
   value.
-* **Everything estimated loses at small n.** With 10 to 20 resolved forecasts and outcome noise equal to
-  the edge spread, every fitted rule is worse than accepting everything; the "conservative" rule (subtract
-  1.645 standard errors) is catastrophic because it rejects almost everything.
+* **At n = 10 every fitted rule loses; at n = 20 the picture is mixed.** With outcome noise equal to the
+  edge spread (sigma_y = 1), at n = 10 every rule fitted on resolved outcomes is worse than accepting the
+  whole shortlist (by 0.11 for source 2 alone to 0.41 for unrestricted regression, each at least five
+  paired SEs). At n = 20, source 2 alone (+0.055, SE 0.012), the estimated-covariance rule (+0.052, SE
+  0.012), its shrunk version (+0.033, SE 0.012) and the non-negative combination (+0.037, SE 0.013)
+  already beat accepting the whole shortlist; unrestricted regression (-0.007, SE 0.015) and ridge toward
+  the average (-0.015, SE 0.015) are indistinguishable from it. No fitted rule beats source 2 alone at
+  n = 20 (estimated covariance -0.003, SE 0.009; the others are lower by 0.018 to 0.070). The
+  "conservative" rule (subtract 1.645 standard errors) is catastrophic at both sizes (-3.30 and -1.26)
+  because it rejects almost everything.
 * **Outcome noise is the binding constraint.** The calibration sample size needed scales roughly with
   (sigma_y / tau)^2. For single-stock investment outcomes over months, outcome noise is plausibly several
-  times the spread of true edges, which puts the useful sample in the hundreds to thousands of resolved
-  forecasts. Our Forward Research process produces tens per year.
+  times the spread of true edges, which [I] would put the useful sample in the hundreds or more by the
+  scaling above. Our Forward Research process currently produces tens of resolved forecasts per year at
+  most (none so far).
 * At r = 0.6 the optimal negative weight is tiny (-0.06): estimated rules approach the oracle (+0.132) and
   source 2 alone gets +0.126 at n = 1,000. At r = 0, all reasonable rules converge on +0.16.
 
-How many observations? Defining "useful" as beating source 2 alone by at least one paired SE:
-**about 50 resolved shortlisted forecasts at sigma_y/tau = 1, about 300 to 500 at sigma_y/tau = 3**,
-and more if the correlation is not stable (next section).
+How many observations? Defining "useful" as beating source 2 alone by at least one paired SE (paired
+differences against source 2 recomputed from the stored cells, same seed and paths; `fusion_audit_pairs.json`):
+
+| sigma_y / tau | n | estimated covariance vs source 2 | unrestricted regression vs source 2 |
+|---|---|---|---|
+| 1 | 20 | -0.003 (0.009) | -0.062 (0.012) |
+| 1 | 50 | +0.028 (0.006) | +0.017 (0.006) |
+| 1 | 100 | +0.034 (0.005) | +0.034 (0.005) |
+| 3 | 100 | -0.004 (0.009) | -0.063 (0.012) |
+| 3 | 200 | +0.014 (0.007) | -0.004 (0.007) |
+| 3 | 500 | +0.033 (0.006) | +0.031 (0.006) |
+
+So, in this simulated world: **between 20 and 50 resolved shortlisted forecasts at sigma_y/tau = 1;
+between 100 and 200 for the estimated-covariance rule and between 200 and 500 for unrestricted
+regression at sigma_y/tau = 3** (the grid has no points in between), and more if the correlation is not
+stable (next section). These thresholds depend on the shortlist size, the cost, the error SDs and the
+definition of "useful"; they are not requirements that carry over to other settings. The gains being
+detected are small (0.01 to 0.04 per round, about 0.1% to 0.4% of round value).
 
 ## 4. Departures from the textbook model (F3)
 
@@ -215,3 +241,17 @@ The negative-weight premium at n = 50 (+0.019) is about 2 SEs; treat it as indic
   the table when the sources differ in precision.
 * Spend effort on **the precision of the second look and on identifying which screened candidates are
   noisy**, where the gains are four times larger.
+
+## 8. Corrections (2026-12-24, editorial round)
+
+Version 1 of this document (same date, commit 3f4376d) contained two statements that the stored results
+do not support. Both are corrected above; the original wording is kept here.
+
+| original (version 1) | corrected | evidence |
+|---|---|---|
+| "With 10 to 20 resolved forecasts and outcome noise equal to the edge spread, every fitted rule is worse than accepting everything" | True at n = 10. At n = 20, source 2 alone (+0.055), estimated covariance (+0.052), its shrunk version (+0.033) and the non-negative combination (+0.037) beat accepting everything; unrestricted regression (-0.007) and ridge (-0.015) are within one SE of it. | `fusion_results.json`, F2 cells `r0.9_sy1.0_n10` and `_n20`; table in section 3 |
+| "about 50 resolved shortlisted forecasts at sigma_y/tau = 1, about 300 to 500 at sigma_y/tau = 3" | between 20 and 50 at 1; between 100 and 200 (estimated covariance) and 200 and 500 (unrestricted regression) at 3; simulation-specific | `fusion_audit_pairs.json` (paired differences against source 2, recomputed from the stored cells with the same seed; every stored mean reproduced to within 0.0001, the rounding of the stored values) |
+| negative-weight premium "+0.032 at 500" (sigma_y = 3) | +0.031 (0.1557 - 0.1243) | F2 cell `r0.9_sy3.0_n500` |
+
+The first error was found by an independent review passed on by the owner; the other two were found while
+checking it.

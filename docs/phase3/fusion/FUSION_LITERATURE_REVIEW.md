@@ -188,8 +188,11 @@ setting closest to ours.
 
 ## H. What changed in our plans because of this review
 
-* We dropped the idea of estimating fusion weights from the Forward Research track record. Sample sizes
-  are one to two orders of magnitude too small (FUSION_EXPERIMENTS section 3), and the literature agrees.
+* We dropped the idea of estimating fusion weights from the Forward Research track record. It has no
+  resolved forecasts yet and will produce tens a year at most, against the 20 to 500 that the simulation
+  needed before fitted weights beat the better source alone (FUSION_EXPERIMENTS section 3, corrected
+  2026-12-24; those thresholds are specific to the simulated world), and the literature agrees that
+  estimated combination weights rarely beat simple ones in small samples.
 * We added "record each view before exchange" and "ask for a different decomposition" to the screening
   protocol revision, and a cheap pivot-style question ("what do you expect the other to conclude?").
 * We did not add covariance intersection or pivoting to the code: neither is needed to answer this
