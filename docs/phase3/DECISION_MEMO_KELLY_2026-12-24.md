@@ -77,3 +77,11 @@ remaining differences (a few tenths of a point) are smaller than any real foreca
 error is likely to be. The open question worth time, if any, is **how much to invest**, which needs
 a market-premium estimate and a drawdown tolerance that only the owner can set (both already listed
 as owner decisions in `DECISION_MEMO_M32_FUSION_2026-12-24.md` §6).
+
+## Dated note (2026-12-24, Phase 3 closeout)
+
+The statement that the gain comes from "putting more weight on the higher forecasts" holds, but a
+later split of the same confirmation outputs shows that most of that weight shift is a change in
+*which names are held*: equal weight on Kelly's held names at Kelly's exposure already earns 82% of
+the 2.07 pp lead (66% at 20 bp, 69% with unequal volatilities; ordered, descriptive split). See
+`m32/SELECTION_VS_SIZING.md`. No number in this document changes.

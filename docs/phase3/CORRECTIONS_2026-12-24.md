@@ -51,3 +51,11 @@ version note); nothing was rewritten silently. The blog drafts are on Drive only
 
 Checked for the same terminology in FUSION_EXPERIMENTS, FUSION_THEORY, the decision memo, blog 13 and
 the claims addendum: they already say "resolved (shortlisted) forecasts" or "candidates".
+
+## Closeout round (2026-12-24, late)
+
+| document | original claim | revised claim | evidence |
+|---|---|---|---|
+| m32/KELLY_DECOMPOSITION.md, DECISION_MEMO_KELLY, blog 12 §10 | Kelly's gain comes from "putting more weight on the higher forecasts" | still true, but most of it is a second selection: equal weight on Kelly's held names earns 82% / 66% / 69% of the lead (ordered split); within-name weights add +0.38 / +0.27 / +0.54 pp. Added as dated notes; original text kept | m32/support_decomp_confirmation.json; SELECTION_VS_SIZING.md |
+| blog 14 (v1.2) | "997 tests" in the reproduction section | 1,029 at the closeout | VALIDATION.md, closeout section |
+

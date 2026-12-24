@@ -210,7 +210,7 @@ uv run --frozen python scripts/m32_sizing_tables.py --md docs/phase3/m32/sizing_
 uv run --frozen python scripts/fusion_study.py
 ```
 
-## Status of Phase 3 components (updated 2026-12-24, editorial round)
+## Status of Phase 3 components (updated 2026-12-24, editorial round; closeout changes marked)
 
 The section that used to stand here ("Deferred to M3+", written in the M1–M2 rounds) still listed
 Kelly sizing, loss-budget sizing, a slower test signal and a leverage-effect market as pending or not
@@ -235,6 +235,10 @@ not been merged.
 | implemented and tested | selection model, fixed-capital model, two-source fusion | branch (`src/pts/selection/`, `src/pts/fusion/`, tests) |
 | implemented, only exploratorily evaluated | A3 fixed-capital comparisons, A4 sizing comparisons (500 paths, 100 for binary events, one seed), Opportunity Selection experiments, fusion robustness F1–F3, probability-calibration experiments | branch; reports in `docs/phase3/m32/`, `selection/`, `fusion/` |
 | awaiting confirmation | any of the candidate 5,000-path comparisons in the decision memo §6.3; none has been run or chosen | owner's decision |
+| **closeout 2026-12-24:** implemented and tested | support-level controls: within-support shuffle with persistent priorities, top-k with a borrowed k, fixed top-k, above-mean threshold (`QSupportShuffled`, `QTopK`, `QTopFixed`, `QAboveMean`); analytical tests that diagonal Kelly never drops an eligible asset and that one-factor equal-idio Kelly holds the top-k forecasts | branch (`harness/gq.py`, `test_portfolio_gq.py`, 32 tests) |
+| **closeout 2026-12-24:** confirmed numbers, descriptive split | support decomposition of the frozen confirmation from saved per-path outputs (82% / 66% / 69% of Kelly's lead in the held set) | `m32/support_decomp_confirmation.json`, `m32/SELECTION_VS_SIZING.md` |
+| **closeout 2026-12-24:** exploratory | reviewer's 200-path support follow-up (reproduced exactly) and the predefined forecast-only selection check | `m32/support_followup.json`, `m32/selection_standalone.json` |
+| **closeout 2026-12-24:** closed | Phase 3 research; no further confirmation runs are planned (the 5,000-path candidates above are dropped, not pending) | `PHASE3_FINAL_REPORT.md` §11 |
 | deferred | an exposure rule that does not depend on Kelly, and matched scenario-loss budgets (the exposure-matched control itself was run on 2026-12-24, see the row above); a market-premium estimate in the sizers (a financial assumption, owner's decision); volatility-contribution risk budgeting; versioning of the legacy simulator's missing-price behaviour; M3.3 and later | SIZING_REPORT §7.1; decision memo §6 |
 | discontinued | uncapped Kelly; the feasible Kelly-shrinkage rule as a candidate sizer; estimating negative fusion weights from our own track record | decision memo §8 |
 
@@ -259,3 +263,30 @@ Documentation-only round on this branch (no code under `src/` changed; one audit
   reformatted (`scripts/profitability_calcs.py`, unchanged since before Phase 3; left as is).
 - `main` after the M1–M2 merge (fresh clone at c66023b): 842 passed, ruff clean.
 - Corrections made in this round: `docs/phase3/CORRECTIONS_2026-12-24.md`.
+
+## Results on 2026-12-24, Phase 3 closeout round
+
+Branch `feat/phase3-portfolio-core`, locked environment (`uv run --frozen`).
+
+- The Kelly decomposition round (`d73fdc9`) ran the full suite with **1,022 passed** but did not record
+  it here; recorded now.
+- Closeout code (`1b0d828`): 4 relative-allocation rules for the support controls and 7 tests.
+- `uv run --frozen pytest -q -p no:cacheprovider`: **1,029 passed**, 0 failed, 4,826 warnings (the same
+  legacy warnings from `panel.py:80` and `evaluate.py:94`), 440.9 s. 1,029 = 1,022 + 7.
+- `ruff check src tests scripts`: all checks passed. `ruff format --check src tests scripts`: only the
+  pre-existing `scripts/profitability_calcs.py` (from `main`, untouched).
+- Trial merge into `origin/main` (scratch worktree): no conflicts; see `M3_INTEGRATION_PLAN.md`.
+- Layering: no stable portfolio module imports `harness`, `pts.selection` or `pts.fusion`; those two
+  packages import only `harness.rng`.
+- Critical invariants (cash conservation, no leverage, no spending of unrealized proceeds, risk-budget
+  enforcement on executed positions, integer execution, missing and stale prices, delisting and total
+  loss, decide-at-close / fill-at-next-open timing, benchmark split at the open, information
+  boundaries, oracle isolation, deterministic replay) are each covered by named tests in
+  `test_portfolio_*.py`, `test_m3_timing.py`, `test_m3_harness.py` and `test_portfolio_gq.py`; all pass
+  in this run. No invariant code changed in this round.
+- Fresh reproduction from configuration (no expensive confirmation rerun):
+  - `scripts/m32_kelly_decomp.py repro` (seed 8741, 200 paths): every number identical to the committed
+    `kelly_decomp_repro.json`; only `runtime_s` and `script_sha256` differ (the script gained later,
+    non-numeric edits).
+  - `scripts/m32_support_followup.py` and `scripts/m32_selection_standalone.py` were run twice; the
+    second run reproduced the first (Kelly 9.317%, support agreement 95.56%).

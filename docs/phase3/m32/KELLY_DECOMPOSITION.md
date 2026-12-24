@@ -454,3 +454,11 @@ Labels: **[confirmed]** rests on the frozen protocol; **[exploratory]** on 200-p
 * The uncapped-Kelly observation (section 5) was not confirmed or stress-tested.
 * Ex-post diagnostics (true edge per dollar, weight–truth rank correlation) use the hidden truth
   and are not available to any policy.
+
+## Dated note (2026-12-24, Phase 3 closeout)
+
+The statement that the gain comes from "putting more weight on the higher forecasts" holds, but a
+later split of the same confirmation outputs shows that most of that weight shift is a change in
+*which names are held*: equal weight on Kelly's held names at Kelly's exposure already earns 82% of
+the 2.07 pp lead (66% at 20 bp, 69% with unequal volatilities; ordered, descriptive split). See
+`SELECTION_VS_SIZING.md`. No number in this document changes.
