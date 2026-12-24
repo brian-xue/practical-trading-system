@@ -7,6 +7,11 @@ and nothing was published. Branch `feat/phase3-portfolio-core`.
 Labels: **[M]** mathematics, **[S]** simulation on synthetic data, **[E]** empirical evidence from
 outside the project, **[I]** interpretation, **[H]** needs a human decision.
 
+**Editorial update, 2026-12-24 (later the same day).** M1–M2 was merged into `main` at `d1d4cc3`
+on the owner's explicit authorization (see `M1_M2_INTEGRATION_PLAN.md`); M3 work stays on this branch.
+Three statements in this memo were corrected; the original wording is kept in §10. No experiment was
+rerun.
+
 Detailed reports: `docs/phase3/m32/SIZING_REPORT.md` (A1–A4), `docs/phase3/fusion/` (B1–B5),
 `docs/phase3/selection/SCREENING_PROTOCOL_v2.md`, `docs/phase3/M1_M2_INTEGRATION_PLAN.md`.
 
@@ -14,9 +19,9 @@ Detailed reports: `docs/phase3/m32/SIZING_REPORT.md` (A1–A4), `docs/phase3/fus
 
 | question | answer |
 |---|---|
-| Does complicated sizing beat simple baselines? | **No, not on growth.** No non-oracle sizer beat equal weight on the eligible names (10.17%/yr in the base market). Capped raw Kelly came within 0.1–0.9 pp with fewer deep drawdowns, but only because the caps kept it 63–75% invested. [S] |
-| Does practical covariance estimation support sophisticated fusion? | **No.** The negative-weight gain is real when the error covariance is known but worth at most about 0.4% of round value, needs 50–500 resolved shortlisted forecasts to estimate, and turns into a loss if the error correlation drifts from 0.9 to 0.6. [M, S] |
-| Is M1–M2 ready to merge? | Yes, at boundary `222250f` (+ one test-only fix) on `integrate/phase3-m1-m2`. Waiting for your authorization. **[H]** |
+| Does complicated sizing beat simple baselines? | **Not in the base market.** No non-oracle sizer beat equal weight on the eligible names on mean growth (10.17%/yr; median 10.05%). Capped raw Kelly came within 0.1–0.9 pp of it on mean growth with 63–75% invested on average and a 27–41% chance of a 20% drawdown instead of 66%. What drives that profile (exposure, caps, relative weights, concentration) is not identified; an exposure-matched comparison is future work. At 20 bp costs several sizers, raw Kelly included, beat it by 0.9–1.8 pp, mostly by trading less. [S] |
+| Does practical covariance estimation support sophisticated fusion? | **Not for our process.** The negative-weight gain is real when the error covariance is known but worth at most about 0.4% of round value. In the simulated world, fitted covariance rules first beat the better source alone between 20 and 50 resolved shortlisted forecasts at low outcome noise and between 100 and 500 at three times that noise (simulation-specific, not general requirements), and they turn into a loss if the error correlation drifts from 0.9 to 0.6. [M, S] |
+| Is M1–M2 ready to merge? | Yes, at boundary `222250f` (+ one test-only fix) on `integrate/phase3-m1-m2`. **Done 2026-12-24: merged into `main` at `d1d4cc3` on your authorization.** |
 
 ## 2. Genuinely new findings this round
 
@@ -54,8 +59,8 @@ Detailed reports: `docs/phase3/m32/SIZING_REPORT.md` (A1–A4), `docs/phase3/fus
 
 ## 4. Methods that remain fragile
 
-- **Uncapped Kelly**, even when calibrated (binary events: every path drew down more than 20%). The cap,
-  not the fraction, limited the damage. [S]
+- **Uncapped Kelly**, even when calibrated (binary events: every path drew down more than 20%). In
+  these runs the name cap and the gross limit, more than the fraction, bounded the damage. [S]
 - **Any Kelly fed with the raw forecast.** The raw estimator is about 3.2 times overconfident in the
   base market (E[mu | f] = 0.31 f). [M]
 - **Shrunk Kelly under optimistic bias.** A constant optimism of 0.2% per interval took it from 39% to
@@ -86,14 +91,15 @@ on a laptop. 1 pp ES in fat-tailed markets is not affordable this way. Uncapped 
 
 ## 6. Decisions that need you
 
-1. **[H] Merge M1–M2** (`integrate/phase3-m1-m2`, 70f00d1) into `main` now, or wait for the legacy
-   simulator versioning.
+1. ~~**[H] Merge M1–M2** (`integrate/phase3-m1-m2`, 70f00d1) into `main` now, or wait for the legacy
+   simulator versioning.~~ Decided 2026-12-24: merged at `d1d4cc3`.
 2. **[H] Market-premium estimate in sizing.** In the zero-edge market every signal-driven sizer forgoes
    the 3.9% premium that passive equal weight earns, because our estimators model only predictive edge,
    never the market premium, so "no edge" becomes "cash". Adding a market-premium estimate would change a
    financial assumption (it is a forecast of the equity premium), so it is your call.
 3. **[H] Confirmation runs.** Which comparisons, if any, deserve 5,000-path confirmation? Suggested
-   candidates: equal weight eligible vs capped raw half Kelly (growth and P(DD20)); fixed 10% vs
+   candidates: equal weight eligible vs capped raw half Kelly (growth and P(DD20)), preferably with an
+   exposure-matched equal-weight control added first; fixed 10% vs
    scenario floor 50%; driver cap vs volatility budget with duplicates. Whether to replace 1 pp ES with
    drawdown probability in fat-tailed markets.
 4. **[H] Screening protocol v2**: adopt for future cases, edit, or leave as a proposal.
@@ -123,3 +129,15 @@ No result here is evidence about real markets. The synthetic markets are simple 
 parameters were chosen by us, and four A1 validation checks pass only under absolute tolerances we set
 (SIZING_REPORT §1). Exploratory runs used 500 paths (100 for binary events) without confirmation seeds,
 so differences below about 0.5 pp of growth are not resolved.
+
+## 10. Corrections (2026-12-24, editorial round)
+
+| §  | original | corrected | evidence |
+|---|---|---|---|
+| 1, row 1 | "No, not on growth. No non-oracle sizer beat equal weight on the eligible names ... but only because the caps kept it 63–75% invested." | Not in the base market (means); mechanism not identified; at 20 bp several sizers beat it | SIZING_REPORT v1.1 §4.1, §4.5, §8 |
+| 1, row 2 | "needs 50–500 resolved shortlisted forecasts to estimate" | 20–50 at low outcome noise, 100–500 at three times that noise, in the simulated world only | FUSION_EXPERIMENTS v1.1 §3, §8; `fusion_audit_pairs.json` |
+| 4 | "The cap, not the fraction, limited the damage." | in these runs the cap and the gross limit, more than the fraction, bounded the damage | SIZING_REPORT §4.6 |
+
+An independent reviewer also reports an exposure-matched comparison (200 new paths: raw half Kelly
+9.08%, exposure-matched equal weight 7.09%, about +1.99 pp, SE about 0.19 pp). It is recorded in
+SIZING_REPORT §7.1 as unreproduced and is not used for any conclusion here.
