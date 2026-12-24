@@ -244,3 +244,16 @@ Original text of the replaced section (M1–M2 round, kept for the record):
 > and jumps, liquidity shocks and strategy decay. Total-loss paths are handled since 2026-12-24.
 > Still open before M3.2:
 > a slower test signal, a leverage-effect DGP (review memo §7).
+
+## Results on 2026-12-24, editorial round
+
+Documentation-only round on this branch (no code under `src/` changed; one audit script added,
+`scripts/fusion_audit_pairs.py`, which reads existing outputs and writes
+`docs/phase3/fusion/fusion_audit_pairs.json`).
+
+- `uv run --frozen pytest`: **997 passed**, 4,826 warnings (the same legacy warnings as before),
+  268.8 s.
+- `ruff check`: all checks passed. `ruff format --check`: 266 files formatted, 1 would be
+  reformatted (`scripts/profitability_calcs.py`, unchanged since before Phase 3; left as is).
+- `main` after the M1–M2 merge (fresh clone at c66023b): 842 passed, ruff clean.
+- Corrections made in this round: `docs/phase3/CORRECTIONS_2026-12-24.md`.
