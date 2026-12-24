@@ -49,7 +49,7 @@ What changed:
 | e13 overconfident events: precision | 0.010 | 0.93 | Same; the overconfident rule takes some negative-EV events |
 | Parameter oracle growth, signal environments (e03, e04, e06–e08, e11) | — | changes of −0.4 to +0.4 points | Holding-interval expectation instead of next-session |
 | Oracle selected true edge, signal environments | 0.18–0.22 | 0.15–0.18 | Gap before the fill no longer credited |
-| Perfect foresight excess over the gross benchmark | 1.05–5.41 | 0.97–4.88 | Benchmark now earns the entry session |
+| Perfect foresight excess over the gross benchmark (log growth as a fraction per year; 1.05 = 105 points) | 1.05–5.41 | 0.97–4.88 | Benchmark now earns the entry session; the change is about 0.05–0.08 (5–8 points) in the continuous environments and 0.53 in the event environments |
 | Excess over the gross benchmark, ordinary policies | | changes below 0.1 point | The old error scaled with the expected gap return at entries, small for these specifications |
 
 What did not change: growth of every ordinary policy (identical to four decimals), their
@@ -96,3 +96,10 @@ total-loss assets in those specifications); the tests construct ruined paths exp
 Under ruin the mean log growth over all paths is −inf and the report gives the ruin
 probability, the median, tail means including ruined paths, and the survivors' mean labelled
 as conditional.
+
+## Editorial note (2026-12-24, later the same day)
+
+The table in §4 gave the perfect-foresight excess as "1.05–5.41" and "0.97–4.88" without units.
+These are annualised log growth as a fraction (1.05 = 105 percentage points), and the range spans
+both the continuous and the event environments. The unit and the size of the change were added to
+that row; no number changed. A blog draft had read the range as percentage points.
