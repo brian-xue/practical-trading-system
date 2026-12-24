@@ -41,7 +41,7 @@ from pts.portfolio.harness import (
 from pts.portfolio.harness.calibration import run_calibration
 from pts.portfolio.harness.policies import Observation
 from pts.portfolio.harness.rng import spawn_key
-from pts.portfolio.harness.runner import decision_positions, execute_engine, execute_fast
+from pts.portfolio.harness.runner import decision_positions, execute_engine, execute_fast, expected_hold
 
 SIG = SignalSpec(pred_vol=0.002, persistence=0.8, noise_ratio=1.0)
 RICH = MarketSpec(
@@ -178,10 +178,12 @@ def test_oracle_access_levels_are_separate():
     decide_path(w, pf, EX)
     o1 = po.seen[0][4]
     o2 = pf.seen[0][4]
-    assert o1.mu_next is not None and o1.realized_hold is None
-    assert o2.realized_hold is not None and o2.mu_next is None
+    assert o1.mu_hold is not None and o1.realized_hold is None
+    assert o2.realized_hold is not None and o2.mu_hold is None and o2.mu_session is None
     t = po.seen[0][0]
-    assert o1.mu_next.equals(w.truth.mu.iloc[t + 1])
+    hold, cash, _s1, n = expected_hold(w, t, EX.rebalance_every, regimes="current")
+    assert np.array_equal(o1.mu_hold.to_numpy(), hold) and o1.cash_hold == cash
+    assert o1.hold_sessions == o2.hold_sessions == n == EX.rebalance_every
 
 
 def test_unknown_access_level_refused():
@@ -212,7 +214,30 @@ def test_future_perturbation_does_not_change_past_decisions(pol):
     after = decide_path(w, pol, EX)
     for t in base:
         if t <= cut:
-            assert base[t] == after[t], (pol.name, t)
+            assert _same_decision(base[t], after[t]), (pol.name, t, base[t], after[t])
+
+
+# A leak of the perturbed future (prices scaled by 0.5-1.5) would move weights by far more
+# than this; copying a frame can change memory layout and so the summation order inside
+# numpy reductions, which moves results by a few units in the last place (~1e-16). The
+# eligible set must match exactly; only the weight values get the tolerance.
+DECISION_TOL = 1e-12
+
+
+def _same_decision(a, b) -> bool:
+    if a is None or b is None:
+        return a is b
+    if set(a) != set(b):
+        return False
+    return all(abs(a[k] - b[k]) <= DECISION_TOL for k in a)
+
+
+def test_same_decision_tolerance_is_strict_on_sets_and_loose_only_on_rounding():
+    assert _same_decision({"A": 0.5, "B": 0.5}, {"A": 0.5 + 3e-16, "B": 0.5 - 3e-16})
+    assert not _same_decision({"A": 0.5, "B": 0.5}, {"A": 0.5})
+    assert not _same_decision({"A": 0.5}, {"A": 0.5 + 1e-9})
+    assert not _same_decision(None, {})
+    assert _same_decision(None, None)
 
 
 def test_bad_weights_refused():
@@ -379,6 +404,24 @@ def test_event_policy_targets_the_first_gap_the_position_carries():
     s = run_experiment(cfg, [Cash(), StatedEventEW()]).summary
     assert s["stated_event"]["attr_gap_expected"]["mean"] > 0.05  # captures the edge
     assert s["stated_event"]["ann_log_growth"]["mean"] > s["cash"]["ann_log_growth"]["mean"]
+
+
+def test_event_policy_fixed_weight_each_is_capped_by_gross():
+    """weight_each gives every selected event the same size, independent of its edge, and
+    shrinks evenly when the selected events would exceed gross (no leverage)."""
+    spec = MarketSpec(n_assets=4, n_days=300, events=EventSpec(per_year=12, p_low=0.6, p_high=0.9))
+    w = generate(spec, 5, 0)
+    ev = w.observable.events
+    idx = w.observable.close.index
+    t = next(int(idx.get_loc(s_)) - 2 for s_ in ev["session"] if idx.get_loc(s_) >= 2)
+    obs = Observation(w.observable, t)
+    names = set(StatedEventEW().decide(obs, None))
+    got = StatedEventEW(weight_each=0.25).decide(obs, None)
+    assert set(got) == names and all(x == 0.25 for x in got.values())
+    capped = StatedEventEW(weight_each=0.9, gross=1.0).decide(obs, None)
+    assert sum(capped.values()) <= 1.0 + 1e-12
+    assert len(set(capped.values())) == 1
+    assert StatedEventEW(weight_each=0.25, hurdle=10.0).decide(obs, None) == {}
 
 
 def test_summary_reports_tail_sample_sizes_and_paired_differences():

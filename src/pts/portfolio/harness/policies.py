@@ -7,8 +7,9 @@ holdings" (no trade); returning ``{}`` means "all cash".
 Access levels (the runner enforces them; a policy cannot ask for more):
 
 - ``observable``: only an ``Observation`` (data up to and including the decision close).
-- ``parameter_oracle``: also the true conditional expected returns for the next session.
-  It knows the DGP's parameters, not the realized shocks.
+- ``parameter_oracle``: also the true conditional expected returns over the holding
+  interval the decision can earn (fill open to exit open). It knows the DGP's parameters
+  and the current latent state, not future states or realized shocks.
 - ``perfect_foresight``: also the realized returns of the coming holding period. An upper
   bound on what any rule could do; never a benchmark a real rule is expected to reach.
 
@@ -111,12 +112,25 @@ class Observation:
 @dataclass(frozen=True)
 class OracleInfo:
     """Hidden information an oracle may receive. Fields are None unless the access level
-    allows them."""
+    allows them.
 
-    mu_next: pd.Series | None = None  # E[total return of the next session], parameter oracle
-    cash_next: float | None = None  # cash return for the next session
-    realized_hold: pd.Series | None = None  # realized return over the holding period, foresight
-    cash_hold: float | None = None  # cash return over the same holding period, foresight
+    Every field refers to the economically accessible holding interval of the decision:
+    a decision at the close of t fills at the open of t+1 and is held to the open of the
+    next fill, t+1+h (h = ``ExecutionSpec.rebalance_every``), or to the last close if the
+    path ends first. The overnight gap into t+1 happens before the fill and is never part
+    of it; the gap into t+1+h happens before the exit and is (runner.holding_window).
+
+    Parameter-oracle fields are conditional expectations given the DGP's parameters and
+    the state at the decision close (the current latent signal s_t, the regime and loading
+    in effect at t). Future latent states enter only through their conditional
+    expectation; future regime changes are not foreseen (runner.expected_hold)."""
+
+    mu_hold: pd.Series | None = None  # E[return, entry open -> exit], parameter oracle
+    mu_session: pd.Series | None = None  # E[open-to-close return of session t+1], parameter oracle
+    cash_session: float | None = None  # cash return of session t+1
+    realized_hold: pd.Series | None = None  # realized return, entry open -> exit, foresight
+    cash_hold: float | None = None  # cash return over the holding interval (both oracles)
+    hold_sessions: int | None = None  # sessions in the holding interval (both oracles)
 
 
 class Policy:
@@ -272,9 +286,10 @@ class StatedEventEW(Policy):
     name: str = "stated_event"
     hurdle: float = 0.0
     gross: float = 1.0
+    weight_each: float | None = None  # fixed weight per selected event (capped by gross)
 
     def params(self):
-        return {"hurdle": self.hurdle, "gross": self.gross}
+        return {"hurdle": self.hurdle, "gross": self.gross, "weight_each": self.weight_each}
 
     def decide(self, obs, oracle):
         ev = obs.events
@@ -285,30 +300,48 @@ class StatedEventEW(Policy):
             return {}
         nxt = ev[ev["session"] == target]
         edge = nxt["stated_p"] * nxt["up"] - (1 - nxt["stated_p"]) * nxt["down"]
-        return _even(list(nxt.loc[edge > self.hurdle, "asset"]), self.gross)
+        names = sorted(set(nxt.loc[edge > self.hurdle, "asset"]))
+        if self.weight_each is None or not names:
+            return _even(names, self.gross)
+        w = min(self.weight_each, self.gross / len(names))  # a fixed size, not an edge-based one
+        return {a: w for a in names}
 
 
 @dataclass
 class ParameterOracleThresholdEW(Policy):
-    """The ``ForecastThresholdEW`` rule applied to true expected excess returns."""
+    """The ``ForecastThresholdEW`` rule applied to true expected excess returns over the
+    holding interval the decision can actually earn (entry open to exit open). With
+    ``horizon="session"`` it uses only the open-to-close return of the fill session, a
+    myopic variant kept for comparison. Before 2026-12-24 it used the total return of
+    session t+1, including the overnight gap that occurs before the fill."""
 
     name: str = "oracle_threshold"
     access: Access = "parameter_oracle"
-    threshold: float = 0.0
+    threshold: float = 0.0  # per session of the holding interval (expected excess / sessions)
     gross: float = 1.0
+    horizon: Literal["hold", "session"] = "hold"
+
+    def __post_init__(self):
+        if self.horizon not in ("hold", "session"):
+            raise ValueError(f"{self.name}: horizon must be 'hold' or 'session'")
 
     def params(self):
-        return {"threshold": self.threshold, "gross": self.gross}
+        return {"threshold": self.threshold, "gross": self.gross, "horizon": self.horizon}
 
     def decide(self, obs, oracle):
-        ex = oracle.mu_next - oracle.cash_next
+        if self.horizon == "hold":
+            ex = (oracle.mu_hold - oracle.cash_hold) / oracle.hold_sessions
+        else:  # one session only: what the 2026-12-23 version approximated
+            ex = oracle.mu_session - oracle.cash_session
         return _even([a for a in obs.assets if ex[a] > self.threshold], self.gross)
 
 
 @dataclass
 class PerfectForesightBest(Policy):
-    """All capital in the asset with the best realized holding-period return, or cash if
-    none beats cash. An upper bound, not a benchmark."""
+    """All capital in the asset with the best realized return over the holding interval
+    (fill open to exit open, the same interval as the parameter oracle), or cash if none
+    beats cash. An upper bound for one-asset-at-a-time rules, not a benchmark, and not the
+    best possible path: it does not trade inside the interval."""
 
     name: str = "perfect_foresight"
     access: Access = "perfect_foresight"

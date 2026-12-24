@@ -44,6 +44,20 @@ STAGES = ("pre", "target", "executed", "realized", "drifted")
 
 
 # ----------------------------------------------------------------------------- holdings
+
+
+def _check_weights(weights: Mapping[str, Mapping[str, float]], who: str) -> None:
+    """Reject invalid weights before negligible ones are dropped: a NaN, infinite or
+    negative weight is an input error, not a zero position (fixed 2026-12-24; before, such
+    weights were silently filtered out by the ``w > tolerance`` test)."""
+    for sl, ws in weights.items():
+        for a, w in ws.items():
+            if not isinstance(w, (int, float)) or not math.isfinite(w):
+                raise ValueError(f"{who}: weight for ({sl}, {a}) must be finite, got {w!r}")
+            if w < -_TOL:
+                raise ValueError(f"{who}: weight for ({sl}, {a}) is negative ({w}); M3.1 is long-only")
+
+
 @dataclass(frozen=True)
 class Holdings:
     """Dollar holdings per (sleeve, asset) at one pricing timestamp, plus the denominator.
@@ -118,6 +132,7 @@ class Holdings:
         cls, targets: PortfolioTargets, equity: float, price_basis: str = "decision close"
     ) -> Holdings:
         """Target holdings: portfolio weights times decision-time equity."""
+        _check_weights(targets.weights, "from_targets")
         vals = {(sl, a): w * equity for sl, ws in targets.weights.items() for a, w in ws.items() if w > _TOL}
         return cls("target", pd.Timestamp(targets.date), price_basis, float(equity), vals)
 
@@ -130,6 +145,7 @@ class Holdings:
         price_basis: str = "weights",
         equity: float = 1.0,
     ) -> Holdings:
+        _check_weights(weights, "from_weights")
         vals = {(sl, a): w * equity for sl, ws in weights.items() for a, w in ws.items() if w > _TOL}
         return cls(stage, pd.Timestamp(as_of), price_basis, float(equity), vals)
 

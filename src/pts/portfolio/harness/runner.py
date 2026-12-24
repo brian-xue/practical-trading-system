@@ -46,9 +46,10 @@ from pts.portfolio.engine import PortfolioResult, run_portfolio
 from pts.portfolio.harness.dgp import YEAR, MarketSpec, World, generate
 from pts.portfolio.harness.policies import Observation, OracleInfo, Policy
 from pts.portfolio.harness.rng import stream
+from pts.portfolio.pricing import Delisting
 from pts.portfolio.types import PortfolioTargets
 
-HARNESS_VERSION = "m3.0/2026-12-23"
+HARNESS_VERSION = "m3.0/2026-12-24"
 WEIGHT_TOL = 1e-9
 
 
@@ -107,21 +108,91 @@ def _observation(world: World, t: int) -> Observation:
     return Observation(world.observable, t)
 
 
+def holding_window(n_days: int, t: int, h: int) -> tuple[np.ndarray, np.ndarray, bool]:
+    """The interval a decision at the close of ``t`` can earn, with rebalance interval h.
+
+    It fills at the open of t+1 and exits at the open of t+1+h, or at the last close if
+    the path ends first. Returns (intraday sessions held, overnight gaps held, exits at an
+    open). The gap into t+1 occurs before the fill and is excluded; the gap into t+1+h
+    occurs before the exit and is included."""
+    end = t + 1 + h
+    sessions = np.arange(t + 1, min(end, n_days))
+    gaps = np.arange(t + 2, min(end, n_days - 1) + 1)
+    return sessions, gaps, end < n_days
+
+
+def expected_hold(
+    world: World, t: int, h: int, *, regimes: Literal["current", "actual"] = "actual"
+) -> tuple[np.ndarray, float, np.ndarray, int]:
+    """Expected simple return of each asset over ``holding_window(t, h)``, the cash return
+    over the same interval, the expected open-to-close return of the fill session t+1 alone,
+    and the number of sessions held.
+
+    Conditioning: the DGP's parameters and the state at the close of t. The predictable
+    part of session j is k_j * s_{j-1}; for j > t+1 the future state enters through
+    E[s_{j-1} | s_t] = phi^(j-1-t) s_t, never through its realized value. Expected gaps
+    (jump drift, events with their true p) are parameters and are known ahead.
+
+    ``regimes``: "current" (what the parameter oracle gets) holds the premium and the
+    signal loading in effect at session t fixed over the interval: the oracle does not
+    foresee a regime change or a scheduled change in the loading. "actual" (for ex-post
+    evaluation, e.g. selection statistics) uses the parameters actually in force in each
+    session, still with expected, not realized, future states.
+
+    Approximation: E[prod(1 + x_j)] is taken as prod(1 + E[x_j]). The neglected terms are
+    conditional covariances of the predictable parts across sessions, k^2 * Var(s) per
+    pair (1e-6 for the default pred_vol of 0.001), identical across assets with the same
+    loading, so they shift all assets alike and do not change rankings."""
+    tr, o = world.truth, world.observable
+    T = len(o.close)
+    sess, gaps, _ = holding_window(T, t, h)
+    comp = tr.components
+    rf = o.cash_rate.to_numpy()
+    m = len(world.spec.names)
+    alpha = comp["alpha"].to_numpy()[t]
+    if regimes == "actual":
+        prem = comp["premium"].to_numpy()[sess]
+        k = tr.coef.to_numpy()[sess]
+    elif regimes == "current":
+        prem = np.broadcast_to(comp["premium"].to_numpy()[t], (len(sess), m))
+        k = np.full(len(sess), float(tr.coef.to_numpy()[t]))
+    else:
+        raise ValueError("regimes must be 'current' or 'actual'")
+    exp_r = rf[sess][:, None] + prem + alpha[None, :]
+    if tr.latent is not None:
+        phi = world.spec.signal.persistence
+        s_t = tr.latent.to_numpy()[t]
+        decay = phi ** (sess - 1 - t).astype(float)
+        exp_r = exp_r + (k * decay)[:, None] * s_t[None, :]
+    gap_e = comp["gap"].to_numpy()[gaps]
+    hold = np.prod(1.0 + exp_r, axis=0) * np.prod(1.0 + gap_e, axis=0) - 1.0
+    cash = float(np.prod(1.0 + rf[sess]) - 1.0)
+    return hold, cash, exp_r[0], len(sess)
+
+
 def _oracle(world: World, t: int, ex: ExecutionSpec, access: str) -> OracleInfo | None:
     if access == "observable":
         return None
-    tr, o = world.truth, world.observable
+    o = world.observable
+    names = o.close.columns
+    T = len(o.close)
     if access == "parameter_oracle":
-        return OracleInfo(mu_next=tr.mu.iloc[t + 1].copy(), cash_next=float(o.cash_rate.iloc[t + 1]))
-    if access == "perfect_foresight":
-        T = len(o.close)
-        start = t + 1
-        end = t + 1 + ex.rebalance_every
-        exit_px = o.open.iloc[end] if end < T else o.close.iloc[T - 1]
-        rf = o.cash_rate.to_numpy()[start : min(end, T)]
+        hold, cash, sess1, n = expected_hold(world, t, ex.rebalance_every, regimes="current")
         return OracleInfo(
-            realized_hold=(exit_px / o.open.iloc[start] - 1.0).copy(),
-            cash_hold=float(np.prod(1.0 + rf) - 1.0),
+            mu_hold=pd.Series(hold, index=names),
+            mu_session=pd.Series(sess1, index=names),
+            cash_session=float(o.cash_rate.iloc[t + 1]),
+            cash_hold=cash,
+            hold_sessions=n,
+        )
+    if access == "perfect_foresight":
+        sess, _, at_open = holding_window(T, t, ex.rebalance_every)
+        exit_px = o.open.iloc[sess[-1] + 1] if at_open else o.close.iloc[T - 1]
+        rf = o.cash_rate.to_numpy()[sess]
+        entry = o.open.iloc[t + 1]
+        r = (exit_px / entry.where(entry > 0) - 1.0).fillna(-1.0)  # a dead asset cannot be bought
+        return OracleInfo(
+            realized_hold=r.copy(), cash_hold=float(np.prod(1.0 + rf) - 1.0), hold_sessions=len(sess)
         )
     raise ValueError(f"unknown access level {access!r}")
 
@@ -193,21 +264,23 @@ def execute_fast(
     for t in range(1, T):
         w = trades.get(t)
         if w is not None:
-            val = h * OP[t]
+            live = OP[t] > 0  # a zero open is a dead asset: it can be neither bought nor sold
+            w = np.where(live, w, 0.0)
+            val = h * np.where(live, OP[t], 0.0)
             e_open = c + val.sum()
             e = e_open
-            if k:
+            if k and e_open > 0:
                 for _ in range(100):  # equity after costs: e = e_open - k * sum|w e - val|
                     new = e_open - k * np.abs(w * e - val).sum()
                     if abs(new - e) <= 1e-14 * e_open:
                         e = new
                         break
                     e = new
-            dv = w * e - val
+            dv = np.where(live, w * e - val, 0.0)
             cst = k * np.abs(dv).sum()
-            h = (w * e) / OP[t]
+            h = np.where(live, (w * e) / np.where(live, OP[t], 1.0), h)
             c = c - dv.sum() - cst
-            if c < 0 and c > -1e-9 * e_open:
+            if c < 0 and c > -1e-9 * max(e_open, 1.0):
                 c = 0.0
             cost[t], traded[t] = cst, np.abs(dv).sum()
         c *= 1.0 + rf[t]
@@ -227,10 +300,20 @@ def execute_engine(
         for t, w in targets.items()
         if w is not None
     }
+    # A zero price in the DGP is a confirmed total loss (an event with down = 100%), not
+    # missing data: hand it to the engine as a worthless delisting on the session whose
+    # open is first zero, so it is not treated as a stale mark.
+    OP = o.open.to_numpy()
+    delist = {}
+    for j, a in enumerate(o.open.columns):
+        z = np.nonzero(OP[:, j] <= 0)[0]
+        if len(z):
+            delist[a] = Delisting(date=idx[z[0]], final_value=0.0)
     res = run_portfolio(
-        o.open,
-        o.close,
+        o.open.where(o.open > 0),
+        o.close.where(o.close > 0),
         sched,
+        delistings=delist or None,
         cost_model=CostModel(half_spread_bps=ex.cost_bps, impact_coef=ex.impact_coef),
         initial_cash=ex.capital,
         cash_rate=o.cash_rate,
@@ -259,6 +342,97 @@ def execute(world: World, targets, ex: ExecutionSpec) -> PathRun:
 
 
 # ----------------------------------------------------------------------------- layer 6
+def _ret(num: np.ndarray, den: np.ndarray) -> np.ndarray:
+    """num / den - 1 where den > 0; 0 where den <= 0 (an asset already worth nothing)."""
+    out = np.zeros(np.broadcast(num, den).shape)
+    np.divide(num, den, out=out, where=den > 0)
+    return np.where(den > 0, out - 1.0, 0.0)
+
+
+def _exposures(world: World, run: PathRun, t_idx: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Weights carried through the overnight gap into each session (close weights of t-1)
+    and through its open-to-close move (post-trade weights at the open of t)."""
+    o = world.observable
+    OP, C = o.open.to_numpy(), o.close.to_numpy()
+    rf = o.cash_rate.to_numpy()
+    E = run.equity
+    w_ov = run.shares[t_idx - 1] * C[t_idx - 1] / E[t_idx - 1][:, None]
+    pre_int_cash = run.cash[t_idx] / (1.0 + rf[t_idx])
+    e_open_post = pre_int_cash + (run.shares[t_idx] * OP[t_idx]).sum(axis=1)
+    w_in = run.shares[t_idx] * OP[t_idx] / e_open_post[:, None]
+    return w_ov, w_in
+
+
+def exposure_matched_returns(
+    world: World, g_ov: np.ndarray, g_in: np.ndarray, t_idx: np.ndarray
+) -> np.ndarray:
+    """Session returns of the gross exposure-matched benchmark.
+
+    Each session t is split at the open, where the strategy trades:
+    1 + b_t = (1 + g_ov * gap_ew) * (1 + g_in * r_ew + (1 - g_in) * rf_t), with g_ov the
+    strategy's invested weight at the close of t-1 (carried through the gap), g_in its
+    realized post-trade invested weight at the open of t, gap_ew and r_ew the equal-weight
+    average gap and open-to-close return of all assets, and cash earning rf_t during the
+    session only (the executors' convention). It matches the strategy's realized exposure
+    path, overnight and intraday separately, and its cash accrual. It does not match which
+    assets are held, their weights, or costs (it pays none). With one asset and zero costs
+    it reproduces any strategy exactly (tests)."""
+    o = world.observable
+    OP, C = o.open.to_numpy(), o.close.to_numpy()
+    rf = o.cash_rate.to_numpy()
+    gap_ew = _ret(OP[t_idx], C[t_idx - 1]).mean(axis=1)
+    r_ew = _ret(C[t_idx], OP[t_idx]).mean(axis=1)
+    return (1.0 + g_ov * gap_ew) * (1.0 + g_in * r_ew + (1.0 - g_in) * rf[t_idx]) - 1.0
+
+
+def implementable_benchmark(
+    world: World, run: PathRun, targets: Mapping[int, Mapping[str, float] | None], ex: ExecutionSpec
+) -> np.ndarray:
+    """Equity path of the cost-adjusted implementable benchmark.
+
+    An equal-weight book over all live assets that trades only at the opens where the
+    strategy trades, to the strategy's realized post-trade invested weight, pays a linear
+    ``cost_bps`` on its own traded notional, and otherwise drifts with prices like the
+    strategy. It controls for exposure, rebalance dates, drift and linear costs; it does not
+    model the engine's market impact or participation limits (its trades are always filled)."""
+    o = world.observable
+    OP, C = o.open.to_numpy(), o.close.to_numpy()
+    rf = o.cash_rate.to_numpy()
+    T, m = C.shape
+    k = ex.cost_bps / 1e4
+    trade_at = {t + 1 for t, w in targets.items() if w is not None}
+    h = np.zeros(m)
+    c = float(ex.capital)
+    eq = np.zeros(T)
+    eq[0] = c
+    for t in range(1, T):
+        if t in trade_at:
+            _, w_in = _exposures(world, run, np.array([t]))
+            g = float(np.nansum(w_in))
+            live = OP[t] > 0
+            n_live = int(live.sum())
+            w = np.where(live, g / n_live, 0.0) if n_live else np.zeros(m)
+            val = h * np.where(live, OP[t], 0.0)
+            e_open = c + val.sum()
+            e = e_open
+            if k and e_open > 0:
+                for _ in range(100):
+                    new = e_open - k * np.abs(w * e - val).sum()
+                    if abs(new - e) <= 1e-14 * e_open:
+                        e = new
+                        break
+                    e = new
+            dv = np.where(live, w * e - val, 0.0)
+            h = np.where(live, (w * e) / np.where(live, OP[t], 1.0), h)
+            c = c - dv.sum() - k * np.abs(dv).sum()
+        c *= 1.0 + rf[t]
+        eq[t] = c + float((h * C[t]).sum())
+    return eq
+
+
+RUIN_TOL = 1e-9  # equity at or below this fraction of capital counts as zero (engine rounding leaves ~1e-12)
+
+
 def evaluate_path(
     world: World, run: PathRun, targets: Mapping[int, Mapping[str, float] | None], ex: ExecutionSpec
 ) -> dict[str, float]:
@@ -270,16 +444,50 @@ def evaluate_path(
     evaluation only. Shares of a sum of simple returns, not of log growth: the parts
     add up to the arithmetic total, and the cross terms of overnight and intraday moves
     fall into "noise".
+
+    Total loss: if equity reaches zero the path is ruined. Its log growth is -inf, its
+    terminal wealth multiple 0 and its ruin session is recorded; return-based statistics
+    use the sessions up to and including the ruin, and benchmark and attribution metrics
+    are NaN (undefined once nothing is left). Ruined paths are kept and counted, never
+    dropped or floored (``summarize`` reports the ruin probability separately).
     """
     o, tr = world.observable, world.truth
-    OP, C = o.open.to_numpy(), o.close.to_numpy()
+    C = o.close.to_numpy()
     rf = o.cash_rate.to_numpy()
     s = ex.warmup
     E = run.equity
     years = (len(E) - 1 - s) / YEAR
     seg = E[s:]
-    if np.any(seg <= 0):
-        raise ValueError("equity reached zero; total-loss paths need explicit handling")
+    if seg[0] <= RUIN_TOL * ex.capital:
+        raise ValueError("equity is zero before the first possible trade")
+    dead = np.nonzero(seg <= RUIN_TOL * ex.capital)[0]
+    ruined = len(dead) > 0
+    nan = float("nan")
+    n_reb = float(sum(1 for w in targets.values() if w is not None))
+    if ruined:
+        r0 = int(dead[0])
+        seg_r = np.append(seg[:r0], 0.0)
+        R = seg_r[1:] / seg_r[:-1] - 1.0
+        rf_e = rf[s + 1 : s + 1 + len(R)]
+        sd = float(R.std(ddof=1)) if len(R) > 1 else nan
+        out = dict.fromkeys(_PATH_KEYS, nan)
+        out.update(
+            {
+                "ruined": 1.0,
+                "ruin_session": float(s + r0),
+                "terminal_wealth_multiple": 0.0,
+                "ann_log_growth": -math.inf,
+                "excess_log_growth": -math.inf,
+                "ann_vol": sd * math.sqrt(YEAR),
+                "sharpe": float((R - rf_e).mean() / sd * math.sqrt(YEAR)) if sd > 0 else nan,
+                "max_drawdown": -1.0,
+                "worst_session": float(R.min()),
+                "n_rebalances": n_reb,
+            }
+        )
+        out.update(dict.fromkeys(_SEL_KEYS, nan))
+        return out
+
     R = seg[1:] / seg[:-1] - 1.0
     rf_e = rf[s + 1 :]
     log_g = math.log(seg[-1] / seg[0]) / years
@@ -292,10 +500,7 @@ def evaluate_path(
 
     # attribution
     t_idx = np.arange(s + 1, len(E))
-    wg = wc[t_idx - 1]  # held through the overnight move into session t
-    pre_int_cash = run.cash[t_idx] / (1.0 + rf[t_idx])
-    e_open_post = pre_int_cash + (run.shares[t_idx] * OP[t_idx]).sum(axis=1)
-    wi = run.shares[t_idx] * OP[t_idx] / e_open_post[:, None]  # held through open-to-close
+    wg, wi = _exposures(world, run, t_idx)
     comp = {k: v.to_numpy()[t_idx] for k, v in tr.components.items()}
     parts = {
         "attr_cash": float(rf[t_idx].sum()),
@@ -308,59 +513,80 @@ def evaluate_path(
     parts["attr_noise"] = float(R.sum()) - sum(parts.values())
     parts = {k: v / years for k, v in parts.items()}
 
-    # exposure-matched benchmark: same invested weight, spread equally, no costs
-    ew = (C[t_idx] / C[t_idx - 1] - 1.0).mean(axis=1)
-    g_prev = gross_close[t_idx - 1]
-    em = (1.0 - g_prev) * rf[t_idx] + g_prev * ew
+    # benchmarks (corrected 2026-12-24: the earlier version applied the previous close's
+    # exposure to the whole close-to-close return, missing the intraday exposure taken at
+    # the fill and overstating excess returns at entries)
+    g_ov, g_in = wg.sum(axis=1), wi.sum(axis=1)
+    em = exposure_matched_returns(world, g_ov, g_in, t_idx)
     em_g = float(np.log1p(em).sum()) / years
+    ib = implementable_benchmark(world, run, targets, ex)[s:]
+    ib_g = math.log(ib[-1] / ib[0]) / years if ib[-1] > 0 else -math.inf
 
+    turnover = float(run.traded[s + 1 :].sum()) / mean_eq / years
     out = {
+        "ruined": 0.0,
+        "ruin_session": nan,
+        "terminal_wealth_multiple": float(seg[-1] / seg[0]),
         "ann_log_growth": log_g,
         "excess_log_growth": log_g - cash_g,
         "ann_vol": sd * math.sqrt(YEAR),
-        "sharpe": float((R - rf_e).mean() / sd * math.sqrt(YEAR)) if sd > 0 else float("nan"),
+        "sharpe": float((R - rf_e).mean() / sd * math.sqrt(YEAR)) if sd > 0 else nan,
         "max_drawdown": float(dd.min()),
         "worst_session": float(R.min()),
-        "turnover_ann": float(run.traded[s + 1 :].sum()) / mean_eq / years,
+        "turnover_ann": turnover,
+        "round_trips_ann": turnover / 2.0,
         "cost_drag_ann": float(run.cost[s + 1 :].sum()) / mean_eq / years,
         "mean_gross": float(gross_close[s + 1 :].mean()),
+        "mean_gross_overnight": float(g_ov.mean()),
+        "mean_gross_intraday": float(g_in.mean()),
         "mean_cash_weight": float(1.0 - gross_close[s + 1 :].mean()),
-        "n_rebalances": float(sum(1 for w in targets.values() if w is not None)),
+        "n_rebalances": n_reb,
         "exposure_matched_log_growth": em_g,
         "excess_vs_exposure_matched": log_g - em_g,
+        "implementable_benchmark_log_growth": ib_g,
+        "excess_vs_implementable": log_g - ib_g,
         **parts,
     }
-    out.update(_selection_stats(world, targets))
+    out.update(_selection_stats(world, targets, ex))
     return out
 
 
-def _selection_stats(world: World, targets) -> dict[str, float]:
+def _selection_stats(world: World, targets, ex: ExecutionSpec) -> dict[str, float]:
     """False discoveries of an asset-selection rule against the truth.
 
-    An asset is "truly attractive" at a decision if its true expected excess return for
-    the next session is positive. Rates are pooled over all decisions on the path.
+    An asset is "truly attractive" at a decision if its true expected excess return over
+    the decision's holding interval (fill open to exit open; ``expected_hold`` with the
+    parameters actually in force) is positive. That interval excludes the gap before the
+    fill and includes the gaps the position carries, so the statistics apply to signal
+    rules and event rules alike. Rates are pooled over all decisions on the path.
 
-    Only the session's continuous return is used, not overnight gaps, so these statistics
-    describe signal-selection rules; they are not meaningful for event rules, whose edge
-    sits in a gap (use ``attr_gap_expected`` for those)."""
-    tr, o = world.truth, world.observable
+    ``sel_true_edge_selected`` is the mean expected excess return per session of the
+    interval, annualised; ``sel_true_edge_session_selected`` uses only the open-to-close
+    move of the fill session, for comparison with one-session readings."""
+    o = world.observable
     names = world.spec.names
     col = {a: j for j, a in enumerate(names)}
     ts = [t for t, w in targets.items() if w is not None]
     nan = float("nan")
     if not ts:
         return dict.fromkeys(_SEL_KEYS, nan)
-    ts_a = np.asarray(ts)
+    rf = o.cash_rate.to_numpy()
     sel = np.zeros((len(ts), len(names)), bool)
+    ex_hold = np.zeros((len(ts), len(names)))
+    ex_sess = np.zeros((len(ts), len(names)))
     for r_, t in enumerate(ts):
         for a, x in targets[t].items():
             sel[r_, col[a]] = x > 0
-    ex_mu = tr.mu.to_numpy()[ts_a + 1] - o.cash_rate.to_numpy()[ts_a + 1][:, None]
-    pos = ex_mu > 1e-12  # ignore floating-point residue of mu - rf (a zero edge stays zero)
+        hold, cash, s1, n = expected_hold(world, t, ex.rebalance_every, regimes="actual")
+        ex_hold[r_] = (hold - cash) / n
+        ex_sess[r_] = s1 - rf[t + 1]
+    pos = ex_hold > 1e-12  # ignore floating-point residue (a zero edge stays zero)
     tp, fp = int((sel & pos).sum()), int((sel & ~pos).sum())
     fn, tn = int((~sel & pos).sum()), int((~sel & ~pos).sum())
     bias = nan
+    tr = world.truth
     if o.forecast is not None and tr.latent is not None and sel.any():
+        ts_a = np.asarray(ts)
         err = o.forecast.to_numpy()[ts_a] - tr.latent.to_numpy()[ts_a]
         bias = float(err[sel].mean())
     return {
@@ -368,8 +594,9 @@ def _selection_stats(world: World, targets) -> dict[str, float]:
         "sel_fp_rate": fp / (fp + tn) if fp + tn else nan,
         "sel_fn_rate": fn / (fn + tp) if fn + tp else nan,
         "sel_winners_curse": bias,
-        "sel_true_edge_selected": float(ex_mu[sel].mean()) * YEAR if sel.any() else nan,
-        "sel_true_edge_all": float(ex_mu.mean()) * YEAR,
+        "sel_true_edge_selected": float(ex_hold[sel].mean()) * YEAR if sel.any() else nan,
+        "sel_true_edge_session_selected": float(ex_sess[sel].mean()) * YEAR if sel.any() else nan,
+        "sel_true_edge_all": float(ex_hold.mean()) * YEAR,
     }
 
 
@@ -379,7 +606,28 @@ _SEL_KEYS = (
     "sel_fn_rate",
     "sel_winners_curse",
     "sel_true_edge_selected",
+    "sel_true_edge_session_selected",
     "sel_true_edge_all",
+)
+_PATH_KEYS = (
+    "turnover_ann",
+    "round_trips_ann",
+    "cost_drag_ann",
+    "mean_gross",
+    "mean_gross_overnight",
+    "mean_gross_intraday",
+    "mean_cash_weight",
+    "exposure_matched_log_growth",
+    "excess_vs_exposure_matched",
+    "implementable_benchmark_log_growth",
+    "excess_vs_implementable",
+    "attr_cash",
+    "attr_premium",
+    "attr_alpha",
+    "attr_predictive",
+    "attr_gap_expected",
+    "attr_cost",
+    "attr_noise",
 )
 
 
@@ -403,10 +651,19 @@ def _tail_se(x: np.ndarray, q: float) -> float:
 
 
 def summarize(per_path: pd.DataFrame) -> dict:
-    """Cross-path statistics per policy and metric, with Monte Carlo standard errors."""
+    """Cross-path statistics per policy and metric, with Monte Carlo standard errors.
+
+    Non-finite values are never dropped silently: each metric reports ``n`` (finite
+    values used) beside ``n_paths``. Log growth gets its own treatment because a ruined
+    path has log growth -inf: ``ruin`` gives the ruin probability with its standard error;
+    the mean over all paths is -inf whenever any path is ruined (that is what the expected
+    log growth of a strategy with a positive ruin probability is), the median and the tail
+    means include ruined paths, and ``mean_survivors`` is labeled as conditional on
+    survival. ``terminal_wealth_multiple`` (0 for a ruined path) has a finite mean."""
     out: dict = {}
     for pol, g in per_path.groupby("policy", sort=True):
-        st: dict = {"n_paths": len(g)}
+        n = len(g)
+        st: dict = {"n_paths": n}
         for col in per_path.columns:
             if col in ("policy", "path"):
                 continue
@@ -425,18 +682,33 @@ def summarize(per_path: pd.DataFrame) -> dict:
                 "p05": float(np.quantile(x, 0.05)),
                 "p95": float(np.quantile(x, 0.95)),
             }
-        lg = g["ann_log_growth"].to_numpy(float)
-        es5, n5 = _tail_mean(lg, 0.05)
-        es1, n1 = _tail_mean(lg, 0.01)
+        lg_all = g["ann_log_growth"].to_numpy(float)
+        ruined = g["ruined"].to_numpy(float) > 0 if "ruined" in g else np.zeros(n, bool)
+        pr = float(ruined.mean())
+        surv = st.get("ann_log_growth", {"n": 0})
+        st["ruin"] = {
+            "n_ruined": int(ruined.sum()),
+            "p_ruin": pr,
+            "p_ruin_se": math.sqrt(pr * (1 - pr) / n),
+        }
+        st["ann_log_growth"] = {
+            **surv,
+            "mean": -math.inf if ruined.any() else surv.get("mean", float("nan")),
+            "median": float(np.median(lg_all)),
+            "mean_survivors": surv.get("mean", float("nan")),
+            "se_survivors": surv.get("se", float("nan")),
+            "n_survivors": int((~ruined).sum()),
+        }
+        es5, n5 = _tail_mean(lg_all, 0.05)
+        es1, n1 = _tail_mean(lg_all, 0.01)
         dd = g["max_drawdown"].to_numpy(float)
-        n = len(dd)
         p20, p40 = float((dd <= -0.20).mean()), float((dd <= -0.40).mean())
         st["tails"] = {
             "es05_ann_log_growth": es5,
-            "es05_se": _tail_se(lg, 0.05),
+            "es05_se": _tail_se(lg_all, 0.05) if np.isfinite(es5) else float("nan"),
             "es05_n_tail": n5,
             "es01_ann_log_growth": es1,
-            "es01_se": _tail_se(lg, 0.01),
+            "es01_se": _tail_se(lg_all, 0.01) if np.isfinite(es1) else float("nan"),
             "es01_n_tail": n1,
             "p_drawdown_20": p20,
             "p_drawdown_20_se": math.sqrt(p20 * (1 - p20) / n),
@@ -448,16 +720,38 @@ def summarize(per_path: pd.DataFrame) -> dict:
 
 
 def paired(per_path: pd.DataFrame, reference: str, metric: str = "ann_log_growth") -> dict:
-    """Paired differences (policy - reference) across common paths, with MC standard errors."""
+    """Paired differences (policy - reference) across common paths, with MC standard errors.
+
+    Only paths where both values are finite enter the mean; for log growth those are the
+    paths both survive. The ruin counts beside it say how many paths were left out and
+    on which side, so a policy that wins on survivors but is ruined more often shows it."""
     wide = per_path.pivot(index="path", columns="policy", values=metric)
     if reference not in wide:
         return {}
+    ruin = (
+        per_path.pivot(index="path", columns="policy", values="ruined").fillna(0.0) > 0
+        if "ruined" in per_path
+        else None
+    )
     out = {}
     for pol in wide.columns:
         if pol == reference:
             continue
-        d = (wide[pol] - wide[reference]).dropna().to_numpy()
+        both = np.isfinite(wide[pol]) & np.isfinite(wide[reference])
+        d = (wide[pol] - wide[reference])[both].to_numpy()
+        row: dict = {}
+        if ruin is not None:
+            rp, rr = ruin[pol], ruin[reference]
+            row.update(
+                {
+                    "n_ruin_policy_only": int((rp & ~rr).sum()),
+                    "n_ruin_reference_only": int((rr & ~rp).sum()),
+                    "n_ruin_both": int((rp & rr).sum()),
+                }
+            )
         if len(d) < 2:
+            if row:
+                out[pol] = {"n": len(d), **row}
             continue
         se = float(d.std(ddof=1) / math.sqrt(len(d)))
         out[pol] = {
@@ -466,6 +760,7 @@ def paired(per_path: pd.DataFrame, reference: str, metric: str = "ann_log_growth
             "se": se,
             "ci95": [float(d.mean() - 1.96 * se), float(d.mean() + 1.96 * se)],
             "frac_better": float((d > 0).mean()),
+            **row,
         }
     return out
 
