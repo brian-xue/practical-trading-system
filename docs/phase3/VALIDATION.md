@@ -171,6 +171,45 @@ uv run --frozen python scripts/selection_study.py explore
 uv run --frozen python scripts/selection_study.py confirm
 ```
 
+## Results on 2026-12-24, M3.2 sizing, information fusion and protocol round
+
+Same environment. Changes: A1 market mechanisms (`src/pts/portfolio/harness/dgp.py`), sizing
+policies (`src/pts/portfolio/harness/sizing.py`), fixed-capital selection model
+(`src/pts/selection/capital.py`), two-source fusion (`src/pts/fusion/`). No M1–M2 engine line
+changed (`git diff --stat 222250f..HEAD` on the eight engine modules is empty).
+
+| Run | Result |
+|---|---|
+| `tests/test_m32_env.py` (12), `test_m32_sizing.py` (11), `test_m32_capital.py` (6), `test_fusion.py` (9), all new | 38 passed, also with `-W error` |
+| Whole suite, this branch | **997 passed, 0 failed**, the same 4,826 warnings, 297 s. 997 − 959 = 38, exactly the new tests |
+| `ruff check src tests scripts` | all checks passed |
+| `ruff format --check src tests scripts` | 265 files formatted; one file (`scripts/profitability_calcs.py`) would be reformatted. It is unchanged from `main` (51caa7e) and was left alone |
+| A1 environment validation (`scripts/m3_env_validation.py`, 400 paths) | 21/21 checks pass; four only under stated absolute tolerances (SIZING_REPORT §1) |
+| A3 fixed-capital study, 4,000 paths, seed 20261224, confirmation seed 99991231 | completed (`docs/phase3/m32/capital_results.json`) |
+| A4 sizing study, 13 experiments × 500 paths (binary events 100) + one follow-up cell | completed in 2,029 s + 133 s (`docs/phase3/m32/sizing_results.json`) |
+| B1 reproduction, 20,000 paths, seed 99991231 | matches the independent review within 0.001 in every reported cell (naive pooling 9.908 and 9.854 vs the review's 9.909 and 9.855; the rest identical) |
+| Fusion robustness (`scripts/fusion_study.py`) | completed in about 4 minutes; closed forms matched (`F0_closed_forms`) |
+
+Classification:
+
+1. Pre-existing: the same warnings from `pts/data/panel.py:80` and `pts/evaluate.py:94`; the
+   formatting of `scripts/profitability_calcs.py`.
+2. Environment: none.
+3. Regressions from this branch: none found.
+4. New correctness failures: none in code. Two wording errors in the sizing report and article
+   drafts were found in review and corrected before commit (decision memo §3).
+
+Commands added:
+
+```
+uv run --frozen pytest -q -W error tests/test_m32_env.py tests/test_m32_sizing.py tests/test_m32_capital.py tests/test_fusion.py
+uv run --frozen python scripts/m3_env_validation.py
+uv run --frozen python scripts/m32_capital_study.py
+uv run --frozen python scripts/m32_sizing_study.py --paths 500
+uv run --frozen python scripts/m32_sizing_tables.py --md docs/phase3/m32/sizing_tables.md
+uv run --frozen python scripts/fusion_study.py
+```
+
 ## Deferred to M3+
 
 Kelly and loss-budget sizing, and scenario-loss limits by driver (M3.2 and later, not

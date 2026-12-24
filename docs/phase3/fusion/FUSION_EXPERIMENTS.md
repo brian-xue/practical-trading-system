@@ -50,7 +50,7 @@ Seed 99991231, 20,000 paths (Monte Carlo SE of the paired difference posterior m
 | 0.6 | 9.734 | 9.864 | 9.872 | 9.787 | 9.881 | 10.095 |
 | 0.9 | 9.734 | 9.769 | 9.780 | 9.739 | 9.961 | 10.095 |
 
-The first, second, fourth and fifth columns match the independent review to the third decimal. Posterior
+The first, second, fourth and fifth columns match the independent review within 0.001 (naive pooling at r = 0 and 0.3 is 0.001 lower; every other value is identical). Posterior
 coefficients: (0.167, 0.667), (0.085, 0.722), (-0.062, 0.864), (-0.503, 1.384).
 
 ### Audit questions
