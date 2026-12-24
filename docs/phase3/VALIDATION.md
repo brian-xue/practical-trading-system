@@ -1,4 +1,4 @@
-# Phase 3 M1–M2 validation
+# Phase 3 validation (M1–M2 on main, M3 on the feature branch)
 
 Engineering checks only. Synthetic results show that the code behaves as specified. They
 are not historical evidence and not evidence of profitability. No historical strategy
@@ -210,11 +210,37 @@ uv run --frozen python scripts/m32_sizing_tables.py --md docs/phase3/m32/sizing_
 uv run --frozen python scripts/fusion_study.py
 ```
 
-## Deferred to M3+
+## Status of Phase 3 components (updated 2026-12-24, editorial round)
 
-Kelly and loss-budget sizing, and scenario-loss limits by driver (M3.2 and later, not
-authorized). Now covered by the M3.0 harness as experiments rather than M1–M2 tests: V-b
-and V-d (forecast rules with explicit, noisy expected returns), regime shifts, fat tails
-and jumps, liquidity shocks and strategy decay. Total-loss paths are handled since 2026-12-24.
-Still open before M3.2:
-a slower test signal, a leverage-effect DGP (review memo §7).
+The section that used to stand here ("Deferred to M3+", written in the M1–M2 rounds) still listed
+Kelly sizing, loss-budget sizing, a slower test signal and a leverage-effect market as pending or not
+authorized. All four were implemented in the M3.2 round. Its original text is kept at the end of this
+section.
+
+Where the code is. `main` now holds M1–M2 only: the eight modules in `src/pts/portfolio/`
+(`accounting`, `allocation`, `constraints`, `engine`, `pricing`, `synthetic`, `types`, `__init__`) and
+the five `tests/test_portfolio_*.py` files, merged at `d1d4cc3` on 2026-12-24 (see
+`M1_M2_INTEGRATION_PLAN.md`). Everything else below is on `feat/phase3-portfolio-core` only and has
+not been merged.
+
+| status | component | where |
+|---|---|---|
+| implemented and tested | M1–M2 portfolio engine: accounting, constrained allocation (including driver caps), execution with whole shares and partial fills, pricing policy, causal timing | **main** and branch |
+| implemented and tested | M3.0 synthetic harness, next-open timing, gross and implementable exposure-matched benchmarks, oracle definitions on the earnable interval, ruin handling | branch (`src/pts/portfolio/harness/`, `test_m3_harness.py`, `test_m3_timing.py`) |
+| implemented and tested | M3.1 scenario-loss reporting and floor sensitivity | branch (`scenario.py`, `test_m3_scenario.py`) |
+| implemented and tested | A1 market mechanisms: slowly evolving signals with half-lives and forecast horizons, GJR volatility clustering with a leverage effect, stress correlation, joint liquidity and volatility deterioration, regime-dependent forecast reliability, persistent forecast errors | branch (`harness/dgp.py`, `test_m32_env.py`); 21/21 environment checks, four under stated absolute tolerances |
+| implemented and tested | A2 sizers: cash, equal weight, fixed fraction, scenario-loss budget, capped fractional Kelly (continuous and binary payoff models), inverse volatility; eligibility separated from sizing | branch (`harness/sizing.py`, `test_m32_sizing.py`) |
+| implemented and tested | selection model, fixed-capital model, two-source fusion | branch (`src/pts/selection/`, `src/pts/fusion/`, tests) |
+| implemented, only exploratorily evaluated | A3 fixed-capital comparisons, A4 sizing comparisons (500 paths, 100 for binary events, one seed), Opportunity Selection experiments, fusion robustness F1–F3, probability-calibration experiments | branch; reports in `docs/phase3/m32/`, `selection/`, `fusion/` |
+| awaiting confirmation | any of the candidate 5,000-path comparisons in the decision memo §6.3; none has been run or chosen | owner's decision |
+| deferred | an exposure-matched control for sizing comparisons (equal weight on the same names at the Kelly rule's gross exposure each rebalance); a market-premium estimate in the sizers (a financial assumption, owner's decision); volatility-contribution risk budgeting; versioning of the legacy simulator's missing-price behaviour; M3.3 and later | SIZING_REPORT §7.1; decision memo §6 |
+| discontinued | uncapped Kelly; the feasible Kelly-shrinkage rule as a candidate sizer; estimating negative fusion weights from our own track record | decision memo §8 |
+
+Original text of the replaced section (M1–M2 round, kept for the record):
+
+> Kelly and loss-budget sizing, and scenario-loss limits by driver (M3.2 and later, not
+> authorized). Now covered by the M3.0 harness as experiments rather than M1–M2 tests: V-b
+> and V-d (forecast rules with explicit, noisy expected returns), regime shifts, fat tails
+> and jumps, liquidity shocks and strategy decay. Total-loss paths are handled since 2026-12-24.
+> Still open before M3.2:
+> a slower test signal, a leverage-effect DGP (review memo §7).

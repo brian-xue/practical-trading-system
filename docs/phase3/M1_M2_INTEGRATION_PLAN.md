@@ -1,6 +1,12 @@
 # M1-M2 integration plan (2026-12-24)
 
-Status: prepared, **not merged**. Merging into `main` waits for Brian's explicit authorization.
+Status: **merged 2026-12-24** at `d1d4cc3` on `main`, on Brian's explicit authorization (brief 03:03Z),
+following the procedure below with a dedicated `--no-ff` merge commit and an ordinary push. Pre- and
+post-merge suites: 842 passed. The record is `docs/phase3/M1_M2_INTEGRATION_RECORD.md` on `main`
+(commit `c66023b`). The rest of this plan is kept as written before the merge.
+
+Original status line: "prepared, **not merged**. Merging into `main` waits for Brian's explicit
+authorization."
 
 ## Boundary
 
