@@ -102,6 +102,7 @@ class Estimates:
     var: np.ndarray  # (P, T, m) rolling mean squared close-to-close return up to t
     phi: np.ndarray  # (P, T) pooled AR(1) of the forecast over the last phi_lookback pairs
     f_sd: np.ndarray  # (P, T) pooled forecast sd over the last fsd_lookback sessions
+    phi2: np.ndarray | None = None  # (P, T) pooled lag-2 ratio of the forecast (same window as phi)
 
 
 def estimates(arr: MarketArrays, cfg: SimConfig) -> Estimates:
@@ -119,8 +120,12 @@ def estimates(arr: MarketArrays, cfg: SimConfig) -> Estimates:
     num = _rolling_mean(ab, n) * np.minimum(np.arange(1, F.shape[1] + 1), n)
     den = _rolling_mean(aa, n) * np.minimum(np.arange(1, F.shape[1] + 1), n)
     phi = np.clip(np.divide(num, den, out=np.zeros_like(num), where=den > 0), 0.0, 0.999)
+    a2 = np.zeros(F.shape[:2])
+    a2[:, 2:] = (F[:, :-2] * F[:, 2:]).sum(2)
+    num2 = _rolling_mean(a2, n) * np.minimum(np.arange(1, F.shape[1] + 1), n)
+    phi2 = np.clip(np.divide(num2, den, out=np.zeros_like(num2), where=den > 0), -1.0, 1.0)
     f_sd = np.sqrt(_rolling_mean((F**2).mean(2), cfg.fsd_lookback))
-    return Estimates(var=var, phi=phi, f_sd=f_sd)
+    return Estimates(var=var, phi=phi, f_sd=f_sd, phi2=phi2)
 
 
 # --------------------------------------------------------------------------- mandatory
@@ -253,7 +258,12 @@ def run(
                 d = (w_raw - w_raw_prev) ** 2 / policy.decide_every
                 tvar = lam_t * tvar + (1 - lam_t) * d
             w_raw_prev = w_raw
-            aux = {"f_sd": est.f_sd[:, t]}
+            aux = {
+                "f_sd": est.f_sd[:, t],
+                "dt": policy.decide_every,
+                "rho1": est.phi[:, t],
+                "rho2": est.phi2[:, t],
+            }
             w_tgt = policy.target(ft, var_t, target_fn, w_pre, aux)
             st = DecisionState(
                 t=t,
@@ -467,7 +477,13 @@ def reference_run(
             w_raw_prev = w_raw
             wp = np.array([w_pre])
             trd = np.array([[p > 0 for p in price]])
-            w_tgt = policy.target(ft, var_t, target_fn, wp, {"f_sd": est.f_sd[:, t]})
+            aux1 = {
+                "f_sd": est.f_sd[:, t],
+                "dt": policy.decide_every,
+                "rho1": est.phi[:, t],
+                "rho2": est.phi2[:, t],
+            }
+            w_tgt = policy.target(ft, var_t, target_fn, wp, aux1)
             st = DecisionState(
                 t=t,
                 w_pre=wp,

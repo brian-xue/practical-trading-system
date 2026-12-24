@@ -751,8 +751,9 @@ def figures(res: dict, figdir: Path, n: int) -> list[str]:
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
     xs = np.arange(len(worlds))
     for j, (stop, col) in enumerate(((10, blue), (20, orange))):
-        vals = [st[w][f"trailing_{stop}_cool21"]["ann_log_diff_vs_matched_costed_monthly"] * 100 for w in worlds]
-        ses = [st[w][f"trailing_{stop}_cool21"]["se_ann_log_diff_vs_matched_costed_monthly"] * 100 for w in worlds]
+        key = f"trailing_{stop}_cool21"
+        vals = [st[w][key]["ann_log_diff_vs_matched_costed_monthly"] * 100 for w in worlds]
+        ses = [st[w][key]["se_ann_log_diff_vs_matched_costed_monthly"] * 100 for w in worlds]
         ax.bar(
             xs + (j - 0.5) * 0.36,
             vals,

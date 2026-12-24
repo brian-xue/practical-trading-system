@@ -42,7 +42,7 @@ autocorrelation) world.
 | Partial adjustment / aim portfolio | move fraction toward target | cost-aware tracking | a forecast | cost saving ✓ | strong [T]; GP | low | mis-set α | high | **experiment 1** |
 | CPPI / floor | exposure `m(W−F)` | convex | floor choice | 0 relative; insurance | strong [T] | moderate | gap risk; cash-lock | medium | later (constraint tool) |
 | Volatility targeting | exposure ∝ 1/σ̂ | regime bet on vol persistence | σ̂ | ✓ for risk stability; return mixed | mixed [H] (Cederburg et al.) | moderate | lagging σ̂; unstable alphas | medium | later |
-| Grid trading | buy levels below, sell one up | concave, capped inventory | none | 0; − with premium | weak; mostly marketing [H] | high | trends, breakdowns, cash exhaustion | low (harmful) | **rejected as return source** |
+| Grid trading | buy levels below, sell one up | concave, capped inventory | none | 0; − with premium | weak; mostly marketing [H] | high | trends, breakdowns, full inventory and cash shortfall | low (harmful) | **rejected as return source** |
 | Mean reversion / stat arb | trade deviations from a level or spread | concave | a level estimate | ✓ if reversion is real | moderate, decaying [H] | high | moving level, crowding | low–medium | only with forward evidence |
 | Averaging down | add after losses | concave | none | 0; ruin if uncapped | weak | moderate | impairment | medium (common habit) | control only |
 | Pyramiding | add after gains | convex | none | 0 without momentum | weak–moderate | moderate | reversals | medium | with trend world |

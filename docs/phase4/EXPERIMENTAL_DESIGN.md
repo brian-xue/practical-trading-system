@@ -106,7 +106,7 @@ turnover, costs, effective number of positions, driver concentration) plus:
 | Time underwater | fraction of sessions below the running peak | lived experience |
 | Time to recovery | sessions from trough to new peak (censored) | lived experience |
 | Maximum inventory | peak shares or peak exposure per asset | capital requirement |
-| P(cash exhaustion) | fraction of paths where a buying rule ran out of cash | grids, averaging down, VA |
+| P(all slots full), P(cash short for next buy), P(cash exhausted), min cash | kept separate: a grid can fill every level while still holding cash (corrected 2026-12-24, see DEMONSTRATIONS.md) | grids, averaging down, VA |
 | Stop-out frequency | protective exits per asset-year | whipsaw exposure |
 | Re-entry frequency | re-entries per asset-year | |
 | Whipsaw cost | Σ over stop→re-entry pairs of (re-entry − exit price)/exit + 2 × cost | the main stop cost |

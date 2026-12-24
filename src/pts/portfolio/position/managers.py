@@ -21,6 +21,7 @@ cost ``k_est`` (which may differ from the realised cost). Oracle variants are na
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -71,7 +72,11 @@ class Raw(TargetRule):
 
 @dataclass
 class ForecastEWMA(TargetRule):
-    """Smooth the forecast (EWMA with half-life ``hl`` sessions), then build the target."""
+    """Smooth the forecast (EWMA with half-life ``hl`` sessions), then build the target.
+
+    The rule sees the forecast only at decision closes; the decay per call is
+    0.5 ** (dt / hl) with dt = sessions between decisions, so the half-life is in sessions
+    whatever the decision interval."""
 
     hl: float = 5.0
     name: str = "fcst_ewma"
@@ -80,15 +85,63 @@ class ForecastEWMA(TargetRule):
         self._s = None
 
     def __call__(self, f, var, target_fn, w_pre, aux):
-        lam = 0.5 ** (1.0 / self.hl)
+        lam = 0.5 ** (aux.get("dt", 1) / self.hl)
         self._s = f.copy() if self._s is None else lam * self._s + (1 - lam) * f
         w, _ = target_fn(self._s, var)
         return w
 
 
 @dataclass
+class ForecastKalman(TargetRule):
+    """Filter the forecast as a noisy reading of a persistent AR(1) state, then build the target.
+
+    If f_t = s_t + e_t with s AR(1) (coefficient phi) and e white noise, the forecast's
+    autocorrelations are rho_k = c phi^k for k >= 1, c = var(s) / var(f). Both are observable:
+    phi = rho_2 / rho_1 and c = rho_1^2 / rho_2, from the pooled lag-1 and lag-2 ratios the
+    simulator estimates on past forecasts. The steady-state Kalman gain K then gives the update
+    s_hat = phi s_hat + K (f - phi s_hat), an EWMA with decay (1 - K) phi chosen from the data
+    instead of by hand. With no measurable persistence (rho_1 or rho_2 <= 0) or no measurable
+    noise (c >= 1) it passes the raw forecast through. For dt > 1 sessions between decisions
+    the decay is raised to the power dt (approximation: intermediate forecasts are not seen)."""
+
+    name: str = "fcst_kalman"
+
+    def reset(self, P, m):
+        self._s = None
+        self.last_gain = None
+
+    @staticmethod
+    def gain(rho1, rho2):
+        rho1 = np.asarray(rho1, float)
+        rho2 = np.asarray(rho2, float)
+        ok = (rho1 > 1e-6) & (rho2 > 1e-6)
+        phi = np.where(ok, np.clip(np.divide(rho2, rho1, out=np.zeros_like(rho1), where=ok), 0.0, 0.999), 0.0)
+        c = np.where(ok, np.clip(np.divide(rho1**2, rho2, out=np.ones_like(rho1), where=ok), 0.0, 1.0), 1.0)
+        q = c * (1 - phi**2)
+        r = 1 - c
+        bq = r * (1 - phi**2) - q
+        Pp = (-bq + np.sqrt(bq**2 + 4 * q * r)) / 2.0
+        K = np.where(Pp + r > 0, np.divide(Pp, Pp + r, out=np.ones_like(Pp), where=Pp + r > 0), 1.0)
+        K = np.where(ok & (c < 1.0), K, 1.0)
+        return K, phi
+
+    def __call__(self, f, var, target_fn, w_pre, aux):
+        K, phi = self.gain(aux["rho1"], aux["rho2"])
+        self.last_gain = K
+        dt = aux.get("dt", 1)
+        a = ((1 - K) * phi) ** dt
+        if self._s is None:
+            self._s = f.copy()
+        else:
+            self._s = a[:, None] * self._s + (1 - a)[:, None] * f
+        w, _ = target_fn(self._s, var)
+        return w
+
+
+@dataclass
 class TargetEWMA(TargetRule):
-    """Build the target from the raw forecast, then smooth the target weights (EWMA)."""
+    """Build the target from the raw forecast, then smooth the target weights (EWMA; decay per
+    call 0.5 ** (dt / hl), half-life in sessions)."""
 
     hl: float = 5.0
     name: str = "tgt_ewma"
@@ -97,7 +150,7 @@ class TargetEWMA(TargetRule):
         self._s = None
 
     def __call__(self, f, var, target_fn, w_pre, aux):
-        lam = 0.5 ** (1.0 / self.hl)
+        lam = 0.5 ** (aux.get("dt", 1) / self.hl)
         w, _ = target_fn(f, var)
         self._s = w.copy() if self._s is None else lam * self._s + (1 - lam) * w
         return self._s
@@ -187,6 +240,32 @@ class Partial(TradeRule):
 
 
 @dataclass
+class CostScaledPartial(TradeRule):
+    """Partial adjustment whose speed falls with the estimated cost:
+    alpha = clip(alpha_ref * sqrt(c_ref / k_est), lo, hi).
+
+    The square-root scaling is the quadratic-cost result (Garleanu-Pedersen: the trade rate
+    scales with 1/sqrt(cost) for a fixed signal decay), used here as a heuristic for
+    proportional costs. It uses only the policy's own cost estimate. ``alpha_ref`` at
+    ``c_ref_bps`` is the calibration point; with k_est = 0 the rule trades fully."""
+
+    alpha_ref: float = 0.2
+    c_ref_bps: float = 5.0
+    lo: float = 0.02
+    hi: float = 1.0
+    name: str = "partial_cost_scaled"
+
+    def alpha(self, k_est) -> float:
+        k = float(np.max(np.asarray(k_est, float)))
+        if k <= 0:
+            return self.hi
+        return float(np.clip(self.alpha_ref * math.sqrt(self.c_ref_bps / 1e4 / k), self.lo, self.hi))
+
+    def __call__(self, st):
+        return st.w_pre + self.alpha(st.k_est) * (st.w_tgt - st.w_pre)
+
+
+@dataclass
 class Asymmetric(TradeRule):
     """Separate speeds for increases (``a_buy``) and decreases (``a_sell``) of a weight."""
 
@@ -199,7 +278,10 @@ class Asymmetric(TradeRule):
         return st.w_pre + np.where(gap > 0, self.a_buy, self.a_sell) * gap
 
 
-def _band_move(w_pre, w_tgt, b, to: str):
+def _band_move(w_pre, w_tgt, b, to: str, zero_exit: bool = False):
+    """Band move. ``zero_exit``: a held name whose target is zero is sold in full, whatever the
+    band (without it, trading to the boundary leaves a residual of size b in every name that
+    drops out, and those residuals accumulate into unintended gross exposure)."""
     gap = w_tgt - w_pre
     out = np.abs(gap) > b
     if to == "target":
@@ -208,7 +290,10 @@ def _band_move(w_pre, w_tgt, b, to: str):
         new = w_tgt - np.sign(gap) * b
     else:
         raise ValueError("to must be 'target' or 'boundary'")
-    return np.where(out, new, w_pre)
+    res = np.where(out, new, w_pre)
+    if zero_exit:
+        res = np.where(w_tgt <= 0.0, 0.0, res)
+    return res
 
 
 @dataclass
@@ -223,6 +308,7 @@ class Band(TradeRule):
     kind: str = "abs"
     to: str = "target"
     b_min: float = 0.005
+    zero_exit: bool = False
     name: str = "band"
 
     def width(self, st):
@@ -235,7 +321,7 @@ class Band(TradeRule):
         raise ValueError("kind must be abs, rel or dollar")
 
     def __call__(self, st):
-        return _band_move(st.w_pre, st.w_tgt, self.width(st), self.to)
+        return _band_move(st.w_pre, st.w_tgt, self.width(st), self.to, self.zero_exit)
 
 
 @dataclass
@@ -253,6 +339,7 @@ class CostAwareBand(TradeRule):
     b_lo: float = 0.0025
     b_hi: float = 0.15
     to: str = "boundary"
+    zero_exit: bool = False
     name: str = "cost_band"
 
     def width(self, st):
@@ -264,7 +351,7 @@ class CostAwareBand(TradeRule):
         return np.clip(self.c * np.cbrt(x), self.b_lo, self.b_hi)
 
     def __call__(self, st):
-        return _band_move(st.w_pre, st.w_tgt, self.width(st), self.to)
+        return _band_move(st.w_pre, st.w_tgt, self.width(st), self.to, self.zero_exit)
 
 
 @dataclass
@@ -282,6 +369,7 @@ class BenefitRule(TradeRule):
     b_lo: float = 0.0
     b_hi: float = 0.25
     use_oracle_phi: bool = False
+    zero_exit: bool = False
     name: str = "benefit"
 
     def width(self, st):
@@ -295,7 +383,7 @@ class BenefitRule(TradeRule):
         return np.clip(b, self.b_lo, self.b_hi)
 
     def __call__(self, st):
-        return _band_move(st.w_pre, st.w_tgt, self.width(st), "boundary")
+        return _band_move(st.w_pre, st.w_tgt, self.width(st), "boundary", self.zero_exit)
 
 
 @dataclass

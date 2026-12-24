@@ -27,7 +27,7 @@ predict, so perhaps a trading policy can profit from the fluctuations themselves
    outcomes is several times its average realised profit (D3). Grid profits are a mean-reversion
    bet plus short convexity; they pay only if the price level is stable.
 4. **Stops cost growth unless returns are persistent.** Under i.i.d. returns a 10% trailing stop
-   loses 0.7–3.1 pp a year against an exposure-matched benchmark and does not even cut the median
+   loses 0.65–3.05 pp a year against an exposure-matched benchmark and does not even cut the median
    drawdown relative to simply holding less; with persistent regimes it gains about 1.5 pp (D4).
 5. **The one mechanism with robust support is cost-aware tracking.** Slower adjustment, bands and
    hysteresis save costs when signals are fast or noisy; with a fast signal and 20 bp costs,
