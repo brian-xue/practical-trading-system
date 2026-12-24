@@ -436,6 +436,16 @@ def implementable_benchmark(
     return eq
 
 
+def _session_es(R: np.ndarray, q: float) -> float:
+    """Mean of the worst q share of session returns on one path (a negative number = loss).
+    Added 2026-12-24: the per-path daily expected shortfall used by the M3.2 sizing study, as
+    opposed to ``summarize``'s cross-path tail of annual log growth."""
+    if len(R) == 0:
+        return float("nan")
+    k = max(1, math.floor(q * len(R)))
+    return float(np.sort(R)[:k].mean())
+
+
 RUIN_TOL = 1e-9  # equity at or below this fraction of capital counts as zero (engine rounding leaves ~1e-12)
 
 
@@ -488,6 +498,7 @@ def evaluate_path(
                 "sharpe": float((R - rf_e).mean() / sd * math.sqrt(YEAR)) if sd > 0 else nan,
                 "max_drawdown": -1.0,
                 "worst_session": float(R.min()),
+                "es05_session": _session_es(R, 0.05),
                 "n_rebalances": n_reb,
             }
         )
@@ -503,6 +514,10 @@ def evaluate_path(
     wc = run.shares * C / E[:, None]  # weights at each close
     gross_close = wc.sum(axis=1)
     dd = seg / np.maximum.accumulate(seg) - 1.0
+    w_in = wc[s + 1 :]
+    sq = (w_in**2).sum(axis=1)
+    eff_n = np.where(sq > 0, gross_close[s + 1 :] ** 2 / np.where(sq > 0, sq, 1.0), np.nan)
+    beta_v = tr.beta.to_numpy()
 
     # attribution
     t_idx = np.arange(s + 1, len(E))
@@ -539,6 +554,10 @@ def evaluate_path(
         "sharpe": float((R - rf_e).mean() / sd * math.sqrt(YEAR)) if sd > 0 else nan,
         "max_drawdown": float(dd.min()),
         "worst_session": float(R.min()),
+        "es05_session": _session_es(R, 0.05),
+        "mean_eff_positions": float(np.nanmean(eff_n)) if np.isfinite(eff_n).any() else 0.0,
+        "mean_factor_exposure": float((w_in @ beta_v).mean()),
+        "max_weight": float(w_in.max()) if w_in.size else 0.0,
         "turnover_ann": turnover,
         "round_trips_ann": turnover / 2.0,
         "cost_drag_ann": float(run.cost[s + 1 :].sum()) / mean_eq / years,
@@ -616,6 +635,9 @@ _SEL_KEYS = (
     "sel_true_edge_all",
 )
 _PATH_KEYS = (
+    "mean_eff_positions",
+    "mean_factor_exposure",
+    "max_weight",
     "turnover_ann",
     "round_trips_ann",
     "cost_drag_ann",
