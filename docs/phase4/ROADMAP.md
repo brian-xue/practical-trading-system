@@ -1,0 +1,67 @@
+# Phase 4 — Prioritised roadmap
+
+Status: proposal, 2026-12-24. Effort in working sessions of the kind used in Phase 3. Every
+experiment gets a frozen protocol before confirmation. No step involves real-money or paper
+trading, real-market threshold fitting or paid data.
+
+## 1. Priorities and why
+
+The first round's main finding is that dynamic rules add expected value through three channels
+only: lower costs, a genuine forecast of persistence or reversion, and information about the
+asset. The roadmap measures those channels in order of expected decision value per unit of work.
+
+| Order | Step | Channel | Why now | Effort |
+|---|---|---|---|---|
+| P4.0 | Closed-loop runner and position state; regression test that immediate adjustment reproduces Phase 3 path by path | — | every later step needs it; small | 1–2 |
+| P4.1 | **Experiment 1**: cost-aware tracking (partial adjustment, cost-scaled bands, eligibility hysteresis) on Phase 3 environments | costs | strongest theory; D5 already positive; may change Phase 3 rankings | 2–3 |
+| P4.2 | **Experiment 2**: stops and exits against exposure-matched benchmarks under i.i.d., momentum, regimes and gaps; whipsaw, missed-recovery and loss-avoided accounting; filter-based benchmark | persistence | the brief's high-priority question; settles when stops are worth their cost | 3–4 |
+| P4.3 | **Experiment 3**: dip buying and grids with inventory caps and invalidation under uncertain mean reversion, moving levels and impairment | reversion | the motivating question of the phase; decides whether any concave rule deserves forward research | 2–3 |
+| P4.4 | Entry and deployment with cash flows (lump sum, DCA, evidence-based scaling); TWR, MWR, contribution-adjusted wealth | premium, information | needed before any real deployment plan; mostly confirms known results | 1–2 |
+| P4.5 | Thesis-based management design with the Forward Research process: thesis records, invalidation, review dates (no trades, no sealed forecasts) | information | links Phase 4 to the industry-research track; mostly process | 1–2 |
+| P4.6 | Synthetic intraday paths (only if P4.2 or P4.3 results depend on intraday fills) | — | avoid building it unless a decision needs it | 1–2 |
+| P4.7 | Phase 4 synthesis, method adoption table, blog article(s) | — | close the phase | 1–2 |
+
+Usable minimum: P4.0–P4.3 plus a short synthesis, about 9–12 sessions.
+
+## 2. Dependencies
+
+```
+P4.0 ──► P4.1 ──► (Phase 3 ranking check)
+   ├───► P4.2 ──► P4.6 (only if needed)
+   ├───► P4.3 ──► P4.6 (only if needed)
+   └───► P4.4
+P4.5 runs alongside, with no code dependency.
+P4.7 after the experiments it summarises.
+```
+
+Phase 4 stays separate from paper-trading work (`docs/phase3/PAPER_TRADING_READINESS.md`).
+If paper trading starts, its operational track (P1) uses simple scheduled portfolios; Phase 4
+rules enter it only after a confirmed synthetic result and Brian's decision.
+
+## 3. Rejected or deprioritised
+
+| Direction | Status | Reason |
+|---|---|---|
+| Grid trading as a return source | rejected | zero expected value under martingales, negative with a premium, short-convexity tails (D3, theory) |
+| "Volatility harvesting" as a return source | rejected | a variance effect on median growth, not expected wealth (D2; Hayley et al.) |
+| Uncapped averaging down, martingale-style doubling | rejected | ruin risk; impairment |
+| Optimising stop distances, grid spacing or bands on real prices | rejected | brief and standing rules; low signal-to-noise; would contaminate later forward tests |
+| Take-profit rules without a valuation model | deprioritised | negative under a premium or momentum |
+| Value averaging | deprioritised | mixes a cash-flow choice with averaging down; requires unlimited outside cash |
+| CPPI and portfolio drawdown stops as return tools | deprioritised | convex insurance with gap risk; kept only as constraints if Brian sets a floor |
+| Volatility targeting as a return tool | deprioritised | Cederburg et al.: lower real-time CER in most cases; kept as a risk-stability tool |
+| Universal portfolios, stochastic portfolio theory | deprioritised | slow convergence; edge is a size tilt |
+| Full POMDP / dynamic-programming solvers | deferred | one toy problem at most, only if Experiment 2 shows a large gap to the filter benchmark |
+| Reinforcement learning, neural policies | deferred | no baseline yet; too little data per parameter |
+| Limit order book or exchange simulator | deferred | not needed for close-triggered rules |
+| Tax-aware rebalancing | deferred | tax engine deferred; needs account details |
+
+## 4. What would change the plan
+
+- If P4.0's regression test fails, fix that before any experiment.
+- If Experiment 1 changes the Phase 3 Kelly-versus-linear conclusion, record it as a correction
+  to the Phase 3 research defaults (dated, not retroactive).
+- If Experiment 2 finds stops pay only under persistence levels far above those reported for
+  equities, recommend no stop rules except explicit constraints and close the stop question.
+- If Experiment 3 finds dip buying needs reversion that is both strong and stable, recommend
+  dropping concave rules from forward consideration unless a forecast model supplies the level.
