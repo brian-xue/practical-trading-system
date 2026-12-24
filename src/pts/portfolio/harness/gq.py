@@ -296,6 +296,88 @@ class QShuffled:
 
 
 @dataclass
+class QSupportShuffled:
+    """``base``'s non-zero weight values reassigned only among the assets ``base`` already holds.
+
+    Support, weight distribution, gross and concentration are exactly ``base``'s; only which
+    held asset gets which value changes. Priorities are fixed per path: ``prio`` if given (one
+    value per asset, set by the caller, e.g. from a seeded generator), otherwise drawn once per
+    path from the policy's own random stream. The largest value goes to the held asset with the
+    highest priority. Priorities never depend on data."""
+
+    base: object = field(default_factory=QKellyRef)
+    prio: np.ndarray | None = None
+    name: str = "support_shuffled"
+
+    def __call__(self, c: Ctx) -> np.ndarray:
+        m = len(c.ok)
+        st = c.state
+        if "prio" not in st:
+            st["prio"] = np.asarray(self.prio, float) if self.prio is not None else c.rng.random(m)
+        b = self.base(c)
+        held = np.nonzero(b > _EPS)[0]
+        return _assign(b[held], held, st["prio"], m)
+
+
+@dataclass
+class QTopK:
+    """Equal weights over the ``k`` eligible assets with the highest estimated mu, where ``k``
+    is the number of assets ``base`` holds at this decision (ties: lower index first).
+
+    ``k`` comes from ``base``, so this is a diagnostic control, not a rule that stands alone."""
+
+    base: object = field(default_factory=QKellyRef)
+    name: str = "topk"
+
+    def __call__(self, c: Ctx) -> np.ndarray:
+        k = int((self.base(c) > _EPS).sum())
+        idx = np.nonzero(c.ok & np.isfinite(c.est.mu))[0]
+        q = np.zeros(len(c.ok))
+        if k == 0 or len(idx) == 0:
+            return q
+        order = idx[np.lexsort((idx, -c.est.mu[idx]))]
+        q[order[:k]] = 1.0
+        return _norm(q)
+
+
+@dataclass
+class QTopFixed:
+    """Equal weights over the ``k`` eligible assets with the highest estimated mu (fewer if
+    fewer are eligible; ties: lower index first). Uses no other rule's output."""
+
+    k: int = 3
+    name: str = "topfixed"
+
+    def __call__(self, c: Ctx) -> np.ndarray:
+        idx = np.nonzero(c.ok & np.isfinite(c.est.mu))[0]
+        q = np.zeros(len(c.ok))
+        if len(idx):
+            q[idx[np.lexsort((idx, -c.est.mu[idx]))][: self.k]] = 1.0
+        return _norm(q)
+
+
+@dataclass
+class QAboveMean:
+    """Among eligible assets, keep those whose estimated mu is at least the mean estimated mu
+    of the eligible set; weight them equally (``weighting="equal"``) or in proportion to mu
+    (``"linear"``). A second, forecast-only threshold; uses no other rule's output."""
+
+    weighting: str = "equal"
+    name: str = "abovemean"
+
+    def __call__(self, c: Ctx) -> np.ndarray:
+        if self.weighting not in ("equal", "linear"):
+            raise ValueError("weighting must be equal or linear")
+        idx = np.nonzero(c.ok & np.isfinite(c.est.mu))[0]
+        q = np.zeros(len(c.ok))
+        if len(idx):
+            mu = c.est.mu[idx]
+            keep = idx[mu >= mu.mean() - 1e-15]
+            q[keep] = 1.0 if self.weighting == "equal" else np.maximum(c.est.mu[keep], 0.0)
+        return _norm(q)
+
+
+@dataclass
 class QRankPreserving:
     """``base``'s weight values assigned to eligible assets in order of estimated mu."""
 

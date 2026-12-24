@@ -14,6 +14,7 @@ from pts.portfolio.harness.gq import (
     GConst,
     GKelly,
     GQPolicy,
+    QAboveMean,
     QCovKelly,
     QDiagKelly,
     QEqual,
@@ -26,6 +27,9 @@ from pts.portfolio.harness.gq import (
     QShuffled,
     QSigVol,
     QSupportEqual,
+    QSupportShuffled,
+    QTopFixed,
+    QTopK,
     active_set_kelly,
     cap_fill,
     concentration,
@@ -352,3 +356,98 @@ def test_one_factor_covariance_kelly_is_linear_in_mu_minus_a_constant():
         assert np.allclose(x[A], (mu[A] - c) / d, rtol=1e-10)
         # everything dropped had a forecast at or below the shift
         assert (mu[ok & ~A] <= c + 1e-12).all()
+
+
+# ---------------------------------------------------------------- selection vs sizing (closeout)
+def _factor_est(mu, d=0.004, s2=0.003):
+    n = len(mu)
+    S = d * np.eye(n) + s2 * np.ones((n, n))
+    return _est(mu, var=np.diag(S), cov=S)
+
+
+def test_support_shuffle_keeps_support_values_and_concentration():
+    e = _est([0.04, 0.02, 0.01, 0.005, -0.01, 0.03], var=[0.01, 0.02, 0.01, 0.03, 0.01, 0.02])
+    base = QDiagKelly()
+    b = base(_ctx(e))
+    for s in range(10):
+        q = QSupportShuffled(base)(_ctx(e, seed=s))
+        assert np.array_equal(q > 0, b > 0)  # same held set, never an unheld eligible asset
+        assert np.allclose(np.sort(q[q > 0]), np.sort(b[b > 0]))
+        assert concentration(q)["herfindahl"] == pytest.approx(concentration(b)["herfindahl"])
+
+
+def test_support_shuffle_with_given_priorities_pairs_largest_weight_with_highest_priority():
+    e = _est([0.04, 0.03, 0.02, 0.01], var=[0.01] * 4)
+    prio = np.array([0.1, 0.9, 0.5, 0.3])  # asset 1 highest, then 2, 3, 0
+    q = QSupportShuffled(QLinear(), prio=prio)(_ctx(e))
+    lin = QLinear()(_ctx(e))
+    assert q[1] == pytest.approx(lin.max())
+    assert np.all(np.diff(q[[1, 2, 3, 0]]) <= 1e-15)
+    # the reviewer's construction: default_rng(48720 + path).random(n), persistent per path
+    st: dict = {}
+    pr = np.random.default_rng(48720 + 3).random(4)
+    a = QSupportShuffled(QLinear(), prio=pr)(_ctx(e, state=st))
+    b = QSupportShuffled(QLinear(), prio=pr)(_ctx(e, state=st))
+    assert np.array_equal(a, b)
+
+
+def test_support_shuffle_equals_support_equal_when_every_holding_is_at_the_cap():
+    """When Kelly holds k names all at the 25% cap, its weights are already equal on its
+    support: within-support reshuffling and support equal weighting change nothing. In the
+    base market this is 42% of decisions (docs/phase3/m32/support_followup.json)."""
+    e = _factor_est([0.03, 0.028, 0.027, 0.001, 0.0005])
+    c = _ctx(e)
+    k = QKellyRef(KellySizer(0.5, cap=0.25))
+    w = k.weights(c)
+    held = w > 0
+    assert np.allclose(w[held], 0.25)
+    assert np.allclose(QSupportShuffled(k)(c), QSupportEqual(k)(c))
+    assert np.allclose(k(c), QSupportEqual(k)(c))
+
+
+def test_one_factor_equal_idio_kelly_support_is_the_top_k_forecasts():
+    """Sherman-Morrison: with a common factor and equal idiosyncratic variance, covariance
+    Kelly holds exactly the assets with mu above a common shift, i.e. the top k forecasts.
+    Support agreement with top-k is then mechanical; only unequal estimated variances or
+    betas can break it."""
+    rng = np.random.default_rng(11)
+    for _ in range(100):
+        mu = rng.normal(0.003, 0.003, 8)
+        e = _factor_est(mu)
+        c = _ctx(e)
+        k = QKellyRef(KellySizer(0.5, cap=None))
+        assert np.array_equal(QTopK(k)(c) > 0, k(c) > 0)
+
+
+def test_diagonal_kelly_never_drops_an_eligible_asset():
+    """With a diagonal covariance and eligibility mu > 0, every eligible asset gets a positive
+    Kelly weight: the second-stage selection in the experiments comes from the covariance."""
+    rng = np.random.default_rng(12)
+    for _ in range(50):
+        mu = rng.normal(0.002, 0.004, 8)
+        e = _est(mu, var=rng.uniform(0.005, 0.02, 8))
+        c = _ctx(e)
+        w = KellySizer(0.5, cap=None, use_cov=False)(e, c.ok)
+        assert np.array_equal(w > 0, c.ok)
+
+
+def test_top_k_uses_base_count_and_forecast_order():
+    e = _est([0.01, 0.05, 0.02, 0.03, -0.01], var=[0.01] * 5)
+    c = _ctx(e)
+    q = QTopK(QSupportEqual(QTopFixed(2)))(c)
+    assert set(np.nonzero(q)[0]) == {1, 3}
+    assert np.allclose(q[[1, 3]], 0.5)
+    assert QTopK(QEqual())(_ctx(e, ok=[False] * 5)).sum() == 0.0
+
+
+def test_top_fixed_and_above_mean_rules():
+    e = _est([0.01, 0.05, 0.02, 0.03, -0.01], var=[0.01] * 5)
+    c = _ctx(e)
+    assert set(np.nonzero(QTopFixed(3)(c))[0]) == {1, 2, 3}
+    assert set(np.nonzero(QTopFixed(10)(c))[0]) == {0, 1, 2, 3}  # fewer eligible than k
+    am = QAboveMean("equal")(c)  # eligible mean = 0.0275 -> {1, 3}
+    assert set(np.nonzero(am)[0]) == {1, 3} and np.allclose(am[[1, 3]], 0.5)
+    al = QAboveMean("linear")(c)
+    assert al[1] / al[3] == pytest.approx(0.05 / 0.03)
+    with pytest.raises(ValueError):
+        QAboveMean("other")(c)
