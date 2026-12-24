@@ -1,0 +1,217 @@
+{
+ "paths": 400,
+ "seed": 20261224,
+ "seconds": 25.3,
+ "checks": [
+  {
+   "check": "V1a signal AR(1) coefficient (half-life 60)",
+   "estimate": 0.9884565712075851,
+   "target": 0.9885140203528962,
+   "se": 0.0001003967879246508,
+   "z": -0.5722209494804213,
+   "pass": true,
+   "paths": 400,
+   "note": "configured phi = 0.5^(1/60) = 0.98851; Kendall-corrected OLS"
+  },
+  {
+   "check": "V1b 20-session predictable return / s_t",
+   "estimate": 17.92818586190267,
+   "target": 17.960982028025594,
+   "se": 0.015538771817508009,
+   "z": -2.110602208983604,
+   "pass": true,
+   "paths": 400,
+   "note": "regression of cumulative predictable part on s_t; target sum phi^j"
+  },
+  {
+   "check": "V2a loading drift AR(1)",
+   "estimate": 0.9801152000382649,
+   "target": 0.98,
+   "se": 0.00021894720756620163,
+   "z": 0.5261544074733014,
+   "pass": true,
+   "paths": 400,
+   "note": "edge persistence 0.98"
+  },
+  {
+   "check": "V2b loading drift sd",
+   "estimate": 0.49075936154079,
+   "target": 0.5,
+   "se": 0.002447900833874479,
+   "z": -3.774923530943925,
+   "pass": true,
+   "paths": 400,
+   "note": "finite-sample sd of a persistent AR(1) is biased low"
+  },
+  {
+   "check": "V2c signal AR(1) unchanged by edge drift",
+   "estimate": 0.49978890085675287,
+   "target": 0.5,
+   "se": 0.0008514296737508614,
+   "z": -0.2479349143625207,
+   "pass": true,
+   "paths": 400,
+   "note": "independence of the two persistences"
+  },
+  {
+   "check": "V3a forecast-error AR(1)",
+   "estimate": 0.9001102533824394,
+   "target": 0.9,
+   "se": 0.0004386389486944237,
+   "z": 0.25135338019475717,
+   "pass": true,
+   "paths": 400,
+   "note": "noise persistence 0.9"
+  },
+  {
+   "check": "V3b forecast-error sd",
+   "estimate": 0.0029887275319870742,
+   "target": 0.003,
+   "se": 6.529732509710571e-06,
+   "z": -1.726329217339636,
+   "pass": true,
+   "paths": 400,
+   "note": "stationary sd unchanged"
+  },
+  {
+   "check": "V4a share of time in stress regime",
+   "estimate": 0.24238095238095236,
+   "target": 0.25,
+   "se": 0.003342478933721838,
+   "z": -2.2794601761525106,
+   "pass": true,
+   "paths": 400,
+   "note": "stationary share 40/(120+40)"
+  },
+  {
+   "check": "V4b mean calm spell (sessions)",
+   "estimate": 113.63066260987154,
+   "target": 120.0,
+   "se": 1.4794536077208005,
+   "z": -4.3048318782166834,
+   "pass": true,
+   "paths": 5916,
+   "note": "pooled uncensored spells"
+  },
+  {
+   "check": "V4c mean stress spell (sessions)",
+   "estimate": 38.65099486521181,
+   "target": 40.0,
+   "se": 0.49327024511691137,
+   "z": -2.7346001744075665,
+   "pass": true,
+   "paths": 6232,
+   "note": "pooled uncensored spells"
+  },
+  {
+   "check": "V5a unconditional factor vol",
+   "estimate": 0.1604971697113333,
+   "target": 0.16,
+   "se": 0.0002898888604777099,
+   "z": 1.7150355847202963,
+   "pass": true,
+   "paths": 400,
+   "note": "configured 16%/yr"
+  },
+  {
+   "check": "V5b ACF(1) of squared shocks",
+   "estimate": 0.09410536705212752,
+   "target": 0.09951219512195118,
+   "se": 0.0018217752568627638,
+   "z": -2.9678897270427496,
+   "pass": true,
+   "paths": 400,
+   "note": "GARCH closed form 0.0995; sample ACF biased low"
+  },
+  {
+   "check": "V5c kurtosis",
+   "estimate": 3.291961523428946,
+   "target": 3.3033707865168536,
+   "se": 0.012177134184315467,
+   "z": -0.9369415590905579,
+   "pass": true,
+   "paths": 400,
+   "note": "GARCH closed form 3.303; sample kurtosis biased low"
+  },
+  {
+   "check": "V6a next variance after down minus up session",
+   "estimate": 0.10118861175706247,
+   "target": 0.1,
+   "se": 0.0015928464961866766,
+   "z": 0.7462186468740293,
+   "pass": true,
+   "paths": 400,
+   "note": "= gamma when E[h] = 1"
+  },
+  {
+   "check": "V6b corr(return_t, |return_t+1|) < 0",
+   "estimate": -0.046820763111370706,
+   "target": "< 0",
+   "se": 0.0012544230564269993,
+   "z": -37.32453965309862,
+   "pass": true,
+   "paths": 400,
+   "note": "sign check"
+  },
+  {
+   "check": "V7a idiosyncratic correlation at full stress",
+   "estimate": 0.5974506642223011,
+   "target": 0.6,
+   "se": 0.002646045738086651,
+   "z": -0.9634511380526285,
+   "pass": true,
+   "paths": 348,
+   "note": "extra_corr 0.6"
+  },
+  {
+   "check": "V7b idiosyncratic correlation when calm",
+   "estimate": 4.265300893834607e-05,
+   "target": 0.0,
+   "se": 0.000305085171870322,
+   "z": 0.13980688958713453,
+   "pass": true,
+   "paths": 348,
+   "note": "0"
+  },
+  {
+   "check": "V7c idiosyncratic sd stress / calm",
+   "estimate": 0.9983616273593355,
+   "target": 1.0,
+   "se": 0.0030637791572630134,
+   "z": -0.5347554626385289,
+   "pass": true,
+   "paths": 348,
+   "note": "own variance unchanged"
+  },
+  {
+   "check": "V8 volume at full stress / calm",
+   "estimate": 0.5,
+   "target": 0.5,
+   "se": 0.0,
+   "z": NaN,
+   "pass": true,
+   "paths": 348,
+   "note": "stress_volume_drop 0.5"
+  },
+  {
+   "check": "V9a IC in reliable regime",
+   "estimate": 0.28925777820826765,
+   "target": 0.2896345095710926,
+   "se": 0.0006097360899031724,
+   "z": -0.6178597085909441,
+   "pass": true,
+   "paths": 400,
+   "note": "theoretical 0.2896"
+  },
+  {
+   "check": "V9b IC in unreliable regime (noise x3)",
+   "estimate": 0.12896081273546123,
+   "target": 0.1295284904061553,
+   "se": 0.0006390498683068577,
+   "z": -0.8883151360286111,
+   "pass": true,
+   "paths": 400,
+   "note": "theoretical 0.1295"
+  }
+ ]
+}

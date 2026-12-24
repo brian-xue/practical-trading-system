@@ -53,6 +53,7 @@ class Regime:
     premium: float  # annual expected excess return of the factor
     factor_vol: float | None = None  # annual; None keeps MarketSpec.factor_vol
     signal_scale: float = 1.0  # multiplies the predictive loading k in this regime
+    noise_scale: float = 1.0  # multiplies the forecast-noise sd in this regime (reliability)
 
 
 @dataclass(frozen=True)
@@ -65,6 +66,17 @@ class SignalSpec:
     ``coef_before`` / ``coef_after``: the loading k of realized returns on s before and
     after ``change_day``; ``decay_days`` > 0 moves k linearly over that many sessions.
     A negative ``coef_after`` models a relationship that reverses.
+
+    Four persistences are configured separately (added 2026-12-24, all off by default):
+
+    - signal persistence ``persistence``: AR(1) coefficient of the latent state s
+      (``from_half_life`` sets it from a half-life in sessions);
+    - edge persistence ``edge_persistence`` with ``edge_vol``: the loading wanders around its
+      schedule, k_t = k_sched_t + d_t, d_t AR(1) with stationary sd ``edge_vol``; the
+      relationship itself is then uncertain and drifts, not only the state it loads on;
+    - estimation-error persistence ``noise_persistence``: the forecast error is AR(1)
+      (stationary sd unchanged), so a forecaster can be wrong in the same direction for weeks;
+    - regime persistence: ``MarketSpec.regime_chain`` (Markov switching), see ``RegimeChain``.
     """
 
     pred_vol: float = 0.001
@@ -75,6 +87,101 @@ class SignalSpec:
     coef_after: float = 1.0
     change_day: int | None = None
     decay_days: int = 0
+    edge_persistence: float = 0.0
+    edge_vol: float = 0.0
+    noise_persistence: float = 0.0
+
+    @staticmethod
+    def from_half_life(half_life: float, **kw) -> SignalSpec:
+        """A signal whose latent state halves its expected value every ``half_life`` sessions."""
+        if half_life <= 0:
+            raise ValueError("half_life must be positive")
+        return SignalSpec(persistence=0.5 ** (1.0 / half_life), **kw)
+
+    @property
+    def half_life(self) -> float:
+        return (
+            math.inf
+            if self.persistence >= 1
+            else (0.0 if self.persistence <= 0 else math.log(0.5) / math.log(self.persistence))
+        )
+
+
+def horizon_multiplier(persistence: float, h: int) -> float:
+    """sum_{j=0..h-1} phi^j: the expected cumulative predictable return over h sessions is
+    k * s_t times this (constant loading k, AR(1) state with coefficient phi)."""
+    if h < 1:
+        raise ValueError("h must be >= 1")
+    phi = float(persistence)
+    return float(h) if phi == 1.0 else (1.0 - phi**h) / (1.0 - phi)
+
+
+@dataclass(frozen=True)
+class RegimeChain:
+    """Markov-switching regimes (an alternative to fixed ``MarketSpec.regimes``).
+
+    The chain starts in ``start_state``; each session it leaves its current state with
+    probability 1 / mean_duration[state] and moves to one of the other states uniformly. The
+    ``start`` field of each ``Regime`` is ignored here. Regime persistence is therefore set
+    by ``mean_duration`` independently of signal, edge and noise persistence."""
+
+    states: tuple[Regime, ...]
+    mean_duration: tuple[float, ...]
+    start_state: int = 0
+
+    def __post_init__(self) -> None:
+        if len(self.states) < 2 or len(self.states) != len(self.mean_duration):
+            raise ValueError("a regime chain needs >= 2 states, each with a mean duration")
+        if any(d < 1 for d in self.mean_duration):
+            raise ValueError("mean durations must be >= 1 session")
+        if not (0 <= self.start_state < len(self.states)):
+            raise ValueError("bad start_state")
+
+
+@dataclass(frozen=True)
+class VolSpec:
+    """GJR-GARCH(1,1) volatility clustering with a leverage effect.
+
+    A unit-mean variance multiplier h evolves as
+        h_t = w + (alpha + gamma * 1[z_{t-1} < 0]) * h_{t-1} * z_{t-1}^2 + beta * h_{t-1},
+    w = 1 - alpha - beta - gamma / 2, so E[h] = 1 and the configured annual vol is the
+    unconditional vol. The factor shock becomes factor_vol_t * sqrt(h_t) * z_t. gamma > 0 makes
+    a negative factor return raise next-session variance more than a positive one (leverage
+    effect). ``idio=True`` also gives each asset's idiosyncratic shock its own GJR process
+    driven by its own shocks."""
+
+    alpha: float = 0.06
+    beta: float = 0.90
+    gamma: float = 0.0
+    idio: bool = False
+
+    def __post_init__(self) -> None:
+        if min(self.alpha, self.beta, self.gamma) < 0:
+            raise ValueError("GARCH coefficients must be >= 0")
+        if self.alpha + self.beta + self.gamma / 2 >= 1:
+            raise ValueError("need alpha + beta + gamma/2 < 1 for a finite unconditional variance")
+
+
+@dataclass(frozen=True)
+class StressCorrSpec:
+    """Correlations that rise in stress, with each asset's own variance unchanged.
+
+    A stress level L_t in [0, 1] is 1 inside any ``StressWindow`` and otherwise rises linearly
+    from 0 to 1 as the factor's conditional vol relative to ``MarketSpec.factor_vol`` (regime
+    vol times sqrt(h)) goes from ``vol_low`` to ``vol_high``. The idiosyncratic shock becomes
+    ivol * (sqrt(1 - c_t) * z_it + sqrt(c_t) * z_t^common), c_t = extra_corr * L_t, so the
+    pairwise correlation of idiosyncratic shocks is c_t. L_t uses only information at the
+    start of session t (h_t is known then)."""
+
+    extra_corr: float = 0.5
+    vol_low: float = 1.2
+    vol_high: float = 2.0
+
+    def __post_init__(self) -> None:
+        if not (0 <= self.extra_corr < 1):
+            raise ValueError("extra_corr must lie in [0, 1)")
+        if not (0 < self.vol_low < self.vol_high):
+            raise ValueError("need 0 < vol_low < vol_high")
 
 
 @dataclass(frozen=True)
@@ -113,6 +220,7 @@ class LiquiditySpec:
     adv_shares: float = 1_000_000.0  # mean daily volume, shares
     volume_vol: float = 0.25  # sd of log volume around its mean
     stress: tuple[StressWindow, ...] = ()
+    stress_volume_drop: float = 0.0  # volume *= 1 - drop * L_t (stress level, StressCorrSpec)
 
 
 @dataclass(frozen=True)
@@ -138,6 +246,9 @@ class MarketSpec:
     regimes: tuple[Regime, ...] = ()
     regime_jitter: int = 0  # each regime start after the first moves by U{-j..j}
     duplicates: tuple[tuple[int, int], ...] = ()  # (copy, source): identical assets
+    regime_chain: RegimeChain | None = None  # Markov regimes; excludes ``regimes``
+    vol: VolSpec | None = None  # volatility clustering and leverage effect
+    stress_corr: StressCorrSpec | None = None  # correlations that rise with stress
 
     def __post_init__(self) -> None:
         if self.n_assets < 1 or self.n_days < 2:
@@ -165,6 +276,14 @@ class MarketSpec:
             raise ValueError("signal persistence must lie in [0, 1)")
         if sig is not None and not (0 <= sig.noise_corr < 1):
             raise ValueError("signal noise_corr must lie in [0, 1)")
+        if sig is not None and not (0 <= sig.edge_persistence < 1 and 0 <= sig.noise_persistence < 1):
+            raise ValueError("edge_persistence and noise_persistence must lie in [0, 1)")
+        if sig is not None and sig.edge_vol < 0:
+            raise ValueError("edge_vol must be >= 0")
+        if self.regime_chain is not None and self.regimes:
+            raise ValueError("use either fixed regimes or a regime chain, not both")
+        if not (0 <= self.liquidity.stress_volume_drop < 1):
+            raise ValueError("stress_volume_drop must lie in [0, 1)")
 
     @property
     def names(self) -> list[str]:
@@ -194,6 +313,9 @@ class Truth:
     event_p: pd.DataFrame  # true p on event sessions, NaN elsewhere
     event_outcome: pd.DataFrame  # +1 up / -1 down on event sessions, NaN elsewhere
     clipped: int  # open-to-close returns floored at -99.9% (should be 0 in sane configs)
+    coef_base: pd.Series | None = None  # scheduled loading x regime scale (without edge drift)
+    cond_vol: pd.Series | None = None  # factor sd of session t (daily), known at its start
+    stress_level: pd.Series | None = None  # L_t in [0, 1] (StressCorrSpec / stress windows)
 
 
 @dataclass
@@ -217,23 +339,58 @@ def _shocks(rng: np.random.Generator, shape, spec: MarketSpec) -> np.ndarray:
 
 
 def regime_path(spec: MarketSpec, seed: int, path: int) -> tuple[np.ndarray, ...]:
-    """Daily premium, daily factor vol, signal scale and regime number per session."""
+    """Daily premium, daily factor vol, signal scale and regime number per session.
+    (``regime_noise_scale`` gives the forecast-noise scale per session.)"""
     T = spec.n_days
-    regimes = list(spec.regimes) or [Regime(0, spec.premium)]
-    starts = [r.start for r in regimes]
-    if spec.regime_jitter and len(regimes) > 1:
-        rng = stream(seed, "path", path, "regime")
-        j = spec.regime_jitter
-        starts = [0] + [int(np.clip(s + rng.integers(-j, j + 1), 1, T - 1)) for s in starts[1:]]
-        starts = [starts[0], *np.maximum.accumulate(starts[1:]).tolist()]
-    rid = np.zeros(T, int)
-    for n, s in enumerate(starts):
-        rid[s:] = n
+    if spec.regime_chain is not None:
+        ch = spec.regime_chain
+        regimes = list(ch.states)
+        rng = stream(seed, "path", path, "regime_chain")
+        u = rng.random(T)
+        pick = rng.random(T)
+        rid = np.empty(T, int)
+        cur = ch.start_state
+        n = len(regimes)
+        for t in range(T):
+            if t > 0 and u[t] < 1.0 / ch.mean_duration[cur]:
+                others = [i for i in range(n) if i != cur]
+                cur = others[min(int(pick[t] * len(others)), len(others) - 1)]
+            rid[t] = cur
+    else:
+        regimes = list(spec.regimes) or [Regime(0, spec.premium)]
+        starts = [r.start for r in regimes]
+        if spec.regime_jitter and len(regimes) > 1:
+            rng = stream(seed, "path", path, "regime")
+            j = spec.regime_jitter
+            starts = [0] + [int(np.clip(s + rng.integers(-j, j + 1), 1, T - 1)) for s in starts[1:]]
+            starts = [starts[0], *np.maximum.accumulate(starts[1:]).tolist()]
+        rid = np.zeros(T, int)
+        for n, s in enumerate(starts):
+            rid[s:] = n
     prem = np.array([regimes[n].premium for n in rid]) / YEAR
     vols = [spec.factor_vol if r.factor_vol is None else r.factor_vol for r in regimes]
     fvol = np.array([vols[n] for n in rid]) / math.sqrt(YEAR)
     scale = np.array([regimes[n].signal_scale for n in rid])
     return prem, fvol, scale, rid
+
+
+def regime_noise_scale(spec: MarketSpec, rid: np.ndarray) -> np.ndarray:
+    regimes = (
+        list(spec.regime_chain.states) if spec.regime_chain else (list(spec.regimes) or [Regime(0, 0.0)])
+    )
+    return np.array([regimes[n].noise_scale for n in rid])
+
+
+def gjr_variance(z: np.ndarray, v: VolSpec) -> np.ndarray:
+    """Unit-mean GJR-GARCH variance multipliers h_t for shocks z (first axis = time).
+    h_t depends on z_0..z_{t-1} only."""
+    w = 1.0 - v.alpha - v.beta - v.gamma / 2.0
+    h = np.empty_like(z, dtype=float)
+    h[0] = 1.0
+    for t in range(1, len(z)):
+        zz = z[t - 1]
+        h[t] = w + (v.alpha + v.gamma * (zz < 0)) * h[t - 1] * zz**2 + v.beta * h[t - 1]
+    return h
 
 
 def signal_coef(sig: SignalSpec, T: int) -> np.ndarray:
@@ -262,12 +419,30 @@ def generate(spec: MarketSpec, seed: int, path: int) -> World:
 
     zf = _shocks(stream(seed, "path", path, "factor"), T, spec)
     zi = _shocks(stream(seed, "path", path, "idio"), (T, m), spec)
-    factor_shock = (fvol * zf)[:, None] * beta[None, :]
-    idio_shock = ivol[None, :] * zi
+    hf = gjr_variance(zf, spec.vol) if spec.vol is not None else np.ones(T)
+    fsd = fvol * np.sqrt(hf)  # factor sd of session t, known at its start
+    factor_shock = (fsd * zf)[:, None] * beta[None, :]
+    # stress level L_t: stress windows, and conditional factor vol relative to the base vol
+    level = np.zeros(T)
+    sc = spec.stress_corr
+    if sc is not None:
+        rel = fsd / (spec.factor_vol / math.sqrt(YEAR)) if spec.factor_vol > 0 else np.zeros(T)
+        level = np.clip((rel - sc.vol_low) / (sc.vol_high - sc.vol_low), 0.0, 1.0)
+    for w_ in spec.liquidity.stress:
+        level[w_.start : w_.start + w_.length] = 1.0
+    zi_eff = zi
+    if spec.vol is not None and spec.vol.idio:
+        zi_eff = np.sqrt(gjr_variance(zi, spec.vol)) * zi
+    if sc is not None:
+        zc = _shocks(stream(seed, "path", path, "stress_common"), T, spec)
+        c = sc.extra_corr * level
+        zi_eff = np.sqrt(1.0 - c)[:, None] * zi_eff + np.sqrt(c)[:, None] * zc[:, None]
+    idio_shock = ivol[None, :] * zi_eff
 
     latent = None
     pred = np.zeros((T, m))
     coef = np.zeros(T)
+    coef_base = np.zeros(T)
     forecast = None
     sig = spec.signal
     if sig is not None:
@@ -278,13 +453,31 @@ def generate(spec: MarketSpec, seed: int, path: int) -> World:
         innov = sig.pred_vol * math.sqrt(1.0 - sig.persistence**2)
         for t in range(1, T):
             s[t] = sig.persistence * s[t - 1] + innov * e[t]
-        coef = signal_coef(sig, T) * kscale
+        coef_base = signal_coef(sig, T) * kscale
+        coef = coef_base
+        if sig.edge_vol > 0:
+            re_ = stream(seed, "path", path, "edge").standard_normal(T)
+            d = np.empty(T)
+            d[0] = sig.edge_vol * re_[0]
+            q = sig.edge_persistence
+            for t in range(1, T):
+                d[t] = q * d[t - 1] + sig.edge_vol * math.sqrt(1.0 - q * q) * re_[t]
+            coef = coef_base + d
         pred[1:] = coef[1:, None] * s[:-1]
         rn = stream(seed, "path", path, "forecast")
         common = rn.standard_normal(T)[:, None]
         own = rn.standard_normal((T, m))
         rho = sig.noise_corr
-        noise = sig.noise_ratio * sig.pred_vol * (math.sqrt(rho) * common + math.sqrt(1.0 - rho) * own)
+        innov_n = math.sqrt(rho) * common + math.sqrt(1.0 - rho) * own
+        qn = sig.noise_persistence
+        if qn > 0:
+            z = np.empty_like(innov_n)
+            z[0] = innov_n[0]
+            for t in range(1, T):
+                z[t] = qn * z[t - 1] + math.sqrt(1.0 - qn * qn) * innov_n[t]
+            innov_n = z
+        nscale = regime_noise_scale(spec, rid)[:, None]
+        noise = sig.noise_ratio * sig.pred_vol * nscale * innov_n
         latent = s
         forecast = s + noise
 
@@ -353,6 +546,8 @@ def generate(spec: MarketSpec, seed: int, path: int) -> World:
     for w in liq.stress:
         mult[w.start : w.start + w.length] *= w.volume_mult
     vol = vol * mult[:, None]
+    if liq.stress_volume_drop:
+        vol = vol * (1.0 - liq.stress_volume_drop * level)[:, None]
 
     gap[0] = 0.0
     r[0] = 0.0
@@ -416,6 +611,9 @@ def generate(spec: MarketSpec, seed: int, path: int) -> World:
         event_p=df(event_p),
         event_outcome=df(outcome),
         clipped=clipped,
+        coef_base=pd.Series(coef_base, index=idx),
+        cond_vol=pd.Series(fsd, index=idx),
+        stress_level=pd.Series(level, index=idx),
     )
     return World(spec=spec, seed=seed, path=path, observable=obs, truth=truth)
 

@@ -49,7 +49,7 @@ from pts.portfolio.harness.rng import stream
 from pts.portfolio.pricing import Delisting
 from pts.portfolio.types import PortfolioTargets
 
-HARNESS_VERSION = "m3.0/2026-12-24"
+HARNESS_VERSION = "m3.2/2026-12-24"
 WEIGHT_TOL = 1e-9
 
 
@@ -156,6 +156,12 @@ def expected_hold(
     elif regimes == "current":
         prem = np.broadcast_to(comp["premium"].to_numpy()[t], (len(sess), m))
         k = np.full(len(sess), float(tr.coef.to_numpy()[t]))
+        sig = world.spec.signal
+        if sig is not None and sig.edge_vol > 0 and tr.coef_base is not None:
+            # the loading's drift d_t = k_t - k_sched_t is a state known at t; its future
+            # values enter through E[d_j | d_t] = q^(j-t) d_t (regime and schedule held fixed)
+            base = float(tr.coef_base.to_numpy()[t])
+            k = base + (k - base) * sig.edge_persistence ** (sess - t).astype(float)
     else:
         raise ValueError("regimes must be 'current' or 'actual'")
     exp_r = rf[sess][:, None] + prem + alpha[None, :]
