@@ -1,0 +1,138 @@
+{
+  "protocol_version": "exp1-confirmation-v1",
+  "protocol_doc": "docs/phase4/exp1/CONFIRMATION_PROTOCOL.md",
+  "runner": "scripts/p4e1_confirm.py",
+  "runner_sha256": "3a1f0e5e220a4b3d03fb14d85c663b30f97b83f7a26faa2c0bd831ec346fe28e",
+  "protocol_sha256": "8179e76a7f47eb4b1a964a27265ab5866dd4e3753bf1dfe6f64ae9c8fb8ed05b",
+  "managers_sha256": "0571db3c750e7f6ba3a40b0296ed4d68be3b25ca7cbfd5c23ba0fc0665b8ea7b",
+  "sim_sha256": "66a69a9381ffa21ffce8f7434908b951c32cba775e4987b63ebab1b159c21399",
+  "seeds": {
+    "confirmation_main": 20261228,
+    "confirmation_ranking": 20261229,
+    "not_reused": {
+      "exploration": 20261227,
+      "kelly_decomp": 20261225,
+      "demos": 20261224
+    }
+  },
+  "paths": {
+    "main": 4000,
+    "ranking": 2000,
+    "chunk": 400
+  },
+  "constants": {
+    "margin": 0.005,
+    "alpha": 0.05,
+    "turnover_ratio_B": 0.75,
+    "dd_margin": 0.02,
+    "gross_tol": 0.05,
+    "band_match_gross": 0.58
+  },
+  "cells": {
+    "C0": {
+      "env": "base",
+      "cost_bps": 0,
+      "sim_overrides": {},
+      "role": "diagnostic (frictionless reference)",
+      "windows": {}
+    },
+    "C1": {
+      "env": "base",
+      "cost_bps": 5,
+      "sim_overrides": {},
+      "role": "primary",
+      "windows": {}
+    },
+    "C2": {
+      "env": "base",
+      "cost_bps": 20,
+      "sim_overrides": {},
+      "role": "primary",
+      "windows": {}
+    },
+    "C3": {
+      "env": "base",
+      "cost_bps": 5,
+      "sim_overrides": {
+        "signal_lag": 1
+      },
+      "role": "robustness (stale signal)",
+      "windows": {}
+    },
+    "C4": {
+      "env": "noise_persistent",
+      "cost_bps": 5,
+      "sim_overrides": {},
+      "role": "conditional (persistent forecast errors)",
+      "windows": {}
+    },
+    "C5": {
+      "env": "zero_info",
+      "cost_bps": 5,
+      "sim_overrides": {},
+      "role": "negative control (no information)",
+      "windows": {}
+    },
+    "C6": {
+      "env": "signal_vanishes",
+      "cost_bps": 20,
+      "sim_overrides": {},
+      "role": "deterioration",
+      "windows": {
+        "after_break": [
+          630,
+          1008
+        ]
+      }
+    },
+    "C7": {
+      "env": "signal_inverts_6m",
+      "cost_bps": 5,
+      "sim_overrides": {},
+      "role": "deterioration",
+      "windows": {
+        "inversion": [
+          630,
+          756
+        ],
+        "after": [
+          756,
+          1008
+        ]
+      }
+    },
+    "C8": {
+      "env": "hl60",
+      "cost_bps": 20,
+      "sim_overrides": {},
+      "role": "slow signal",
+      "windows": {}
+    },
+    "C9": {
+      "env": "base",
+      "cost_bps": 5,
+      "sim_overrides": {
+        "integer_shares": true,
+        "capital": 10000.0,
+        "fee_min": 1.0
+      },
+      "role": "small account (whole shares, $10k, $1 minimum fee)",
+      "windows": {}
+    }
+  },
+  "candidates": [
+    "A1 immediate daily",
+    "A21 immediate monthly",
+    "B partial 0.2",
+    "B partial, cost-scaled",
+    "D band 0.05 to boundary, zero exit",
+    "F forecast EWMA 10",
+    "F forecast EWMA 5 + B partial 0.5",
+    "F forecast Kalman + B partial 0.5"
+  ],
+  "forecast_layer": [
+    "F forecast EWMA 10",
+    "F forecast EWMA 5 + B partial 0.5",
+    "F forecast Kalman + B partial 0.5"
+  ]
+}
