@@ -189,7 +189,8 @@ No path was ruined in any A4 experiment.
    is not a measured value of "concentrating on the strongest forecasts". Version 1 said Kelly was
    "rescued by its caps, not by the Kelly formula"; the caps clearly bind, but what the Kelly
    weighting adds or costs at matched exposure is unresolved. A session-by-session exposure-matched
-   comparison is future work (section 7).
+   comparison is future work (section 7). *[Run later the same day; see the update at the end of
+   section 7.1.]*
 4. **Honest shrinkage costs growth when the forecast is good.** The shrunk estimator learns the
    true loading (about 0.31) and then discounts it again for its own estimation error, so it
    invests 39-51%. It has the best ES among non-oracle policies at its exposure, but gives up 3-4
@@ -395,6 +396,13 @@ add growth, and that the drawdown reduction comes mostly from holding less. It h
 here: the policy, seed and code are not in the repository, the paths are not the A4 paths, and this
 round did not start a new sizing campaign. Treat it as a hypothesis for the next sizing round, with
 the comparison written down before it is run.
+
+*Update (2026-12-24, later):* this comparison has now been run. The reviewer's 200-path result
+reproduces exactly, and a confirmation under a protocol frozen beforehand (6,000 primary paths) gives
+raw half Kelly +2.07 pp over exposure-matched `ew_elig` at 5 bp with the same drawdown frequency.
+The advantage comes from forecast-ordered weights: a shuffled control with Kelly's concentration
+loses it, and linear signal weighting recovers most of it. See `KELLY_DECOMPOSITION.md` and
+`../DECISION_MEMO_KELLY_2026-12-24.md`. The text above is kept as written.
 
 ## 8. Corrections (2026-12-24, editorial round)
 
