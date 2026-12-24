@@ -148,11 +148,16 @@ KEYS = (
     "ann_log_growth",
     "excess_log_growth",
     "excess_vs_exposure_matched",
+    "excess_vs_implementable",
+    "terminal_wealth_multiple",
     "ann_vol",
     "max_drawdown",
     "mean_gross",
     "turnover_ann",
+    "round_trips_ann",
     "cost_drag_ann",
+    "mean_gross_overnight",
+    "mean_gross_intraday",
     "attr_premium",
     "attr_alpha",
     "attr_predictive",
@@ -163,6 +168,7 @@ KEYS = (
     "sel_fn_rate",
     "sel_winners_curse",
     "sel_true_edge_selected",
+    "sel_true_edge_session_selected",
 )
 
 
@@ -172,6 +178,7 @@ def compact(res) -> dict:
     for p, s in res.summary.items():
         row = {k: {"mean": s[k]["mean"], "se": s[k]["se"]} for k in KEYS if k in s and s[k].get("n")}
         row["tails"] = s["tails"]
+        row["ruin"] = s["ruin"]
         pol[p] = row
     out["policies"] = pol
     out["paired"] = res.paired
@@ -237,10 +244,11 @@ def cmd_select(a) -> None:
                             "fn_rate": s["sel_fn_rate"].get("mean"),
                             "winners_curse": s["sel_winners_curse"].get("mean"),
                             "true_edge_selected_ann": s["sel_true_edge_selected"].get("mean"),
+                            "true_edge_session_selected_ann": s["sel_true_edge_session_selected"].get("mean"),
                             "growth": s["ann_log_growth"]["mean"],
                             "growth_se": s["ann_log_growth"]["se"],
                             "cost_drag": s["cost_drag_ann"]["mean"],
-                            "turnover": s["turnover_ann"]["mean"],
+                            "turnover_one_way": s["turnover_ann"]["mean"],
                             "vs_ew": pe["mean_diff"],
                             "vs_ew_se": pe["se"],
                             "experiment_id": cfg.experiment_id,
