@@ -41,3 +41,13 @@ version note); nothing was rewritten silently. The blog drafts are on Drive only
 | blog 14 | 8-point benchmark error unlabelled; oracle "much more"; suite 959 | constructed one-asset test (8.4 points); about 5–8 and 53 points; 959, later 997 | calibration report; VALIDATION.md |
 | blog KB | claims register: selection "2,000 paths, confirm CLI" | confirm runs 20,000 paths, seed 99991231 | selection_confirm.json |
 | blog 10–13 | image links `figures/out/...` do not resolve from `drafts/` | `../figures/out/...`; figure scripts default to `out/` | Drive blog layout |
+
+## Follow-up corrections (later on 2026-12-24, from the second independent review)
+
+| document | original claim | corrected claim | evidence |
+|---|---|---|---|
+| m32/SIZING_REPORT.md §4.5 (v1.2) | at half-life 60 and 20 bp, raw Kelly is "the only rule ahead of the passive 3.69%" | passive equal weight 3.69%, `ew_elig` 4.40%, raw half Kelly 5.28%: both are ahead of the passive rule; the other sizers (3.25–3.39%) are behind it | sizing_results.json, `E_E_hl60_20bp`, mean `ann_log_growth` |
+| blog 11 (v1.2) | "20 resolved rounds" (and "20 calibration rounds" in the v1.1 note) | "20 resolved shortlisted forecasts": `n_cal` counts resolved shortlisted candidates, not research rounds | scripts/fusion_study.py (`World.n_cal`); FUSION_EXPERIMENTS §3 |
+
+Checked for the same terminology in FUSION_EXPERIMENTS, FUSION_THEORY, the decision memo, blog 13 and
+the claims addendum: they already say "resolved (shortlisted) forecasts" or "candidates".

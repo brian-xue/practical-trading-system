@@ -1,6 +1,7 @@
 # M3.2 exploratory sizing report (synthetic only), 2026-12-24
 
-Version 1.1 (editorial correction, 2026-12-24). Version 1 (commit d1687ef) labelled mean growth as
+Version 1.2 (2026-12-24): one more correction in section 4.5 (at half-life 60 and 20 bp, `ew_elig`
+as well as raw Kelly is ahead of the passive rule). Version 1.1 (editorial correction, 2026-12-24). Version 1 (commit d1687ef) labelled mean growth as
 median growth, stated that no non-oracle sizer beat equal weight on growth in any case, and gave a
 causal reading of Kelly's performance that the design does not identify. Section 8 lists every change
 with the original wording. No experiment was rerun; every number is from the unchanged
@@ -238,7 +239,9 @@ reverses or costs are high; we did not test that, and we did not measure growth 
 [Measured] With a half-life of 2 sessions, at 5 bp `ew_elig` grows 7.30%; at 20 bp it loses 1.35%
 while the 10% fixed fraction (0.48%) and the 50% floor (0.42%) stay slightly positive and equal
 weighting all names grows 3.69%. With a half-life of 60 sessions, at 5 bp `ew_elig` grows 11.99%;
-at 20 bp 4.40%, and raw Kelly 5.28% (the only rule ahead of the passive 3.69%).
+at 20 bp 4.40%, and raw Kelly 5.28%. Both are ahead of equal weighting all names (3.69%); the
+other sizers (3.25% to 3.39%) are behind it. [Corrected 2026-12-24 (v1.2): v1.1 said raw Kelly was
+"the only rule ahead of the passive 3.69%"; `ew_elig` at 4.40% is ahead too.]
 
 [Measured] These are the cells where sizers beat `ew_elig` on mean growth by a resolved margin. At
 half-life 60 and 20 bp, raw Kelly 0.5 is +0.88 pp (SE 0.23). At half-life 2 and 20 bp, where
