@@ -130,3 +130,14 @@ explicit outcome, because a sizing rule fed raw estimates inherits the raw thres
 2. Merge M1–M2 now, or after the legacy simulator versioning (unchanged from the 2026-12-23 memo).
 3. Minimum effects for M3 confirmation runs, and which sizing rules M3.2 compares first.
 4. Whether to build the two missing data processes before M3.2 starts.
+
+
+---
+
+**Later correction (2026-12-24, Track B of the next round).** This memo's statement that confirmation
+becomes worthless when the two stages' errors are highly correlated applies to naive pooling and to
+judging on stage 2 alone. The correct posterior with a known error correlation still gains at
+correlation 0.9 by cancelling the shared error with a negative weight on the screen. The gain is small
+(about 0.2 per round of about 9.7) and fragile to correlation drift; see
+`docs/phase3/fusion/FUSION_EXPERIMENTS.md`. The recommendation to prefer independent confirmation is
+unchanged.

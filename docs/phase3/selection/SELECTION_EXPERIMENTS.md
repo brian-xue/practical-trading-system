@@ -175,6 +175,13 @@ better. Dropping candidates on stage 2 alone also discards true positives, which
 gain at ρ = 0 is small despite the large FDP reduction: **a lower false-discovery rate is not the
 same as more value**.
 
+> **Correction (2026-12-24, later round; original text above kept as written).** The sentence "at
+> correlation 0.9 it adds nothing" holds for the two rules tabulated (stage 2 alone, and pooling as if
+> independent). It is not true of the correct posterior that uses the known error correlation: an
+> independent review showed, and we reproduced exactly, that it earns 9.961 at correlation 0.9 (coefficients
+> -0.503 on the screen, 1.384 on stage 2), more than at correlation 0. The gain relies on knowing the
+> correlation precisely and is fragile when it must be estimated. See `docs/phase3/fusion/FUSION_EXPERIMENTS.md`.
+
 ### S7. Decay and delay (N = 100, 10 picks)
 
 | Edge decay per unit of delay | 0 | 0.1 | 0.3 |
