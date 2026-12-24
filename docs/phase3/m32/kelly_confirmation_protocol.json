@@ -1,0 +1,22 @@
+{
+ "study": "M3.2 Kelly decomposition confirmation (synthetic only)",
+ "frozen_utc": "2026-12-24",
+ "seed": 20261231,
+ "family_alpha": 0.05,
+ "minimum_effects": {"growth_pp": 0.25, "dd_event_pp": 2.0, "es_pp": 1.0},
+ "bootstrap_seed": 20261232,
+ "bootstrap_reps": 2000,
+ "es_tail": 0.10,
+ "cells": [
+  {"name": "base_5bp", "role": "primary", "market": "base", "cost_bps": 5.0, "n_paths": 6000, "first_path": 0},
+  {"name": "base_20bp", "role": "secondary", "market": "base", "cost_bps": 20.0, "n_paths": 2000, "first_path": 0},
+  {"name": "het_vol_5bp", "role": "secondary", "market": "het_vol", "cost_bps": 5.0, "n_paths": 2000, "first_path": 0}
+ ],
+ "comparisons": [
+  {"id": "C1", "a": "kelly_raw_0.5", "b": "gk:eq", "question": "Does Kelly's relative allocation beat equal weight on the same eligible names at Kelly's own gross exposure?", "in_secondary": true},
+  {"id": "C2", "a": "kelly_raw_0.5", "b": "gk:lin", "question": "Does Kelly beat linear signal weighting at the same gross exposure?", "in_secondary": true},
+  {"id": "C3", "a": "gk:ck", "b": "gk:dk", "question": "Does covariance-aware Kelly beat diagonal Kelly at the same gross exposure?", "in_secondary": true},
+  {"id": "C4", "a": "kelly_raw_0.5", "b": "gk:kshp", "question": "Does assigning Kelly's weights to the assets Kelly chose beat a persistent random assignment of the same weights?", "in_secondary": true},
+  {"id": "C5", "a": "kelly_raw_0.5", "b": "gk:krp", "question": "Is Kelly practically equivalent to its own sorted weights assigned by simple signal rank?", "in_secondary": true}
+ ]
+}
