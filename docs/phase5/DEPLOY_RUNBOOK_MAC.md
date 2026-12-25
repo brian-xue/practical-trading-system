@@ -201,11 +201,12 @@ After the next run:
 gcloud storage ls "gs://$BUCKET/ops/shadow/snapshots/" | tail -3
 ```
 
-Each entry should hold a `manifest.json`. Heartbeats are new objects each run, never replaced:
+Each entry should hold a `manifest.json`. Heartbeats are new objects each run, never replaced,
+and the last command, on a folder that does not exist, should print "matched no objects":
 
 ```bash
 gcloud storage ls "gs://$BUCKET/ops/shadow/heartbeats/**" | tail -3
-gcloud storage ls "gs://$BUCKET/ops/shadow/no-such-prefix/"   # should print "matched no objects"
+gcloud storage ls "gs://$BUCKET/ops/shadow/no-such-prefix/"
 ```
 
 **Stop** and tell Claude if the last command prints anything else: the backup relies on that

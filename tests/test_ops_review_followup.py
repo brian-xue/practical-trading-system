@@ -260,3 +260,45 @@ def test_vm_account_has_no_delete_permission():
             words = line.split()
             if "gcloud storage cp" in line and ("REMOTE" in words[-1] or "gs://" in words[-1]):
                 assert "--no-clobber" in line, (name, line)
+
+
+def test_backup_uploads_each_log_day_once_and_complete(tmp_path):
+    """A day's log grows on every run; only finished days go up, so the bucket copy is whole."""
+    import yaml
+
+    cfg = dict(integrity.CFG, start_session=integrity.START.isoformat(), version="test-v1")
+    cfg_path = tmp_path / "cfg.yaml"
+    cfg_path.write_text(yaml.safe_dump(cfg))
+    env = integrity._env(tmp_path, cfg_path)
+    state = tmp_path / "var" / "state"
+    bucket = tmp_path / "bucket"
+    integrity.run_through(state, date(2026, 12, 1))
+    logs = state / "logs"
+    day = "2026-12-01"
+    (logs / f"{day}.jsonl").write_text('{"event": "first"}\n')
+
+    # Backup during that day: the growing file is not uploaded yet.
+    assert integrity._sh("ops_shadow_backup.sh", dict(env, PTS_BACKUP_UTC_DAY=day)).returncode == 0
+    assert not (bucket / "logs" / f"{day}.jsonl").exists()
+
+    # More runs append to it; the next day's backup uploads every line.
+    with open(logs / f"{day}.jsonl", "a") as fh:
+        fh.write('{"event": "second"}\n')
+    assert integrity._sh("ops_shadow_backup.sh", dict(env, PTS_BACKUP_UTC_DAY="2026-12-02")).returncode == 0
+    assert (bucket / "logs" / f"{day}.jsonl").read_text() == (logs / f"{day}.jsonl").read_text()
+    assert "second" in (bucket / "logs" / f"{day}.jsonl").read_text()
+
+
+def test_runbook_commands_carry_no_trailing_comments():
+    """zsh on a Mac does not treat # as a comment interactively, so none may follow a command."""
+    import re
+
+    text = (ROOT / "docs" / "phase5" / "DEPLOY_RUNBOOK_MAC.md").read_text()
+    blocks = re.findall(r"```(?:bash|sh|zsh)?\n(.*?)```", text, flags=re.S)
+    bad = [
+        line
+        for block in blocks
+        for line in block.splitlines()
+        if re.search(r"\s#", line) and not line.lstrip().startswith("#")
+    ]
+    assert not bad, bad

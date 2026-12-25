@@ -14,7 +14,7 @@ come from `scripts/cloud/config.env` (gitignored). Rev 3 changes are recorded in
 | if bars are missing | exit 75, try again at the next timer run |
 | next open − 60 min (08:30) | last data attempt; missing symbols are recorded and the decision is SKIP for orders that need them |
 | next open − 30 min (09:00) | decision deadline; a session processed after it records MISSED |
-| after each run | ledgers, reports and logs copied to the bucket without overwrite; heartbeat replaced |
+| after each run | ledger snapshot and reports copied to the bucket without overwrite; a new heartbeat object; logs of finished UTC days (a day's log is uploaded once, the day after) |
 
 Holidays and weekends produce no session. The timer keeps running; the runner does nothing.
 
@@ -93,7 +93,9 @@ heartbeat alert for a week before the first real session.
 `manifest.json` of hashes. Before uploading, `check-extends` compares the local ledgers with
 the newest snapshot in the bucket; a shorter or different local history is refused (halt and
 host alert), so a damaged VM cannot push a bad copy. A listing that fails is never taken as an
-empty bucket. Nothing is replaced in the bucket: snapshots, reports and logs are no-clobber,
+empty bucket. Nothing is replaced in the bucket: snapshots, reports and logs are no-clobber
+(a log is uploaded once its UTC day has ended, so the copy is complete; today's lines reach the
+bucket the next day, and the ledger itself is in every snapshot),
 and each run's heartbeat is a new object `heartbeats/<UTC day>/<run time>.json`. The VM runs as
 `pts-ops-vm`, which may create and read objects but not delete them, so it cannot replace an
 old snapshot either. The bucket stays private (Tiingo licence is personal use).

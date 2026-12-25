@@ -97,3 +97,14 @@ run.
 ## Deferred, unchanged
 
 Phase 4 minimum-fee repeated selling; Phase 5 paper cash reconciliation (DEPLOYMENT_READINESS §4).
+
+## Addendum (coordinator check of 2aff9f8)
+
+| Issue | Before | After |
+|---|---|---|
+| Growing day logs | `state/logs/<UTC day>.jsonl` grows on every run, but no-clobber kept only the lines of the day's first upload (reproduced with the local `cp -n` path; older than this round) | only finished UTC days are uploaded, once and complete; today's lines go up the next day. `test_backup_uploads_each_log_day_once_and_complete` |
+| Runbook step 12 | a trailing `# ...` comment on a command; interactive zsh on a Mac passes those words to gcloud | comment moved into the text; `test_runbook_commands_carry_no_trailing_comments` checks every command block |
+
+Daily reports are written once per session, so no-clobber keeps them whole; the ledger, which
+is authoritative, is in every snapshot.
+

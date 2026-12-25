@@ -44,7 +44,22 @@ put_or_alert() {
   "$@" || { host_alert "backup: upload failed ($*); snapshots are safe, retried next run"; exit 1; }
 }
 [[ -d "$S/reports" ]] && put_or_alert remote_put_tree_new "$S/reports" reports
-[[ -d "$S/logs" ]] && put_or_alert remote_put_tree_new "$S/logs" logs
+# Logs: state/logs/<UTC day>.jsonl grows all day, and a no-clobber upload would keep only the
+# lines present at the first upload. So only finished days (before today, UTC) are uploaded;
+# each is complete by then and goes up once. Today's lines reach the bucket the next day.
+if [[ -d "$S/logs" ]]; then
+  today="${PTS_BACKUP_UTC_DAY:-$(date -u +%F)}"
+  LOG_STAGE="$(mktemp -d)"; mkdir -p "$LOG_STAGE/logs"
+  for f in "$S"/logs/????-??-??.jsonl; do
+    [[ -e "$f" ]] || continue
+    day="$(basename "$f" .jsonl)"
+    [[ "$day" < "$today" ]] && cp "$f" "$LOG_STAGE/logs/"
+  done
+  if compgen -G "$LOG_STAGE/logs/*" >/dev/null; then
+    put_or_alert remote_put_tree_new "$LOG_STAGE/logs" logs
+  fi
+  rm -rf "$LOG_STAGE"
+fi
 if [[ -f "$S/heartbeat.json" ]]; then
   hb_time="$(sed -nE 's/.*"time": *"([^"]+)".*/\1/p' "$S/heartbeat.json" | head -n 1)"
   hb_name="$(printf '%s' "${hb_time:-unknown}" | tr -c 'A-Za-z0-9.-' '_')"
