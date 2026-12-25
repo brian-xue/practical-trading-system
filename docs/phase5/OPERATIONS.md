@@ -1,4 +1,4 @@
-# Phase 5 — Operations: deploy, run, recover, cost (2026-12-25)
+# Phase 5 — Operations: deploy, run, recover, cost (2026-12-25, rev 2)
 
 Nothing here has been run against GCP. Every cloud script is a dry run unless `--apply` is
 passed, and this round created no resource. Placeholders: `<project>`, `<zone>`, `<bucket>`
@@ -33,15 +33,19 @@ Holidays and weekends produce no session. The timer keeps running; the runner do
    digest in `/etc/pts/shadow.env`, runs the ops test files inside the image on the VM, and
    enables the timer.
 5. `scripts/cloud/setup_ops_alerts.sh <email> --apply`: email channel, an alert on any log line
-   with `PTS_ALERT`, an alert when no timer run has been logged for 3 hours, and a $25/month budget alert.
+   with `PTS_ALERT` (container logs and the host log `pts-shadow-host`), an alert when no timer run
+   has been logged for 2 hours, and a $25/month budget alert.
    The timer runs every 30 minutes and every normal run logs `run_complete`, `nothing_to_do` or
-   `waiting_for_data`, so 3 hours means about six missed runs. A late data feed does not trip it; that
-   has its own `data_missing` alert. Google allows at most 23.5 hours of absence and at most 25 hours for
-   alignment period plus absence time (Cloud Monitoring docs, read 2026-12-25); `tests/test_ops_deploy.py`
-   checks the policy against these limits. The policy starts working only after the first data point
-   arrives once it is created, so apply it after the timer is running.
-   On the first deploy, check in Logs Explorer that the container's lines arrive as
-   `jsonPayload.message` (docker `gcplogs` driver) so the two filters match; adjust if not.
+   `waiting_for_data`, so 2 hours means about four missed runs: the process or the VM is down.
+   Late data is a different alert (`data_missing` at the final attempt); retries while waiting
+   for data keep the heartbeat alive. Google allows at most 23.5 hours of absence and at most
+   25 hours for alignment period plus absence time (Cloud Monitoring docs, read 2026-12-25);
+   `tests/test_ops_deploy.py` checks the policy against these limits. The policy starts working
+   only after the first data point arrives once it is created, so apply it after the timer is
+   running. On the first deploy, check in Logs Explorer that the container's lines arrive as
+   `jsonPayload.message` with `resource.type="gce_instance"` (docker `gcplogs` driver) so the
+   filters match; adjust if not. Then send a test alert:
+   `gcloud logging write pts-shadow-host "PTS_ALERT test" --severity=ERROR`.
 6. Record the deploy below (date, digest, commit, config version).
 
 Before 2027-01-04 every run logs `nothing_to_do`, which exercises the timer, logging, backup and
@@ -56,7 +60,9 @@ heartbeat alert for a week before the first real session.
 | audit against a backup anchor | `... verify --anchor <seq>:<hash>` (anchor from an older `heartbeat.json`) |
 | re-render a report | `... ops_run.py report --session 2027-01-05 --state /app/state` |
 | emergency stop | `... ops_run.py halt --reason "..."`: decisions become HALTED, no orders are proposed |
-| resume | `... ops_run.py resume --reason "..."` |
+| resume | `... ops_run.py resume --reason "..."` (the only way to clear HALT; recorded as a `halt_state` event) |
+| accept a restore from an older backup | `... ops_run.py accept-restore --reason "..."` (clears RESTORE_HOLD after review; HALT stays until `resume`) |
+| real-data check (read-only) | `scripts/ops_validate_real_data.py --out <private dir>` (DEPLOYMENT_READINESS §2) |
 | logs | `journalctl -u pts-shadow`, Logs Explorer (label app=pts-shadow), `$S/logs/` |
 
 ## 4. Failure handling and recovery
@@ -67,20 +73,39 @@ heartbeat alert for a week before the first real session.
 | One symbol missing at the last attempt | data `partial`, decisions SKIP; last valid mark carried | none; a later-served bar is recorded as a revision, never rewritten |
 | Bar rejected (bad price, stale, extreme move without split) | treated as missing for that symbol; alert | check the provider |
 | Host down past a deadline | timer runs at boot (`Persistent=true`); late sessions MISSED, books settle | none |
-| Process killed mid-run | next run resumes from the last record; a torn last line is moved to `*.torn.*` with an alert | none |
+| Process killed mid-run | next run resumes from the last record; a torn last line is moved to `*.torn.*` with an alert; a complete last record without its newline is kept | none |
 | Two runs at once | the second sees the lock and exits 0 | none |
-| Ledger edited or damaged | run stops with a critical alert; nothing more is written | restore (below); investigate |
+| Ledger edited, truncated, rolled back or diverged | checked against the independent `<ledger>.anchors` file and the heartbeat anchor; the run sets HALT, raises a critical alert and writes nothing | restore (below); investigate |
+| HALT file deleted by hand | recreated from the ledger's last `halt_state` | use `ops_run.py resume` |
+| Split or dividend bar served after the deadline | recorded as a revision, then a separate `ca_correction` that fixes shares, cash and marks at the next session; the original decision stays | none; an error alert reports it |
+| Price break with no recorded split | bar rejected, decisions SKIP, `price_break` alert, no trading in that symbol | check the provider; the correction follows once the split is served |
+| Docker cannot start the container | host alert `PTS_ALERT shadow container did not run` | check the VM |
 | Config changed without a new version | run refuses, critical alert | give the change a new `version` (new ledger) |
 | Disk or VM lost | — | new VM (section 2), then restore |
 
-**Restore**: `sudo systemctl stop pts-shadow.timer && sudo /var/pts/ops_shadow_restore.sh`. It
-takes the newest bucket copy of each ledger, refuses to replace a local ledger with more records,
-and runs `verify`. Then `sudo systemctl start pts-shadow.timer`. Sessions that passed their
-deadline while the VM was down are recorded MISSED.
+**Backups** (after every run, `ops_shadow_backup.sh`): a snapshot directory
+`snapshots/<id>/` with every ledger, its anchors, HALT and RESTORE_HOLD state and a
+`manifest.json` of hashes. Before uploading, `check-extends` compares the local ledgers with
+the newest snapshot in the bucket; a shorter or different local history is refused (halt and
+host alert), so a damaged VM cannot push a bad copy. Uploads are no-clobber, so older valid
+snapshots stay. The bucket stays private (Tiingo licence is personal use).
 
-**Backups**: each ledger copy is named `<ledger>.jsonl.<record count>.<hash>` and written with
-`--no-clobber`, so a bad local file can never overwrite a good copy. Reports and logs are copied
-the same way. Bucket stays private (Tiingo licence is personal use).
+**Restore** (new or repaired VM):
+
+```bash
+sudo systemctl stop pts-shadow.timer
+sudo /var/pts/ops_shadow_restore.sh            # shows what it would do
+sudo /var/pts/ops_shadow_restore.sh --apply    # installs it
+sudo systemctl start pts-shadow.timer
+```
+
+The newest five snapshots are downloaded to a staging directory. Nothing in the state changes
+until a candidate passes every check (manifest hashes, hash chain, anchors) and contains all
+history that is still valid locally; a healthy local ledger is never replaced (`kept_local`).
+Replaced files are kept in `state/pre_restore/`. HALT is carried over and never turned off by
+a restore. If only an older snapshot is valid, it is installed with RESTORE_HOLD and HALT set:
+runs stop until `ops_run.py accept-restore` and `ops_run.py resume` after review. Sessions
+whose deadline passed while the VM was down are recorded MISSED.
 
 ## 5. Cost (us-central1, list prices checked 2026-12-25)
 

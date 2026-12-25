@@ -41,7 +41,7 @@ Injected faults:
 | Check | Result |
 |---|---|
 | Same scenario twice gives byte-identical ledgers | ✓ |
-| Faulted run's keyed records = uninterrupted reference run (shadow 302, paper 98) | ✓ identical |
+| Faulted run's keyed records = uninterrupted reference run (shadow 304, paper 98; rerun 2026-12-25 rev 2: 2 more records, the halt on/off events now written by `ops_run.py resume`) | ✓ identical |
 | `audit()` recomputes every book and decision from the recorded data | 0 problems |
 | Rewriting an existing record with a different payload | refused (`ImmutableRecordError`) |
 | Silently editing one order in the file | detected: "record 98: payload hash mismatch"; next run exits 1 with a critical alert |

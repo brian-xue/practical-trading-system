@@ -1,11 +1,15 @@
 # Phase 5 — Continuous operation and forward validation
 
 Branch `feat/phase5-shadow-ops` (from `main` c66023b; not merged). Status 2026-12-25:
-**offline prototype complete and tested; not deployed; no broker orders.**
+**offline prototype complete and tested; deployment-readiness fixes done (rev 2); not deployed; no broker orders.**
+Readiness checklist and recommendation: [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md);
+corrections in this round: [CORRECTIONS_2026-12-25.md](CORRECTIONS_2026-12-25.md).
 
 | Document | Contents |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | hosting decision, components, records and guarantees, universe and portfolios |
+| [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md) | PASS / FAIL / UNVERIFIED checklist, real-data blocker, deployment procedure |
+| [CORRECTIONS_2026-12-25.md](CORRECTIONS_2026-12-25.md) | ledger integrity, restore, delayed corporate actions, monitoring: before and after |
 | [OPERATIONS.md](OPERATIONS.md) | deployment steps, daily cycle, recovery, backups, monthly cost, Free Trial |
 | [PAPER_TRADING_PATH.md](PAPER_TRADING_PATH.md) | Alpaca paper-only path built against a mock broker; gaps before enabling |
 | [REHEARSAL_RESULTS.md](REHEARSAL_RESULTS.md) | 37-session rehearsal with injected faults; integrity checks |
@@ -22,8 +26,8 @@ Branch `feat/phase5-shadow-ops` (from `main` c66023b; not merged). Status 2026-1
 | Persistent state | append-only hash-chained ledgers on the VM disk |
 | Incremental data collection and validation | Tiingo end-of-day per session, validated, recorded with snapshot id |
 | Logs and daily reports | JSON logs to stdout (Cloud Logging) and files; Markdown + JSON report per session |
-| Failure detection and notification | `PTS_ALERT` log alerts and a missing-heartbeat alert by email (`setup_ops_alerts.sh`, dry-run tested) |
-| Backup and recovery | no-clobber bucket copies, anchored verify, restore script |
+| Failure detection and notification | `PTS_ALERT` log alerts (container and host) and a 2-hour missing-heartbeat alert by email (`setup_ops_alerts.sh`, dry-run tested) |
+| Backup and recovery | anchored ledgers, snapshots with manifests, upload refused if local history shrank, staged restore that keeps HALT (rev 2) |
 | Credentials | `/etc/pts/.env` 0600 on the VM only |
 | Cost monitoring | $25/month budget alert; cost table in OPERATIONS §5 |
 | 2.2 Forward decision records | done (ARCHITECTURE §4) |
@@ -32,6 +36,8 @@ Branch `feat/phase5-shadow-ops` (from `main` c66023b; not merged). Status 2026-1
 | 2.5 Rehearsal ≥ 20 sessions | 37 sessions, all scenarios, passed |
 
 ## Before deployment and paper trading: decisions for Brian
+
+Current list: DEPLOYMENT_READINESS §3 (first item: run the read-only real-data check).
 
 1. **Go-ahead to create the ops VM** (e2-small, ≈ $18/month from Free Trial credit, inside the
    approved $200 scope) and deploy the shadow system.

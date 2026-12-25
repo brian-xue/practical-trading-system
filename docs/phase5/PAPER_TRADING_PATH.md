@@ -71,3 +71,7 @@ halt. The 37-session rehearsal mirrors P1 through the mock broker (REHEARSAL_RES
    settle before enabling.
 4. Account set-up (Brian creates the Alpaca paper account and keys himself), and whether to
    mirror only P1 or one paper account per portfolio.
+5. **Cash reconciliation** (deferred to a separate task, 2026-12-25). Reconciliation compares
+   broker positions with expected positions only; broker cash is not compared with expected
+   cash, so a cash difference (fees, a fill at another price, a dividend) would go unnoticed.
+   Not relevant to shadow operation; must be closed before paper trading.

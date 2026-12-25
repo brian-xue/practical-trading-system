@@ -82,7 +82,7 @@
   "forward_ledger_refuses_synthetic_data_exit_code": 1,
   "keyed_records": {
    "paper_mirror": 98,
-   "shadow": 302
+   "shadow": 304
   },
   "overwrite_refused": true,
   "run_on_tampered_ledger_exit_code": 1,
@@ -117,7 +117,7 @@
  },
  "ledger_sha256": {
   "paper_mirror": "1faa8bcbfb6172eab58a33f9d83863fe3041f79ac3cf4ac02777e8e7d8bacc09",
-  "shadow": "83b8b3b3f42bbf247804a0c5800d78b97d0439437088ba896dc1227aaa039739"
+  "shadow": "3b1cd658600f8face48cff78b4becfd8691d67b705e8f1c2e7585e09649a20a2"
  },
  "non_hold_decisions": [
   {
@@ -446,7 +446,7 @@
    "2026-12-02: torn ledger write appended (simulated kill mid-write)",
    "2026-12-03: duplicate run and a concurrent run while the lock was held",
    "halt switch on before the 2026-12-15 decision",
-   "halt switch off",
+   "halt switch off (ops_run.py resume)",
    "broker-side position drift injected (IEF +5)",
    "drift removed and an operator unblock recorded"
   ],

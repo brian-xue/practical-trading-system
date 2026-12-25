@@ -42,12 +42,15 @@ The image is the same either way, so moving to a job later only changes where st
 | Module | Role |
 |---|---|
 | `calendar.py` | NYSE sessions, holidays, early closes (exchange_calendars); when data is ready; the decision deadline (next open − 30 min) |
-| `ledger.py` | Append-only, hash-chained JSONL. Each record has a key; writing the same key again with the same payload is a no-op, with a different payload it is refused. A torn last line (kill mid-write) is moved aside and noted; any other damage stops the run. `RunLock` (flock) allows one run at a time |
+| `ledger.py` | Append-only, hash-chained JSONL with an independent anchor file (`<ledger>.anchors`: record number and hash of every record, fsynced). Each record has a key; writing the same key again with the same payload is a no-op, with a different payload it is refused. On load the ledger is checked against its anchors: truncation, rollback and divergent history stop the run. A torn last line (kill mid-write) is moved aside and noted; a complete last record without its newline is kept; any other damage stops the run. `RunLock` (flock) allows one run at a time |
 | `data.py` | Tiingo end-of-day source (free tier, personal use), a replay source for tests, and bar validation: missing, stale, duplicate, non-positive, OHLC order, extreme move without a split |
 | `book.py` | Cash, whole shares, last valid marks and their age; dividends on the ex-date, splits with cash in lieu |
 | `execution.py` | Fills at the next open: sells first, buys cut to available cash, costs from the existing `CostModel` |
 | `strategies.py` | P0 buy and hold, P1 fixed weights rebalanced on the first decision of each month, P2 dollar-cost averaging in 12 monthly tranches. No forecasts |
 | `risk.py` | Pre-trade checks: universe, long only, per-name cap on buys, cash with a 1% price buffer, order and turnover size limits (reject) |
+| `corrections.py` | Corporate actions that reach the ledger after the decision deadline: computes the entitlement each portfolio missed (shares, cash in lieu, dividend cash, mark ratio) and records it as a separate `ca_correction`; applied once, at the next session's settlement |
+| `backup.py` | Snapshots with manifests, `check-extends` before upload, staged and validated restore that never replaces a healthy local ledger and carries HALT |
+| `real_data.py` | Read-only real-data check and 25-session `reconstruction` replay (`scripts/ops_validate_real_data.py`) |
 | `runner.py` | The run loop, alerts, heartbeat, and `audit()`, which recomputes every book and decision from the recorded data and compares |
 | `report.py` | Daily report (Markdown + JSON), labelled with the ledger's provenance |
 | `broker/` | Paper path, offline only: adapter interface, mock broker, Alpaca paper adapter with live-trading isolation, order manager (PAPER_TRADING_PATH.md) |
@@ -67,11 +70,14 @@ Rehearsal: `scripts/ops_rehearsal.py`.
 | `decision:<portfolio>:<session>` | once | action, reason, targets, proposed orders, risk interventions, final orders, deadline, strategy/config/code versions, data snapshot id, holdings and cash |
 | `session_done:<session>` | once | marks the session complete |
 | `revision:<session>:<symbol>:<hash>` | when a provider later serves a different bar | the old and new bar; the recorded data is never changed |
+| `ca_correction:<symbol>:<ex session>:<n>` | when a revision changes a split or dividend | per portfolio: shares and cash delta, mark ratio, the session it applies to, the revision it comes from; `audit()` recomputes it |
+| `halt_state` events | halt and resume | on/off with reason; a deleted HALT file is recreated from the last one |
 | events | any time | alerts, data attempts, recovery notes (`append_event`, numbered) |
 
 - **Immutability.** Every record carries the hash of its payload and of the previous record.
   Editing, deleting or reordering a line makes the next run stop with a critical alert, and
-  `ops_run.py verify` reports where. Heartbeats carry a `ledger_anchor` (record number and
+  `ops_run.py verify` reports where. The anchor file also catches truncation, rollback and a
+  different history of the same length. Heartbeats carry a `ledger_anchor` (record number and
   hash); `verify --anchor` proves an earlier backup's history is still a prefix.
 - **Provenance.** Each ledger is created as `forward`, `rehearsal` or `reconstruction` and
   cannot change. A forward ledger refuses replayed or synthetic data; a rehearsal ledger refuses
