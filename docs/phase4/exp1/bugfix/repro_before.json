@@ -1,0 +1,47 @@
+{
+  "code": "3b27742",
+  "cases": [
+    {
+      "case": "P0-1 one-day forced exit, weekly policy",
+      "observed_weight_after_signal": 0.25,
+      "correct": 0.0,
+      "ok": false
+    },
+    {
+      "case": "P0-2 failed sale of A in A->B rotation, max gross 50%",
+      "observed_gross": 1.0,
+      "correct_max": 0.5,
+      "ok": false
+    },
+    {
+      "case": "P0-3 one-session missing quote, 25% held",
+      "observed_wealth": [
+        100000.0,
+        75000.0,
+        100000.0
+      ],
+      "correct": [
+        100000.0,
+        100000.0,
+        100000.0
+      ],
+      "ok": false
+    },
+    {
+      "case": "P0-4 $1,000, $400 share, 25% target, 30% cap, whole shares",
+      "observed_max_weight": 0.4,
+      "correct_max": 0.3,
+      "ok": false
+    },
+    {
+      "case": "P1-5 signal_lag=1: change the unavailable forecast at t, max |order change| at t",
+      "observed": {
+        "kalman": 63.31348333460294,
+        "hysteresis": 265.94670477251,
+        "benefit": 0.0
+      },
+      "correct": 0.0,
+      "ok": false
+    }
+  ]
+}

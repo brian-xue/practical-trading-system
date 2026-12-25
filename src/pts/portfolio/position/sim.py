@@ -2,35 +2,63 @@
 
 Formal timeline (``sizing="close"``, the default):
 
-1. At the close of t, mark holdings at close-t prices: wealth W_t, actual weights w_pre
-   (so price drift since the last trade is seen, never assumed away).
+1. At the close of t, mark holdings: wealth W_t, actual weights w_pre (so price drift since the
+   last trade is seen, never assumed away). A missing or invalid close (zero, negative, NaN) is
+   not a loss: the position is marked at its last valid close (see "Prices" below).
 2. Update observable estimates (rolling return variance, forecast persistence, forecast scale,
-   target-change variance) from data up to t.
-3. The target rule builds w_tgt from the forecast published at close t (optionally a stale
-   one, ``signal_lag``).
-4. The trade rule requests weights w_req.
-5. Mandatory checks (``apply_mandatory``): long-only, no leverage (gross <= ``max_gross``),
-   per-name hard cap (a breach, active or caused by prices, is cut back to ``reset_to``),
-   forced exits, and untradeable names (no close price) left as they are. These run after the
-   trade rule, so no band or speed can hold a position through them.
-6. Orders are share quantities sized with close-t prices and W_t: they are fixed before the
-   open of t+1 and never re-sized with the next open (no look-ahead).
-7. At the open of t+1: sells fill first at the open price, less costs. Buys fill against the
-   cash actually held plus those sale proceeds (proceeds settle in time for same-open buys:
-   a declared sequencing assumption); if cash is short, all buys are scaled down pro rata and
-   the remainder is recorded as unfilled. A name with no open price (zero / delisted) is not
-   filled. With ``integer_shares`` quantities are whole shares (target shares rounded, scaled
-   buys floored). Costs: ``k_real`` per unit of traded notional (times 1 + ``stress_cost_mult``
-   x stress level), with an optional minimum fee per order.
-8. Cash earns the session's cash rate. The book is marked at the close of t+1, and step 1
+   target-change variance) from data up to t. With ``signal_lag`` L the forecast estimates use
+   only forecasts published up to t - L, the same information boundary as the target.
+3. On a decision session the target rule builds w_tgt from the forecast published at close t
+   (or at t - L), and the trade rule requests weights w_req. On every other session the request
+   is "hold" (w_req = w_pre).
+4. Mandatory checks (``apply_mandatory``) run on **every** session, whatever the policy's
+   decision frequency: long-only, no leverage (gross <= ``max_gross``), per-name hard cap (a
+   breach, active or caused by prices, is cut back to ``reset_to``), forced exits. Names that
+   cannot trade (no fresh close, suspended, delisted) are left as they are. On a non-decision
+   session only names whose request a mandatory rule changed get an order.
+5. Orders are share quantities sized with close-t prices and W_t: they are fixed before the
+   open of t+1 and never re-sized with the next open (no look-ahead). With ``integer_shares``
+   the target share count is rounded half up, unless rounding up would break the hard cap or the
+   gross limit; then it is rounded down (constraint-aware rounding).
+6. At the open of t+1: a delisting dated t+1 first turns the position into cash at its final
+   value. Sells fill at the open price, less costs. Buys are then checked against what actually
+   happened (execution-time feasibility, the Phase 3 rules): (a) no buy takes a name above the
+   hard cap at the open; (b) buys never take gross above ``max(max_gross, gross after the
+   realised sales)``, so a sale that failed (no open price, suspension) cannot be "replaced" by
+   a buy funded with spare cash; (c) buys and their costs fit in the cash actually held plus the
+   realised sale proceeds (proceeds settle in time for same-open buys: a declared sequencing
+   assumption). When (b) or (c) binds, buys are scaled down pro rata and the remainder is
+   recorded as unfilled (whole shares are floored). A name with no open price is not filled.
+   Costs: ``k_real`` per unit of traded notional (times 1 + ``stress_cost_mult`` x stress
+   level), with an optional minimum fee per order.
+7. Cash earns the session's cash rate. The book is marked at the close of t+1, and step 1
    repeats with the holdings that actually resulted.
+
+Prices (same policy as the Phase 3 engine, ``pts.portfolio.pricing``):
+
+- temporarily missing quote: marked at the last valid close; no trade without a fresh price;
+- stale price: a carried mark older than ``max_stale`` sessions on a held position stops the
+  run (``StalePriceError``, the default) or, with ``on_stale_limit="carry_flagged"``, keeps the
+  mark and counts the session in ``stale_beyond_limit``;
+- trading suspension: explicit ``suspended`` flags; no orders and no fills even if prices print;
+  the mark is the last valid close under the same stale limit;
+- delisting: explicit ``delist`` events (session, final value per share); the position becomes
+  cash at the open of that session at no cost; a final value of 0 is the only way a holding is
+  valued at 0 (confirmed permanent loss).
 
 ``sizing="open"`` is the Phase 3 convention (``harness.runner.execute_fast``): requested
 weights are applied at the open with open equity and an exact cost solve. It exists only to
-reproduce Phase 3 results path by path and to measure what the formal sizing changes.
+reproduce Phase 3 results path by path and to measure what the formal sizing changes; it
+supports neither hard caps, a gross limit below 1, nor price events.
 
 ``reference_run`` is a deliberately plain per-path implementation of the same accounting with
-explicit orders; ``tests/test_position_sim.py`` checks that both agree.
+explicit orders; ``tests/test_position_sim.py`` and ``tests/test_position_bugfix.py`` check that
+both agree.
+
+Corrections of 2026-12-25 (independent review; docs/phase4/exp1/CORRECTIONS_BUGFIX_2026-12-25.md):
+mandatory checks on every session, execution-time gross and cap limits after failed sales,
+carried marks instead of zero marks, constraint-aware integer rounding, lagged forecast
+estimates. Results produced before them are kept unchanged under their original versions.
 """
 
 from __future__ import annotations
@@ -42,6 +70,7 @@ import numpy as np
 
 from pts.portfolio.position.arrays import MarketArrays
 from pts.portfolio.position.managers import DecisionState, Policy
+from pts.portfolio.pricing import StalePriceError
 
 YEAR = 252
 _EPS = 1e-12
@@ -67,14 +96,22 @@ class SimConfig:
     fsd_lookback: int = 252
     tvar_hl: float = 20.0
     reversal_window: int = 20
+    max_stale: int = 5  # sessions a held position may be marked at a carried close (Phase 3: 5)
+    on_stale_limit: str = "raise"  # "raise" (default) or "carry_flagged"
 
     def __post_init__(self) -> None:
         if self.sizing not in ("close", "open"):
             raise ValueError("sizing must be 'close' or 'open'")
         if self.sizing == "open" and (self.integer_shares or self.fee_min or self.min_notional):
             raise ValueError("Phase 3 compatible sizing supports proportional costs only")
+        if self.sizing == "open" and (self.hard_cap is not None or self.max_gross < 1.0):
+            raise ValueError("Phase 3 compatible sizing supports no hard cap and no gross limit below 1")
         if self.capital <= 0 or self.k_real_bps < 0 or self.warmup < 2:
             raise ValueError("bad settings")
+        if self.signal_lag < 0 or self.max_stale < 0:
+            raise ValueError("signal_lag and max_stale must be >= 0")
+        if self.on_stale_limit not in ("raise", "carry_flagged"):
+            raise ValueError("on_stale_limit must be 'raise' or 'carry_flagged'")
 
     @property
     def k_est(self) -> float:
@@ -105,13 +142,41 @@ class Estimates:
     phi2: np.ndarray | None = None  # (P, T) pooled lag-2 ratio of the forecast (same window as phi)
 
 
+def available_forecast(F: np.ndarray, lag: int) -> np.ndarray:
+    """The forecast series as seen with a publication lag: row t holds the forecast published at
+    t - lag (zeros before any is available). Everything forecast-dependent uses this series."""
+    if lag == 0:
+        return F
+    out = np.zeros_like(F)
+    out[:, lag:] = F[:, :-lag]
+    return out
+
+
+def valid_prices(x: np.ndarray) -> np.ndarray:
+    """Finite and > 0; anything else (zero, negative, NaN) is a missing print, not a price."""
+    return np.isfinite(x) & (x > 0)
+
+
+def carried_marks(C: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Last valid close at or before t (0 before the first one) and its age in sessions
+    (-1 before the first valid close). Causal: uses past rows only."""
+    ok = valid_prices(C)
+    T = C.shape[1]
+    idx = np.where(ok, np.arange(T)[None, :, None], -1)
+    last = np.maximum.accumulate(idx, axis=1)
+    mark = np.take_along_axis(np.where(ok, C, 0.0), np.maximum(last, 0), axis=1)
+    mark = np.where(last >= 0, mark, 0.0)
+    age = np.where(last >= 0, np.arange(T)[None, :, None] - last, -1)
+    return mark, age
+
+
 def estimates(arr: MarketArrays, cfg: SimConfig) -> Estimates:
-    C = arr.close
+    C = np.where(valid_prices(arr.close), arr.close, 0.0)
     r = np.zeros_like(C)
     prev = C[:, :-1]
-    r[:, 1:] = np.divide(C[:, 1:] - prev, prev, out=np.zeros_like(prev), where=prev > 0)
+    r[:, 1:] = np.divide(C[:, 1:] - prev, prev, out=np.zeros_like(prev), where=(prev > 0) & (C[:, 1:] > 0))
     var = _rolling_mean(r * r, cfg.var_lookback)
-    F = arr.forecast
+    F = available_forecast(arr.forecast, cfg.signal_lag)
     ab = np.zeros(F.shape[:2])
     aa = np.zeros(F.shape[:2])
     ab[:, 1:] = (F[:, :-1] * F[:, 1:]).sum(2)
@@ -129,8 +194,9 @@ def estimates(arr: MarketArrays, cfg: SimConfig) -> Estimates:
 
 
 # --------------------------------------------------------------------------- mandatory
-def apply_mandatory(w_req: np.ndarray, st: DecisionState, cfg: SimConfig, forced: np.ndarray | None):
-    """Rules that override any discretionary request. Returns (weights, n_mandatory per path)."""
+def apply_mandatory(w_req: np.ndarray, st, cfg: SimConfig, forced: np.ndarray | None):
+    """Rules that override any discretionary request. ``st`` needs ``w_pre`` and ``tradable``.
+    Returns (weights, n_mandatory per path)."""
     w = np.maximum(np.nan_to_num(w_req, nan=0.0), 0.0)  # long-only
     n_mand = np.zeros(w.shape[0])
     if cfg.hard_cap is not None:
@@ -153,6 +219,90 @@ def apply_mandatory(w_req: np.ndarray, st: DecisionState, cfg: SimConfig, forced
         w = np.where(st.tradable, w * s[:, None], w)
         n_mand += over
     return w, n_mand
+
+
+def target_shares(w_req, W, price, h, tradable, cfg: SimConfig, fixed_value=None):
+    """Share counts for requested weights (close-t prices, wealth W). Untradeable names keep h.
+
+    With ``integer_shares``: round half up, then round down any name whose rounded-up count
+    would exceed the hard cap, then (if still needed) round down rounded-up names, largest
+    excess first, until gross fits ``max_gross``. ``fixed_value`` is the value of positions that
+    cannot trade (carried marks), which counts toward gross."""
+    d = np.divide(w_req * W[:, None], price, out=h.copy(), where=tradable)
+    if not cfg.integer_shares:
+        return d
+    lo = np.floor(d + 1e-9)
+    r = np.floor(d + 0.5 + 1e-9)
+    up = tradable & (r > lo)
+    if cfg.hard_cap is not None:
+        over = up & (r * price > cfg.hard_cap * W[:, None] * (1 + 1e-12))
+        r = np.where(over, lo, r)
+        up = up & ~over
+    r = np.where(tradable, r, h)
+    fv = np.zeros(W.shape) if fixed_value is None else fixed_value
+    for _ in range(r.shape[1]):
+        g = np.where(tradable, r * price, 0.0).sum(1) + fv
+        bad = (g > cfg.max_gross * W * (1 + 1e-12)) & up.any(1)
+        if not bad.any():
+            break
+        # largest rounding excess first; exact ties (e.g. capped names) go to the lowest index,
+        # whatever the floating-point noise (excess quantised to 1e-9 shares)
+        exc = np.where(up, np.floor((r - d) * 1e9 + 0.5), -np.inf)
+        j = np.argmax(exc, axis=1)
+        sel = np.zeros_like(up)
+        sel[np.arange(len(j)), j] = True
+        sel &= bad[:, None]
+        r = np.where(sel, lo, r)
+        up &= ~sel
+    return r
+
+
+def limit_buys(buy_q, Ot, live, h_after, mark, avail, kr, cfg: SimConfig):
+    """Execution-time feasibility of buys after the realised sales (Phase 3 rules).
+
+    ``h_after``: holdings after the sales; ``mark``: price used for names that cannot be valued
+    at the open (their carried close). Returns (buy quantities, cap-limited, risk-limited,
+    cash-limited) with the flags per path."""
+    P = buy_q.shape[0]
+    px = np.where(live, Ot, mark)
+    V = (h_after * px).sum(1)
+    E = avail + V
+    nb = (buy_q > 0).sum(1)
+    B_req = (buy_q * Ot).sum(1)
+    E_post = E - kr * B_req - nb * cfg.fee_min  # lower bound on equity after the buys
+    cap_lim = np.zeros(P, bool)
+    if cfg.hard_cap is not None:
+        room_j = np.maximum(cfg.hard_cap * E_post[:, None] - h_after * Ot, 0.0)
+        q_max = np.divide(room_j, Ot, out=np.zeros_like(room_j), where=Ot > 0)
+        clip = buy_q > q_max * (1 + 1e-12) + 1e-12
+        cap_lim = clip.any(1)
+        buy_q = np.where(clip, q_max, buy_q)
+        if cfg.integer_shares:
+            buy_q = np.where(clip, np.floor(buy_q + 1e-9), buy_q)
+    B = (buy_q * Ot).sum(1)
+    nb = (buy_q > 0).sum(1)
+    G = cfg.max_gross
+    # cash: s B (1 + k) + nb fee <= avail
+    s_cash = np.divide(avail - nb * cfg.fee_min, B * (1 + kr), out=np.ones(P), where=B > 0)
+    # gross: (V + s B) <= max(G, V / E) (E - s k B - nb fee)
+    G_eff = np.maximum(G, np.divide(V, E, out=np.zeros(P), where=E > 0))
+    s_risk = np.divide(G_eff * (E - nb * cfg.fee_min) - V, B * (1 + G_eff * kr), out=np.ones(P), where=B > 0)
+    need = B * (1 + kr) + nb * cfg.fee_min
+    cash_short = need > avail * (1 + 1e-12) + 1e-9
+    risk_short = (V + B) > G_eff * (E - kr * B - nb * cfg.fee_min) * (1 + 1e-12) + 1e-9
+    s = np.ones(P)
+    s = np.where(cash_short, np.minimum(s, s_cash), s)
+    s = np.where(risk_short, np.minimum(s, s_risk), s)
+    s = np.clip(s, 0.0, 1.0)
+    risk_lim = risk_short & (s_risk < s_cash - 1e-12)
+    cash_lim = cash_short & ~risk_lim
+    shrink = cash_short | risk_short
+    if shrink.any():
+        new_q = buy_q * s[:, None]
+        if cfg.integer_shares:
+            new_q = np.floor(new_q + 1e-9)
+        buy_q = np.where(shrink[:, None], new_q, buy_q)
+    return buy_q, cap_lim, risk_lim, cash_lim
 
 
 # --------------------------------------------------------------------------- result
@@ -179,6 +329,36 @@ def _fee(n: np.ndarray, k, fee_min: float) -> np.ndarray:
     return c
 
 
+class _St:  # minimal state for apply_mandatory on non-decision sessions
+    def __init__(self, w_pre, tradable):
+        self.w_pre, self.tradable = w_pre, tradable
+
+
+def _events(arr, delist, suspended):
+    P, T, m = arr.close.shape
+    if delist is None:
+        dt = np.full((P, m), -1, dtype=np.int64)
+        dv = np.zeros((P, m))
+    else:
+        dt = np.asarray(delist[0], dtype=np.int64).reshape(P, m)
+        dv = np.asarray(delist[1], float).reshape(P, m)
+        if np.any(dv[dt >= 0] < 0) or not np.all(np.isfinite(dv)):
+            raise ValueError("delisting final values must be finite and >= 0")
+    sus = np.zeros((P, T, m), bool) if suspended is None else np.asarray(suspended, bool)
+    return dt, dv, sus
+
+
+def _stale_check(held, age, cfg: SimConfig, where: str):
+    """Held positions marked at a carried close older than the limit."""
+    beyond = held & (age > cfg.max_stale)
+    if beyond.any() and cfg.on_stale_limit == "raise":
+        raise StalePriceError(
+            f"a held position has no valid close for more than {cfg.max_stale} sessions ({where}); "
+            "add a delisting event, or use on_stale_limit='carry_flagged' for diagnostics"
+        )
+    return beyond
+
+
 def run(
     arr: MarketArrays,
     policy: Policy,
@@ -187,14 +367,27 @@ def run(
     *,
     est: Estimates | None = None,
     forced: np.ndarray | None = None,
+    delist: tuple[np.ndarray, np.ndarray] | None = None,
+    suspended: np.ndarray | None = None,
     oracle_phi: float | None = None,
     keep_weights: bool = False,
     trace: list | None = None,
 ) -> RunResult:
-    """Vectorised closed loop over all paths of ``arr``."""
+    """Vectorised closed loop over all paths of ``arr``.
+
+    ``forced``: (P, T, m) bool, forced-exit signals known at the close of t.
+    ``delist``: ((P, m) session index or -1, (P, m) final value per share).
+    ``suspended``: (P, T, m) bool, trading suspended in session t (no orders sized at the close
+    of a suspended session, no fills at the open of one)."""
     OP, C, F, rf = arr.open, arr.close, arr.forecast, arr.rf
     P, T, m = C.shape
+    if cfg.sizing == "open" and (forced is not None or delist is not None or suspended is not None):
+        raise ValueError("Phase 3 compatible sizing supports no forced exits or price events")
     est = est or estimates(arr, cfg)
+    FA = available_forecast(F, cfg.signal_lag)
+    MK, AGE = carried_marks(C)
+    OK_O = valid_prices(OP)
+    d_t, d_v, SUS = _events(arr, delist, suspended)
     policy.reset(P, m)
     s0 = cfg.warmup
     N = T - 1 - s0
@@ -205,6 +398,7 @@ def run(
     for t in range(1, s0 + 1):
         cash *= 1.0 + rf[t]
     h = np.zeros((P, m))
+    gone = (d_t >= 0) & (d_t <= s0)
     wealth = np.zeros((P, N + 1))
     wealth[:, 0] = cash
     ret = np.zeros((P, N))
@@ -223,12 +417,19 @@ def run(
             "reversals",
             "unfilled_events",
             "cash_limited_events",
+            "risk_limited_events",
+            "cap_limited_events",
             "mandatory",
+            "mandatory_off_cycle",
             "entries",
             "held_asset_days",
             "decisions",
             "track_l1",
             "outside_2pct",
+            "stale_marks",
+            "stale_beyond_limit",
+            "suspended_days",
+            "delistings",
         )
     }
     last_sign = np.zeros((P, m))
@@ -242,16 +443,19 @@ def run(
     W_hist = [] if keep_weights else None
 
     for i, t in enumerate(range(s0, T - 1)):
-        Ct = C[:, t]
-        tradable = Ct > 0
-        val = np.where(tradable, h * Ct, 0.0)
+        mk_t = MK[:, t]
+        fresh = AGE[:, t] == 0
+        tradable = fresh & ~SUS[:, t] & ~gone
+        Ct = np.where(fresh, C[:, t], 0.0)
+        val = h * mk_t
         W = cash + val.sum(1)
         w_pre = np.divide(val, W[:, None], out=np.zeros_like(val), where=W[:, None] > 0)
         decide = ((t - s0) % policy.decide_every) == (policy.offset % policy.decide_every)
         orders = np.zeros((P, m))
         w_req_open = None
+        f_t = None if forced is None else forced[:, t]
         if decide:
-            ft = F[:, max(t - cfg.signal_lag, 0)]
+            ft = FA[:, t]
             var_t = est.var[:, t]
             w_raw, _ = target_fn(ft, var_t)
             if w_raw_prev is not None:
@@ -284,32 +488,49 @@ def run(
                 unfilled=unfilled,
                 oracle_phi=oracle_phi,
             )
-            w_req = policy.trade(st)
-            w_req, n_mand = apply_mandatory(w_req, st, cfg, None if forced is None else forced[:, t])
+            w_disc = policy.trade(st)
+            w_req, n_mand = apply_mandatory(w_disc, st, cfg, f_t)
+            send = tradable
+            mand_mask = tradable & (np.abs(w_req - np.maximum(np.nan_to_num(w_disc, nan=0.0), 0.0)) > 1e-12)
             cnt["mandatory"] += n_mand
             cnt["decisions"] += 1
             w_raw_last = w_raw
-            if cfg.sizing == "close":
-                d_sh = np.divide(w_req * W[:, None], Ct, out=h.copy(), where=tradable)
-                if cfg.integer_shares:  # round half up, with a tolerance so float noise cannot flip ties
-                    d_sh = np.floor(d_sh + 0.5 + 1e-9)
-                orders = np.where(tradable, d_sh - h, 0.0)
+        else:
+            w_req, n_mand = apply_mandatory(w_pre, _St(w_pre, tradable), cfg, f_t)
+            mand_mask = tradable & (np.abs(w_req - w_pre) > 1e-12)
+            send = mand_mask
+            cnt["mandatory"] += n_mand
+            cnt["mandatory_off_cycle"] += n_mand
+        if cfg.sizing == "close":
+            if decide or mand_mask.any():
+                fixed_v = np.where(tradable, 0.0, val).sum(1)
+                d_sh = target_shares(w_req, W, Ct, h, tradable, cfg, fixed_v)
+                orders = np.where(send, d_sh - h, 0.0)
                 exits = (d_sh <= 0) & (h > 0)
                 if cfg.min_notional > 0:
-                    small = (np.abs(orders) * Ct < cfg.min_notional) & ~exits
+                    small = (np.abs(orders) * Ct < cfg.min_notional) & ~exits & ~mand_mask
                     orders = np.where(small, 0.0, orders)
                 orders = np.where(np.abs(orders) < 1e-12 * np.maximum(np.abs(h), 1.0), 0.0, orders)
-            else:
-                w_req_open = w_req
+        elif decide:
+            w_req_open = w_req
 
         # ------------------------------------------------ open of t+1
-        Ot = OP[:, t + 1]
-        live = Ot > 0
-        kr = k0 * (1.0 + cfg.stress_cost_mult * arr.stress[:, t + 1])
+        u = t + 1
+        dl = (d_t == u) & ~gone
+        if dl.any():  # delisting: cash at the final value, before any fill, at no cost
+            cash = cash + (np.where(dl, h * d_v, 0.0)).sum(1)
+            cnt["delistings"] += (dl & (h > 0)).sum(1)
+            h = np.where(dl, 0.0, h)
+            gone = gone | dl
+        Ot = OP[:, u]
+        live = OK_O[:, u] & ~SUS[:, u] & ~gone
+        Ot_l = np.where(live, Ot, 0.0)
+        kr = k0 * (1.0 + cfg.stress_cost_mult * arr.stress[:, u])
         h_old = h.copy()
-        ov_dollar = np.where(tradable, h_old * Ct, 0.0)
+        ov_dollar = h_old * mk_t
+        cap_lim = risk_lim = cash_lim = np.zeros(P, bool)
         if w_req_open is not None:  # Phase 3 compatible: size at the open with open equity
-            vo = np.where(live, h * Ot, 0.0)
+            vo = h * Ot_l
             e_open = cash + vo.sum(1)
             e = e_open.copy()
             for _ in range(100):
@@ -320,7 +541,9 @@ def run(
                     break
             dv = np.where(live, w_req_open * e[:, None] - vo, 0.0)
             cst = kr * np.abs(dv).sum(1)
-            filled = np.where(live, np.divide(w_req_open * e[:, None], Ot, out=h.copy(), where=live) - h, 0.0)
+            filled = np.where(
+                live, np.divide(w_req_open * e[:, None], Ot_l, out=h.copy(), where=live) - h, 0.0
+            )
             h = h + filled
             cash = cash - dv.sum(1) - cst
             cash = np.where((cash < 0) & (cash > -1e-9 * np.maximum(e_open, 1.0)), 0.0, cash)
@@ -328,74 +551,65 @@ def run(
             unf = np.zeros((P, m))
         else:
             q = np.where(live, orders, 0.0)
-            unf = orders - q  # dead at the open
-            sell_n = np.where(q < 0, -q * Ot, 0.0)
+            unf = orders - q  # no fill price at the open
+            sell_q = np.where(q < 0, q, 0.0)
+            sell_n = -sell_q * Ot_l
             sell_c = _fee(sell_n, kr[:, None], cfg.fee_min)
             avail = cash + sell_n.sum(1) - sell_c.sum(1)
-            buy_q = np.where(q > 0, q, 0.0)
-            buy_n = buy_q * Ot
+            h_after = h + sell_q
+            buy_q0 = np.where(q > 0, q, 0.0)
+            buy_q, cap_lim, risk_lim, cash_lim = limit_buys(buy_q0, Ot_l, live, h_after, mk_t, avail, kr, cfg)
+            unf = unf + (buy_q0 - buy_q)
+            buy_n = buy_q * Ot_l
             buy_c = _fee(buy_n, kr[:, None], cfg.fee_min)
-            need = buy_n.sum(1) + buy_c.sum(1)
-            short = need > avail * (1 + 1e-12) + 1e-9
-            if short.any():
-                nb = (buy_n > 0).sum(1)
-                gross_n = (buy_n * (1 + kr[:, None])).sum(1)
-                s = np.clip(
-                    np.divide(avail - nb * cfg.fee_min, gross_n, out=np.zeros(P), where=gross_n > 0), 0.0, 1.0
-                )
-                s = np.where(short, s, 1.0)
-                new_q = buy_q * s[:, None]
-                if cfg.integer_shares:
-                    new_q = np.floor(new_q + 1e-9)
-                unf = unf + (buy_q - new_q)
-                buy_q = new_q
-                buy_n = buy_q * Ot
-                buy_c = _fee(buy_n, kr[:, None], cfg.fee_min)
-                cnt["cash_limited_events"] += short
-            sell_q = np.where(q < 0, q, 0.0)
             filled = sell_q + buy_q
             h = h + filled
             cst = sell_c.sum(1) + buy_c.sum(1)
             cash = avail - buy_n.sum(1) - buy_c.sum(1)
             cash = np.where((cash < 0) & (cash > -1e-7), 0.0, cash)
             tr = sell_n.sum(1) + buy_n.sum(1)
+        cnt["cash_limited_events"] += cash_lim
+        cnt["risk_limited_events"] += risk_lim
+        cnt["cap_limited_events"] += cap_lim
         cnt["unfilled_events"] += (np.abs(unf) > 1e-9).any(1)
+        cnt["suspended_days"] += (SUS[:, u] & (h > 0)).sum(1)
         unfilled = unf
         if trace is not None:
             trace.append((t, orders.copy(), filled.copy(), cst.copy()))
-        id_dollar = np.where(live, h * Ot, 0.0)
-        cash = cash * (1.0 + rf[t + 1])
-        C1 = C[:, t + 1]
-        W1 = cash + np.where(C1 > 0, h * C1, 0.0).sum(1)
+        id_dollar = h * np.where(live, Ot, mk_t)
+        cash = cash * (1.0 + rf[u])
+        mk1 = MK[:, u]
+        held = h > 1e-12
+        stale = held & (AGE[:, u] > 0)
+        beyond = _stale_check(held, AGE[:, u], cfg, f"session {u}")
+        cnt["stale_marks"] += stale.sum(1)
+        cnt["stale_beyond_limit"] += beyond.sum(1)
+        W1 = cash + (h * mk1).sum(1)
 
         # ------------------------------------------------ bookkeeping
         traded_mask = np.abs(filled) > 1e-9
         sgn = np.sign(filled)
-        rev = (
-            traded_mask & (last_sign != 0) & (sgn != last_sign) & ((t + 1 - last_day) <= cfg.reversal_window)
-        )
+        rev = traded_mask & (last_sign != 0) & (sgn != last_sign) & ((u - last_day) <= cfg.reversal_window)
         cnt["reversals"] += rev.sum(1)
         last_sign = np.where(traded_mask, sgn, last_sign)
-        last_day = np.where(traded_mask, t + 1, last_day)
+        last_day = np.where(traded_mask, u, last_day)
         cnt["orders"] += traded_mask.sum(1)
         cnt["buy_orders"] += (filled > 1e-9).sum(1)
         cnt["sell_orders"] += (filled < -1e-9).sum(1)
         cnt["entries"] += ((h_old <= 1e-12) & (h > 1e-12)).sum(1)
         cnt["held_asset_days"] += (h > 1e-12).sum(1)
         dst = np.where(traded_mask, 0.0, dst + 1.0)
-        w_close = np.divide(
-            np.where(C1 > 0, h * C1, 0.0), W1[:, None], out=np.zeros((P, m)), where=W1[:, None] > 0
-        )
+        w_close = np.divide(h * mk1, W1[:, None], out=np.zeros((P, m)), where=W1[:, None] > 0)
         gap_l1 = np.abs(w_close - w_raw_last).sum(1)
         cnt["track_l1"] += gap_l1
         cnt["outside_2pct"] += (np.abs(w_close - w_raw_last) > 0.02).mean(1)
 
         R = np.divide(W1, W, out=np.zeros(P), where=W > 0) - 1.0
         Wd = np.where(W > 0, W, np.nan)
-        A["cash"] += rf[t + 1]
-        A["base"] += np.nan_to_num((id_dollar * arr.base[:, t + 1]).sum(1) / Wd)
-        A["pred"] += np.nan_to_num((id_dollar * arr.pred[:, t + 1]).sum(1) / Wd)
-        A["gap"] += np.nan_to_num((ov_dollar * arr.gap_exp[:, t + 1]).sum(1) / Wd)
+        A["cash"] += rf[u]
+        A["base"] += np.nan_to_num((id_dollar * arr.base[:, u]).sum(1) / Wd)
+        A["pred"] += np.nan_to_num((id_dollar * arr.pred[:, u]).sum(1) / Wd)
+        A["gap"] += np.nan_to_num((ov_dollar * arr.gap_exp[:, u]).sum(1) / Wd)
         A["cost"] += np.nan_to_num(-cst / Wd)
         A["total"] += R
         wealth[:, i + 1] = W1
@@ -441,21 +655,44 @@ def reference_run(
     cfg: SimConfig,
     forced: np.ndarray | None = None,
     trace: list | None = None,
+    delist: tuple[np.ndarray, np.ndarray] | None = None,
+    suspended: np.ndarray | None = None,
 ) -> np.ndarray:
     """Plain per-path implementation with explicit orders (formal sizing only). Returns the
-    wealth at closes warmup..T-1. Used to check ``run``; slow by design."""
+    wealth at closes warmup..T-1. Used to check ``run``; slow by design. ``forced``,
+    ``delist`` and ``suspended`` are given for all paths, as for ``run``."""
     if cfg.sizing != "close":
         raise ValueError("the reference executor implements the formal timeline only")
     a = arr.subset([path_index])
     est = estimates(a, cfg)
     OP, C, F, rf = a.open[0], a.close[0], a.forecast[0], a.rf
     T, m = C.shape
+    lag = cfg.signal_lag
     policy.reset(1, m)
     k_est = cfg.k_est
+    cap, G = cfg.hard_cap, cfg.max_gross
+
+    def ok(x: float) -> bool:
+        return bool(np.isfinite(x)) and x > 0
+
+    if delist is None:
+        dl_t, dl_v = [-1] * m, [0.0] * m
+    else:
+        dl_t = [int(x) for x in np.asarray(delist[0]).reshape(-1, m)[path_index]]
+        dl_v = [float(x) for x in np.asarray(delist[1]).reshape(-1, m)[path_index]]
+    sus = (lambda t, j: False) if suspended is None else (lambda t, j: bool(suspended[path_index, t, j]))
+
     cash = float(cfg.capital)
     for t in range(1, cfg.warmup + 1):
         cash *= 1.0 + rf[t]
     shares = [0.0] * m
+    gone = [0 <= dl_t[j] <= cfg.warmup for j in range(m)]
+    last_px = [0.0] * m
+    last_ix = [-1] * m
+    for t in range(cfg.warmup + 1):
+        for j in range(m):
+            if ok(C[t, j]):
+                last_px[j], last_ix[j] = float(C[t, j]), t
     out = [cash]
     tvar = np.zeros((1, m))
     w_raw_prev = None
@@ -463,20 +700,25 @@ def reference_run(
     dst = np.zeros((1, m))
     unfilled = np.zeros((1, m))
     for t in range(cfg.warmup, T - 1):
-        price = [float(C[t, j]) for j in range(m)]
-        value = [shares[j] * price[j] if price[j] > 0 else 0.0 for j in range(m)]
+        fresh = [last_ix[j] == t for j in range(m)]
+        trd = [fresh[j] and not sus(t, j) and not gone[j] for j in range(m)]
+        price = [float(C[t, j]) if fresh[j] else 0.0 for j in range(m)]
+        value = [shares[j] * last_px[j] for j in range(m)]
         W = cash + sum(value)
         w_pre = [v / W if W > 0 else 0.0 for v in value]
-        orders: list[tuple[int, float]] = []  # (asset, signed shares)
-        if ((t - cfg.warmup) % policy.decide_every) == (policy.offset % policy.decide_every):
-            ft = F[max(t - cfg.signal_lag, 0)][None, :]
+        wp = np.array([w_pre])
+        trd_a = np.array([trd])
+        f_t = None if forced is None else forced[[path_index], t]
+        decide = ((t - cfg.warmup) % policy.decide_every) == (policy.offset % policy.decide_every)
+        orders: list[tuple[int, float]] = []
+        req = None
+        if decide:
+            ft = (F[t - lag] if t - lag >= 0 else np.zeros(m))[None, :]
             var_t = est.var[:, t]
             w_raw, _ = target_fn(ft, var_t)
             if w_raw_prev is not None:
                 tvar = lam_t * tvar + (1 - lam_t) * (w_raw - w_raw_prev) ** 2 / policy.decide_every
             w_raw_prev = w_raw
-            wp = np.array([w_pre])
-            trd = np.array([[p > 0 for p in price]])
             aux1 = {
                 "f_sd": est.f_sd[:, t],
                 "dt": policy.decide_every,
@@ -491,7 +733,7 @@ def reference_run(
                 cash=np.array([cash]),
                 shares=np.array([shares]),
                 price=np.array([price]),
-                tradable=trd,
+                tradable=trd_a,
                 f=ft,
                 w_tgt=w_tgt,
                 w_raw=w_raw,
@@ -502,24 +744,67 @@ def reference_run(
                 days_since_trade=dst,
                 unfilled=unfilled,
             )
-            w_req, _ = apply_mandatory(
-                policy.trade(st), st, cfg, None if forced is None else forced[[path_index], t]
-            )
+            disc = np.maximum(np.nan_to_num(policy.trade(st), nan=0.0), 0.0)
+            w_req, _ = apply_mandatory(disc, st, cfg, f_t)
+            req = [float(x) for x in w_req[0]]
+            mand = [trd[j] and abs(req[j] - float(disc[0, j])) > 1e-12 for j in range(m)]
+            send = list(trd)
+        else:
+            w_req, _ = apply_mandatory(wp, _St(wp, trd_a), cfg, f_t)
+            req = [float(x) for x in w_req[0]]
+            mand = [trd[j] and abs(req[j] - w_pre[j]) > 1e-12 for j in range(m)]
+            send = list(mand)
+        if decide or any(mand):
+            # target share counts (constraint-aware integer rounding)
+            raw = [req[j] * W / price[j] if trd[j] else shares[j] for j in range(m)]
+            tgt = list(raw)
+            if cfg.integer_shares:
+                up = [False] * m
+                lo = [0.0] * m
+                for j in range(m):
+                    if not trd[j]:
+                        continue
+                    lo[j] = float(math.floor(raw[j] + 1e-9))
+                    r = float(math.floor(raw[j] + 0.5 + 1e-9))
+                    if r > lo[j] and cap is not None and r * price[j] > cap * W * (1 + 1e-12):
+                        r = lo[j]
+                    tgt[j] = r
+                    up[j] = r > lo[j]
+                fixed = sum(value[j] for j in range(m) if not trd[j])
+                for _ in range(m):
+                    g = sum(tgt[j] * price[j] for j in range(m) if trd[j]) + fixed
+                    if not (g > G * W * (1 + 1e-12)) or not any(up):
+                        break
+                    best, bj = -math.inf, -1
+                    for j in range(m):
+                        ex = math.floor((tgt[j] - raw[j]) * 1e9 + 0.5)
+                        if up[j] and ex > best:
+                            best, bj = ex, j
+                    tgt[bj], up[bj] = lo[bj], False
             for j in range(m):
-                if price[j] <= 0:
+                if not send[j]:
                     continue
-                target_sh = float(w_req[0, j]) * W / price[j]
-                if cfg.integer_shares:
-                    target_sh = float(math.floor(target_sh + 0.5 + 1e-9))
-                q = target_sh - shares[j]
-                is_exit = target_sh <= 0 and shares[j] > 0
-                if cfg.min_notional > 0 and abs(q) * price[j] < cfg.min_notional and not is_exit:
+                q = tgt[j] - shares[j]
+                is_exit = tgt[j] <= 0 and shares[j] > 0
+                if (
+                    cfg.min_notional > 0
+                    and abs(q) * price[j] < cfg.min_notional
+                    and not is_exit
+                    and not mand[j]
+                ):
                     continue
                 if abs(q) < 1e-12 * max(abs(shares[j]), 1.0):
                     continue
                 orders.append((j, q))
-        # open of t+1: sells first, then buys within available cash
-        k = cfg.k_real_bps / 1e4 * (1.0 + cfg.stress_cost_mult * float(a.stress[0, t + 1]))
+        # ---- open of t+1
+        u = t + 1
+        for j in range(m):
+            if dl_t[j] == u and not gone[j]:
+                cash += shares[j] * dl_v[j]
+                shares[j] = 0.0
+                gone[j] = True
+        live = [ok(OP[u, j]) and not sus(u, j) and not gone[j] for j in range(m)]
+        k = cfg.k_real_bps / 1e4 * (1.0 + cfg.stress_cost_mult * float(a.stress[0, u]))
 
         def fee(n: float, k: float = k) -> float:
             c = k * n
@@ -527,21 +812,39 @@ def reference_run(
 
         filled = [0.0] * m
         for j, q in orders:
-            o = float(OP[t + 1, j])
-            if q < 0 and o > 0:
-                n = -q * o
+            if q < 0 and live[j]:
+                n = -q * float(OP[u, j])
                 cash += n - fee(n)
                 shares[j] += q
                 filled[j] = q
-        buys = [(j, q) for j, q in orders if q > 0 and OP[t + 1, j] > 0]
-        need = sum(q * OP[t + 1, j] + fee(q * OP[t + 1, j]) for j, q in buys)
-        if need > cash * (1 + 1e-12) + 1e-9:
-            gross_n = sum(q * OP[t + 1, j] * (1 + k) for j, q in buys)
-            s = min(max((cash - len(buys) * cfg.fee_min) / gross_n, 0.0), 1.0) if gross_n > 0 else 0.0
-            buys = [(j, (math.floor(q * s + 1e-9) if cfg.integer_shares else q * s)) for j, q in buys]
-        for j, q in buys:
-            o = float(OP[t + 1, j])
-            n = q * o
+        buys = {j: q for j, q in orders if q > 0 and live[j]}
+        px = [float(OP[u, j]) if live[j] else last_px[j] for j in range(m)]
+        V = sum(shares[j] * px[j] for j in range(m))
+        E = cash + V
+        e_post = E - sum(k * q * OP[u, j] for j, q in buys.items()) - len(buys) * cfg.fee_min
+        if cap is not None:
+            for j in list(buys):
+                o = float(OP[u, j])
+                qmax = max(cap * e_post - shares[j] * o, 0.0) / o
+                if buys[j] > qmax * (1 + 1e-12) + 1e-12:
+                    buys[j] = float(math.floor(qmax + 1e-9)) if cfg.integer_shares else qmax
+        B = sum(q * OP[u, j] for j, q in buys.items())
+        nb = sum(1 for q in buys.values() if q > 0)
+        g_eff = max(G, V / E if E > 0 else 0.0)
+        cash_short = B * (1 + k) + nb * cfg.fee_min > cash * (1 + 1e-12) + 1e-9
+        risk_short = V + B > g_eff * (E - k * B - nb * cfg.fee_min) * (1 + 1e-12) + 1e-9
+        if (cash_short or risk_short) and B > 0:
+            s = 1.0
+            if cash_short:
+                s = min(s, (cash - nb * cfg.fee_min) / (B * (1 + k)))
+            if risk_short:
+                s = min(s, (g_eff * (E - nb * cfg.fee_min) - V) / (B * (1 + g_eff * k)))
+            s = min(max(s, 0.0), 1.0)
+            buys = {
+                j: (float(math.floor(q * s + 1e-9)) if cfg.integer_shares else q * s) for j, q in buys.items()
+            }
+        for j, q in buys.items():
+            n = q * float(OP[u, j])
             cash -= n + fee(n)
             shares[j] += q
             filled[j] = q
@@ -550,7 +853,11 @@ def reference_run(
         if trace is not None:
             trace.append((t, list(orders), list(filled)))
         dst = np.where(np.abs(np.array([filled])) > 1e-9, 0.0, dst + 1.0)
-        cash *= 1.0 + rf[t + 1]
-        W1 = cash + sum(shares[j] * C[t + 1, j] for j in range(m) if C[t + 1, j] > 0)
-        out.append(W1)
+        cash *= 1.0 + rf[u]
+        for j in range(m):
+            if ok(C[u, j]):
+                last_px[j], last_ix[j] = float(C[u, j]), u
+            elif shares[j] > 1e-12 and u - last_ix[j] > cfg.max_stale and cfg.on_stale_limit == "raise":
+                raise StalePriceError(f"stale mark beyond {cfg.max_stale} sessions at session {u}")
+        out.append(cash + sum(shares[j] * last_px[j] for j in range(m)))
     return np.array(out)

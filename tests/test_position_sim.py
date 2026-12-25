@@ -255,15 +255,26 @@ def test_integer_shares_hold_whole_shares(arr):
 
 
 def test_untradeable_asset_is_left_alone():
+    # Corrected 2026-12-25: the earlier version expected a missing close to value the position
+    # at 0 (wealth 70,000), the phantom drawdown the independent review found. A temporarily
+    # unpriced name is now marked at its last valid close and left alone; see
+    # tests/test_position_bugfix.py for stale limits, suspensions and delistings.
     T = 15
     C = np.full((T, 2), 100.0)
     a = synth(C.copy(), C)
-    a.close[0, 9:, 1] = 0.0
-    a.open[0, 10:, 1] = 0.0
+    a.close[0, 9:12, 1] = 0.0
+    a.open[0, 10:13, 1] = 0.0
+    tr = []
     r = sim.run(
-        a, M.Policy("imm"), FixedTarget([0.3, 0.3]), sim.SimConfig(k_real_bps=0, warmup=5, hard_cap=None)
+        a,
+        M.Policy("imm"),
+        FixedTarget([0.3, 0.3]),
+        sim.SimConfig(k_real_bps=0, warmup=5, hard_cap=None),
+        trace=tr,
     )
-    assert r.wealth[0, -1] == pytest.approx(100_000 - 300 * 100, rel=1e-9)
+    assert r.wealth[0].min() == pytest.approx(100_000.0, rel=1e-12)
+    assert all(o[0, 1] == 0.0 for t, o, _, _ in tr if 9 <= t <= 11)
+    assert r.counts["stale_marks"][0] == 3
 
 
 def test_martingale_no_policy_creates_expected_wealth():
