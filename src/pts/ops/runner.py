@@ -39,7 +39,8 @@ import yaml
 from pts.backtest.costs import CostModel
 from pts.ops.book import Book
 from pts.ops.calendar import MarketCalendar
-from pts.ops.data import DataSource, DataSourceError, fetch_window, validate_session
+from pts.ops.corrections import apply_corrections, build_correction, effective_ca
+from pts.ops.data import DataSource, DataSourceError, _bar_problem, validate_session
 from pts.ops.execution import simulate_fills
 from pts.ops.ledger import (
     ImmutableRecordError,
@@ -56,6 +57,8 @@ from pts.ops.strategies import STRATEGIES, DecisionContext
 STRATEGY_VERSION = "ops-strategies-v1"
 EXIT_OK, EXIT_ERROR, EXIT_RETRY = 0, 1, 75
 EVALUATED = ("TRADE", "HOLD")
+LAST_CLOSE_SESSIONS = 260  # how far back a reference close is looked for
+REVISION_SESSIONS = 40  # how far back a session recorded without a bar is fetched again
 
 
 def load_config(path: Path) -> dict:
@@ -143,6 +146,7 @@ class Runner:
             return EXIT_OK
         except (LedgerCorruptError, ImmutableRecordError) as exc:
             self.alert("critical", type(exc).__name__, str(exc))
+            self._fail_closed(f"{type(exc).__name__}: {exc}")
             code = EXIT_ERROR
         except Exception as exc:  # any failure must alert, never pass silently
             self.alert("error", type(exc).__name__, str(exc))
@@ -150,12 +154,67 @@ class Runner:
         self._heartbeat(code)
         return code
 
+    def _fail_closed(self, reason: str) -> None:
+        """Turn the HALT switch on (if off) so nothing trades until an operator resumes."""
+        halt = self.state / "HALT"
+        try:
+            if not halt.exists():
+                halt.write_text(f"fail closed: {reason}\n")
+        except OSError:
+            pass
+
+    def _check_heartbeat_anchor(self) -> None:
+        """The previous heartbeat names the ledger head it saw; it must still be in the ledger."""
+        hb = self.state / "heartbeat.json"
+        if not hb.exists():
+            return
+        try:
+            prev = json.loads(hb.read_text())
+        except (OSError, ValueError):
+            return
+        anchor = prev.get("ledger_anchor")
+        if not anchor or prev.get("provenance") != self.provenance:
+            return
+        seq, _, h = str(anchor).partition(":")
+        if not self.ledger.holds(int(seq), h):
+            raise LedgerCorruptError(
+                f"the last heartbeat saw record {seq} ({h[:12]}), which is not in the ledger: "
+                "truncated, rolled back or replaced"
+            )
+
+    def _sync_halt(self) -> None:
+        """Record HALT switch changes in the ledger, and recreate a HALT file that went missing.
+
+        Only ``ops_run.py resume`` records the switch as off; a HALT file lost in a crash or a
+        restore therefore comes back instead of silently re-enabling trading."""
+        halt = self.state / "HALT"
+        states = self.ledger.of_kind("halt_state")
+        last = states[-1]["payload"]["state"] if states else "off"
+        if halt.exists() and last != "on":
+            self.ledger.append_event("halt_state", {"state": "on", "reason": halt.read_text().strip()[:500]})
+        elif not halt.exists() and last == "on":
+            reason = states[-1]["payload"].get("reason", "")
+            halt.write_text(f"recreated: the ledger records the halt switch as on ({reason})\n")
+            self.alert(
+                "critical",
+                "halt_state_restored",
+                "the ledger records HALT as on but the HALT file was missing; recreated it. "
+                "Use `ops_run.py resume --reason ...` to turn it off.",
+            )
+
     def _run(self) -> int:
+        hold = self.state / "RESTORE_HOLD"
+        if hold.exists():
+            raise LedgerCorruptError(
+                "RESTORE_HOLD: the state was restored from a snapshot older than history known to "
+                f"have existed ({hold.read_text().strip()[:400]}); no run until `ops_run.py accept-restore`"
+            )
         self.ledger = Ledger(self.ledger_path, self.provenance, clock=self.clock)
+        self._check_heartbeat_anchor()
         for note in self.ledger.recovered:
             self.ledger.append_event("recovery", {"note": note})
             self.alert("warning", "ledger_recovered", note)
-        if self.provenance == "forward" and self.source.name == "replay":
+        if self.provenance == "forward" and not getattr(self.source, "live", False):
             raise ValueError("a forward ledger needs a live data source, not replayed or synthetic data")
         if self.provenance == "rehearsal" and self.source.name != "replay":
             raise ValueError("a rehearsal ledger runs on replayed or synthetic data only")
@@ -178,6 +237,7 @@ class Runner:
                     "start_session": self.start.isoformat(),
                 },
             )
+        self._sync_halt()
         now = self.clock()
         latest = self.cal.latest_finished(now, self.ready_delay)
         if latest is None or latest < self.start:
@@ -233,38 +293,59 @@ class Runner:
         return True
 
     def _last_closes(self, s: date) -> dict[str, float | None]:
-        out: dict[str, float | None] = {sym: None for sym in self.universe}
+        """Each symbol's latest recorded close before ``s``, divided by any split that took
+        effect after it (known only from a correction, since no bar was recorded since). There is
+        no age limit: an unexplained price break keeps being rejected until a split is known."""
+        out: dict[str, float | None] = {}
+        for sym in self.universe:
+            factor, d, close = 1.0, s, None
+            for _ in range(LAST_CLOSE_SESSIONS):
+                if d <= self.start:
+                    break
+                d = self.cal.prev_session(d)
+                rec = self.ledger.payload(f"data:{d}")
+                if rec is None:
+                    break
+                bar = rec["bars"].get(sym)
+                if bar is not None:
+                    close = float(bar["close"]) / factor
+                    break
+                factor *= effective_ca(self.ledger, sym, d.isoformat())[0]
+            out[sym] = close
+        return out
+
+    def _window_start(self, s: date) -> date:
+        """Fetch far enough back to see a late bar for any recent session recorded without it."""
+        lookback = int(self.cfg["data"].get("lookback_days", 14))
+        first = s - timedelta(days=lookback)
+        seen = {
+            (r["payload"]["session"], r["payload"]["symbol"]) for r in self.ledger.of_kind("data_revision")
+        }
         d = s
-        for _ in range(10):
+        for _ in range(REVISION_SESSIONS):
             if d <= self.start:
                 break
             d = self.cal.prev_session(d)
             rec = self.ledger.payload(f"data:{d}")
-            if rec is None:
-                break
-            for sym, bar in rec["bars"].items():
-                if out.get(sym) is None:
-                    out[sym] = bar["close"]
-            if all(v is not None for v in out.values()):
-                break
-        return out
+            if rec and any((d.isoformat(), sym) not in seen for sym in rec["problems"]):
+                first = min(first, d)
+        return first
 
     def _acquire(self, s: date) -> dict | None:
         now = self.clock()
         final = self.cal.info(self.cal.next_session(s)).open_utc - self.final_margin
-        lookback = int(self.cfg["data"].get("lookback_days", 14))
         try:
-            rows = fetch_window(self.source, self.universe, s, lookback)
+            rows = self.source.fetch(self.universe, self._window_start(s), s)
             error = None
         except DataSourceError as exc:
             rows, error = [], str(exc)
+        self._check_revisions(rows, s)  # before validation: a late split changes the reference close
         good, problems = validate_session(
             rows, s, self.universe, self._last_closes(s), extreme_move=float(self.cfg["data"]["extreme_move"])
         )
         if error:
             problems = {sym: f"request failed: {error}" for sym in self.universe}
             good = {}
-        self._check_revisions(rows, s)
         status = "complete" if not problems else ("partial" if good else "missing")
         if status != "complete" and now < final:
             self.ledger.append_event("data_attempt", {"session": s.isoformat(), "problems": problems})
@@ -272,6 +353,14 @@ class Runner:
                 self.log("WARNING", "data_request_failed", session=s.isoformat(), detail=error)
             self.retrying = {"problems": problems, "final_attempt_utc": final.isoformat()}
             return None
+        for sym, why in sorted(problems.items()):
+            if why.startswith("extreme move"):
+                self.alert(
+                    "error",
+                    "price_break",
+                    f"{sym} {s}: {why}; no trading until a split or a price correction is recorded",
+                    session=s.isoformat(),
+                )
         if status != "complete":
             self.alert(
                 "error" if status == "missing" else "warning",  # no price at all: likely a key or outage
@@ -307,11 +396,13 @@ class Runner:
             new = {f: r.get(f) for f in fields}
             key = f"revision:{sess}:{r['symbol']}:{sha256(canonical(new))[:12]}"
             if self.ledger.get(key):
+                self._correct(r, s, key)  # a restart after the revision was recorded
                 continue
             ca = (r.get("div_cash") or 0) != 0 or (r.get("split_factor") or 1) != 1
             self.ledger.append(
                 key, "data_revision", {"session": sess, "symbol": r["symbol"], "recorded": old, "served": new}
             )
+            self._correct(r, s, key)
             level = "error" if (old is None and ca) else "warning"
             if old is None:
                 what = "a bar for a session recorded without it" + (", with a corporate action" if ca else "")
@@ -322,6 +413,34 @@ class Runner:
                 "data_revision",
                 f"{r['symbol']} {sess}: provider now serves {what}; ledger kept as recorded",
             )
+
+    def _correct(self, served: dict, s: date, revision_key: str) -> None:
+        """Record an accounting correction when a served bar's corporate action differs from the
+        one the books applied for that session (see ``pts.ops.corrections``)."""
+        sym, ex = served["symbol"], served["session"]
+        if date.fromisoformat(ex) < self.start or _bar_problem(served, None, float("inf")):
+            return
+        corr = build_correction(
+            self.ledger, self.cal, list(self.cfg["portfolios"]), self.start, sym, ex, served, s, revision_key
+        )
+        if corr is None:
+            return
+        n = sum(
+            1
+            for r in self.ledger.of_kind("ca_correction")
+            if r["payload"]["symbol"] == sym and r["payload"]["ex_session"] == ex
+        )
+        self.ledger.append(f"ca_correction:{sym}:{ex}:{n}", "ca_correction", corr)
+        self.alert(
+            "error",
+            "ca_correction",
+            f"{sym} {ex}: corporate action now {corr['corrected']} (was {corr['previous']}); books corrected "
+            f"in {s}, earlier decisions unchanged",
+            session=s.isoformat(),
+        )
+
+    def _corrections(self, name: str, s: date) -> list[dict]:
+        return corrections_to_apply(self.ledger, name, s)
 
     def _settle(self, name: str, s: date, data: dict) -> Book:
         key = f"book:{name}:{s}"
@@ -338,7 +457,13 @@ class Runner:
             orders = copy.deepcopy(dec["orders"]) if dec else []
             orders_from = f"decision:{name}:{prev}"
         payload = settle_book(
-            prev_book, orders, data, self.universe, self.cm, int(self.cfg["risk"].get("stale_mark_limit", 5))
+            prev_book,
+            orders,
+            data,
+            self.universe,
+            self.cm,
+            int(self.cfg["risk"].get("stale_mark_limit", 5)),
+            corrections=self._corrections(name, s),
         )
         payload = {"portfolio": name, "session": s.isoformat(), "orders_from": orders_from, **payload}
         book = Book.from_dict(payload["book"])
@@ -440,18 +565,60 @@ class Runner:
             pass
 
 
+def resume_halt(
+    state: Path, ledger_path: Path, reason: str, clock: Callable[[], datetime] | None = None
+) -> None:
+    """Turn the HALT switch off: record it in the ledger first, then remove the file. Removing the
+    file alone does not resume trading, because the next run restores a halt the ledger records."""
+    if not reason.strip():
+        raise ValueError("a reason is required")
+    if (state / "RESTORE_HOLD").exists():
+        raise ValueError("RESTORE_HOLD is set: review the restore and run accept-restore first")
+    with RunLock(state / "run.lock").hold():
+        if ledger_path.exists():
+            prov = json.loads(ledger_path.read_text().splitlines()[0])["provenance"]
+            led = Ledger(ledger_path, prov, clock=clock) if clock else Ledger(ledger_path, prov)
+            on = led.of_kind("halt_state")
+            if on and on[-1]["payload"]["state"] == "on":
+                led.append_event("halt_state", {"state": "off", "reason": reason.strip()[:500]})
+        halt = state / "HALT"
+        if halt.exists():
+            halt.unlink()
+
+
 def _close(a, b) -> bool:
     if a is None or b is None:
         return a is None and b is None
     return abs(float(a) - float(b)) <= 1e-9 * max(1.0, abs(float(a)))
 
 
+def corrections_to_apply(ledger: Ledger, name: str, s: date) -> list[dict]:
+    return [
+        {
+            "key": r["key"],
+            "symbol": r["payload"]["symbol"],
+            "portfolio_entry": r["payload"]["portfolios"][name],
+        }
+        for r in ledger.of_kind("ca_correction")
+        if r["payload"]["apply_session"] == s.isoformat()
+    ]
+
+
 def settle_book(
-    prev_book: Book, orders: list[dict], data: dict, universe: list[str], cm, stale_limit: int
+    prev_book: Book,
+    orders: list[dict],
+    data: dict,
+    universe: list[str],
+    cm,
+    stale_limit: int,
+    corrections: list[dict] | None = None,
 ) -> dict:
-    """Pure: corporate actions, fills at the open and marks at the close for one session."""
+    """Pure: late corporate-action corrections, then the session's corporate actions, fills at
+    the open and marks at the close."""
     orders = copy.deepcopy(orders)
     book = prev_book.copy()
+    applied = apply_corrections(book, orders, corrections or [])
+    prev_book = book.copy()
     actions = []
     for sym in universe:
         bar = data["bars"].get(sym)
@@ -474,7 +641,9 @@ def settle_book(
     closes = {sym: bar["close"] for sym, bar in data["bars"].items()}
     carried = book.apply_marks(closes, universe)
     stale = sorted(x for x in universe if book.shares.get(x, 0) and book.mark_age.get(x, 0) > stale_limit)
+    out = {"ca_corrections": applied} if applied else {}
     return {
+        **out,
         "corporate_actions": actions,
         "fills": fills,
         "unfilled": unfilled,
@@ -533,10 +702,32 @@ def audit(ledger: Ledger, cfg: dict, cal: MarketCalendar) -> list[str]:
             prev = Book.from_dict(ledger.payload(f"book:{name}:{prv}")["book"])
             dec = ledger.payload(f"decision:{name}:{prv}")
             orders = dec["orders"] if dec else []
-        again = settle_book(prev, orders, data, universe, cm, limit)
-        for k in ("fills", "unfilled", "corporate_actions", "book"):
-            if canonical(again[k]) != canonical(p[k]):
+        again = settle_book(prev, orders, data, universe, cm, limit, corrections_to_apply(ledger, name, s))
+        for k in ("fills", "unfilled", "corporate_actions", "book", "ca_corrections"):
+            if canonical(again.get(k)) != canonical(p.get(k)):
                 problems.append(f"book:{name}:{s}: recomputed {k} differs")
+    for rec in ledger.of_kind("ca_correction"):
+        c = rec["payload"]
+        rev = ledger.payload(c["source_revision"])
+        served = dict(rev["served"], symbol=c["symbol"], session=c["ex_session"]) if rev else None
+        again = (
+            build_correction(
+                ledger,
+                cal,
+                list(cfg["portfolios"]),
+                start,
+                c["symbol"],
+                c["ex_session"],
+                served,
+                date.fromisoformat(c["apply_session"]),
+                c["source_revision"],
+                before_seq=rec["seq"],
+            )
+            if served
+            else None
+        )
+        if again is None or canonical(again) != canonical(c):
+            problems.append(f"{rec['key']}: recomputed correction differs")
     for rec in ledger.of_kind("decision"):
         p = rec["payload"]
         if p["action"] not in (*EVALUATED, "REJECTED"):

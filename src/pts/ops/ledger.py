@@ -14,8 +14,18 @@ Every record is one JSON line::
 - ``provenance`` separates genuine forward observations (``forward``) from rehearsals
   (``rehearsal``) and retrospective reconstruction (``reconstruction``). A ledger holds one
   provenance only, fixed by its first record.
-- A line cut off by a crash mid-write is moved to a ``.torn`` file on open and reported; the
-  chain stays valid because the torn line was never part of it.
+- Every append also appends ``{"seq", "hash"}`` to an anchor file beside the ledger
+  (``<ledger>.anchors``), written after the record is on disk. On open, every anchor must name
+  a record that is still in the ledger with the same hash. A ledger cut back to fewer records
+  (truncation), replaced by an older copy (rollback) or by a different history (divergence)
+  fails to open, so no later run can re-decide a session whose decision was already recorded.
+  A non-empty ledger with no anchor file also fails closed; ``adopt_anchors`` rebuilds the
+  file only after a restore has checked the ledger against an independent backup.
+- The last line of the file needs no newline: a complete, chain-valid record without one is
+  kept and the newline added before the next append, so a record is never glued to the next.
+  A final line that does not parse and has no newline is a torn write from a crash: it is moved
+  to a ``.torn`` file and reported, unless an anchor shows that record was once complete, which
+  is corruption, not a torn write.
 - ``RunLock`` is an exclusive non-blocking ``flock``: two scheduled runs never write at once.
 
 Payloads must be deterministic functions of the inputs so a restart reproduces them exactly;
@@ -75,33 +85,38 @@ class Ledger:
         self._load()
 
     # -- loading and recovery -------------------------------------------------------------
+    @property
+    def anchor_path(self) -> Path:
+        return self.path.with_name(self.path.name + ".anchors")
+
     def _load(self) -> None:
         if not self.path.exists():
+            if self.anchor_path.exists() and read_anchors(self.anchor_path):
+                raise LedgerCorruptError(
+                    f"{self.path.name} is missing but its anchor file names recorded history"
+                )
             return
         raw = self.path.read_bytes()
+        terminated = raw.endswith(b"\n") or not raw
         lines = raw.split(b"\n")
+        if terminated and lines and lines[-1] == b"":
+            lines = lines[:-1]
         good: list[bytes] = []
         tail = b""
         for i, line in enumerate(lines):
-            if not line:
-                continue
+            last = i == len(lines) - 1
+            if not line.strip():
+                if last and not terminated:
+                    continue
+                raise LedgerCorruptError(f"empty line {i + 1} in {self.path}")
             try:
                 json.loads(line)
             except json.JSONDecodeError:
-                if i == len(lines) - 1 or all(not x for x in lines[i + 1 :]):
-                    tail = line
+                if last and not terminated:
+                    tail = line  # cut off mid-write: never complete, so never part of the chain
                     break
                 raise LedgerCorruptError(f"unreadable line {i + 1} in {self.path}") from None
             good.append(line)
-        if tail:
-            stamp = self._clock().strftime("%Y%m%dT%H%M%SZ")
-            torn = self.path.with_name(f"{self.path.name}.torn.{stamp}")
-            torn.write_bytes(tail)
-            body = b"\n".join(good) + (b"\n" if good else b"")
-            tmp = self.path.with_name(self.path.name + ".tmp")
-            tmp.write_bytes(body)
-            os.replace(tmp, self.path)
-            self.recovered.append(f"torn last line moved to {torn.name}")
         for line in good:
             rec = json.loads(line)
             self._records.append(rec)
@@ -109,10 +124,69 @@ class Ledger:
         problems = self.verify()
         if problems:
             raise LedgerCorruptError("; ".join(problems))
+        anchors = read_anchors(self.anchor_path) if self.anchor_path.exists() else None
+        if anchors is None and self._records:
+            raise LedgerCorruptError(
+                f"{self.path.name} has {len(self._records)} records but no anchor file; "
+                "restore it with ops_shadow_restore.sh, which checks it against the backup"
+            )
+        problems = self.check_anchors(anchors or [])
+        if problems:
+            raise LedgerCorruptError("; ".join(problems))
+        if tail:
+            stamp = self._clock().strftime("%Y%m%dT%H%M%SZ")
+            torn = self.path.with_name(f"{self.path.name}.torn.{stamp}")
+            torn.write_bytes(tail)
+            body = b"\n".join(good) + (b"\n" if good else b"")
+            tmp = self.path.with_name(self.path.name + ".tmp")
+            tmp.write_bytes(body)
+            _fsync_file(tmp)
+            os.replace(tmp, self.path)
+            self.recovered.append(f"torn last line moved to {torn.name}")
+        elif not terminated:
+            with open(self.path, "ab") as fh:
+                fh.write(b"\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+            self.recovered.append("newline added after the last complete record")
+        if self.anchor_path.exists():
+            note = _repair_anchor_tail(self.anchor_path)
+            if note:
+                self.recovered.append(note)
         if self._records and self._records[0]["provenance"] != self.provenance:
             raise LedgerCorruptError(
                 f"ledger provenance is {self._records[0]['provenance']!r}, opened as {self.provenance!r}"
             )
+
+    def check_anchors(self, anchors: list[dict]) -> list[str]:
+        """Every anchor must name a record still present with the same hash."""
+        problems = []
+        n = len(self._records)
+        for a in anchors:
+            seq, h = int(a["seq"]), a["hash"]
+            if seq >= n:
+                problems.append(
+                    f"anchor seq {seq} (hash {h[:12]}) is beyond the ledger's {n} records: "
+                    "the ledger was truncated or rolled back"
+                )
+                break
+            if self._records[seq]["hash"] != h:
+                problems.append(
+                    f"anchor seq {seq}: ledger hash {self._records[seq]['hash'][:12]} != anchored "
+                    f"{h[:12]}: the ledger holds a different history"
+                )
+                break
+        return problems
+
+    def holds(self, seq: int, h: str) -> bool:
+        return 0 <= seq < len(self._records) and self._records[seq]["hash"] == h
+
+    def adopt_anchors(self) -> None:
+        """Rewrite the anchor file from the ledger itself. Only after an independent check."""
+        tmp = self.anchor_path.with_name(self.anchor_path.name + ".tmp")
+        tmp.write_text("".join(canonical({"seq": r["seq"], "hash": r["hash"]}) + "\n" for r in self._records))
+        _fsync_file(tmp)
+        os.replace(tmp, self.anchor_path)
 
     # -- reading ---------------------------------------------------------------------------
     @property
@@ -175,8 +249,16 @@ class Ledger:
         }
         rec["hash"] = record_hash(rec)
         line = canonical(rec) + "\n"
-        with open(self.path, "a", encoding="ascii") as fh:
-            fh.write(line)
+        with open(self.path, "ab") as fh:
+            if fh.tell() > 0 and not _ends_with_newline(self.path):
+                fh.write(b"\n")  # never glue a record onto a line without its newline
+            fh.write(line.encode("ascii"))
+            fh.flush()
+            os.fsync(fh.fileno())
+        with open(self.anchor_path, "ab") as fh:
+            if fh.tell() > 0 and not _ends_with_newline(self.anchor_path):
+                fh.write(b"\n")
+            fh.write((canonical({"seq": rec["seq"], "hash": rec["hash"]}) + "\n").encode("ascii"))
             fh.flush()
             os.fsync(fh.fileno())
         self._records.append(rec)
@@ -188,6 +270,61 @@ class Ledger:
         n = sum(1 for r in self._records if r["kind"] == kind)
         rec, _ = self.append(f"{kind}:{n:06d}", kind, payload)
         return rec
+
+
+def _ends_with_newline(path: Path) -> bool:
+    with open(path, "rb") as fh:
+        fh.seek(0, os.SEEK_END)
+        if fh.tell() == 0:
+            return True
+        fh.seek(-1, os.SEEK_END)
+        return fh.read(1) == b"\n"
+
+
+def _fsync_file(path: Path) -> None:
+    with open(path, "rb") as fh:
+        os.fsync(fh.fileno())
+
+
+def _repair_anchor_tail(path: Path) -> str | None:
+    """After a crash the anchor file may end in a cut line or lack its last newline. Drop the cut
+    line (its record is still in the checked chain) or add the newline, so the next append starts
+    on a fresh line. Returns a note when something changed."""
+    data = Path(path).read_bytes()
+    if not data or data.endswith(b"\n"):
+        return None
+    head, _, last = data.rpartition(b"\n")
+    try:
+        a = json.loads(last)
+        ok = isinstance(a.get("seq"), int) and isinstance(a.get("hash"), str)
+    except (json.JSONDecodeError, AttributeError):
+        ok = False
+    body = data + b"\n" if ok else (head + b"\n" if head else b"")
+    tmp = Path(path).with_name(Path(path).name + ".tmp")
+    tmp.write_bytes(body)
+    _fsync_file(tmp)
+    os.replace(tmp, path)
+    return "newline added to the anchor file" if ok else "cut last anchor line dropped"
+
+
+def read_anchors(path: Path) -> list[dict]:
+    """Anchor lines; a final line cut off mid-write is ignored (its record is still checked by
+    the chain, and the next append writes a full anchor)."""
+    out = []
+    lines = Path(path).read_bytes().split(b"\n")
+    for i, line in enumerate(lines):
+        if not line.strip():
+            continue
+        try:
+            a = json.loads(line)
+            if not isinstance(a.get("seq"), int) or not isinstance(a.get("hash"), str):
+                raise ValueError
+        except (json.JSONDecodeError, ValueError, AttributeError):
+            if i == len(lines) - 1:
+                break
+            raise LedgerCorruptError(f"unreadable anchor line {i + 1} in {path}") from None
+        out.append(a)
+    return out
 
 
 class RunLock:

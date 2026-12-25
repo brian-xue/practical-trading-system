@@ -208,8 +208,15 @@ def run_scenario(state_dir, *, process_faults: bool, paper: bool = True, cfg: di
                 (state / "HALT").write_text("rehearsal: operator halt\n")
                 events.append("halt switch on before the 2026-12-15 decision")
             if iso == "2026-12-16" and t == run_times(cal, s, ready, final)[0]:
-                (state / "HALT").unlink()
-                events.append("halt switch off")
+                from pts.ops.runner import resume_halt
+
+                resume_halt(
+                    state,
+                    state / "ledger" / f"{cfg['version']}.jsonl",
+                    "rehearsal: operator resume",
+                    clock=clock,
+                )
+                events.append("halt switch off (ops_run.py resume)")
             if paper and iso == "2026-12-17" and t == run_times(cal, s, ready, final)[0]:
                 broker.faults["drift"] = {"IEF": 5}
                 events.append("broker-side position drift injected (IEF +5)")

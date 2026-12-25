@@ -42,6 +42,7 @@ class DataSource(Protocol):
 
 class TiingoRawSource:
     name = "tiingo"
+    live = True  # only a live source may feed a forward ledger
 
     def __init__(self, token: str | None = None) -> None:
         self._token = token if token is not None else os.environ.get("TIINGO_API_KEY", "")
