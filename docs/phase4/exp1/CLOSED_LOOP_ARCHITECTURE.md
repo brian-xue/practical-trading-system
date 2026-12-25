@@ -117,13 +117,18 @@ would be added to `DecisionState` as extra arrays without changing any existing 
 |---|---|---|
 | Price drift pushes a name above the 30% hard cap | mandatory | cut to 25% at the next open, whatever the band or speed |
 | Requested gross above 100% | mandatory | scale tradable names down pro rata |
-| Forced exit (external constraint) | mandatory | requested weight set to 0 |
-| Name has no price, is suspended or is stale | mandatory | hold as is at the last valid close; nothing can be traded; beyond five stale sessions the run stops (or flags, in diagnostic mode) |
+| Forced exit (external constraint) | mandatory | requested weight set to 0; if the sale does not fill, the exit stays pending and is retried every session until the position is gone (no buys meanwhile; only a delisting cancels it) |
+| Breach or forced exit whose order is below `min_notional` | mandatory | sent anyway: mandatory orders are exempt from the minimum trade size |
+| Name has no price, is suspended or is stale | mandatory | hold as is at the last valid close; nothing can be traded; during a suspension prints are ignored and each session counts as stale; beyond five stale sessions the run stops (or flags, in diagnostic mode) |
 | Delisting event | mandatory | position becomes cash at the final value; a final value of 0 is the only zero valuation |
 | A sale fails at the open | mandatory (execution time) | buys limited so gross stays within `max(limit, gross after realised sales)` |
+| A buy's fee would push a name that is within the cap above it | mandatory (execution time) | buys scaled until every name within the cap at the open stays within it on post-fee equity (actual fees, including minimum fees); passive breaches and sales are not limited |
 | Any of the above on a non-decision session | mandatory | checked every session; orders only for the names a mandatory rule changed |
 | Name's target falls to 0 (forecast turns negative) | discretionary | trade rule decides; bands without `zero_exit` may keep a residual |
 | Ordinary drift within a band | discretionary | trade rule decides |
+
+(Rows on pending exits, minimum trade size, suspension prints and post-fee caps added with the
+v1.2 corrections, `CORRECTIONS_V12_2026-12-25.md`.)
 
 The order is fixed: target rule, then trade rule, then mandatory checks. A band or a partial-adjustment rule
 therefore can never hold a position through a required reduction. The tests

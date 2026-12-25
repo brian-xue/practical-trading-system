@@ -4,7 +4,10 @@ Branch `research/phase4-dynamic-trading`. Brief received 2026-12-24. All evidenc
 synthetic. Start with `FINAL_REPORT.md` and `DECISION_MEMO.md`. The simulator was corrected on
 2026-12-25 after an independent review (`CORRECTIONS_BUGFIX_2026-12-25.md`); the frozen results
 are kept, the corrected reruns are in `results/v1_1_bugfix/`. No confirmed conclusion changed;
-one exploratory statement about $1,000 accounts was narrowed to a minimum-fee effect.
+one exploratory statement about $1,000 accounts was narrowed to a minimum-fee effect. A second
+review led to five more simulator corrections (v1.2, `CORRECTIONS_V12_2026-12-25.md`; reruns in
+`results/v1_2/`): the confirmation, attribution and turnover results are identical to v1.1, and
+30 small-account exploration cells move by at most 0.14 pp.
 
 ## Documents
 
@@ -19,6 +22,7 @@ one exploratory statement about $1,000 accounts was narrowed to a minimum-fee ef
 | `TURNOVER_DECOMPOSITION.md` | Where Phase 3's 41.6× turnover comes from |
 | `CORRECTIONS_2026-12-25.md` | Wording correction to the turnover split (no numbers changed) |
 | `CORRECTIONS_BUGFIX_2026-12-25.md` | Five simulator issues from the independent review: root causes, fixes, tests, effect on results (v1.1) |
+| `CORRECTIONS_V12_2026-12-25.md` | Five further simulator issues from the second review: persistent exits, mandatory cuts below the minimum trade size, exact minimum fees, post-fee cap check, suspension marks (v1.2) |
 | `EXPERIMENTAL_DESIGN.md` | Market, environments, policy families, fairness rules, stages, runtime |
 | `EXPLORATORY_RESULTS.md` | Stage B results (300 paths per cell) |
 | `POLICY_COMPARISON.md` | Family-by-family verdicts (A–J) and candidate reduction |
@@ -41,10 +45,13 @@ one exploratory statement about $1,000 accounts was narrowed to a minimum-fee ef
 | `scripts/p4e1_bugfix_repro.py` | The five review cases → `bugfix/repro_before.json`, `bugfix/repro_after.json` |
 | `scripts/p4e1_bugfix_compare.py` | v1 vs v1.1 results → `bugfix/result_changes.json` |
 | `results/v1_1_bugfix/` | All five result sets rerun with the corrected simulator (v1 files unchanged) |
+| `scripts/p4e1_v12_repro.py` | The five second-review cases and the 300-path fee diagnostic → `bugfix_v12/repro_before.json`, `bugfix_v12/repro_after.json` |
+| `scripts/p4e1_v12_compare.py` | v1.1 vs v1.2 results → `bugfix_v12/result_changes.json` |
+| `results/v1_2/` | All five result sets rerun with the v1.2 simulator (v1 and v1.1 files unchanged) |
 | `scripts/p4e1_figures.py` | Figures 1–10 → `figures/` |
 | `scripts/p4e1_report_tables.py` | Markdown tables for `CONFIRMATION_RESULTS.md` |
 | `configs/confirmation_v1.json` | Frozen configuration |
-| `tests/test_position_rules.py`, `tests/test_position_sim.py`, `tests/test_position_bugfix.py`, `tests/test_p4_demos.py` | Tests |
+| `tests/test_position_rules.py`, `tests/test_position_sim.py`, `tests/test_position_bugfix.py`, `tests/test_position_v12.py`, `tests/test_p4_demos.py` | Tests |
 
 ## Seeds
 

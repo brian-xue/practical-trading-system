@@ -1,0 +1,148 @@
+{
+  "code": "32599ba",
+  "cases": [
+    {
+      "case": "1 one-session forced exit whose sale fails at the next open",
+      "observed": {
+        "daily": {
+          "weight_close_13": 0.25,
+          "weight_close_14": 0.0
+        },
+        "weekly": {
+          "weight_close_13": 0.25,
+          "weight_close_14": 0.0
+        }
+      },
+      "correct": "weight 0 at the close of 14 (retried at the open of 14)",
+      "ok": true
+    },
+    {
+      "case": "2 $1,000, 25% target, 30% cap, $75 minimum trade, price 100 -> 130",
+      "observed": {
+        "daily immediate": {
+          "weight_close_11": 0.3023255813953488,
+          "weight_close_12": 0.25
+        },
+        "weekly immediate": {
+          "weight_close_11": 0.3023255813953488,
+          "weight_close_12": 0.25
+        }
+      },
+      "correct": "weight <= 0.30 at the close of 12 for every policy",
+      "ok": true
+    },
+    {
+      "case": "3 $1,001.10, $100 share, 30% cap, 3 shares requested, 5 bp, $1 minimum fee",
+      "requested_shares": 3.0,
+      "filled_shares": 3.0,
+      "correct": 3.0,
+      "ok": true
+    },
+    {
+      "case": "4 A at 29.99% (cap 30%) left alone while B is bought at 50 bp",
+      "weight_A_close_8": 0.2999,
+      "weight_A_after_B_purchase": 0.3,
+      "correct_max": 0.3,
+      "ok": true
+    },
+    {
+      "case": "5 suspended sessions 10-12 with price prints 80/70/60, resume at 100",
+      "observed_wealth_closes_9_to_13": [
+        100000.0,
+        100000.0,
+        100000.0,
+        100000.0,
+        100000.0
+      ],
+      "correct": [
+        100000.0,
+        100000.0,
+        100000.0,
+        100000.0,
+        100000.0
+      ],
+      "stale_marks": 3.0,
+      "ok": true
+    }
+  ],
+  "small_account_reductions": {
+    "$1,000 whole shares, $1 minimum fee": {
+      "A5 immediate weekly": {
+        "paths_with_unneeded_reduction": 18,
+        "paths_with_unneeded_reduction_incl_unbought_cap": 0,
+        "reduction_events": 576,
+        "unneeded_reduction_events": 0
+      },
+      "A1 immediate daily": {
+        "paths_with_unneeded_reduction": 75,
+        "paths_with_unneeded_reduction_incl_unbought_cap": 0,
+        "reduction_events": 2165,
+        "unneeded_reduction_events": 0
+      },
+      "B partial 0.33": {
+        "paths_with_unneeded_reduction": 0,
+        "paths_with_unneeded_reduction_incl_unbought_cap": 0,
+        "reduction_events": 1072,
+        "unneeded_reduction_events": 0
+      },
+      "F forecast EWMA 5 + B partial 0.5": {
+        "paths_with_unneeded_reduction": 0,
+        "paths_with_unneeded_reduction_incl_unbought_cap": 0,
+        "reduction_events": 514,
+        "unneeded_reduction_events": 0
+      }
+    },
+    "$10,000 whole shares, $1 minimum fee": {
+      "A5 immediate weekly": {
+        "paths_with_unneeded_reduction": 0,
+        "paths_with_unneeded_reduction_incl_unbought_cap": 0,
+        "reduction_events": 0,
+        "unneeded_reduction_events": 0
+      },
+      "A1 immediate daily": {
+        "paths_with_unneeded_reduction": 0,
+        "paths_with_unneeded_reduction_incl_unbought_cap": 0,
+        "reduction_events": 0,
+        "unneeded_reduction_events": 0
+      },
+      "B partial 0.33": {
+        "paths_with_unneeded_reduction": 0,
+        "paths_with_unneeded_reduction_incl_unbought_cap": 0,
+        "reduction_events": 0,
+        "unneeded_reduction_events": 0
+      },
+      "F forecast EWMA 5 + B partial 0.5": {
+        "paths_with_unneeded_reduction": 0,
+        "paths_with_unneeded_reduction_incl_unbought_cap": 0,
+        "reduction_events": 0,
+        "unneeded_reduction_events": 0
+      }
+    },
+    "$1,000 whole shares, no minimum fee": {
+      "A5 immediate weekly": {
+        "paths_with_unneeded_reduction": 0,
+        "paths_with_unneeded_reduction_incl_unbought_cap": 0,
+        "reduction_events": 26,
+        "unneeded_reduction_events": 0
+      },
+      "A1 immediate daily": {
+        "paths_with_unneeded_reduction": 3,
+        "paths_with_unneeded_reduction_incl_unbought_cap": 0,
+        "reduction_events": 133,
+        "unneeded_reduction_events": 0
+      },
+      "B partial 0.33": {
+        "paths_with_unneeded_reduction": 0,
+        "paths_with_unneeded_reduction_incl_unbought_cap": 0,
+        "reduction_events": 57,
+        "unneeded_reduction_events": 0
+      },
+      "F forecast EWMA 5 + B partial 0.5": {
+        "paths_with_unneeded_reduction": 0,
+        "paths_with_unneeded_reduction_incl_unbought_cap": 0,
+        "reduction_events": 19,
+        "unneeded_reduction_events": 0
+      }
+    }
+  }
+}

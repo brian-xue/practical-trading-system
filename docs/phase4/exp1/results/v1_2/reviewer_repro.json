@@ -1,0 +1,325 @@
+{
+ "experiment": "Phase 4 Exp1 section 13 reviewer reproduction",
+ "setup": "Experiment 1, section 13: independent reproduction of the reviewer's D5 sensitivity test,\nthen the formal closed-loop timeline, one realism step at a time.\n\nSetup (as in scripts/p4_demos.py, demo D5): one asset, 2,000 paths, 10 years, daily signal\ns AR(1) with half-life 5, daily R^2 0.5% (IC about 0.07), sigma 20%/yr, gamma 3, target weight\nclip(0.5 + s / (gamma var), 0, 1), costs 5 and 20 bp per unit traded, full adjustment\n(alpha 1) and alpha 0.2. The paths are the D5 paths: same generator, seed and draw order.",
+ "rows": [
+  {
+   "step": "original",
+   "cost_bp": 5,
+   "full": {
+    "mean": 0.0696009363010767,
+    "se": 0.000998900455746281
+   },
+   "alpha_0.2": {
+    "mean": 0.05302749108700175,
+    "se": 0.0008767306200688832
+   },
+   "diff_alpha0.2_minus_full": {
+    "mean": -0.01657344521407495,
+    "se": 0.0004073904042888455
+   },
+   "turnover_full": 40.822856411499366,
+   "turnover_alpha_0.2": 13.443700765277711,
+   "reviewer_full_pct": 6.96,
+   "reviewer_alpha_0.2_pct": 5.3
+  },
+  {
+   "step": "drift",
+   "cost_bp": 5,
+   "full": {
+    "mean": 0.06960102206548979,
+    "se": 0.000998899537727757
+   },
+   "alpha_0.2": {
+    "mean": 0.053079222657634414,
+    "se": 0.0008768692089837518
+   },
+   "diff_alpha0.2_minus_full": {
+    "mean": -0.01652179940785536,
+    "se": 0.0004071269875901284
+   },
+   "turnover_full": 40.8226848826732,
+   "turnover_alpha_0.2": 13.435161057731879,
+   "reviewer_full_pct": 6.96,
+   "reviewer_alpha_0.2_pct": 5.31
+  },
+  {
+   "step": "drift_lag1",
+   "cost_bp": 5,
+   "full": {
+    "mean": 0.05889441067754332,
+    "se": 0.000988530861188933
+   },
+   "alpha_0.2": {
+    "mean": 0.045540959991049144,
+    "se": 0.0008741945974282537
+   },
+   "diff_alpha0.2_minus_full": {
+    "mean": -0.013353450686494177,
+    "se": 0.00041552937073177366
+   },
+   "turnover_full": 40.82019640035103,
+   "turnover_alpha_0.2": 13.431963136375355,
+   "reviewer_full_pct": 5.89,
+   "reviewer_alpha_0.2_pct": 4.55
+  },
+  {
+   "step": "formal_next_open_theta0.0",
+   "cost_bp": 5,
+   "full": {
+    "mean": 0.06960893441253733,
+    "se": 0.0009989145938542117
+   },
+   "alpha_0.2": {
+    "mean": 0.0530819016241705,
+    "se": 0.0008768689162575171
+   },
+   "diff_alpha0.2_minus_full": {
+    "mean": -0.016527032788366838,
+    "se": 0.000407138446091329
+   },
+   "turnover_full": 40.80686018857808,
+   "turnover_alpha_0.2": 13.429803124659713,
+   "reviewer_full_pct": null,
+   "reviewer_alpha_0.2_pct": null
+  },
+  {
+   "step": "formal_next_open_theta0.3",
+   "cost_bp": 5,
+   "full": {
+    "mean": 0.06647555094589368,
+    "se": 0.0009976558174963055
+   },
+   "alpha_0.2": {
+    "mean": 0.050887380960084175,
+    "se": 0.0008770399234096252
+   },
+   "diff_alpha0.2_minus_full": {
+    "mean": -0.015588169985809492,
+    "se": 0.00041530372147067867
+   },
+   "turnover_full": 40.806139920638856,
+   "turnover_alpha_0.2": 13.428895523261032,
+   "reviewer_full_pct": null,
+   "reviewer_alpha_0.2_pct": null
+  },
+  {
+   "step": "formal_next_open_theta0.5",
+   "cost_bp": 5,
+   "full": {
+    "mean": 0.06433668557866201,
+    "se": 0.0009954340102711358
+   },
+   "alpha_0.2": {
+    "mean": 0.04938257334266718,
+    "se": 0.0008766697344176513
+   },
+   "diff_alpha0.2_minus_full": {
+    "mean": -0.014954112235994825,
+    "se": 0.00041677892386601605
+   },
+   "turnover_full": 40.805599651393486,
+   "turnover_alpha_0.2": 13.428283193102937,
+   "reviewer_full_pct": null,
+   "reviewer_alpha_0.2_pct": null
+  },
+  {
+   "step": "original",
+   "cost_bp": 20,
+   "full": {
+    "mean": 0.008366651683827511,
+    "se": 0.0010072949975947726
+   },
+   "alpha_0.2": {
+    "mean": 0.03286193993908519,
+    "se": 0.0008784857764466585
+   },
+   "diff_alpha0.2_minus_full": {
+    "mean": 0.024495288255257677,
+    "se": 0.0004144471571272428
+   },
+   "turnover_full": 40.822856411499366,
+   "turnover_alpha_0.2": 13.443700765277711,
+   "reviewer_full_pct": 0.84,
+   "reviewer_alpha_0.2_pct": 3.29
+  },
+  {
+   "step": "drift",
+   "cost_bp": 20,
+   "full": {
+    "mean": 0.008366994741479832,
+    "se": 0.0010072909113052798
+   },
+   "alpha_0.2": {
+    "mean": 0.0329264810710366,
+    "se": 0.0008786425889462352
+   },
+   "diff_alpha0.2_minus_full": {
+    "mean": 0.024559486329556762,
+    "se": 0.0004140788032892067
+   },
+   "turnover_full": 40.8226848826732,
+   "turnover_alpha_0.2": 13.435161057731879,
+   "reviewer_full_pct": 0.84,
+   "reviewer_alpha_0.2_pct": 3.29
+  },
+  {
+   "step": "drift_lag1",
+   "cost_bp": 20,
+   "full": {
+    "mean": -0.0023358839229833546,
+    "se": 0.0009979732375851073
+   },
+   "alpha_0.2": {
+    "mean": 0.025393015286486104,
+    "se": 0.000876106550075609
+   },
+   "diff_alpha0.2_minus_full": {
+    "mean": 0.02772889920946946,
+    "se": 0.0004235661289509156
+   },
+   "turnover_full": 40.82019640035103,
+   "turnover_alpha_0.2": 13.431963136375355,
+   "reviewer_full_pct": -0.23,
+   "reviewer_alpha_0.2_pct": 2.54
+  },
+  {
+   "step": "formal_next_open_theta0.0",
+   "cost_bp": 20,
+   "full": {
+    "mean": 0.008398644129670072,
+    "se": 0.0010073459240504358
+   },
+   "alpha_0.2": {
+    "mean": 0.03293719693718093,
+    "se": 0.0008786411709584602
+   },
+   "diff_alpha0.2_minus_full": {
+    "mean": 0.024538552807510855,
+    "se": 0.00041411681945982055
+   },
+   "turnover_full": 40.80686018857808,
+   "turnover_alpha_0.2": 13.429803124659713,
+   "reviewer_full_pct": null,
+   "reviewer_alpha_0.2_pct": null
+  },
+  {
+   "step": "formal_next_open_theta0.3",
+   "cost_bp": 20,
+   "full": {
+    "mean": 0.005266341064935248,
+    "se": 0.0010067681467966084
+   },
+   "alpha_0.2": {
+    "mean": 0.030744037675192622,
+    "se": 0.0008789111767526362
+   },
+   "diff_alpha0.2_minus_full": {
+    "mean": 0.025477696610257367,
+    "se": 0.0004228367291088261
+   },
+   "turnover_full": 40.806139920638856,
+   "turnover_alpha_0.2": 13.428895523261032,
+   "reviewer_full_pct": null,
+   "reviewer_alpha_0.2_pct": null
+  },
+  {
+   "step": "formal_next_open_theta0.5",
+   "cost_bp": 20,
+   "full": {
+    "mean": 0.00312828610157164,
+    "se": 0.0010047802238195608
+   },
+   "alpha_0.2": {
+    "mean": 0.029240148553012775,
+    "se": 0.0008785739479252094
+   },
+   "diff_alpha0.2_minus_full": {
+    "mean": 0.026111862451441134,
+    "se": 0.00042454773837641123
+   },
+   "turnover_full": 40.805599651393486,
+   "turnover_alpha_0.2": 13.428283193102937,
+   "reviewer_full_pct": null,
+   "reviewer_alpha_0.2_pct": null
+  }
+ ],
+ "framework_check": [
+  {
+   "cost_bp": 5,
+   "theta": 0.3,
+   "paths": 500,
+   "alpha_1.0": {
+    "framework_arith": {
+     "mean": 0.06673785219238484,
+     "se": 0.0019599354643169793
+    },
+    "framework_log_growth": {
+     "mean": 0.057378714117063426,
+     "se": 0.0019545228894501097
+    },
+    "framework_turnover": 40.75751689965807,
+    "additive_same_paths": {
+     "mean": 0.06667385242623797,
+     "se": 0.0019616572687705764
+    },
+    "mean_intraday_weight": 0.5005909211069117
+   },
+   "alpha_0.2": {
+    "framework_arith": {
+     "mean": 0.051872283174886645,
+     "se": 0.001758002942397261
+    },
+    "framework_log_growth": {
+     "mean": 0.04460138189577475,
+     "se": 0.001752390471742365
+    },
+    "framework_turnover": 13.431409221993741,
+    "additive_same_paths": {
+     "mean": 0.05185283290946299,
+     "se": 0.0017634807815684389
+    },
+    "mean_intraday_weight": 0.4999144085699851
+   }
+  },
+  {
+   "cost_bp": 20,
+   "theta": 0.3,
+   "paths": 500,
+   "alpha_1.0": {
+    "framework_arith": {
+     "mean": 0.005574861134524321,
+     "se": 0.0019744224502083797
+    },
+    "framework_log_growth": {
+     "mean": -0.0038319180574560674,
+     "se": 0.0019695305754820177
+    },
+    "framework_turnover": 40.772300276397324,
+    "additive_same_paths": {
+     "mean": 0.005514181278351863,
+     "se": 0.001976172284754076
+    },
+    "mean_intraday_weight": 0.5005543756797597
+   },
+   "alpha_0.2": {
+    "framework_arith": {
+     "mean": 0.03172112693190172,
+     "se": 0.0017584129298094024
+    },
+    "framework_log_growth": {
+     "mean": 0.024444827493511276,
+     "se": 0.0017528322290132246
+    },
+    "framework_turnover": 13.433242466139609,
+    "additive_same_paths": {
+     "mean": 0.03171717058250709,
+     "se": 0.0017632629454319363
+    },
+    "mean_intraday_weight": 0.5000737575434668
+   }
+  }
+ ],
+ "runtime_s": 8.7,
+ "python": "3.13.18",
+ "numpy": "2.5.5"
+}

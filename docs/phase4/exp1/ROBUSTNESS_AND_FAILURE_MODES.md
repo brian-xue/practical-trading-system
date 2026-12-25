@@ -56,6 +56,9 @@ were affected by whole-share rounding above the 30% cap. Corrected rows:*
 | $1,000 | none | 8.53 | 6.20 | 2.86 | 9.68 |
 | $1,000 | $1 min | −21.13 | −0.25 | 0.97 | −3.37 |
 
+*v1.2 (2026-12-25, `CORRECTIONS_V12_2026-12-25.md`): monthly −0.26 and EWMA 5 + partial 0.5
+−3.38 in the $1 min row; the other cells are unchanged to two decimals.*
+
 Without a minimum fee, smoothing with partial 0.5 is no longer hurt at $1,000; the small-account
 problem is a minimum-fee problem (`CORRECTIONS_BUGFIX_2026-12-25.md` §4.3). The rest of this
 paragraph describes v1. At $1,000 with whole shares a partial step is often less

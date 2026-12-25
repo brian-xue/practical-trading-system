@@ -140,3 +140,26 @@ regression tests and the effect on every result set are in `CORRECTIONS_BUGFIX_2
 The frozen v1 results and protocol are unchanged. The corrected reruns are in
 `results/v1_1_bugfix/`; the confirmation classifications are identical.
 
+## 9. Final simulator corrections, v1.2 (results v1.2)
+
+A second independent review, of `15ad424`, found five more issues; all five were reproduced on
+`15ad424` (`bugfix_v12/repro_before.json`) and fixed in `32599ba` (`bugfix_v12/repro_after.json`).
+Detail, tests and the effect on every result set: `CORRECTIONS_V12_2026-12-25.md`.
+
+| Issue | Fix |
+|---|---|
+| A forced exit vanished when its sale failed (one-session signal) | pending-exit state per name: retried every session until the position is gone, no buys while pending, cancelled only by a delisting; counters for started, retried, completed, cancelled and pending exits |
+| A mandatory cap cut below `min_notional` was dropped by the daily policy (30.23% left above a 30% cap) | a name above the cap or with a forced or pending exit gets a mandatory order on every session, exempt from the minimum trade size |
+| Feasibility charged proportional + minimum fee (2 of 3 feasible shares filled) | every execution-time check uses the actual fee, max(k × notional, fee_min), and post-fee equity; exact bisection on the pro-rata scale when a minimum fee applies; a feasible set is never reduced |
+| A fee-funded buy of B pushed an unchanged A from 29.99% to 30.03% | post-fee check on every name within the cap at the open; avoidable breaches prevented by limiting buys, passive breaches left to the next mandatory check, sales never limited; three counters |
+| Prints during a suspension moved the valuation | suspension overrides valuation too: last valid pre-suspension mark, counted as stale, stale limit applies, fresh marks on resumption |
+
+Invariants added to §4 by `tests/test_position_v12.py`: a feasible buy set is filled unchanged
+and every filled set is feasible (exact property test against an independent checker); no name
+within the cap at the open ends above it after buys; a pending exit never sees a buy; suspended
+prints never change wealth; both executors agree on markets with all event types at once.
+
+The frozen v1 results and the v1.1 reruns are unchanged. The v1.2 reruns are in `results/v1_2/`:
+the confirmation (all classifications), attribution, turnover and reviewer reproduction are
+identical to v1.1; 30 whole-share exploration cells move by at most 0.14 pp.
+

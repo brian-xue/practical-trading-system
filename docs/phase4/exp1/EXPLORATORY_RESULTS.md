@@ -69,6 +69,8 @@ as well as with A5.
     above weekly's 8.5%; with a $1 fee, partial 0.33 earns −8.6% (v1: +1.7%) and smoothing with
     partial 0.5 −3.4% (v1: +2.4%). The $10,000 and $100,000 numbers move by at most 0.05 pp. See
     `CORRECTIONS_BUGFIX_2026-12-25.md` §4.3.*
+    *v1.2 (2026-12-25): the second set of simulator corrections moves these cells by at most
+    0.14 pp; the statement is unchanged (`CORRECTIONS_V12_2026-12-25.md` §5).*
 14. **A one-session stale forecast costs about 0.7 pp** for weekly rebalancing and 1.3 pp for
     forecast smoothing at 5 bp; the ordering does not change.
 15. **Cost misestimation affects only rules that use the cost estimate** (E and I).

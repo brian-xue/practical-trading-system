@@ -1,0 +1,518 @@
+{
+ "tolerance_relative": 1e-12,
+ "files": {
+  "confirmation": {
+   "leaves": 6389,
+   "changed": 0,
+   "structural_differences": []
+  },
+  "exploration": {
+   "leaves": 97682,
+   "changed": 1869,
+   "structural_differences": []
+  },
+  "turnover": {
+   "leaves": 329,
+   "changed": 0,
+   "structural_differences": []
+  },
+  "attribution": {
+   "leaves": 1401,
+   "changed": 0,
+   "structural_differences": []
+  },
+  "reviewer_repro": {
+   "leaves": 184,
+   "changed": 0,
+   "structural_differences": []
+  }
+ },
+ "exploration": {
+  "policy_cells": 1601,
+  "changed_policy_cells": 30,
+  "max_abs_change_pp_outside_1000_accounts": 0.014285883471669425,
+  "max_abs_change_pp_outside_small_account_stage": 0.0,
+  "changes": [
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "A5 weekly at gross 1.0",
+    "log_growth_v1_1": -0.2100537443453125,
+    "log_growth_v1_2": -0.21141296427951287,
+    "change_pp": -0.13592199342003786,
+    "se_pp": 0.9031835341682969,
+    "turnover_v1_1": 45.873440294688166,
+    "turnover_v1_2": 46.12713005251991
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "F forecast Kalman (observable)",
+    "log_growth_v1_1": -0.4100795635113191,
+    "log_growth_v1_2": -0.40981056121893394,
+    "change_pp": 0.02690022923851343,
+    "se_pp": 0.9130749592941025,
+    "turnover_v1_1": 56.045996832650296,
+    "turnover_v1_2": 56.0308089493083
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "F forecast Kalman + B partial 0.5",
+    "log_growth_v1_1": -0.09987609188549311,
+    "log_growth_v1_2": -0.09969748288549485,
+    "change_pp": 0.017860899999826152,
+    "se_pp": 0.7633900801502091,
+    "turnover_v1_1": 18.035383877200264,
+    "turnover_v1_2": 18.04429446338578
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $10,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "A5 weekly at gross 1.0",
+    "log_growth_v1_1": 0.0943923643180005,
+    "log_growth_v1_2": 0.09453522315271719,
+    "change_pp": 0.014285883471669425,
+    "se_pp": 0.6212558792861189,
+    "turnover_v1_1": 51.153421685438175,
+    "turnover_v1_2": 51.2883892127369
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "B partial 0.33",
+    "log_growth_v1_1": -0.08585042523582956,
+    "log_growth_v1_2": -0.08598059768424207,
+    "change_pp": -0.01301724484125133,
+    "se_pp": 0.713188057123443,
+    "turnover_v1_1": 9.576568965667624,
+    "turnover_v1_2": 9.574775138575468
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "E cost band c=0.1",
+    "log_growth_v1_1": -0.5741646149811558,
+    "log_growth_v1_2": -0.574081239405426,
+    "change_pp": 0.008337557572979382,
+    "se_pp": 0.6683454026380199,
+    "turnover_v1_1": 90.32408438492945,
+    "turnover_v1_2": 90.3187011108147
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "F forecast EWMA 5 + B partial 0.5",
+    "log_growth_v1_1": -0.03374906522498508,
+    "log_growth_v1_2": -0.03382000162446254,
+    "change_pp": -0.007093639947745867,
+    "se_pp": 0.689532177010816,
+    "turnover_v1_1": 11.798191342611089,
+    "turnover_v1_2": 11.797453933714662
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "F target MA 5 (tranching)",
+    "log_growth_v1_1": -0.3590148402526709,
+    "log_growth_v1_2": -0.35907999868491736,
+    "change_pp": -0.006515843224647044,
+    "se_pp": 0.8103195701435651,
+    "turnover_v1_1": 44.37760430458441,
+    "turnover_v1_2": 44.380784640490155
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "E cost band c=0.2, zero exit",
+    "log_growth_v1_1": -0.5495129538327351,
+    "log_growth_v1_2": -0.549452597661943,
+    "change_pp": 0.006035617079214184,
+    "se_pp": 0.6933376176979541,
+    "turnover_v1_1": 78.53769323451964,
+    "turnover_v1_2": 78.52388344588411
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "D band abs 0.02 to boundary",
+    "log_growth_v1_1": -0.5794700667688836,
+    "log_growth_v1_2": -0.5795293743427159,
+    "change_pp": -0.0059307573832323435,
+    "se_pp": 0.6615397270714581,
+    "turnover_v1_1": 92.87811044161077,
+    "turnover_v1_2": 92.8751436367955
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "D band abs 0.02 to boundary, zero exit",
+    "log_growth_v1_1": -0.5794825558205766,
+    "log_growth_v1_2": -0.5795395749646458,
+    "change_pp": -0.005701914406919251,
+    "se_pp": 0.6616109567913386,
+    "turnover_v1_1": 92.87842387634603,
+    "turnover_v1_2": 92.87511935743223
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $100,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "A5 weekly at gross 1.0",
+    "log_growth_v1_1": 0.10390074811701161,
+    "log_growth_v1_2": 0.10395770406536965,
+    "change_pp": 0.00569559483580423,
+    "se_pp": 0.6084514299764312,
+    "turnover_v1_1": 51.38721004449899,
+    "turnover_v1_2": 51.47592359558552
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "A21 immediate monthly",
+    "log_growth_v1_1": -0.002509907355251411,
+    "log_growth_v1_2": -0.0025614510197525665,
+    "change_pp": -0.00515436645011553,
+    "se_pp": 0.4845487275077416,
+    "turnover_v1_1": 10.685763949361977,
+    "turnover_v1_2": 10.687332080514322
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "A5 immediate weekly",
+    "log_growth_v1_1": -0.21129554519700638,
+    "log_growth_v1_2": -0.21133727358331836,
+    "change_pp": -0.004172838631197329,
+    "se_pp": 0.7594499283357182,
+    "turnover_v1_1": 39.328610115342734,
+    "turnover_v1_2": 39.33380045036413
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "F forecast EWMA 10",
+    "log_growth_v1_1": -0.1402805158338334,
+    "log_growth_v1_2": -0.14024377087167036,
+    "change_pp": 0.00367449621630489,
+    "se_pp": 0.734152218042278,
+    "turnover_v1_1": 27.09285079276123,
+    "turnover_v1_2": 27.08406132460889
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $10,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "I benefit gamma=25",
+    "log_growth_v1_1": -0.017550334485745743,
+    "log_growth_v1_2": -0.01756570028958761,
+    "change_pp": -0.0015365803841867892,
+    "se_pp": 0.6330201119157103,
+    "turnover_v1_1": 73.99316836026756,
+    "turnover_v1_2": 74.0010951361941
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "F forecast EWMA 5",
+    "log_growth_v1_1": -0.25712821968275457,
+    "log_growth_v1_2": -0.25711596538537035,
+    "change_pp": 0.0012254297384217683,
+    "se_pp": 0.854273616481009,
+    "turnover_v1_1": 39.973728262390786,
+    "turnover_v1_2": 39.95804539347564
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, no minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "F forecast EWMA 5",
+    "log_growth_v1_1": 0.1280494072013374,
+    "log_growth_v1_2": 0.12803955676054865,
+    "change_pp": -0.000985044078874453,
+    "se_pp": 0.44290687897044967,
+    "turnover_v1_1": 43.044659805903585,
+    "turnover_v1_2": 43.04351967346423
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "I benefit gamma=25",
+    "log_growth_v1_1": -0.543454560088811,
+    "log_growth_v1_2": -0.5434623194358293,
+    "change_pp": -0.0007759347018354568,
+    "se_pp": 0.7069596617587831,
+    "turnover_v1_1": 71.21987046857572,
+    "turnover_v1_2": 71.22086069420251
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "A1 immediate daily",
+    "log_growth_v1_1": -0.590226754764783,
+    "log_growth_v1_2": -0.5902197462617327,
+    "change_pp": 0.0007008503050354165,
+    "se_pp": 0.6528587668971714,
+    "turnover_v1_1": 99.6872060646648,
+    "turnover_v1_2": 99.68788573078571
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $10,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "B partial 0.1",
+    "log_growth_v1_1": -0.07394663035481626,
+    "log_growth_v1_2": -0.07393976451553322,
+    "change_pp": 0.0006865839283040631,
+    "se_pp": 0.6344787034687408,
+    "turnover_v1_1": 14.957288550637914,
+    "turnover_v1_2": 14.95798717788969
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "G hysteresis in 0.5 out 0.0",
+    "log_growth_v1_1": -0.5829270057528455,
+    "log_growth_v1_2": -0.5829210244771751,
+    "change_pp": 0.0005981275670419173,
+    "se_pp": 0.6615004751792297,
+    "turnover_v1_1": 98.17350231594602,
+    "turnover_v1_2": 98.15844774380467
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, no minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "A1 immediate daily",
+    "log_growth_v1_1": 0.027204364654447446,
+    "log_growth_v1_2": 0.027198456167515286,
+    "change_pp": -0.0005908486932160173,
+    "se_pp": 0.43589114216142905,
+    "turnover_v1_1": 191.61342502351422,
+    "turnover_v1_2": 191.6119576021809
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, no minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "D band abs 0.02 to boundary, zero exit",
+    "log_growth_v1_1": 0.03943747063195293,
+    "log_growth_v1_2": 0.03943413393761092,
+    "change_pp": -0.0003336694342007118,
+    "se_pp": 0.42057520482870586,
+    "turnover_v1_1": 162.58273681782006,
+    "turnover_v1_2": 162.58180587378797
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, no minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "D band abs 0.02 to boundary",
+    "log_growth_v1_1": 0.039580852788048224,
+    "log_growth_v1_2": 0.03957751609370622,
+    "change_pp": -0.00033366943420001793,
+    "se_pp": 0.42125314873783565,
+    "turnover_v1_1": 162.2754912435926,
+    "turnover_v1_2": 162.2745602995605
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "B partial 0.2",
+    "log_growth_v1_1": 0.009723661057205351,
+    "log_growth_v1_2": 0.009721264618744766,
+    "change_pp": -0.00023964384605855427,
+    "se_pp": 0.4961867771103555,
+    "turnover_v1_1": 0.9913984537652216,
+    "turnover_v1_2": 0.9912254223963237
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, no minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "G hysteresis in 0.5 out 0.0",
+    "log_growth_v1_1": 0.04432372424166984,
+    "log_growth_v1_2": 0.04432178921548073,
+    "change_pp": -0.0001935026189107958,
+    "se_pp": 0.4289040741720331,
+    "turnover_v1_1": 171.64074771549306,
+    "turnover_v1_2": 171.63614182037762
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $100,000, $1 minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "I benefit gamma=25",
+    "log_growth_v1_1": 0.04894729536877443,
+    "log_growth_v1_2": 0.04894624952020498,
+    "change_pp": -0.00010458485694489483,
+    "se_pp": 0.5314301590860062,
+    "turnover_v1_1": 73.94987495283593,
+    "turnover_v1_2": 73.95124409626355
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, no minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "F forecast Kalman (observable)",
+    "log_growth_v1_1": 0.11392782984589782,
+    "log_growth_v1_2": 0.11392855757648047,
+    "change_pp": 7.2773058265585e-05,
+    "se_pp": 0.44686354858509275,
+    "turnover_v1_1": 68.18000902740154,
+    "turnover_v1_2": 68.17882488981026
+   },
+   {
+    "stage": "b4",
+    "cell": "whole shares, $1,000, no minimum fee",
+    "env": "base",
+    "cost_bp": 5,
+    "policy": "A5 weekly at gross 1.0",
+    "log_growth_v1_1": 0.09902166919156469,
+    "log_growth_v1_2": 0.09902096973991723,
+    "change_pp": -6.994516474623236e-05,
+    "se_pp": 0.5737648092197649,
+    "turnover_v1_1": 49.12406148610663,
+    "turnover_v1_2": 49.122159012576084
+   }
+  ]
+ },
+ "confirmation": {
+  "classifications_unchanged": true,
+  "primary_test_means_max_abs_change_pp": 0.0,
+  "largest_cell_changes": [
+   {
+    "cell": "C0",
+    "policy": "A5 immediate weekly",
+    "log_growth_v1_1": 0.11038345691809719,
+    "log_growth_v1_2": 0.11038345691809719,
+    "change_pp": 0.0,
+    "se_pp": 0.12228859621143796
+   },
+   {
+    "cell": "C0",
+    "policy": "A1 immediate daily",
+    "log_growth_v1_1": 0.12817963685925468,
+    "log_growth_v1_2": 0.12817963685925468,
+    "change_pp": 0.0,
+    "se_pp": 0.1222532832616199
+   },
+   {
+    "cell": "C0",
+    "policy": "A21 immediate monthly",
+    "log_growth_v1_1": 0.06961769759594705,
+    "log_growth_v1_2": 0.06961769759594705,
+    "change_pp": 0.0,
+    "se_pp": 0.12192356333900031
+   },
+   {
+    "cell": "C0",
+    "policy": "B partial 0.2",
+    "log_growth_v1_1": 0.10109561755806126,
+    "log_growth_v1_2": 0.10109561755806126,
+    "change_pp": 0.0,
+    "se_pp": 0.11274700516327406
+   },
+   {
+    "cell": "C0",
+    "policy": "B partial, cost-scaled",
+    "log_growth_v1_1": 0.12817963685925465,
+    "log_growth_v1_2": 0.12817963685925465,
+    "change_pp": 0.0,
+    "se_pp": 0.12225328326161988
+   },
+   {
+    "cell": "C0",
+    "policy": "D band 0.05 to boundary, zero exit",
+    "log_growth_v1_1": 0.11643792088507339,
+    "log_growth_v1_2": 0.11643792088507339,
+    "change_pp": 0.0,
+    "se_pp": 0.10194511845348445
+   },
+   {
+    "cell": "C0",
+    "policy": "A5 weekly, exposure-matched to the band",
+    "log_growth_v1_1": 0.0958386053383786,
+    "log_growth_v1_2": 0.0958386053383786,
+    "change_pp": 0.0,
+    "se_pp": 0.102828996909061
+   },
+   {
+    "cell": "C0",
+    "policy": "F forecast EWMA 10",
+    "log_growth_v1_1": 0.13762458915872502,
+    "log_growth_v1_2": 0.13762458915872502,
+    "change_pp": 0.0,
+    "se_pp": 0.12238470389786724
+   },
+   {
+    "cell": "C0",
+    "policy": "F forecast EWMA 5 + B partial 0.5",
+    "log_growth_v1_1": 0.14373442691421126,
+    "log_growth_v1_2": 0.14373442691421126,
+    "change_pp": 0.0,
+    "se_pp": 0.12114099288869741
+   },
+   {
+    "cell": "C0",
+    "policy": "F forecast Kalman + B partial 0.5",
+    "log_growth_v1_1": 0.14383657361429766,
+    "log_growth_v1_2": 0.14383657361429766,
+    "change_pp": 0.0,
+    "se_pp": 0.12042456743397957
+   }
+  ]
+ },
+ "turnover": {
+  "decomposition_h5_5bp_unchanged": true,
+  "ablations_unchanged": true
+ }
+}
