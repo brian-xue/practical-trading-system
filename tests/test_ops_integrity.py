@@ -292,6 +292,30 @@ def _sh(script: str, env: dict, *args) -> subprocess.CompletedProcess:
     )
 
 
+def test_halt_only_preview_and_repeated_restore_preserve_history(tmp_path):
+    state, snapshots = tmp_path / "state", tmp_path / "bucket"
+    runner = run_through(state, date(2026, 12, 1))
+    original = runner.ledger_path.read_bytes()
+    heartbeat = (state / "heartbeat.json").read_bytes()
+    halt = state / "HALT"
+    halt.write_text("paused by operator\n")
+    make_snapshot(state, snapshots)
+    halt.unlink()
+    preview = restore(state, snapshots, apply=False)
+    assert preview["action"] == "would_restore" and preview["halt_only"]
+    assert not halt.exists()
+    assert restore(state, snapshots, apply=True)["halt_only"]
+    assert halt.read_text() == "paused by operator\n"
+    halt.write_text("newer local reason\n")
+    assert restore(state, snapshots, apply=True)["action"] == "already_current"
+    assert halt.read_text() == "newer local reason\n"
+    assert (state / "heartbeat.json").read_bytes() == heartbeat
+    assert runner.ledger_path.read_bytes() == original
+    r, clock, src = make(state)
+    assert at(r, clock, src, date(2026, 12, 2)) == EXIT_OK
+    assert actions(r.ledger_path)["P0", "2026-12-02"] == "HALTED"
+
+
 @pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
 def test_backup_and_restore_rehearsal_with_isolated_storage(tmp_path):
     import yaml

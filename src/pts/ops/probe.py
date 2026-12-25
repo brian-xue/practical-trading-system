@@ -6,6 +6,16 @@ have a complete bar and which do not. It writes only ``probe/publication.jsonl``
 directory, never the ledger, and the runner calls it only from the pre-start path, so it stops
 by itself once forward recording begins. Once every symbol has been seen for a session it makes
 no further requests for that session.
+
+Each symbol is requested on its own, and each check ends in one of three states:
+
+- ``present``: the provider answered with a complete bar for the session;
+- ``absent``: the provider answered, and the bar is not there yet (or is incomplete);
+- ``unknown``: the request failed (network, authentication, provider error), which says nothing
+  about whether the bar exists. Such checks never count as "not yet published".
+
+Records written before 2026-12-25 (schema 1) had no ``unknown`` field and listed the symbols of a
+failed request under ``absent`` with an ``error``; they are read as unknown.
 """
 
 from __future__ import annotations
@@ -30,8 +40,22 @@ def _records(path: Path) -> list[dict]:
         except json.JSONDecodeError:
             continue  # a torn last line from an interrupted write; the next probe repeats it
         if isinstance(rec, dict) and rec.get("kind") == "publication_probe":
-            out.append(rec)
+            out.append(_upgrade(rec))
     return out
+
+
+def _upgrade(rec: dict) -> dict:
+    """Read a schema 1 record: a failed request's symbols are unknown, not absent."""
+    if rec.get("schema", 1) >= 2:
+        return rec
+    rec = dict(rec)
+    if rec.get("error"):
+        rec["unknown"] = sorted(set(rec.get("unknown", [])) | set(rec.get("absent", [])))
+        rec["absent"] = []
+        rec["errors"] = {s: rec["error"] for s in rec["unknown"]}
+    else:
+        rec.setdefault("unknown", [])
+    return rec
 
 
 def probe_publication(
@@ -58,21 +82,28 @@ def probe_publication(
         "checked_utc": now.astimezone(close.tzinfo).isoformat(),
         "minutes_after_close": round((now - close).total_seconds() / 60, 1),
         "source": getattr(source, "name", "unknown"),
+        "schema": 2,
     }
-    try:
-        rows = source.fetch(missing, latest, latest)
-    except DataSourceError as exc:
-        rec.update(present=[], absent=sorted(missing), error=str(exc)[:200])
-    else:
-        have = {
-            r["symbol"]
+    present, absent, unknown, errors = [], [], [], {}
+    for sym in missing:  # one request per symbol, so one failure leaves the others measured
+        try:
+            rows = source.fetch([sym], latest, latest)
+        except DataSourceError as exc:
+            unknown.append(sym)
+            errors[sym] = str(exc)[:200]
+            continue
+        complete = any(
+            r.get("symbol") == sym
+            and r.get("session") == day
+            and r.get("close") is not None
+            and r.get("open") is not None
             for r in rows
-            if r.get("session") == day and r.get("close") is not None and r.get("open") is not None
-        }
-        rec.update(
-            present=sorted(s for s in missing if s in have),
-            absent=sorted(s for s in missing if s not in have),
         )
+        (present if complete else absent).append(sym)
+    rec.update(present=sorted(present), absent=sorted(absent), unknown=sorted(unknown))
+    if errors:
+        rec["errors"] = errors
+        rec["error"] = "; ".join(f"{k}: {v}" for k, v in sorted(errors.items()))[:200]
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a") as fh:
         fh.write(json.dumps(rec, sort_keys=True) + "\n")
@@ -80,20 +111,33 @@ def probe_publication(
 
 
 def summarize(state_dir: Path) -> list[dict]:
-    """Per session and symbol: the last check without the bar and the first check with it.
+    """Per session and symbol: the last confirmed absence and the first check with the bar.
 
     The bar appeared somewhere between the two, so the pair bounds the publication delay at the
-    timer's resolution (30 minutes on the ops VM).
+    timer's resolution (30 minutes on the ops VM). Only successful observations move a bound.
+    Failed checks are counted in ``failed_checks`` (and, before the first sighting, in
+    ``failed_before_seen``); if every earlier request failed, the first sighting is only an upper
+    bound and ``last_absent_minutes`` stays unset.
     """
     rows: dict[tuple[str, str], dict] = {}
+
+    def row(r, s):
+        return rows.setdefault((r["session"], s), {"session": r["session"], "symbol": s})
+
     for r in sorted(_records(Path(state_dir) / PROBE_FILE), key=lambda x: x["checked_utc"]):
         m = r["minutes_after_close"]
         for s in r.get("absent", []):
-            cur = rows.setdefault((r["session"], s), {"session": r["session"], "symbol": s})
+            cur = row(r, s)
             if "first_seen_minutes" not in cur:
                 cur["last_absent_minutes"] = m
+        for s in r.get("unknown", []):
+            cur = row(r, s)
+            cur["failed_checks"] = cur.get("failed_checks", 0) + 1
+            if "first_seen_minutes" not in cur:
+                cur["failed_before_seen"] = cur.get("failed_before_seen", 0) + 1
+                cur["last_error"] = (r.get("errors") or {}).get(s, r.get("error"))
         for s in r.get("present", []):
-            cur = rows.setdefault((r["session"], s), {"session": r["session"], "symbol": s})
+            cur = row(r, s)
             cur.setdefault("first_seen_minutes", m)
             cur.setdefault("first_seen_utc", r["checked_utc"])
     return [rows[k] for k in sorted(rows)]

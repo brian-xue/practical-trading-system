@@ -133,8 +133,30 @@ def test_failed_request_is_recorded_and_the_run_still_succeeds(tmp_path):
 
     now = CAL.info(S1).close_utc + timedelta(minutes=30)
     rec = probe_publication(Down(), CAL, SYMS, now, tmp_path)
-    assert rec["present"] == [] and rec["absent"] == sorted(SYMS) and "503" in rec["error"]
-    assert summarize(tmp_path)[0]["last_absent_minutes"] == 30.0
+    assert rec["present"] == rec["absent"] == []
+    assert rec["unknown"] == sorted(SYMS) and "503" in rec["error"]
+    rows = summarize(tmp_path)
+    assert {x["symbol"] for x in rows} == set(SYMS)
+    assert all(x["failed_checks"] == 1 for x in rows)
+    assert all("last_absent_minutes" not in x and "first_seen_minutes" not in x for x in rows)
+
+
+def test_legacy_probe_error_does_not_move_a_confirmed_bound(tmp_path):
+    path = tmp_path / PROBE_FILE
+    path.parent.mkdir(parents=True)
+    base = {"kind": "publication_probe", "session": S1.isoformat()}
+    rows = [
+        dict(base, checked_utc="21:05", minutes_after_close=5, absent=["GLD"]),
+        dict(base, checked_utc="21:35", minutes_after_close=35, absent=["GLD"], error="503"),
+        dict(base, checked_utc="22:05", minutes_after_close=65, present=["GLD"]),
+    ]
+    raw = "".join(json.dumps(row) + "\n" for row in rows)
+    path.write_text(raw)
+    (report,) = summarize(tmp_path)
+    assert report["last_absent_minutes"] == 5
+    assert report["first_seen_minutes"] == 65
+    assert report["failed_checks"] == 1
+    assert path.read_text() == raw
 
 
 def test_torn_probe_line_is_ignored(tmp_path):

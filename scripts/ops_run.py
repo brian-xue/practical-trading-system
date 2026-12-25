@@ -4,6 +4,7 @@
     uv run python scripts/ops_run.py verify --config ... --state ...
     uv run python scripts/ops_run.py report --session 2027-01-04 --config ... --state ...
     uv run python scripts/ops_run.py status --state ...
+    uv run python scripts/ops_run.py ops-summary --config ... --state ... [--days 7] [--json]
     uv run python scripts/ops_run.py halt --reason "..." --state ...
     uv run python scripts/ops_run.py resume --reason "..." --state ...
     uv run python scripts/ops_run.py unblock --reason "..." --config ... --state ...
@@ -73,6 +74,7 @@ def main(argv: list[str] | None = None) -> int:
             "restore",
             "accept-restore",
             "probe-report",
+            "ops-summary",
         ],
     )
     ap.add_argument("--config", type=Path, default=Path("configs/ops/shadow_v1.yaml"))
@@ -84,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--manifest", type=Path)
     ap.add_argument("--staging", type=Path)
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--days", type=int, default=7, help="ops-summary window")
+    ap.add_argument("--json", action="store_true", help="ops-summary as JSON")
     ap.add_argument(
         "--anchor",
         action="append",
@@ -110,15 +114,28 @@ def main(argv: list[str] | None = None) -> int:
         if not rows:
             print("no publication probe records yet")
             return EXIT_OK
-        print("session     symbol  last check without bar  first check with bar  (minutes after close)")
+        print("Minutes after close. A dash means no successful observation of that kind.")
+        print("Failed checks (network, authentication, provider errors) are unknown, not absent.")
+        print("session     symbol  last confirmed absent  first check with bar  failed checks")
         for r in rows:
             absent = r.get("last_absent_minutes")
             seen = r.get("first_seen_minutes")
             print(
-                f"{r['session']}  {r['symbol']:<6}  {'-' if absent is None else absent:>22}  "
-                f"{'not yet' if seen is None else seen:>20}"
+                f"{r['session']}  {r['symbol']:<6}  {'-' if absent is None else absent:>21}  "
+                f"{'-' if seen is None else seen:>20}  {r.get('failed_checks', 0):>13}"
             )
         return EXIT_OK
+
+    if a.command == "ops-summary":
+        from pts.ops.summary import operational_summary, render
+
+        summ = operational_summary(state, load_config(a.config), days=a.days)
+        print(
+            json.dumps(summ, indent=1, default=str) if a.json else render(summ),
+            end="" if not a.json else "\n",
+        )
+        led = summ["ledger"]
+        return EXIT_ERROR if led.get("problems") or summ["holds"] else EXIT_OK
 
     if a.command == "halt":
         if not a.reason.strip():
@@ -166,6 +183,7 @@ def main(argv: list[str] | None = None) -> int:
         return (
             EXIT_OK
             if rep["action"] in ("restore", "would_restore", "already_current", "kept_local")
+            and not rep.get("download_failed")
             else EXIT_ERROR
         )
 

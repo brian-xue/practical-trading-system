@@ -330,7 +330,7 @@ class Runner:
                 minutes_after_close=rec["minutes_after_close"],
                 present=rec["present"],
                 absent=rec["absent"],
-                error=rec.get("error"),
+                unknown=rec.get("unknown", []),
             )
 
     def _paper_tick(self) -> None:

@@ -245,6 +245,26 @@ def _covers(cand_dir: Path, name: str, info: dict, provenance: str) -> list[str]
     return gaps
 
 
+LISTED_FILE = "_listed.txt"
+
+
+def _read_ids(path: Path) -> set[str]:
+    if not path.exists():
+        return set()
+    return {x.strip() for x in path.read_text().splitlines() if x.strip()}
+
+
+def _halt_text(cand: Path, hold: list, ihold) -> bytes:
+    snap_halt = cand / "HALT"
+    if snap_halt.exists():
+        return snap_halt.read_bytes()
+    if hold:
+        return b"restored from a snapshot older than known history; review, accept-restore, then resume\n"
+    if ihold is not None:
+        return b"restored after an integrity failure; review, then resume\n"
+    return b"restored: halt was on\n"
+
+
 def restore(state: Path, staging: Path, *, apply: bool, main_ledger: str | None = None, clock=None) -> dict:
     """Pick and (with ``apply``) install the newest snapshot that holds all known history."""
     state, staging = Path(state), Path(staging)
@@ -253,6 +273,13 @@ def restore(state: Path, staging: Path, *, apply: bool, main_ledger: str | None 
         work = staging / "_unpacked"
         work.mkdir(parents=True, exist_ok=True)
         dirs = sorted((d for d in staging.iterdir() if d.is_dir() and d.name != "_unpacked"), reverse=True)
+        # The restore script writes the snapshot ids it listed. A listed snapshot that is not
+        # staged (its download failed) is unknown history, never a reason to trust an older one:
+        # it is treated like a newer snapshot that failed its checks.
+        listed = _read_ids(staging / LISTED_FILE)
+        missing = sorted((i for i in listed if not (staging / i).is_dir()), reverse=True)
+        if missing:
+            report["download_failed"] = missing
         local = _local_evidence(state)
         hb_anchor = local.pop("_heartbeat_anchor", None)
         ihold = _integrity_hold(state)
@@ -285,7 +312,7 @@ def restore(state: Path, staging: Path, *, apply: bool, main_ledger: str | None 
             if healthy_gaps:
                 report["rejected"].append({"id": manifest["id"], "problems": healthy_gaps})
                 continue
-            chosen = (manifest, gaps)
+            chosen = (manifest, gaps, d.name)
             break
         if chosen is None:
             healthy = [n for n, i in local.items() if i["status"] == "healthy"]
@@ -294,7 +321,7 @@ def restore(state: Path, staging: Path, *, apply: bool, main_ledger: str | None 
             else:
                 report["action"] = "no_valid_snapshot"
             return report
-        manifest, gaps = chosen
+        manifest, gaps, chosen_dir = chosen
         cand = Path(manifest["_dir"])
         same = all(
             local.get(n, {}).get("status") == "healthy"
@@ -305,6 +332,9 @@ def restore(state: Path, staging: Path, *, apply: bool, main_ledger: str | None 
         hold = list(gaps)
         if newer_invalid:
             hold.append(f"newer snapshots failed their checks: {newer_invalid}")
+        newer_missing = [i for i in missing if i > chosen_dir]
+        if newer_missing:
+            hold.append(f"newer snapshots were listed but could not be downloaded: {newer_missing}")
         if hb_anchor and main_ledger and main_ledger in manifest["ledgers"]:
             seq, _, h = str(hb_anchor).partition(":")
             led = Ledger(cand / "ledger" / main_ledger, manifest["ledgers"][main_ledger]["provenance"])
@@ -318,6 +348,15 @@ def restore(state: Path, staging: Path, *, apply: bool, main_ledger: str | None 
         halt_on = (state / "HALT").exists() or manifest.get("halt", False) or bool(hold) or ihold is not None
         report["halt"] = halt_on
         if same and not hold:
+            if halt_on and not (state / "HALT").exists():
+                # The ledgers match, but the operator's halt was lost locally: an operator can halt
+                # between timer runs, so the snapshot's flag is evidence the ledger does not hold.
+                # Only the HALT file is written; ledgers and heartbeat stay as they are.
+                report["action"] = "restore" if apply else "would_restore"
+                report["halt_only"] = True
+                if apply:  # the run lock is already held here
+                    _write_atomic(state / "HALT", _halt_text(cand, hold, ihold))
+                return report
             report["action"] = "already_current"
             return report
         report["action"] = "restore" if apply else "would_restore"
@@ -336,19 +375,7 @@ def restore(state: Path, staging: Path, *, apply: bool, main_ledger: str | None 
             for fname in (name, name + ".anchors"):
                 _write_atomic(state / "ledger" / fname, (cand / "ledger" / fname).read_bytes())
         if halt_on and not (state / "HALT").exists():
-            snap_halt = cand / "HALT"
-            if snap_halt.exists():
-                text = snap_halt.read_bytes()
-            elif hold:
-                text = (
-                    b"restored from a snapshot older than known history; "
-                    b"review, accept-restore, then resume\n"
-                )
-            elif ihold is not None:
-                text = b"restored after an integrity failure; review, then resume\n"
-            else:
-                text = b"restored: halt was on\n"
-            _write_atomic(state / "HALT", text)
+            _write_atomic(state / "HALT", _halt_text(cand, hold, ihold))
         if ihold is not None:
             shutil.move(str(state / "INTEGRITY_HOLD"), str(aside / "INTEGRITY_HOLD"))
         if hold:
