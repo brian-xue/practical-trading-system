@@ -30,7 +30,7 @@ monthly tranches). These counts match each strategy's schedule.
   factor present; bars aligned with the NYSE calendar (no missing or extra sessions, the
   2026-12-24 early close included).
 - Dividends arrive as `divCash` on the ex-date and the adjusted series moves only on those
-  dates, so the shadow books receive them (four dividends across SPY, EFA and IEF in the window).
+  dates, so the shadow books receive them (five dividends across SPY, EFA and IEF in the window).
 - Provider errors surface as exceptions the runner treats as missing data.
 - The full shadow pipeline runs on real bars and its audit recomputes every book and decision.
 
