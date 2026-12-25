@@ -1,8 +1,9 @@
-# Phase 5 — Operations: deploy, run, recover, cost (2026-12-25, rev 2)
+# Phase 5 — Operations: deploy, run, recover, cost (2026-12-25, rev 3)
 
 Nothing here has been run against GCP. Every cloud script is a dry run unless `--apply` is
 passed, and this round created no resource. Placeholders: `<project>`, `<zone>`, `<bucket>`
-come from `scripts/cloud/config.env` (gitignored).
+come from `scripts/cloud/config.env` (gitignored). Rev 3 changes are recorded in
+[CORRECTIONS_2026-12-25b.md](CORRECTIONS_2026-12-25b.md).
 
 ## 1. Daily cycle (times America/New_York)
 
@@ -22,8 +23,9 @@ Holidays and weekends produce no session. The timer keeps running; the runner do
 The full step-by-step version is [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md).
 
 
-1. `scripts/cloud/create_ops_vm.sh --apply` (existing script: e2-small, Debian 12, Docker, no
-   inbound ports, SSH through IAP). It also installs the existing `ops_daily.sh` research data
+1. `scripts/cloud/setup_ops_identity.sh --apply`, then `scripts/cloud/create_ops_vm.sh --apply`
+   (the VM runs as `pts-ops-vm`, which can create and read bucket objects but not delete
+   them; e2-small, Debian 12, Docker, no inbound ports, SSH through IAP). It also installs the existing `ops_daily.sh` research data
    cron; the shadow system does not depend on it.
 2. Copy only the Tiingo key to the VM yourself (not through the repo or bucket), with the
    commands in [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md) step 8: they copy the single
@@ -77,7 +79,8 @@ heartbeat alert for a week before the first real session.
 | Host down past a deadline | timer runs at boot (`Persistent=true`); late sessions MISSED, books settle | none |
 | Process killed mid-run | next run resumes from the last record; a torn last line is moved to `*.torn.*` with an alert; a complete last record without its newline is kept | none |
 | Two runs at once | the second sees the lock and exits 0 | none |
-| Ledger edited, truncated, rolled back or diverged | checked against the independent `<ledger>.anchors` file and the heartbeat anchor; the run sets HALT, raises a critical alert and writes nothing | restore (below); investigate |
+| Ledger edited, truncated, rolled back or diverged | checked against the independent `<ledger>.anchors` file and the heartbeat anchor; the run sets HALT and `INTEGRITY_HOLD` (with the last trusted anchor), raises a critical alert and writes nothing to the ledger; every later run stops the same way and `resume` is refused | restore (below); investigate |
+| Bucket listing fails (permission, network) | backup stops with a host alert, nothing uploaded; an empty bucket after earlier uploads is refused too | check the bucket and the VM account |
 | HALT file deleted by hand | recreated from the ledger's last `halt_state` | use `ops_run.py resume` |
 | Split or dividend bar served after the deadline | recorded as a revision, then a separate `ca_correction` that fixes shares, cash and marks at the next session; the original decision stays | none; an error alert reports it |
 | Price break with no recorded split | bar rejected, decisions SKIP, `price_break` alert, no trading in that symbol | check the provider; the correction follows once the split is served |
@@ -89,8 +92,11 @@ heartbeat alert for a week before the first real session.
 `snapshots/<id>/` with every ledger, its anchors, HALT and RESTORE_HOLD state and a
 `manifest.json` of hashes. Before uploading, `check-extends` compares the local ledgers with
 the newest snapshot in the bucket; a shorter or different local history is refused (halt and
-host alert), so a damaged VM cannot push a bad copy. Uploads are no-clobber, so older valid
-snapshots stay. The bucket stays private (Tiingo licence is personal use).
+host alert), so a damaged VM cannot push a bad copy. A listing that fails is never taken as an
+empty bucket. Nothing is replaced in the bucket: snapshots, reports and logs are no-clobber,
+and each run's heartbeat is a new object `heartbeats/<UTC day>/<run time>.json`. The VM runs as
+`pts-ops-vm`, which may create and read objects but not delete them, so it cannot replace an
+old snapshot either. The bucket stays private (Tiingo licence is personal use).
 
 **Restore** (new or repaired VM):
 
@@ -106,7 +112,10 @@ until a candidate passes every check (manifest hashes, hash chain, anchors) and 
 history that is still valid locally; a healthy local ledger is never replaced (`kept_local`).
 Replaced files are kept in `state/pre_restore/`. HALT is carried over and never turned off by
 a restore. If only an older snapshot is valid, it is installed with RESTORE_HOLD and HALT set:
-runs stop until `ops_run.py accept-restore` and `ops_run.py resume` after review. Sessions
+runs stop until `ops_run.py accept-restore` and `ops_run.py resume` after review. After an
+integrity failure (`INTEGRITY_HOLD`) the local ledger counts as untrusted: the snapshot that
+holds the trusted anchor is installed (or an older one with RESTORE_HOLD), HALT stays on, and
+the hold file moves to `state/pre_restore/`. Sessions
 whose deadline passed while the VM was down are recorded MISSED.
 
 ## 5. Cost (us-central1, list prices checked 2026-12-25)

@@ -46,3 +46,12 @@ monthly tranches). These counts match each strategy's schedule.
   never the ledger (`src/pts/ops/probe.py`, `ops_run.py probe-report`,
   DEPLOY_RUNBOOK_MAC step 13). Until the probe has a few sessions, this stays unverified.
 - A real split (none in the window); covered by synthetic tests only.
+
+## Addendum (rev 3 acceptance criteria)
+
+The second review found that the script's overall PASS could also be reached with no data
+(one symbol or all four empty, every portfolio SKIP). The script now fails in those cases and
+writes a "Why it failed" section ([CORRECTIONS_2026-12-25b.md](CORRECTIONS_2026-12-25b.md) §2).
+The Dec 25 run above meets every new criterion: 53 bars and 0 sessions behind for each symbol,
+25 complete sessions (minimum 20), and each of P0, P1 and P2 evaluated with at least one trade
+and no SKIP or MISSED. Its PASS stands. This was checked against the pasted summary, not rerun.

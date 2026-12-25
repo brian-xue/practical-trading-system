@@ -59,10 +59,11 @@ gcloud storage buckets describe "gs://$BUCKET" --format='value(name,location)'
 gcloud compute instances describe pts-ops --zone="$ZONE" --project="$PROJECT_ID" --format='value(status)'
 gcloud logging metrics list --project="$PROJECT_ID" --format='value(name)'
 gcloud alpha monitoring policies list --project="$PROJECT_ID" --format='value(displayName)'
+gcloud iam service-accounts list --project="$PROJECT_ID" --format='value(email)'
 ```
 
 Write down which of these exist: the `pts` image repository, the bucket, a `pts-ops` VM, the
-`pts_shadow_runs` metric, alert policies. "NOT_FOUND" or an empty list just means "not yet".
+`pts_shadow_runs` metric, alert policies, a `pts-ops-vm@…` service account. "NOT_FOUND" or an empty list just means "not yet".
 **Stop** and tell Claude if a `pts-ops` VM already exists, or if `list_resources.sh` shows a
 running instance you don't expect.
 
@@ -100,13 +101,26 @@ reference for step 9 is `$REGION-docker.pkg.dev/$PROJECT_ID/pts/pts@sha256:…`.
 
 ## 7. Create the ops VM
 
+First the VM's own account, which can add and read bucket objects but never delete or replace
+them (so old snapshots stay safe even if something on the VM goes wrong):
+
+```bash
+scripts/cloud/setup_ops_identity.sh
+scripts/cloud/setup_ops_identity.sh --apply
+```
+
+The dry run prints one `gcloud iam service-accounts create pts-ops-vm` line (or "exists") and
+five `add-iam-policy-binding` lines: Object Creator and Object Viewer on the bucket, Artifact
+Registry Reader, Logs Writer, Monitoring Metric Writer. **Stop** if any line shows another role.
+Then the VM:
+
 ```bash
 scripts/cloud/create_ops_vm.sh
 scripts/cloud/create_ops_vm.sh --apply
 ```
 
 The dry run prints the `gcloud compute instances create pts-ops … --machine-type=e2-small`
-line. After `--apply`, wait about two minutes for the start-up script, then check:
+line with `--service-account=pts-ops-vm@…`. After `--apply`, wait about two minutes for the start-up script, then check:
 
 ```bash
 gcloud compute ssh pts-ops --tunnel-through-iap --zone="$ZONE" --project="$PROJECT_ID" \
@@ -187,7 +201,15 @@ After the next run:
 gcloud storage ls "gs://$BUCKET/ops/shadow/snapshots/" | tail -3
 ```
 
-Each entry should hold a `manifest.json`.
+Each entry should hold a `manifest.json`. Heartbeats are new objects each run, never replaced:
+
+```bash
+gcloud storage ls "gs://$BUCKET/ops/shadow/heartbeats/**" | tail -3
+gcloud storage ls "gs://$BUCKET/ops/shadow/no-such-prefix/"   # should print "matched no objects"
+```
+
+**Stop** and tell Claude if the last command prints anything else: the backup relies on that
+wording to tell an empty prefix from a failed listing.
 
 ## 13. Publication time, before the start date
 

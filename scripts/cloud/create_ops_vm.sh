@@ -5,6 +5,13 @@
 # Afterwards copy only the Tiingo key to the VM yourself (shadow mode needs no Alpaca keys);
 # the exact commands are step 8 of docs/phase5/DEPLOY_RUNBOOK_MAC.md.
 source "$(dirname "$0")/_common.sh"
+# The VM runs as the create-and-read-only account from setup_ops_identity.sh, never as the
+# default compute account (which can delete bucket objects).
+if ! gcloud iam service-accounts describe "pts-ops-vm@$PROJECT_ID.iam.gserviceaccount.com" \
+    --project="$PROJECT_ID" >/dev/null 2>&1; then
+  echo "Run scripts/cloud/setup_ops_identity.sh --apply first." >&2
+  [[ $APPLY -eq 1 ]] && exit 1
+fi
 STARTUP="$(mktemp)"
 cat > "$STARTUP" <<SH
 #!/bin/bash
@@ -20,7 +27,8 @@ SH
 run gcloud compute instances create pts-ops --project="$PROJECT_ID" --zone="$ZONE" \
     --machine-type="$OPS_MACHINE" --image-family=debian-12 --image-project=debian-cloud \
     --boot-disk-size=20GB --boot-disk-type=pd-balanced --labels="$LABELS,role=ops" \
-    --scopes=storage-rw,logging-write --metadata-from-file=startup-script="$STARTUP"
+    --service-account="pts-ops-vm@$PROJECT_ID.iam.gserviceaccount.com" \
+    --scopes=storage-rw,logging-write,monitoring-write --metadata-from-file=startup-script="$STARTUP"
 run gcloud compute scp --tunnel-through-iap --zone="$ZONE" --project="$PROJECT_ID" \
     "$HERE/ops_daily.sh" "$HERE/config.env" pts-ops:/tmp/
 run gcloud compute ssh pts-ops --tunnel-through-iap --zone="$ZONE" --project="$PROJECT_ID" \

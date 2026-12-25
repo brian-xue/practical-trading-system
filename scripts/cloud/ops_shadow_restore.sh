@@ -19,7 +19,12 @@ fi
 KEEP="${PTS_RESTORE_CANDIDATES:-5}"
 STAGE="$ROOT/restore-staging/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$STAGE" "$S"
-for id in $(remote_ls snapshots | sort -r | head -n "$KEEP"); do
+if ! listing="$(remote_ls snapshots)"; then
+  echo "Could not list $REMOTE/snapshots (permission, network or other error); nothing restored." >&2
+  exit 1
+fi
+[[ -n "$listing" ]] || echo "No snapshots under $REMOTE/snapshots; the local state is left as it is." >&2
+for id in $(printf '%s\n' "$listing" | sed '/^$/d' | sort -r | head -n "$KEEP"); do
   remote_get "snapshots/$id" "$STAGE" || echo "could not download snapshot $id" >&2
 done
 set +e

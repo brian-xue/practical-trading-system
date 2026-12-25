@@ -33,10 +33,24 @@ host_alert() {  # an alert raised outside the container still reaches the PTS_AL
 }
 
 remote_ls() {  # names of the entries directly under $REMOTE/$1 (no trailing slash)
+  # Exit 0 with no output only when the prefix is genuinely empty. Any other failure (permission,
+  # network, quota, a bad URL) exits non-zero, so a caller can never mistake it for an empty bucket.
+  local out err
   if [[ "$REMOTE" == gs://* ]]; then
-    gcloud storage ls "$REMOTE/$1/" 2>/dev/null | sed -E 's#/$##; s#.*/##' || true
+    err="$(mktemp)"
+    if out="$(gcloud storage ls "$REMOTE/$1/" 2>"$err")"; then
+      rm -f "$err"
+      [[ -n "$out" ]] && printf '%s\n' "$out" | sed -E '/^$/d; s#/$##; s#.*/##'
+      return 0
+    fi
+    # gcloud's wording for an empty prefix; everything else is a failed listing.
+    if grep -q "matched no objects" "$err"; then rm -f "$err"; return 0; fi
+    echo "listing $REMOTE/$1 failed: $(tr '\n' ' ' < "$err" | head -c 300)" >&2
+    rm -f "$err"
+    return 1
   else
-    [[ -d "$REMOTE/$1" ]] && ls -1 "$REMOTE/$1" || true
+    [[ -e "$REMOTE/$1" ]] || return 0
+    ls -1 "$REMOTE/$1"
   fi
 }
 
@@ -46,6 +60,15 @@ remote_get() {  # remote_get SUBPATH LOCAL_DIR   (copies a file or a directory i
     gcloud storage cp -r -q "$REMOTE/$1" "$2/"
   else
     cp -r "$REMOTE/$1" "$2/"
+  fi
+}
+
+remote_put_tree_new() {  # remote_put_tree_new LOCAL_DIR NAME  (adds new files only; existing kept)
+  if [[ "$REMOTE" == gs://* ]]; then
+    gcloud storage cp -r --no-clobber -q "$1" "$REMOTE/"
+  else
+    mkdir -p "$REMOTE/$2"
+    cp -r -n "$1/." "$REMOTE/$2/"
   fi
 }
 

@@ -214,10 +214,75 @@ def replay(rows: list[dict], cfg: dict, sessions: list[date], state: Path, cal: 
         "alerts": [{"code": a["code"], "level": a["level"]} for a in alerts],
         "data_status": {rec["payload"]["session"]: rec["payload"]["status"] for rec in led.of_kind("data")},
         "corrections": len(led.of_kind("ca_correction")),
+        "portfolios": sorted(cfg["portfolios"]),
         "_private_final_equity": {
             n: led.payload(f"book:{n}:{sessions[-1]}")["equity"] for n in sorted(cfg["portfolios"])
         },
     }
+
+
+# Deployment-readiness acceptance. These are stricter than the runner's normal handling of
+# missing data (which records SKIP or MISSED and carries on): a window in which data is missing
+# proves nothing about the pipeline, so it fails here with the reason spelled out.
+MIN_COMPLETE_SESSIONS = 20  # of the replayed sessions, with every symbol present and valid
+MAX_SESSIONS_BEHIND = 1  # latest bar at most one finished session behind at fetch time
+MAX_SKIPPED_SESSIONS = 5  # per portfolio, out of the replayed sessions
+
+
+def acceptance_failures(report: dict, n_sessions: int) -> list[str]:
+    """Why this window does not count as a successful validation (empty list = it does)."""
+    fails = []
+    replay_days = set((report.get("replay") or {}).get("sessions", []))
+    for sym in SYMBOLS:
+        v = report["symbols"].get(sym)
+        if not v:
+            fails.append(f"{sym}: no response recorded")
+            continue
+        for p in v.get("problems", []):
+            fails.append(f"{sym}: {p}")
+        if not v.get("bars"):
+            fails.append(f"{sym}: no bars returned for the window")
+            continue
+        missed = sorted(d for d in v.get("calendar_missing", []) if d in replay_days)
+        if missed:
+            fails.append(f"{sym}: {len(missed)} replayed sessions have no bar ({missed[0]} first)")
+        behind = v.get("sessions_behind")
+        if behind is None or behind > MAX_SESSIONS_BEHIND:
+            fails.append(
+                f"{sym}: latest bar {v.get('latest_bar')} is {behind} sessions behind "
+                f"(max {MAX_SESSIONS_BEHIND})"
+            )
+    if not report["error_paths"].get("unknown_ticker", {}).get("raised"):
+        fails.append("unknown ticker did not raise an error")
+    r = report.get("replay")
+    if r is None:
+        fails.append("replay not run: not every symbol could be fetched")
+        return fails
+    if len(r["sessions"]) < n_sessions:
+        fails.append(f"replay covered {len(r['sessions'])} sessions, expected {n_sessions}")
+    if not r["exit_codes_ok"]:
+        bad = {k: v for k, v in r["exit_codes"].items() if v != 0}
+        fails.append(f"runs did not exit 0: {bad}")
+    if r["audit_problems"]:
+        fails.append(f"audit problems: {len(r['audit_problems'])}")
+    complete = sum(1 for s in r["data_status"].values() if s == "complete")
+    if complete < MIN_COMPLETE_SESSIONS:
+        fails.append(
+            f"only {complete} complete sessions of {len(r['sessions'])} (need {MIN_COMPLETE_SESSIONS})"
+        )
+    for name in r.get("portfolios", []):
+        counts = {a: r["decisions"].get(f"{name} {a}", 0) for a in ("HOLD", "TRADE", "SKIP", "MISSED")}
+        evaluated = counts["HOLD"] + counts["TRADE"]
+        if evaluated == 0:
+            fails.append(f"{name}: never evaluated (decisions {counts})")
+        elif counts["TRADE"] == 0:
+            fails.append(f"{name}: no trade in the window, so its order path was not exercised")
+        if counts["SKIP"] + counts["MISSED"] > MAX_SKIPPED_SESSIONS:
+            fails.append(
+                f"{name}: {counts['SKIP'] + counts['MISSED']} SKIP/MISSED decisions "
+                f"(max {MAX_SKIPPED_SESSIONS})"
+            )
+    return fails
 
 
 def validate(
@@ -292,13 +357,8 @@ def validate(
     if state.exists():
         raise SystemExit(f"{state} exists: use a new --out directory (records are never overwritten)")
     report["replay"] = replay(rows, cfg, sessions, state, cal) if len(raw) == len(SYMBOLS) else None
-    report["passed"] = bool(
-        report["replay"]
-        and report["replay"]["exit_codes_ok"]
-        and not report["replay"]["audit_problems"]
-        and all(not v.get("problems") for v in report["symbols"].values())
-        and report["error_paths"].get("unknown_ticker", {}).get("raised")
-    )
+    report["acceptance_failures"] = acceptance_failures(report, n_sessions)
+    report["passed"] = not report["acceptance_failures"]
     (out / "validation_private.json").write_text(json.dumps(report, indent=1, sort_keys=True))
     (out / "SUMMARY.md").write_text(summary_markdown(report))
     return report
@@ -313,6 +373,10 @@ def summary_markdown(rep: dict) -> str:
         f"- Requests: {rep.get('requests', 'n/a')}",
         f"- Overall: {'PASS' if rep['passed'] else 'FAIL'}",
         "",
+    ]
+    if rep.get("acceptance_failures"):
+        lines += ["## Why it failed", ""] + [f"- {f}" for f in rep["acceptance_failures"]] + [""]
+    lines += [
         "| Symbol | Bars | Missing sessions | Latest bar | Sessions behind | Dividends | Splits | Problems |",
         "|---|---|---|---|---|---|---|---|",
     ]

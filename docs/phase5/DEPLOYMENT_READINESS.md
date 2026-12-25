@@ -1,8 +1,11 @@
-# Phase 5 — Deployment readiness for GCP shadow operation (2026-12-25)
+# Phase 5 — Deployment readiness for GCP shadow operation (2026-12-25, rev 3)
 
 Branch `feat/phase5-shadow-ops`. Scope of this round: ledger integrity and backup recovery,
 delayed corporate actions, deployment and monitoring review, read-only real-data validation.
 Nothing was provisioned on GCP, no paper or live order was sent, nothing was merged.
+
+Rev 3 adds the second review of `19e5f6f` (seven failing cases, all fixed): rows marked
+"rev 3" below, record in [CORRECTIONS_2026-12-25b.md](CORRECTIONS_2026-12-25b.md).
 
 **Recommendation: ready for GCP shadow deployment.** Every offline requirement passes, and the
 read-only real-data check passed on Brian's Mac on 2026-12-25 (§2,
@@ -21,6 +24,9 @@ or the real provider; not claimed.
 |---|---|---|
 | Truncation detected (28 → 20 records) | PASS | `test_ops_integrity.py::test_truncated_ledger_is_refused_and_no_decision_is_replaced`; independent anchor file `<ledger>.anchors` |
 | Rollback detected even when ledger and anchors are both rolled back | PASS | heartbeat anchor check; `test_whole_ledger_rollback_is_caught_by_the_heartbeat_anchor` |
+| rev 3: after detection, nothing is appended to the untrusted ledger and the block persists across runs and restarts | PASS | `INTEGRITY_HOLD` with the trusted anchor; `test_joint_rollback_stays_blocked_across_timer_ticks`, `test_integrity_hold_keeps_the_trusted_anchor_and_blocks_resume` |
+| rev 3: a snapshot with the original history restores after detection; HALT kept | PASS | `test_clean_backup_restores_after_joint_rollback_detection`, `test_restore_after_integrity_hold_keeps_decisions_and_needs_resume` |
+| rev 3: fall-back to an older snapshot needs `accept-restore` and then `resume` | PASS | `test_accept_older_snapshot_still_requires_separate_resume`, `test_restore_refuses_a_snapshot_older_than_the_trusted_anchor` |
 | Divergent history detected | PASS | `test_divergent_history_of_the_same_length_is_refused` |
 | A later run can never replace a recorded decision (HOLD → MISSED) | PASS | damaged ledger fails closed: HALT, critical alert, nothing appended |
 | Complete last record without a final newline | PASS | kept, newline added, recovery note; `test_complete_last_record_without_newline_is_kept`, `test_append_after_an_external_edit_left_no_newline` |
@@ -31,7 +37,9 @@ or the real provider; not claimed.
 | Older valid backups stay recoverable | PASS | no-clobber snapshot ids; fallback to an older snapshot sets RESTORE_HOLD + HALT until `accept-restore` |
 | Backup and restore rehearsal with the real shell scripts | PASS | `test_backup_and_restore_rehearsal_with_isolated_storage` (real scripts, temporary directory as bucket) |
 | Upload refused when local history is shorter than the bucket's | PASS | `check-extends`: halt + host alert, nothing uploaded |
-| Same with `gs://` bucket and `gcloud storage` | UNVERIFIED | the scripts use `gcloud storage cp --no-clobber`; only the local-directory path was run |
+| rev 3: a failed bucket listing is never taken as an empty bucket | PASS (offline) | `test_failed_remote_listing_is_not_an_empty_bucket`, `test_any_failed_listing_exits_non_zero`, `test_backup_aborts_on_failed_listing_and_on_an_emptied_bucket` (gcloud stub) |
+| rev 3: nothing in the bucket is overwritten (heartbeats are new objects) | PASS (offline) | `heartbeats/<day>/<time>.json`; same backup test |
+| Same with `gs://` bucket and `gcloud storage` | UNVERIFIED | only a gcloud stub and a local directory were run; gcloud's "matched no objects" wording for an empty prefix is from its documented behaviour, check it at step 12 of the runbook |
 
 ### Delayed corporate actions (brief §2)
 
@@ -43,6 +51,7 @@ or the real provider; not claimed.
 | Trading blocked while an unexplained price break is unresolved | PASS | extreme move without a recorded split → bar rejected, SKIP, `price_break` alert, no orders |
 | Reverse split with cash in lieu | PASS | `test_reverse_split_with_cash_in_lieu` (1-for-4) |
 | Delayed dividend; corrected dividend amount | PASS | IEF and SPY tests |
+| rev 3: withdrawn revision (1.95 → 2.05 → 1.95) and a re-revision | PASS | compared with the effective state; `test_withdrawn_dividend_revision_reverses_the_cash_adjustment`, `test_revision_reapplied_after_withdrawal_and_restart_counts_once` |
 | No retrospective trading decision from revised data | PASS | corrections touch only shares, cash and marks; `audit()` recomputes each correction |
 | Legitimate differences from missed trades explained | PASS | month-start split test: P0 shares equal, P1/P2 differ only by fills that could not happen without the bar (equity within 0.2%) |
 
@@ -59,7 +68,8 @@ or the real provider; not claimed.
 | systemd timer syntax and Persistent catch-up | PASS (offline) | unit files unchanged from the reviewed version; rehearsal covers late runs |
 | Container logs arrive as `jsonPayload.message` with `resource.type="gce_instance"` (docker `gcplogs`) | UNVERIFIED | check in Logs Explorer on first deploy (OPERATIONS §2 step 5) |
 | Alert policies accepted by the Monitoring API; email delivered | UNVERIFIED | `setup_ops_alerts.sh --apply`, then a test alert |
-| VM service account can pull the image, write the bucket and logs | UNVERIFIED | default compute account with scopes `storage-rw,logging-write`; needs Artifact Registry Reader, Storage Object Creator/Viewer on the bucket, Logs Writer (default Editor grant covers these unless an org policy removed it) |
+| rev 3: VM account cannot delete or replace bucket objects | PASS (offline) | dedicated `pts-ops-vm` account from `setup_ops_identity.sh`: Object Creator + Object Viewer on the bucket, Artifact Registry Reader, Logs Writer, Monitoring Metric Writer; no delete. `test_vm_account_has_no_delete_permission` |
+| VM account can pull the image, write the bucket and logs | UNVERIFIED | the bindings above; check at runbook steps 7, 10 and 12 |
 | Monthly cost ≈ $18 from Free Trial credit | UNVERIFIED | list prices, OPERATIONS §5; budget alert at $25 |
 
 ### Real market data (brief §4)
@@ -71,6 +81,7 @@ or the real provider; not claimed.
 | Same-evening publication delay | UNVERIFIED | fetched the day after the last session. Before 2027-01-04 the runner fetches nothing, so a read-only probe records when each bar first appears (`probe.py`, `test_ops_probe.py`, runbook step 13); never written to the ledger |
 | Retry and missing-data behaviour | PASS | runner tests; real provider: unknown ticker 404, future window 0 rows, bad token 403 |
 | ≥ 20 real sessions replayed through P0, P1, P2 as reconstruction | PASS | 25 sessions, all exit 0, 204 records, audit clean, no alerts; private `reconstruction` ledger |
+| rev 3: acceptance cannot pass on missing data (one symbol or all empty, too few complete sessions, stale bars, an unevaluated portfolio) | PASS | `acceptance_failures()`; `test_preflight_cannot_pass_an_entirely_skipped_window` (GLD, ALL) and 3 follow-up tests. The Dec 25 real run meets every new criterion, so its PASS stands |
 
 No synthetic result is presented as real-data validation.
 
@@ -78,8 +89,8 @@ No synthetic result is presented as real-data validation.
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Full test suite | PASS | 920 passed (892 before this round + 28 new), ruff clean |
-| 37-session rehearsal | PASS | same decisions and final equity as before; 2 extra keyed records (halt on/off events) |
+| Full test suite | PASS | rev 3: 946 passed (926 + 8 review items + 12 follow-up), ruff clean |
+| 37-session rehearsal | PASS | rev 3: results file identical to the committed one (same decisions and final equity) |
 | New failure and recovery scenarios | PASS | 12 integrity + 7 corporate-action + 4 deploy + 5 real-data harness tests |
 
 ## 2. Real-data check (blocked from the cloud session; passed on Brian's Mac 2026-12-25)
@@ -138,7 +149,8 @@ already exists in the project, what each step should print and where to stop, is
 2. List what exists (image repository, bucket, VM, log metric, alert policies).
 3. `setup_project.sh` and `create_bucket.sh` only where something is missing.
 4. `build_image.sh --apply` from the clean branch; read the digest.
-5. `create_ops_vm.sh --apply`.
+5. `setup_ops_identity.sh --apply` (the create-and-read-only VM account), then
+   `create_ops_vm.sh --apply`.
 6. Copy only `TIINGO_API_KEY` to `/etc/pts/.env` (the Alpaca keys stay on the Mac).
 7. `deploy_ops_shadow.sh <image>@sha256:<digest> --apply` (ops tests run in the image on the VM,
    then the timer starts).

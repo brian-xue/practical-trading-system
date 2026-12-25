@@ -218,6 +218,17 @@ def _local_evidence(state: Path) -> dict:
     return out
 
 
+def _integrity_hold(state: Path) -> dict | None:
+    p = Path(state) / "INTEGRITY_HOLD"
+    if not p.exists():
+        return None
+    try:
+        body = json.loads(p.read_text())
+        return body if isinstance(body, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def _covers(cand_dir: Path, name: str, info: dict, provenance: str) -> list[str]:
     """Does the candidate's ledger ``name`` hold everything the local evidence proves?"""
     led = Ledger(Path(cand_dir) / "ledger" / name, provenance)
@@ -244,6 +255,16 @@ def restore(state: Path, staging: Path, *, apply: bool, main_ledger: str | None 
         dirs = sorted((d for d in staging.iterdir() if d.is_dir() and d.name != "_unpacked"), reverse=True)
         local = _local_evidence(state)
         hb_anchor = local.pop("_heartbeat_anchor", None)
+        ihold = _integrity_hold(state)
+        if ihold is not None:
+            # After an integrity failure the local ledgers prove nothing; only the trusted anchor
+            # recorded before the failure (and the anchor files) count as evidence.
+            for info in local.values():
+                if info.get("status") == "healthy":
+                    info["status"] = "untrusted"
+            hb_anchor = ihold.get("trusted_anchor") or hb_anchor
+            main_ledger = main_ledger or ihold.get("ledger")
+            report["integrity_hold"] = ihold
         chosen = None
         newer_invalid = []
         for d in dirs:
@@ -289,8 +310,12 @@ def restore(state: Path, staging: Path, *, apply: bool, main_ledger: str | None 
             led = Ledger(cand / "ledger" / main_ledger, manifest["ledgers"][main_ledger]["provenance"])
             if not led.holds(int(seq), h):
                 hold.append(f"the last local heartbeat saw record {seq}, which the candidate lacks")
+        if ihold is not None and not (ihold.get("trusted_anchor") or hb_anchor):
+            hold.append("integrity failure with no trusted anchor recorded: confirm this snapshot by hand")
         report.update(chosen=manifest["id"], hold=hold)
-        halt_on = (state / "HALT").exists() or manifest.get("halt", False)
+        # An integrity incident or a fall-back to older history leaves trading halted: decisions
+        # resume only through a separate `ops_run.py resume` after review.
+        halt_on = (state / "HALT").exists() or manifest.get("halt", False) or bool(hold) or ihold is not None
         report["halt"] = halt_on
         if same and not hold:
             report["action"] = "already_current"
@@ -312,8 +337,20 @@ def restore(state: Path, staging: Path, *, apply: bool, main_ledger: str | None 
                 _write_atomic(state / "ledger" / fname, (cand / "ledger" / fname).read_bytes())
         if halt_on and not (state / "HALT").exists():
             snap_halt = cand / "HALT"
-            text = snap_halt.read_bytes() if snap_halt.exists() else b"restored: halt was on\n"
+            if snap_halt.exists():
+                text = snap_halt.read_bytes()
+            elif hold:
+                text = (
+                    b"restored from a snapshot older than known history; "
+                    b"review, accept-restore, then resume\n"
+                )
+            elif ihold is not None:
+                text = b"restored after an integrity failure; review, then resume\n"
+            else:
+                text = b"restored: halt was on\n"
             _write_atomic(state / "HALT", text)
+        if ihold is not None:
+            shutil.move(str(state / "INTEGRITY_HOLD"), str(aside / "INTEGRITY_HOLD"))
         if hold:
             body = {"snapshot": manifest["id"], "restored_utc": _now(clock).isoformat(), "reasons": hold}
             _write_atomic(state / "RESTORE_HOLD", (json.dumps(body, indent=1) + "\n").encode())

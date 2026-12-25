@@ -39,7 +39,7 @@ import yaml
 from pts.backtest.costs import CostModel
 from pts.ops.book import Book
 from pts.ops.calendar import MarketCalendar
-from pts.ops.corrections import apply_corrections, build_correction, effective_ca
+from pts.ops.corrections import apply_corrections, build_correction, ca_of, effective_ca, same_ca
 from pts.ops.data import DataSource, DataSourceError, _bar_problem, validate_session
 from pts.ops.execution import simulate_fills
 from pts.ops.ledger import (
@@ -74,6 +74,24 @@ def load_config(path: Path) -> dict:
 
 def config_sha(cfg: dict) -> str:
     return sha256(canonical(cfg))
+
+
+INTEGRITY_HOLD = "INTEGRITY_HOLD"
+
+
+class HoldError(LedgerCorruptError):
+    """A recorded hold (restore or integrity) blocks the run; the ledger is not opened."""
+
+
+def read_integrity_hold(state: Path) -> dict | None:
+    p = Path(state) / INTEGRITY_HOLD
+    if not p.exists():
+        return None
+    try:
+        body = json.loads(p.read_text())
+        return body if isinstance(body, dict) else {"reason": str(body)}
+    except (OSError, ValueError):
+        return {"reason": "unreadable INTEGRITY_HOLD file", "trusted_anchor": None}
 
 
 class Runner:
@@ -148,6 +166,12 @@ class Runner:
             self.log("INFO", "skipped", reason="another run holds the lock")
             return EXIT_OK
         except (LedgerCorruptError, ImmutableRecordError) as exc:
+            if isinstance(exc, LedgerCorruptError):
+                # The local ledger is untrusted: nothing more is written to it, and the failure
+                # is persisted with the last trusted anchor so later runs stay blocked.
+                self.ledger = None
+                if not isinstance(exc, HoldError):
+                    self._hold_integrity(f"{type(exc).__name__}: {exc}")
             self.alert("critical", type(exc).__name__, str(exc))
             self._fail_closed(f"{type(exc).__name__}: {exc}")
             code = EXIT_ERROR
@@ -156,6 +180,30 @@ class Runner:
             code = EXIT_ERROR
         self._heartbeat(code)
         return code
+
+    def _hold_integrity(self, reason: str) -> None:
+        """Record an integrity failure once, with the anchor of the last trusted history.
+
+        The anchor comes from the previous heartbeat, which was written while the ledger still
+        verified. Until a restore installs a snapshot holding it, every run stops here."""
+        if read_integrity_hold(self.state) is not None:
+            return
+        anchor = None
+        try:
+            prev = json.loads((self.state / "heartbeat.json").read_text())
+            if prev.get("provenance") == self.provenance:
+                anchor = prev.get("ledger_anchor")
+        except (OSError, ValueError):
+            pass
+        body = {
+            "detected_utc": self.clock().astimezone(UTC).isoformat(),
+            "reason": reason[:1000],
+            "ledger": self.ledger_path.name,
+            "trusted_anchor": anchor,
+        }
+        tmp = self.state / (INTEGRITY_HOLD + ".tmp")
+        tmp.write_text(json.dumps(body, indent=1) + "\n")
+        tmp.replace(self.state / INTEGRITY_HOLD)
 
     def _fail_closed(self, reason: str) -> None:
         """Turn the HALT switch on (if off) so nothing trades until an operator resumes."""
@@ -208,9 +256,16 @@ class Runner:
     def _run(self) -> int:
         hold = self.state / "RESTORE_HOLD"
         if hold.exists():
-            raise LedgerCorruptError(
+            raise HoldError(
                 "RESTORE_HOLD: the state was restored from a snapshot older than history known to "
                 f"have existed ({hold.read_text().strip()[:400]}); no run until `ops_run.py accept-restore`"
+            )
+        ihold = read_integrity_hold(self.state)
+        if ihold is not None:
+            raise HoldError(
+                f"INTEGRITY_HOLD since {ihold.get('detected_utc')}: {str(ihold.get('reason'))[:300]}. "
+                "The local ledger is untrusted; restore a snapshot that holds the trusted anchor "
+                f"{ihold.get('trusted_anchor')} (scripts/cloud/ops_shadow_restore.sh)"
             )
         self.ledger = Ledger(self.ledger_path, self.provenance, clock=self.clock)
         self._check_heartbeat_anchor()
@@ -415,8 +470,13 @@ class Runner:
                 continue
             old = rec["bars"].get(r["symbol"])
             fields = ("open", "close", "div_cash", "split_factor")
+            withdrawn = False
             if old is not None and all(_close(old.get(f), r.get(f)) for f in fields):
-                continue
+                # Same as first recorded. That is still news if a later correction changed the
+                # effective corporate action and the provider has now gone back (a withdrawal).
+                if same_ca(effective_ca(self.ledger, r["symbol"], sess), ca_of(r)):
+                    continue
+                withdrawn = True
             new = {f: r.get(f) for f in fields}
             key = f"revision:{sess}:{r['symbol']}:{sha256(canonical(new))[:12]}"
             if self.ledger.get(key):
@@ -430,6 +490,8 @@ class Runner:
             level = "error" if (old is None and ca) else "warning"
             if old is None:
                 what = "a bar for a session recorded without it" + (", with a corporate action" if ca else "")
+            elif withdrawn:
+                what = "the originally recorded corporate action again (an earlier revision was withdrawn)"
             else:
                 what = "a changed bar"
             self.alert(
@@ -575,7 +637,12 @@ class Runner:
                 done = self.ledger.of_kind("session_done")
                 last = done[-1]["payload"]["session"] if done else None
                 anchor = f"{len(self.ledger.records) - 1}:{self.ledger.head}" if self.ledger.records else None
+            ihold = read_integrity_hold(self.state)
+            if ihold is not None:
+                # Keep pointing at the last trusted history, never at the untrusted ledger.
+                anchor = ihold.get("trusted_anchor")
             hb = {
+                "integrity_hold": ihold is not None,
                 "time": self.clock().astimezone(UTC).isoformat(),
                 "exit_code": code,
                 "last_session_done": last,
@@ -598,6 +665,10 @@ def resume_halt(
         raise ValueError("a reason is required")
     if (state / "RESTORE_HOLD").exists():
         raise ValueError("RESTORE_HOLD is set: review the restore and run accept-restore first")
+    if (state / INTEGRITY_HOLD).exists():
+        raise ValueError(
+            "INTEGRITY_HOLD is set: the local ledger is untrusted; restore a verified snapshot first"
+        )
     with RunLock(state / "run.lock").hold():
         if ledger_path.exists():
             prov = json.loads(ledger_path.read_text().splitlines()[0])["provenance"]

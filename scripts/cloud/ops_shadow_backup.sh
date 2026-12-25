@@ -11,7 +11,17 @@ OUT="$ROOT/backup-outbox"; CHECK="$ROOT/backup-check"
 rm -rf "$OUT" "$CHECK"; mkdir -p "$OUT" "$CHECK"
 id="$(py snapshot --state "$S" --out "$OUT" | tail -n 1)"
 if [[ "$id" != "unchanged" ]]; then
-  latest="$(remote_ls snapshots | sort | tail -n 1)"
+  if ! listing="$(remote_ls snapshots)"; then
+    host_alert "backup aborted: could not list $REMOTE/snapshots (permission, network or other error); nothing uploaded"
+    exit 1
+  fi
+  latest="$(printf '%s\n' "$listing" | sed '/^$/d' | sort | tail -n 1)"
+  if [[ -z "$latest" && -f "$S/backup_last.json" ]]; then
+    # A bucket that answers "empty" after this VM has uploaded to it was wiped, moved or is the
+    # wrong bucket: never start a new history there without review.
+    host_alert "backup refused: $REMOTE/snapshots is empty but a snapshot was uploaded before; check BUCKET and PTS_BACKUP_URL"
+    exit 1
+  fi
   if [[ -n "$latest" ]]; then
     remote_get "snapshots/$latest/manifest.json" "$CHECK"
     if ! py check-extends --state "$S" --manifest "$CHECK/manifest.json"; then
@@ -27,10 +37,26 @@ if [[ "$id" != "unchanged" ]]; then
   py mark-uploaded --state "$S" --manifest "$OUT/$id/manifest.json"
 fi
 rm -rf "$OUT" "$CHECK"
-# Reports and logs are write-once files; heartbeat.json is the one object that is replaced.
-if [[ "$REMOTE" == gs://* ]]; then
-  [[ -d "$S/reports" ]] && gcloud storage cp -r --no-clobber -q "$S/reports" "$REMOTE/"
-  [[ -d "$S/logs" ]] && gcloud storage cp -r --no-clobber -q "$S/logs" "$REMOTE/"
-  [[ -f "$S/heartbeat.json" ]] && gcloud storage cp -q "$S/heartbeat.json" "$REMOTE/heartbeat.json"
+# Reports, logs and heartbeats are write-once objects too: nothing under $REMOTE is ever replaced,
+# so the VM's account needs create and read on the bucket but never delete (DEPLOYMENT_READINESS).
+# Each heartbeat goes to heartbeats/<UTC day>/<run time>.json; it is an anchor kept off the VM.
+put_or_alert() {
+  "$@" || { host_alert "backup: upload failed ($*); snapshots are safe, retried next run"; exit 1; }
+}
+[[ -d "$S/reports" ]] && put_or_alert remote_put_tree_new "$S/reports" reports
+[[ -d "$S/logs" ]] && put_or_alert remote_put_tree_new "$S/logs" logs
+if [[ -f "$S/heartbeat.json" ]]; then
+  hb_time="$(sed -nE 's/.*"time": *"([^"]+)".*/\1/p' "$S/heartbeat.json" | head -n 1)"
+  hb_name="$(printf '%s' "${hb_time:-unknown}" | tr -c 'A-Za-z0-9.-' '_')"
+  hb_day="${hb_time:0:10}"
+  if ! existing="$(remote_ls "heartbeats/${hb_day:-unknown}")"; then
+    host_alert "backup: could not list $REMOTE/heartbeats; heartbeat not uploaded"
+    exit 1
+  fi
+  if ! grep -qx "$hb_name.json" <<<"$existing"; then
+    HB_DIR="$(mktemp -d)"; cp "$S/heartbeat.json" "$HB_DIR/$hb_name.json"
+    put_or_alert remote_put_new "$HB_DIR/$hb_name.json" "heartbeats/${hb_day:-unknown}/$hb_name.json"
+    rm -rf "$HB_DIR"
+  fi
 fi
 exit 0
