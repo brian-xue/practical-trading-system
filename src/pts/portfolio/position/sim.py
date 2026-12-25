@@ -15,9 +15,10 @@ Formal timeline (``sizing="close"``, the default):
    decision frequency: long-only, no leverage (gross <= ``max_gross``), per-name hard cap (a
    breach, active or caused by prices, is cut back to ``reset_to``), forced exits. Names that
    cannot trade (no fresh close, suspended, delisted) are left as they are. On a non-decision
-   session only names whose request a mandatory rule changed get an order. A mandatory order
-   (cap breach at the close, forced exit) is never dropped by ``min_notional``, even when the
-   discretionary rule asked for the same reduction. A forced exit that does not fill (no open
+   session only names whose request a mandatory rule changed get an order. A mandatory cut
+   (cap breach at the close, portfolio gross above ``max_gross`` at the close, forced exit) is
+   never dropped by ``min_notional``, even when the discretionary rule asked for the same
+   reduction; purchases are never exempt. A forced exit that does not fill (no open
    price, suspension, no fresh close) stays pending and is retried every session until the
    position is gone; while it is pending the name gets no buy. Only a delisting cancels it.
 5. Orders are share quantities sized with close-t prices and W_t: they are fixed before the
@@ -66,7 +67,7 @@ supports neither hard caps, a gross limit below 1, nor price events.
 
 ``reference_run`` is a deliberately plain per-path implementation of the same accounting with
 explicit orders; ``tests/test_position_sim.py``, ``tests/test_position_bugfix.py`` and
-``tests/test_position_v12.py`` check that both agree.
+``tests/test_position_v12.py`` and ``tests/test_position_v13.py`` check that both agree.
 
 Corrections of 2026-12-25 (independent review; docs/phase4/exp1/CORRECTIONS_BUGFIX_2026-12-25.md):
 mandatory checks on every session, execution-time gross and cap limits after failed sales,
@@ -77,6 +78,13 @@ Corrections v1.2 (second review, of 15ad424; docs/phase4/exp1/CORRECTIONS_V12_20
 persistent pending forced exits, mandatory reductions exempt from ``min_notional``, exact
 minimum-fee feasibility, post-fee whole-portfolio cap check, suspension marks that ignore
 prints. v1 and v1.1 results are kept; v1.2 results are stored separately.
+
+Correction v1.3 (review of 4d50338; docs/phase4/exp1/CORRECTIONS_V13_2026-12-25.md): the names
+the mandatory rules require to be cut are measured from the actual pre-trade weights (per-name
+cap, forced exits and the portfolio gross limit), so a passive gross breach is cut at the next
+open even when the discretionary target already asks for the same cut. Only cuts are exempt
+from ``min_notional``; a discretionary purchase that a mandatory rule merely scaled down is
+filtered like any other purchase. No published Experiment 1 result uses ``min_notional``.
 """
 
 from __future__ import annotations
@@ -538,6 +546,7 @@ def run(
             "passive_breach_open",
             "exec_breach_unavoidable",
             "exec_breach_prevented",
+            "passive_gross_breach",
         )
     }
     pend = np.zeros((P, m), bool)  # v1.2: forced exits not yet completed
@@ -574,6 +583,13 @@ def run(
             f_t = forced[:, t] | pend  # a pending exit stays forced until it is filled
         breach_pre = (w_pre > cfg.hard_cap + 1e-12) if cfg.hard_cap is not None else np.zeros((P, m), bool)
         must_go = (f_t & (h > 1e-12)) if f_t is not None else np.zeros((P, m), bool)
+        # v1.3: names the mandatory rules require to be cut, measured from the actual pre-trade
+        # weights (per-name cap, forced exits and the portfolio gross limit). A sale of such a name
+        # is mandatory even when the discretionary target already asks for it.
+        w_need, _ = apply_mandatory(w_pre, _St(w_pre, tradable), cfg, f_t)
+        need_cut = tradable & (w_need < w_pre - 1e-12)
+        g_pre = w_pre.sum(1)
+        cnt["passive_gross_breach"] += g_pre > cfg.max_gross + 1e-12
         if decide:
             ft = FA[:, t]
             var_t = est.var[:, t]
@@ -631,7 +647,11 @@ def run(
                 orders = np.where(send, d_sh - h, 0.0)
                 exits = (d_sh <= 0) & (h > 0)
                 if cfg.min_notional > 0:
-                    small = (np.abs(orders) * Ct < cfg.min_notional) & ~exits & ~mand_mask
+                    small = (
+                        (np.abs(orders) * Ct < cfg.min_notional)
+                        & ~exits
+                        & ~((mand_mask | need_cut) & (orders < 0))  # v1.3: only cuts are exempt
+                    )
                     orders = np.where(small, 0.0, orders)
                 orders = np.where(np.abs(orders) < 1e-12 * np.maximum(np.abs(h), 1.0), 0.0, orders)
         elif decide:
@@ -874,6 +894,8 @@ def reference_run(
             f_t = np.array([[bool(forced[path_index, t, j]) or pend[j] for j in range(m)]])
             must = [pend[j] and shares[j] > 1e-12 for j in range(m)]
         brk = [cap is not None and w_pre[j] > cap + 1e-12 for j in range(m)]
+        w_need, _ = apply_mandatory(wp, _St(wp, trd_a), cfg, f_t)
+        need = [trd[j] and float(w_need[0, j]) < w_pre[j] - 1e-12 for j in range(m)]
         decide = ((t - cfg.warmup) % policy.decide_every) == (policy.offset % policy.decide_every)
         orders: list[tuple[int, float]] = []
         req = None
@@ -957,7 +979,7 @@ def reference_run(
                     cfg.min_notional > 0
                     and abs(q) * price[j] < cfg.min_notional
                     and not is_exit
-                    and not mand[j]
+                    and not ((mand[j] or need[j]) and q < 0)
                 ):
                     continue
                 if abs(q) < 1e-12 * max(abs(shares[j]), 1.0):

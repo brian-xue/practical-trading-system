@@ -163,3 +163,15 @@ The frozen v1 results and the v1.1 reruns are unchanged. The v1.2 reruns are in 
 the confirmation (all classifications), attribution, turnover and reviewer reproduction are
 identical to v1.1; 30 whole-share exploration cells move by at most 0.14 pp.
 
+## 10. Correction v1.3 and close of Experiment 1
+
+A passive breach of the portfolio gross limit (prices rise, no name above its own cap) was left
+in place by the daily policy when a minimum trade size was set: the discretionary target asked
+for the same cut, so the cut was not flagged as mandatory and the filter dropped it. Both
+executors now derive mandatory cuts from the actual pre-trade weights, including the gross
+limit, and exempt only sales from the minimum trade size (a scaled-down purchase is no longer
+exempt). No published result sets a minimum trade size; old and new simulators give
+bit-identical wealth paths without one. Details and tests: `CORRECTIONS_V13_2026-12-25.md`.
+With this correction the simulator issues raised in the three reviews are closed and
+Experiment 1 is closed.
+

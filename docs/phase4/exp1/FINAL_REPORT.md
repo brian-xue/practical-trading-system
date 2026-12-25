@@ -3,6 +3,12 @@
 Branch `research/phase4-dynamic-trading`. Protocol frozen in commit 452e5a4 before
 confirmation. All evidence is synthetic; there is no historical evidence in this experiment.
 
+**Status (2026-12-25): closed.** Three simulator correction rounds followed this report
+(`CORRECTIONS_BUGFIX_2026-12-25.md`, `CORRECTIONS_V12_2026-12-25.md`,
+`CORRECTIONS_V13_2026-12-25.md`). No confirmed conclusion changed; the only narrowed statement
+is the exploratory $1,000-account claim (now a minimum-fee effect). The numbers below are the
+frozen v1 results; corrected reruns are in `results/v1_1_bugfix/` and `results/v1_2/`.
+
 Evidence labels used below: **[theory]** analytical results or literature; **[demo]**
 constructed demonstrations; **[explore]** exploratory simulations (300 paths per cell, many
 policies, chosen after looking); **[confirm]** the frozen confirmation (4,000 paired paths per

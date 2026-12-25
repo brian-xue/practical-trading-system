@@ -7,7 +7,10 @@ are kept, the corrected reruns are in `results/v1_1_bugfix/`. No confirmed concl
 one exploratory statement about $1,000 accounts was narrowed to a minimum-fee effect. A second
 review led to five more simulator corrections (v1.2, `CORRECTIONS_V12_2026-12-25.md`; reruns in
 `results/v1_2/`): the confirmation, attribution and turnover results are identical to v1.1, and
-30 small-account exploration cells move by at most 0.14 pp.
+30 small-account exploration cells move by at most 0.14 pp. A last correction (v1.3,
+`CORRECTIONS_V13_2026-12-25.md`) makes a passive gross-limit breach a mandatory cut that the
+minimum trade size cannot drop; no published result uses a minimum trade size, so no result
+changed. **Experiment 1 is closed (2026-12-25).**
 
 ## Documents
 
@@ -23,6 +26,7 @@ review led to five more simulator corrections (v1.2, `CORRECTIONS_V12_2026-12-25
 | `CORRECTIONS_2026-12-25.md` | Wording correction to the turnover split (no numbers changed) |
 | `CORRECTIONS_BUGFIX_2026-12-25.md` | Five simulator issues from the independent review: root causes, fixes, tests, effect on results (v1.1) |
 | `CORRECTIONS_V12_2026-12-25.md` | Five further simulator issues from the second review: persistent exits, mandatory cuts below the minimum trade size, exact minimum fees, post-fee cap check, suspension marks (v1.2) |
+| `CORRECTIONS_V13_2026-12-25.md` | Gross-limit breach left unresolved by the minimum trade size; only cuts exempt; no result changed (v1.3, closes Experiment 1) |
 | `EXPERIMENTAL_DESIGN.md` | Market, environments, policy families, fairness rules, stages, runtime |
 | `EXPLORATORY_RESULTS.md` | Stage B results (300 paths per cell) |
 | `POLICY_COMPARISON.md` | Family-by-family verdicts (A–J) and candidate reduction |
