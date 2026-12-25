@@ -362,5 +362,9 @@ def test_reference_matches_vectorised_under_all_event_types(arr, pol, cfg):
         ref = sim.reference_run(b, p, pol, tf, cfg, forced=forced, delist=delist, suspended=susp)
         assert np.max(np.abs(ref - r.wealth[p]) / r.wealth[p]) < 1e-10
     assert np.all(np.isfinite(r.wealth)) and np.all(r.wealth > 0)
-    assert r.gross_id.max() <= 0.6 + 1e-9  # the gross limit holds at every fill
+    # the gross limit holds at every fill, measured on the open equity (v1.2: ``gross_id`` divides by
+    # the previous close's wealth, which differs once a suspended name reprices at its first open)
+    # buys never take gross above max(max_gross, gross after the realised sales) (Phase 3 rule)
+    head = np.maximum(0.6, r.extra["gross_after_sales"])
+    assert np.all(r.extra["gross_open"] <= head + 1e-9)
     assert r.counts["stale_marks"].sum() > 0 and r.counts["delistings"].sum() >= 1
