@@ -4,10 +4,11 @@ Branch `feat/phase5-shadow-ops`. Scope of this round: ledger integrity and backu
 delayed corporate actions, deployment and monitoring review, read-only real-data validation.
 Nothing was provisioned on GCP, no paper or live order was sent, nothing was merged.
 
-**Recommendation: ready for GCP shadow deployment once the real-data check passes.** Every
-offline requirement passes. Two things remain before the first forward record: the read-only
-Tiingo check (it could not run from this session; see §2) and the first-deploy checks that
-only GCP can answer (marked UNVERIFIED). Neither needs a code change unless it fails.
+**Recommendation: ready for GCP shadow deployment.** Every offline requirement passes, and the
+read-only real-data check passed on Brian's Mac on 2026-12-25 (§2,
+[REAL_DATA_VALIDATION_2026-12-25.md](REAL_DATA_VALIDATION_2026-12-25.md)). What remains are the
+first-deploy checks that only GCP can answer (marked UNVERIFIED); none needs a code change
+unless it fails.
 
 ## 1. Checklist
 
@@ -65,10 +66,11 @@ or the real provider; not claimed.
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Provider access and limits for SPY, EFA, IEF, GLD | UNVERIFIED (blocked) | see §2 |
-| Freshness, raw OHLCV, dividends and splits, calendar alignment | UNVERIFIED (blocked) | `scripts/ops_validate_real_data.py` checks each; offline harness passes |
-| Retry and missing-data behaviour | PASS (offline) / UNVERIFIED (real) | runner tests; the script also requests an unknown ticker, a future window and a bad token |
-| ≥ 20 real sessions replayed through P0, P1, P2 as reconstruction | UNVERIFIED (blocked) | the script replays 25 sessions into a separate `reconstruction` ledger |
+| Provider access and limits for SPY, EFA, IEF, GLD | PASS | real run 2026-12-25: 53 bars each, 11 requests on the free tier |
+| Raw OHLCV, dividends and splits, calendar alignment | PASS | no missing or extra sessions (12-24 early close included); 5 dividends seen; no split in the window |
+| Same-evening publication delay | UNVERIFIED | fetched the day after the last session; the first VM week shows it |
+| Retry and missing-data behaviour | PASS | runner tests; real provider: unknown ticker 404, future window 0 rows, bad token 403 |
+| ≥ 20 real sessions replayed through P0, P1, P2 as reconstruction | PASS | 25 sessions, all exit 0, 204 records, audit clean, no alerts; private `reconstruction` ledger |
 
 No synthetic result is presented as real-data validation.
 
@@ -80,7 +82,7 @@ No synthetic result is presented as real-data validation.
 | 37-session rehearsal | PASS | same decisions and final equity as before; 2 extra keyed records (halt on/off events) |
 | New failure and recovery scenarios | PASS | 12 integrity + 7 corporate-action + 4 deploy + 5 real-data harness tests |
 
-## 2. Real-data blocker (exact)
+## 2. Real-data check (blocked from the cloud session; passed on Brian's Mac 2026-12-25)
 
 From this session `api.tiingo.com` is refused by the session's network proxy
 (`CONNECT tunnel failed, response 403`; the proxy reports the host as not allowed for this
@@ -100,8 +102,7 @@ project. Exit 0 = pass, 1 = a check failed, 2 = could not run.
 
 ## 3. Remaining blockers and decisions
 
-1. **Run the real-data check** (above) and share `SUMMARY.md`. A failure there blocks
-   deployment until understood.
+1. Done 2026-12-25: real-data check PASS.
 2. **Go-ahead to create the ops VM** (e2-small, ≈ $18/month from Free Trial credit, inside the
    approved $200 scope).
 3. **Universe, weights, capital, start date** (SPY/EFA/IEF/GLD 40/20/30/10, $100k each, first

@@ -37,7 +37,7 @@ corrections in this round: [CORRECTIONS_2026-12-25.md](CORRECTIONS_2026-12-25.md
 
 ## Before deployment and paper trading: decisions for Brian
 
-Current list: DEPLOYMENT_READINESS §3 (first item: run the read-only real-data check).
+Current list: DEPLOYMENT_READINESS §3. Real-data check passed 2026-12-25 ([REAL_DATA_VALIDATION_2026-12-25.md](REAL_DATA_VALIDATION_2026-12-25.md)).
 
 1. **Go-ahead to create the ops VM** (e2-small, ≈ $18/month from Free Trial credit, inside the
    approved $200 scope) and deploy the shadow system.
