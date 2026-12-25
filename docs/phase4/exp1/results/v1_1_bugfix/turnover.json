@@ -1,0 +1,553 @@
+{
+ "experiment": "Phase 4 Exp1 section 7 turnover decomposition",
+ "seed": 20261225,
+ "paths": 300,
+ "market": {
+  "n_assets": 10,
+  "n_days": 1008,
+  "start": "2031-01-01",
+  "cash_rate": 0.0,
+  "premium": 0.05,
+  "factor_vol": 0.16,
+  "beta": 1.0,
+  "idio_vol": 0.2,
+  "alpha": 0.0,
+  "tails": "normal",
+  "t_dof": 4.0,
+  "jump_prob": 0.0,
+  "jump_mean": 0.0,
+  "jump_vol": 0.0,
+  "common_jump_prob": 0.0,
+  "signal": {
+   "pred_vol": 0.001,
+   "persistence": 0.9,
+   "noise_ratio": 1.5,
+   "noise_corr": 0.0,
+   "coef_before": 1.0,
+   "coef_after": 1.0,
+   "change_day": null,
+   "decay_days": 0,
+   "edge_persistence": 0.0,
+   "edge_vol": 0.0,
+   "noise_persistence": 0.0
+  },
+  "events": null,
+  "liquidity": {
+   "adv_shares": 1000000.0,
+   "volume_vol": 0.25,
+   "stress": [],
+   "stress_volume_drop": 0.0
+  },
+  "regimes": [],
+  "regime_jitter": 0,
+  "duplicates": [],
+  "regime_chain": null,
+  "vol": null,
+  "stress_corr": null
+ },
+ "decomposition_h5_5bp": {
+  "actual_turnover": {
+   "mean": 41.51195236345527,
+   "se": 0.061755964026954956,
+   "median": 41.52000335554736
+  },
+  "trade_l1": {
+   "mean": 41.58869923951864,
+   "se": 0.06174791713575455,
+   "median": 41.625890320559485
+  },
+  "target_move_l1": {
+   "mean": 41.55092523000222,
+   "se": 0.061938814545886886,
+   "median": 41.56770779856696
+  },
+  "drift_undo_l1": {
+   "mean": 0.7092284067026541,
+   "se": 0.0014797670453633683,
+   "median": 0.7087550663520356
+  },
+  "overlap_l1": {
+   "mean": 0.6714543971862302,
+   "se": 0.002249293401494353,
+   "median": 0.6722833514477244
+  },
+  "move_from_entries_exits_l1": {
+   "mean": 29.309248545708385,
+   "se": 0.08172659320018634,
+   "median": 29.32786999801266
+  },
+  "move_among_continuing_l1": {
+   "mean": 12.24167668429383,
+   "se": 0.048548180471652276,
+   "median": 12.248717868453394
+  },
+  "move_at_cap_both_l1": {
+   "mean": 0.0,
+   "se": 0.0,
+   "median": 0.0
+  },
+  "gross_change_per_year": {
+   "mean": 1.274336000000002,
+   "se": 0.028609014220385264,
+   "median": 1.2600000000000018
+  },
+  "share_of_rebalances_with_empty_target": 0.0011555555555555555,
+  "mean_names_entering_or_leaving_per_rebalance": 4.4171555555555555,
+  "mean_eligible_names": 4.994422222222222,
+  "share_of_eligible_names_at_cap": 0.17725996556158202,
+  "cost_drag_ann": {
+   "mean": 0.020894349356272487,
+   "se": 3.108383522690066e-05,
+   "median": 0.02089840168895884
+  },
+  "ann_log_growth": {
+   "mean": 0.09204249782542094,
+   "se": 0.004010030414497397,
+   "median": 0.09031240936824128
+  }
+ },
+ "ablations_frictionless_h5": [
+  {
+   "name": "base capped linear, h=5",
+   "target_l1_per_year": {
+    "mean": 41.55092523000222,
+    "se": 0.061938814545886886,
+    "median": 41.56770779856696
+   },
+   "frictionless_turnover": {
+    "mean": 41.50649335871214,
+    "se": 0.06184215856217409,
+    "median": 41.51505715987469
+   },
+   "pred_capture_ann": {
+    "mean": 0.08119955306396004,
+    "se": 0.0006043685528210467,
+    "median": 0.08172407678319407
+   },
+   "mean_gross_intraday": 0.6866305155453337,
+   "paired_with_base_paths": true
+  },
+  {
+   "name": "no cap",
+   "target_l1_per_year": {
+    "mean": 45.36354183124256,
+    "se": 0.06865254487318712,
+    "median": 45.35738353753662
+   },
+   "frictionless_turnover": {
+    "mean": 45.27297666291257,
+    "se": 0.06822216594094488,
+    "median": 45.286224386826454
+   },
+   "pred_capture_ann": {
+    "mean": 0.09015831179116357,
+    "se": 0.0006162410974103437,
+    "median": 0.09012418306621818
+   },
+   "mean_gross_intraday": 0.6994923775350751,
+   "paired_with_base_paths": true
+  },
+  {
+   "name": "equal weight on eligible (membership only)",
+   "target_l1_per_year": {
+    "mean": 36.34216008888889,
+    "se": 0.06849778177589752,
+    "median": 36.3594
+   },
+   "frictionless_turnover": {
+    "mean": 36.37531400841621,
+    "se": 0.0680782407935822,
+    "median": 36.38910146312479
+   },
+   "pred_capture_ann": {
+    "mean": 0.06220278093755991,
+    "se": 0.000542835998375428,
+    "median": 0.062160500752018906
+   },
+   "mean_gross_intraday": 0.6865813115523323,
+   "paired_with_base_paths": true
+  },
+  {
+   "name": "top 3 equal weight (rank only)",
+   "target_l1_per_year": {
+    "mean": 43.839376,
+    "se": 0.08558495019681774,
+    "median": 43.931999999999995
+   },
+   "frictionless_turnover": {
+    "mean": 43.97587753889079,
+    "se": 0.08593020065577534,
+    "median": 44.0349447798791
+   },
+   "pred_capture_ann": {
+    "mean": 0.08516705623150359,
+    "se": 0.0006666179782155491,
+    "median": 0.0853139516343881
+   },
+   "mean_gross_intraday": 0.6866399367551559,
+   "paired_with_base_paths": true
+  },
+  {
+   "name": "oracle: target from noise-free latent signal",
+   "target_l1_per_year": {
+    "mean": 29.184329481844312,
+    "se": 0.057998086129559895,
+    "median": 29.255176607195445
+   },
+   "frictionless_turnover": {
+    "mean": 29.230616943494077,
+    "se": 0.059214694150716604,
+    "median": 29.289846539727293
+   },
+   "pred_capture_ann": {
+    "mean": 0.14705285618566932,
+    "se": 0.0005470298852711503,
+    "median": 0.14710065117636417
+   },
+   "mean_gross_intraday": 0.6866305155453337,
+   "paired_with_base_paths": true
+  },
+  {
+   "name": "forecast EWMA half-life 5 then target",
+   "target_l1_per_year": {
+    "mean": 26.830655062560552,
+    "se": 0.06436601661017981,
+    "median": 26.778698482232144
+   },
+   "frictionless_turnover": {
+    "mean": 26.925917466090947,
+    "se": 0.06450810784731469,
+    "median": 26.846209252400698
+   },
+   "pred_capture_ann": {
+    "mean": 0.08910654478962148,
+    "se": 0.0006166408751478982,
+    "median": 0.08865159310750492
+   },
+   "mean_gross_intraday": 0.6867634917016212,
+   "paired_with_base_paths": true
+  },
+  {
+   "name": "forecast EWMA half-life 20 then target",
+   "target_l1_per_year": {
+    "mean": 13.882104884607015,
+    "se": 0.056639437638541915,
+    "median": 13.881039220717607
+   },
+   "frictionless_turnover": {
+    "mean": 14.167648520440155,
+    "se": 0.057520341758082814,
+    "median": 14.133819013069488
+   },
+   "pred_capture_ann": {
+    "mean": 0.0681317878293973,
+    "se": 0.0006460007721240074,
+    "median": 0.06750590330626582
+   },
+   "mean_gross_intraday": 0.6855151353603559,
+   "paired_with_base_paths": true
+  },
+  {
+   "name": "rebalance every 1",
+   "target_l1_per_year": {
+    "mean": 195.00056548221295,
+    "se": 0.1761065986545148,
+    "median": 195.1083478970901
+   },
+   "frictionless_turnover": {
+    "mean": 195.02246895606112,
+    "se": 0.1773620741231052,
+    "median": 195.05585507206104
+   },
+   "pred_capture_ann": {
+    "mean": 0.09905127060056079,
+    "se": 0.000563532916101672,
+    "median": 0.0987852316681864
+   },
+   "mean_gross_intraday": 0.6861046357615894,
+   "paired_with_base_paths": true
+  },
+  {
+   "name": "rebalance every 21",
+   "target_l1_per_year": {
+    "mean": 10.817112836899991,
+    "se": 0.02887432060504073,
+    "median": 10.820285271677768
+   },
+   "frictionless_turnover": {
+    "mean": 10.751043111853114,
+    "se": 0.028407510434163764,
+    "median": 10.741031956225369
+   },
+   "pred_capture_ann": {
+    "mean": 0.042347475551098045,
+    "se": 0.0006678320431091705,
+    "median": 0.04184005243875974
+   },
+   "mean_gross_intraday": 0.6873845771583094,
+   "paired_with_base_paths": true
+  },
+  {
+   "name": "forecast errors persistent (AR 0.9)",
+   "target_l1_per_year": {
+    "mean": 29.193632901667158,
+    "se": 0.060169654978247375,
+    "median": 29.143704476057476
+   },
+   "frictionless_turnover": {
+    "mean": 29.278460519598628,
+    "se": 0.059568895492660374,
+    "median": 29.19510267584205
+   },
+   "pred_capture_ann": {
+    "mean": 0.08133384987515363,
+    "se": 0.0006643893385732752,
+    "median": 0.0818160320292223
+   },
+   "mean_gross_intraday": 0.6856907446100072,
+   "paired_with_base_paths": false
+  },
+  {
+   "name": "forecast errors correlated across names (0.5)",
+   "target_l1_per_year": {
+    "mean": 36.7157420363178,
+    "se": 0.0563394995496079,
+    "median": 36.776617607607356
+   },
+   "frictionless_turnover": {
+    "mean": 36.68469073153768,
+    "se": 0.0572492532883896,
+    "median": 36.73506020853421
+   },
+   "pred_capture_ann": {
+    "mean": 0.08824195121057725,
+    "se": 0.0005735366354894922,
+    "median": 0.08871592171263318
+   },
+   "mean_gross_intraday": 0.6131584258137877,
+   "paired_with_base_paths": false
+  },
+  {
+   "name": "no forecast noise (noise_ratio 0)",
+   "target_l1_per_year": {
+    "mean": 29.184329481844312,
+    "se": 0.057998086129559895,
+    "median": 29.255176607195445
+   },
+   "frictionless_turnover": {
+    "mean": 29.230616943494077,
+    "se": 0.059214694150716604,
+    "median": 29.289846539727293
+   },
+   "pred_capture_ann": {
+    "mean": 0.14705285618566932,
+    "se": 0.0005470298852711503,
+    "median": 0.14710065117636417
+   },
+   "mean_gross_intraday": 0.6859190118045025,
+   "paired_with_base_paths": false
+  },
+  {
+   "name": "signal half-life 1",
+   "target_l1_per_year": {
+    "mean": 46.0390161673349,
+    "se": 0.055337660419794175,
+    "median": 46.07660056099904
+   },
+   "frictionless_turnover": {
+    "mean": 45.973074609588195,
+    "se": 0.05494839174788555,
+    "median": 45.9962674677541
+   },
+   "pred_capture_ann": {
+    "mean": 0.038425053856791784,
+    "se": 0.0003053538215722283,
+    "median": 0.03814027923682592
+   },
+   "mean_gross_intraday": 0.6862754374999095,
+   "paired_with_base_paths": false
+  },
+  {
+   "name": "signal half-life 20",
+   "target_l1_per_year": {
+    "mean": 39.49206121381185,
+    "se": 0.07262884656247122,
+    "median": 39.44383294913037
+   },
+   "frictionless_turnover": {
+    "mean": 39.46041693393413,
+    "se": 0.07231875073618542,
+    "median": 39.44472881921938
+   },
+   "pred_capture_ann": {
+    "mean": 0.09223815278305668,
+    "se": 0.0009631424347963937,
+    "median": 0.09207945619685437
+   },
+   "mean_gross_intraday": 0.6865613458136294,
+   "paired_with_base_paths": false
+  },
+  {
+   "name": "signal half-life 120",
+   "target_l1_per_year": {
+    "mean": 38.31409468382776,
+    "se": 0.10833647903769955,
+    "median": 38.373259492302864
+   },
+   "frictionless_turnover": {
+    "mean": 38.27687553624546,
+    "se": 0.1089758422630809,
+    "median": 38.34128907290149
+   },
+   "pred_capture_ann": {
+    "mean": 0.09749816674868099,
+    "se": 0.00215798780881863,
+    "median": 0.09598276571602034
+   },
+   "mean_gross_intraday": 0.6859474953056789,
+   "paired_with_base_paths": false
+  }
+ ],
+ "timeline_and_scale": {
+  "phase3 sizing, h=5, 5bp": {
+   "turnover": {
+    "mean": 41.51195236345527,
+    "se": 0.061755964026954956,
+    "median": 41.52000335554736
+   },
+   "ann_log_growth": {
+    "mean": 0.09204249782542094,
+    "se": 0.004010030414497397,
+    "median": 0.09031240936824128
+   },
+   "cost_drag_ann": {
+    "mean": 0.02075597618172764,
+    "se": 3.0877982013477476e-05,
+    "median": 0.02076000167777368
+   },
+   "pred_capture_ann": {
+    "mean": 0.08119182440588364,
+    "se": 0.0006043264203386498,
+    "median": 0.08171633744877985
+   }
+  },
+  "formal sizing at close, h=5, 5bp": {
+   "turnover": {
+    "mean": 41.52990265203625,
+    "se": 0.06180947075679181,
+    "median": 41.53782097597546
+   },
+   "ann_log_growth": {
+    "mean": 0.09207377470632959,
+    "se": 0.004011599413825979,
+    "median": 0.0903389806543303
+   },
+   "cost_drag_ann": {
+    "mean": 0.02076495132601812,
+    "se": 3.0904735378395914e-05,
+    "median": 0.02076891048798773
+   },
+   "pred_capture_ann": {
+    "mean": 0.08122350359546343,
+    "se": 0.000604556884676166,
+    "median": 0.08174800987547601
+   }
+  },
+  "formal, h=5, whole shares, $100k": {
+   "turnover": {
+    "mean": 41.529430710266645,
+    "se": 0.061823436434592496,
+    "median": 41.53358368113546
+   },
+   "ann_log_growth": {
+    "mean": 0.0920698298408889,
+    "se": 0.004011176659814866,
+    "median": 0.09048233490583985
+   },
+   "cost_drag_ann": {
+    "mean": 0.020764715355133325,
+    "se": 3.091171821729625e-05,
+    "median": 0.02076679184056773
+   },
+   "pred_capture_ann": {
+    "mean": 0.08122311233216689,
+    "se": 0.0006045970253466396,
+    "median": 0.08175539291941727
+   }
+  },
+  "formal, h=5, whole shares, $10k": {
+   "turnover": {
+    "mean": 41.53650518037277,
+    "se": 0.06179836679563949,
+    "median": 41.54166156866037
+   },
+   "ann_log_growth": {
+    "mean": 0.0920712826312669,
+    "se": 0.004014080828427116,
+    "median": 0.09114468555549488
+   },
+   "cost_drag_ann": {
+    "mean": 0.020768252590186387,
+    "se": 3.0899183397819755e-05,
+    "median": 0.020770830784330185
+   },
+   "pred_capture_ann": {
+    "mean": 0.08121767973201938,
+    "se": 0.0006042601622916435,
+    "median": 0.08176014739576144
+   }
+  },
+  "formal, h=5, whole shares, $1k": {
+   "turnover": {
+    "mean": 41.595632150670326,
+    "se": 0.0693390340421138,
+    "median": 41.60463642832289
+   },
+   "ann_log_growth": {
+    "mean": 0.09154529435262097,
+    "se": 0.004047420316385096,
+    "median": 0.09116615374713713
+   },
+   "cost_drag_ann": {
+    "mean": 0.020797816075335162,
+    "se": 3.4669517021056924e-05,
+    "median": 0.020802318214161446
+   },
+   "pred_capture_ann": {
+    "mean": 0.08133584448884768,
+    "se": 0.0006086116321003907,
+    "median": 0.08186344225190711
+   }
+  },
+  "formal, daily decisions, 5bp": {
+   "turnover": {
+    "mean": 195.1060755138797,
+    "se": 0.17578200351649814,
+    "median": 195.14324070951
+   },
+   "ann_log_growth": {
+    "mean": 0.0309486994995058,
+    "se": 0.0040109361409077955,
+    "median": 0.0348490924638771
+   },
+   "cost_drag_ann": {
+    "mean": 0.09755303775693984,
+    "se": 8.789100175824899e-05,
+    "median": 0.097571620354755
+   },
+   "pred_capture_ann": {
+    "mean": 0.09905127060056079,
+    "se": 0.000563532916101672,
+    "median": 0.09878523166818638
+   }
+  }
+ },
+ "notes": [
+  "turnover = (buys + sells) / mean wealth per year, the Phase 3 convention",
+  "target_l1_per_year counts |w*_t - w*_{t-h}| summed over names, per year",
+  "ablations change one thing at a time; effects interact, so shares do not add"
+ ],
+ "runtime_s": 46.2,
+ "python": "3.13.18",
+ "numpy": "2.5.5"
+}

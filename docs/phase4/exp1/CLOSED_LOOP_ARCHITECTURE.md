@@ -46,25 +46,35 @@ The default timeline (`SimConfig.sizing = "close"`) follows the brief's steps 1�
 
 1. **Mark at the close of t.** Holdings are valued at close-t prices. Actual weights `w_pre` include all
    price drift since the last trade. Nothing assumes the previous target or the previous post-trade weight
-   still holds (brief §5.3).
+   still holds (brief §5.3). A missing or invalid close is not a loss: the position is marked at its last
+   valid close, under the Phase 3 stale limit of five sessions (corrected 2026-12-25; see the price table
+   in §5).
 2. **Update estimates** from data up to t only: rolling variance of close-to-close returns (63 sessions),
    pooled lag-1 and lag-2 autocorrelation of each asset's forecast history (252 sessions), forecast scale,
    and an EWMA of squared target changes.
 3. **Target rule** builds `w_tgt` from the forecast published at close t. A `signal_lag` option uses the
-   forecast from close t−k instead, to test staleness.
+   forecast from close t−k instead, to test staleness. Since 2026-12-25 every forecast-dependent estimate
+   in step 2 (persistence, forecast scale, the Kalman filter's inputs) uses the same lagged forecast.
 4. **Trade rule** returns requested weights `w_req`.
 5. **Mandatory checks** (`apply_mandatory`), applied after the trade rule so that no discretionary rule can
-   override them: long-only; gross exposure at most `max_gross`; any name above the hard cap (30%), whether
+   override them, and on **every** session, including sessions on which the policy makes no discretionary
+   decision (corrected 2026-12-25; v1 ran them only on decision sessions): long-only; gross exposure at most `max_gross`; any name above the hard cap (30%), whether
    because of a request or because of price drift, is cut back to 25%; forced exits; names without a price
    are left as they are.
 6. **Order sizing.** Orders are share quantities computed from close-t prices and close-t wealth. They are
    fixed before the next open and are **never re-sized with the next open price**, so there is no
-   look-ahead.
+   look-ahead. With whole shares the count is rounded half up unless that would break the hard cap or the
+   gross limit, in which case it is rounded down (corrected 2026-12-25).
 7. **Execution at the open of t+1.** Sells fill first at the open price, net of costs. Buys are funded by
    cash on hand plus the proceeds of those sells. This is a declared sequencing assumption: it treats
    same-open sale proceeds as available for same-open purchases, which matches a cash account with
-   immediate buying power, not T+1 settlement on a cash-only account. If cash is short, all buys are scaled
-   down pro rata and the shortfall is recorded as unfilled. A name with no open price is not filled.
+   immediate buying power, not T+1 settlement on a cash-only account. Buys are then checked against what
+   actually happened (added 2026-12-25, the Phase 3 execution-time rules): gross may not exceed
+   `max(max_gross, gross after the realised sales)`, so a failed sale cannot be replaced by a buy funded
+   with spare cash; no buy may take a name above the hard cap at the open price; buys and costs must fit in
+   the cash held. If a limit binds, all buys are scaled down pro rata and the shortfall is recorded as
+   unfilled. A name with no open price, a suspended name or a delisted name is not filled; a delisting turns
+   the position into cash at its final value at that session's open.
    With `integer_shares`, target shares are rounded and scaled buys are floored.
 8. **Costs** are `k_real` per unit of traded notional, optionally multiplied by
    (1 + `stress_cost_mult` × stress level), with an optional minimum fee per order. The policy sees
@@ -108,7 +118,10 @@ would be added to `DecisionState` as extra arrays without changing any existing 
 | Price drift pushes a name above the 30% hard cap | mandatory | cut to 25% at the next open, whatever the band or speed |
 | Requested gross above 100% | mandatory | scale tradable names down pro rata |
 | Forced exit (external constraint) | mandatory | requested weight set to 0 |
-| Name has no price | mandatory | hold as is; nothing can be traded |
+| Name has no price, is suspended or is stale | mandatory | hold as is at the last valid close; nothing can be traded; beyond five stale sessions the run stops (or flags, in diagnostic mode) |
+| Delisting event | mandatory | position becomes cash at the final value; a final value of 0 is the only zero valuation |
+| A sale fails at the open | mandatory (execution time) | buys limited so gross stays within `max(limit, gross after realised sales)` |
+| Any of the above on a non-decision session | mandatory | checked every session; orders only for the names a mandatory rule changed |
 | Name's target falls to 0 (forecast turns negative) | discretionary | trade rule decides; bands without `zero_exit` may keep a residual |
 | Ordinary drift within a band | discretionary | trade rule decides |
 
@@ -128,11 +141,13 @@ therefore can never hold a position through a required reduction. The tests
 
 ## 7. Invariants preserved from Phase 3
 
-No leverage; long-only; cash feasibility; per-name hard cap; integer-share support; missing-price handling
-(a name with no price is not marked to zero and is not traded); no phantom wealth (the martingale test
+No leverage; long-only; cash feasibility; per-name hard cap, including at the open and after whole-share
+rounding; integer-share support; missing-price handling (a name with no price is marked at its last valid
+close, not at zero, and is not traded; stale limit, suspensions and delistings follow the Phase 3 price
+policy); execution-time risk-budget headroom after failed sales; no phantom wealth (the martingale test
 checks that a zero-information policy has zero expected excess wealth within Monte Carlo error);
-deterministic replay (each cell is a pure function of its seed). Driver or group constraints and the
-risk-budget headroom check from Phase 3 are **not** re-implemented in the closed-loop runner, because
+deterministic replay (each cell is a pure function of its seed). Driver or group constraints from Phase 3 are **not** re-implemented in the closed-loop runner
+(the risk-budget headroom check was added on 2026-12-25), because
 Experiment 1 uses a single-factor market with no driver groups; they remain in the Phase 3 engine.
 
 ## 8. Why policy J (a control-theoretic benchmark) is deferred

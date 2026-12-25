@@ -13,7 +13,7 @@ whether the condition can be seen at decision time.
 | Signal turns wrong for six months | Fast rules and forecast smoothing most | During the inversion: monthly −1.9%, weekly −7.1%, EWMA 5 + partial −9.9% a year (C7) | Same as above |
 | Persistent forecast errors | Forecast smoothing | EWMA 10 goes from +3.4 pp to −0.8 pp against weekly (C4) | Partly: the forecast's own autocorrelation, noisily |
 | Stale forecast (one session late) | All, roughly equally | −0.4 to −1.1 pp, ordering unchanged (C3) | Yes |
-| Small account, whole shares, $1 minimum fee | Partial rules, daily rules, smoothing | Partial 0.2 −19 pp, smoothing −3 to −7 pp vs weekly ($10,000, C9); at $1,000 weekly −21.8% (exploration) | Yes: account size, fee schedule, order count |
+| Small account, whole shares, $1 minimum fee | Partial rules, daily rules, smoothing | Partial 0.2 −19 pp, smoothing −3 to −7 pp vs weekly ($10,000, C9); at $1,000 weekly −21.8% (exploration v1; −21.1% after the 2026-12-25 correction) | Yes: account size, fee schedule, order count |
 | Positions left behind by trade-to-boundary bands | Bands without forced exit, cost-aware bands, benefit rule | Gross drifts to 0.85–0.88 against 0.70; names held for years after their target became zero (exploration) | Yes: track positions with zero target |
 | Asymmetric speeds | Buy-slow/sell-fast, buy-fast/sell-slow | Average gross 0.26 or 1.00 instead of 0.70; result explained by exposure (exploration) | Yes |
 | Cost underestimated by half | Cost-using rules (cost-aware band, benefit rule) | Cost band at 20 bp −11.7% vs −5.5% when overestimated (exploration) | Partly: realised against estimated cost |
@@ -48,7 +48,17 @@ The order count, not turnover, is the binding cost when each order pays a minimu
 | $1,000 | none | 8.65 | 6.31 | 2.80 | 4.42 |
 | $1,000 | $1 min | −21.77 | 0.06 | 1.87 | 2.35 |
 
-(Exploration, 5 bp, log growth %.) At $1,000 with whole shares a partial step is often less
+(Exploration, 5 bp, log growth %, v1.) *Correction (results v1.1, 2026-12-25): the $1,000 rows
+were affected by whole-share rounding above the 30% cap. Corrected rows:*
+
+| Account (v1.1) | Fee | Weekly | Monthly | Partial 0.2 | EWMA 5 + partial 0.5 |
+|---|---|---:|---:|---:|---:|
+| $1,000 | none | 8.53 | 6.20 | 2.86 | 9.68 |
+| $1,000 | $1 min | −21.13 | −0.25 | 0.97 | −3.37 |
+
+Without a minimum fee, smoothing with partial 0.5 is no longer hurt at $1,000; the small-account
+problem is a minimum-fee problem (`CORRECTIONS_BUGFIX_2026-12-25.md` §4.3). The rest of this
+paragraph describes v1. At $1,000 with whole shares a partial step is often less
 than one share, so partial rules freeze and look stable for the wrong reason. The confirmed
 C9 cell ($10,000, $1 minimum) repeats the pattern: weekly 7.64%, monthly 6.11%, partial 0.2
 −11.68%, forecast smoothing 1.0–4.5%.

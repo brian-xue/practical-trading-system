@@ -63,6 +63,12 @@ as well as with A5.
     (a partial step is less than one share) and a $1 minimum fee destroys every frequently
     trading rule (weekly −21.8%). At $10,000 with a $1 fee, partial rules fall to between −7% and −14% a
     year while weekly falls only from 8.55% to 7.23%. At $100,000 scale effects are negligible.
+    *Correction (results v1.1, 2026-12-25): the $1,000 numbers were affected by a rounding error
+    that let whole-share orders exceed the 30% cap. Corrected, the ranking changes only with a
+    minimum fee: without one, forecast smoothing with partial 0.5 earns 9.7% at $1,000 (v1: 4.4%),
+    above weekly's 8.5%; with a $1 fee, partial 0.33 earns −8.6% (v1: +1.7%) and smoothing with
+    partial 0.5 −3.4% (v1: +2.4%). The $10,000 and $100,000 numbers move by at most 0.05 pp. See
+    `CORRECTIONS_BUGFIX_2026-12-25.md` §4.3.*
 14. **A one-session stale forecast costs about 0.7 pp** for weekly rebalancing and 1.3 pp for
     forecast smoothing at 5 bp; the ordering does not change.
 15. **Cost misestimation affects only rules that use the cost estimate** (E and I).
@@ -253,6 +259,9 @@ A1 immediate daily: 211.7 ; A5 immediate weekly: 45.9 ; F forecast EWMA 3: 86.1 
 | stress (stress) | 20 | -26.48 | 2.36 | 4.82 | 4.25 | 2.66 | -0.69 | -17.67 | -8.65 | 6.45 | 7.72 | 2.29 | -21.58 | -4.77 | 3.07 | 8.62 | 1.25 | 6.07 | -20.68 | -7.53 | 2.76 |
 
 ## 5. Robustness: staleness, cost errors, stress costs, account scale (b4), log growth %
+
+*v1 numbers, kept as frozen. Corrected values for the two $1,000 rows and the stale-signal Kalman
+columns are in `results/v1_1_bugfix/exploration.json` and `CORRECTIONS_BUGFIX_2026-12-25.md` §4.*
 
 | cell | cost | A1 daily | A5 weekly | A21 monthly | B partial 0.1 | B partial 0.2 | B partial 0.33 | D band abs 0.02 to boundary | E cost band c=0.1 | F f-EWMA 5 | F f-EWMA 10 | F target MA 5 (tranching) | G hysteresis in 0.5 out 0.0 | H asym buy 0.2 sell 1.0 | I benefit gamma=25 | F f-EWMA 5 + B partial 0.5 | F f-Kalman (observable) | F f-Kalman + B partial 0.5 | D band abs 0.02 to boundary, zero exit | E cost band c=0.2, zero exit | A5 weekly at gross 1.0 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|

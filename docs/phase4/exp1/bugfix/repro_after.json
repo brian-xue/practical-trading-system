@@ -1,0 +1,47 @@
+{
+  "code": "dccd98b",
+  "cases": [
+    {
+      "case": "P0-1 one-day forced exit, weekly policy",
+      "observed_weight_after_signal": 0.0,
+      "correct": 0.0,
+      "ok": true
+    },
+    {
+      "case": "P0-2 failed sale of A in A->B rotation, max gross 50%",
+      "observed_gross": 0.5,
+      "correct_max": 0.5,
+      "ok": true
+    },
+    {
+      "case": "P0-3 one-session missing quote, 25% held",
+      "observed_wealth": [
+        100000.0,
+        100000.0,
+        100000.0
+      ],
+      "correct": [
+        100000.0,
+        100000.0,
+        100000.0
+      ],
+      "ok": true
+    },
+    {
+      "case": "P0-4 $1,000, $400 share, 25% target, 30% cap, whole shares",
+      "observed_max_weight": 0.0,
+      "correct_max": 0.3,
+      "ok": true
+    },
+    {
+      "case": "P1-5 signal_lag=1: change the unavailable forecast at t, max |order change| at t",
+      "observed": {
+        "kalman": 0.0,
+        "hysteresis": 0.0,
+        "benefit": 0.0
+      },
+      "correct": 0.0,
+      "ok": true
+    }
+  ]
+}

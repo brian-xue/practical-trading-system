@@ -42,6 +42,11 @@ forecast EWMA, Kalman filter, zero-target exits and cost-scaled partial, under f
 shares at 5 bp and under whole shares, $10,000, 20 bp, a $1 minimum fee and a $50 minimum
 order. All experiment numbers come from `run()`.
 
+Since the 2026-12-25 corrections both runners are also checked under every price and
+execution event at once (missing quotes, dead opens, forced exits, a suspension, two
+delistings, a 20% cap, a 60% gross limit, a one-session signal lag), for four policies under
+fractional and whole shares (`test_reference_matches_vectorised_under_all_event_types`).
+
 ## 4. Invariants checked by tests
 
 | Invariant | Test |
@@ -53,7 +58,13 @@ order. All experiment numbers come from `run()`.
 | A failed sale limits rotation buys; cash never negative | `test_failed_sale_limits_rotation_buys_and_keeps_cash_non_negative` |
 | An overnight gap loss is exact | `test_single_overnight_gap_loss_is_exact` |
 | Whole shares stay whole | `test_integer_shares_hold_whole_shares` |
-| A name without a price is neither traded nor marked to zero | `test_untradeable_asset_is_left_alone` |
+| A name without a price is neither traded nor marked to zero (test corrected 2026-12-25: v1 expected a zero mark) | `test_untradeable_asset_is_left_alone` |
+| Mandatory checks and forced exits run on every session, whatever the decision frequency | `test_review_forced_exit_on_a_non_rebalancing_day_is_executed`, `test_passive_cap_breach_between_weekly_decisions_is_cut_next_open` |
+| A failed sale cannot be replaced by a buy that breaks the gross limit | `test_review_failed_sale_cannot_take_gross_above_the_limit`, `test_partial_rotation_buys_only_what_realised_sales_freed` |
+| No buy takes a name above the cap at the open | `test_buys_cannot_exceed_the_per_name_cap_at_the_open` |
+| Missing, stale, suspended and delisted prices follow the Phase 3 price policy | `test_review_temporary_missing_quote_is_not_a_drawdown`, `test_stale_beyond_the_limit_*`, `test_suspension_blocks_trading_but_keeps_the_mark`, `test_delisting_is_the_only_way_to_lose_the_position` |
+| Whole-share rounding respects the hard cap and the gross limit | `test_review_integer_rounding_respects_the_hard_cap`, `test_integer_rounding_respects_max_gross` |
+| With `signal_lag`, no estimate uses an unavailable forecast | `test_review_unavailable_forecast_cannot_change_current_orders` |
 | Constant prices create no wealth | `test_constant_prices_create_no_wealth` |
 | Under a martingale no policy creates expected wealth | `test_martingale_no_policy_creates_expected_wealth` |
 | Decisions use the cost estimate; accounting uses the realised cost | `test_decisions_use_estimated_cost_and_execution_uses_realised_cost` |
@@ -88,8 +99,9 @@ partial sales (test); persistent adverse signal while holding (cell C7); roundin
    when conditional factor volatility exceeds 1.2× its base level. With the default GARCH
    parameters this is rare, so `stress` results are close to `vol_clustering`. A stronger
    stress design is left for later.
-6. **Driver and group limits and the risk-budget headroom check** are not in the closed-loop
-   runner (single-factor market with no groups); they stay in the Phase 3 engine.
+6. **Driver and group limits** are not in the closed-loop runner (single-factor market with no
+   groups); they stay in the Phase 3 engine. *(v1 also listed the risk-budget headroom check
+   here. It was added to the closed-loop runner on 2026-12-25; see §8.)*
 
 ## 6. Problems found during Experiment 1 and how they were handled
 
@@ -101,9 +113,30 @@ partial sales (test); persistent adverse signal while holding (cell C7); roundin
 | **EWMA decay with weekly decisions.** The first EWMA version decayed per decision, not per session. | Half-lives were five times too long under weekly decisions. | Fixed; `test_ewma_half_life_is_in_sessions_whatever_the_decision_interval`. |
 | **Reference run missing filter inputs.** | KeyError in the Kalman reference path. | Fixed; equivalence test extended. |
 
+| **Five issues found by the independent review (2026-12-25).** Mandatory checks skipped between decisions; gross limit broken after a failed sale; missing closes marked at zero; whole-share rounding above the cap; forecast statistics ignoring `signal_lag`. | Material only for $1,000 whole-share exploration cells; at most 0.16 pp elsewhere; no classification changed. | Fixed in `dccd98b`; see §8 and `CORRECTIONS_BUGFIX_2026-12-25.md`. |
+
 ## 7. What the simulator still cannot represent
 
 Intraday paths, OHLC ordering, limit orders, partial fills from liquidity limits, spreads that
-depend on size, corporate actions and T+1 settlement are outside Experiment 1. None of the
+depend on size, corporate actions other than delisting, and T+1 settlement are outside
+Experiment 1. None of the
 Experiment 1 policies needs them. Experiments 2 and 3 (stops, grids) will, as the first-round
 `EXECUTION_REALISM_AUDIT.md` sets out.
+
+## 8. Corrections of 2026-12-25 (results v1.1)
+
+An independent review found five issues; all five were reproduced on `3b27742`
+(`bugfix/repro_before.json`) and fixed in `dccd98b` (`bugfix/repro_after.json`). Full detail,
+regression tests and the effect on every result set are in `CORRECTIONS_BUGFIX_2026-12-25.md`.
+
+| Issue | Fix |
+|---|---|
+| P0: mandatory checks ran only on decision days | `apply_mandatory` runs every session; off-cycle orders only for names a mandatory rule changed |
+| P0: gross 100% against a 50% limit when the sale of A failed in an A→B rotation | execution-time checks at the open: gross at most `max(limit, gross after realised sales)`, per-name cap at the open price, cash; buys scaled pro rata, whole shares floored |
+| P0: a missing close valued the position at 0 ($100,000 → $75,000 → $100,000) | last valid close carried; stale limit 5 sessions (stop by default, flagged diagnostic mode); explicit suspensions and delistings; a final value of 0 is the only zero valuation |
+| P0: 1 share of $400 in a $1,000 account (40%) against a 30% cap | constraint-aware rounding: round half up unless that breaks the cap or the gross limit |
+| P1: Kalman and rolling forecast statistics used the forecast at t when `signal_lag = 1` | all forecast-dependent estimates use the lagged forecast |
+
+The frozen v1 results and protocol are unchanged. The corrected reruns are in
+`results/v1_1_bugfix/`; the confirmation classifications are identical.
+

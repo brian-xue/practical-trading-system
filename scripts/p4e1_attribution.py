@@ -136,6 +136,12 @@ def exploration_break_evens(expl):
 
 
 def main():
+    import argparse
+
+    global RES
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--res-dir", type=Path, default=RES, help="directory holding the input and output JSON")
+    RES = ap.parse_args().res_dir
     conf = json.loads((RES / "confirmation.json").read_text())
     expl = json.loads((RES / "exploration.json").read_text())
     res = {

@@ -1,7 +1,10 @@
 # Phase 4 — Experiment 1: cost-aware dynamic position management
 
 Branch `research/phase4-dynamic-trading`. Brief received 2026-12-24. All evidence is
-synthetic. Start with `FINAL_REPORT.md` and `DECISION_MEMO.md`.
+synthetic. Start with `FINAL_REPORT.md` and `DECISION_MEMO.md`. The simulator was corrected on
+2026-12-25 after an independent review (`CORRECTIONS_BUGFIX_2026-12-25.md`); the frozen results
+are kept, the corrected reruns are in `results/v1_1_bugfix/`. No confirmed conclusion changed;
+one exploratory statement about $1,000 accounts was narrowed to a minimum-fee effect.
 
 ## Documents
 
@@ -15,6 +18,7 @@ synthetic. Start with `FINAL_REPORT.md` and `DECISION_MEMO.md`.
 | `EXECUTION_AND_ACCOUNTING_AUDIT.md` | Corrections to first-round demos, Phase 3 compatibility, invariants, known simplifications |
 | `TURNOVER_DECOMPOSITION.md` | Where Phase 3's 41.6× turnover comes from |
 | `CORRECTIONS_2026-12-25.md` | Wording correction to the turnover split (no numbers changed) |
+| `CORRECTIONS_BUGFIX_2026-12-25.md` | Five simulator issues from the independent review: root causes, fixes, tests, effect on results (v1.1) |
 | `EXPERIMENTAL_DESIGN.md` | Market, environments, policy families, fairness rules, stages, runtime |
 | `EXPLORATORY_RESULTS.md` | Stage B results (300 paths per cell) |
 | `POLICY_COMPARISON.md` | Family-by-family verdicts (A–J) and candidate reduction |
@@ -34,10 +38,13 @@ synthetic. Start with `FINAL_REPORT.md` and `DECISION_MEMO.md`.
 | `scripts/p4e1_explore.py` | Stage B → `results/exploration.json` (537 s) |
 | `scripts/p4e1_confirm.py` | Frozen confirmation → `results/confirmation.json` (626 s) |
 | `scripts/p4e1_attribution.py` | Attribution → `results/attribution.json` |
+| `scripts/p4e1_bugfix_repro.py` | The five review cases → `bugfix/repro_before.json`, `bugfix/repro_after.json` |
+| `scripts/p4e1_bugfix_compare.py` | v1 vs v1.1 results → `bugfix/result_changes.json` |
+| `results/v1_1_bugfix/` | All five result sets rerun with the corrected simulator (v1 files unchanged) |
 | `scripts/p4e1_figures.py` | Figures 1–10 → `figures/` |
 | `scripts/p4e1_report_tables.py` | Markdown tables for `CONFIRMATION_RESULTS.md` |
 | `configs/confirmation_v1.json` | Frozen configuration |
-| `tests/test_position_rules.py`, `tests/test_position_sim.py`, `tests/test_p4_demos.py` | Tests |
+| `tests/test_position_rules.py`, `tests/test_position_sim.py`, `tests/test_position_bugfix.py`, `tests/test_p4_demos.py` | Tests |
 
 ## Seeds
 
