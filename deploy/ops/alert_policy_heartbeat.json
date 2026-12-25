@@ -1,12 +1,12 @@
 {
-  "displayName": "PTS shadow: no timer run logged for 3 hours",
+  "displayName": "PTS shadow: no timer run logged for 2 hours (process or VM down)",
   "combiner": "OR",
   "conditions": [
     {
       "displayName": "No run_complete, nothing_to_do or waiting_for_data log lines",
       "conditionAbsent": {
         "filter": "metric.type=\"logging.googleapis.com/user/pts_shadow_runs\" AND resource.type=\"gce_instance\"",
-        "duration": "10800s",
+        "duration": "7200s",
         "aggregations": [
           {
             "alignmentPeriod": "1800s",

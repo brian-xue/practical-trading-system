@@ -5,7 +5,7 @@
     {
       "displayName": "Log line with the PTS_ALERT marker",
       "conditionMatchedLog": {
-        "filter": "resource.type=\"gce_instance\" AND (jsonPayload.message:\"PTS_ALERT\" OR textPayload:\"PTS_ALERT\")"
+        "filter": "(resource.type=\"gce_instance\" OR logName:\"/logs/pts-shadow-host\") AND (jsonPayload.message:\"PTS_ALERT\" OR textPayload:\"PTS_ALERT\")"
       }
     }
   ],
