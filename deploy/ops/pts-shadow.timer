@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the PTS shadow system every 30 minutes; it decides itself whether there is work
+
+[Timer]
+OnCalendar=*-*-* *:05,35:00 America/New_York
+# After a reboot or downtime, run once at start-up; the runner catches up or records MISSED.
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

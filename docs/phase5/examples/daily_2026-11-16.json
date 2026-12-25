@@ -1,0 +1,173 @@
+{
+ "alerts": [],
+ "config_version": "shadow_v1-rehearsal",
+ "data": {
+  "closes": {
+   "EFA": 85.2775,
+   "GLD": 382.4562,
+   "IEF": 97.2172,
+   "SPY": 609.5832
+  },
+  "problems": {},
+  "snapshot_id": "a33e6679f3b69d3a",
+  "source": "replay",
+  "status": "complete"
+ },
+ "portfolios": {
+  "P0": {
+   "carried_marks": [],
+   "cash": 100000.0,
+   "corporate_actions": [],
+   "day_return": 0.0,
+   "decision": "TRADE",
+   "equity": 100000.0,
+   "fills_at_open": [],
+   "holdings": {},
+   "marks": {
+    "EFA": 85.2775,
+    "GLD": 382.4562,
+    "IEF": 97.2172,
+    "SPY": 609.5832
+   },
+   "orders_for_next_open": [
+    {
+     "qty": 232,
+     "reason": "initial purchase at target weights",
+     "ref_close": 85.2775,
+     "side": "buy",
+     "symbol": "EFA"
+    },
+    {
+     "qty": 26,
+     "reason": "initial purchase at target weights",
+     "ref_close": 382.4562,
+     "side": "buy",
+     "symbol": "GLD"
+    },
+    {
+     "qty": 305,
+     "reason": "initial purchase at target weights",
+     "ref_close": 97.2172,
+     "side": "buy",
+     "symbol": "IEF"
+    },
+    {
+     "qty": 64,
+     "reason": "initial purchase at target weights",
+     "ref_close": 609.5832,
+     "side": "buy",
+     "symbol": "SPY"
+    }
+   ],
+   "reason": "initial purchase",
+   "return_since_start": 0.0,
+   "risk_interventions": [],
+   "strategy": "buy_and_hold",
+   "unfilled_at_open": []
+  },
+  "P1": {
+   "carried_marks": [],
+   "cash": 100000.0,
+   "corporate_actions": [],
+   "day_return": 0.0,
+   "decision": "TRADE",
+   "equity": 100000.0,
+   "fills_at_open": [],
+   "holdings": {},
+   "marks": {
+    "EFA": 85.2775,
+    "GLD": 382.4562,
+    "IEF": 97.2172,
+    "SPY": 609.5832
+   },
+   "orders_for_next_open": [
+    {
+     "qty": 232,
+     "reason": "initial purchase at target weights",
+     "ref_close": 85.2775,
+     "side": "buy",
+     "symbol": "EFA"
+    },
+    {
+     "qty": 26,
+     "reason": "initial purchase at target weights",
+     "ref_close": 382.4562,
+     "side": "buy",
+     "symbol": "GLD"
+    },
+    {
+     "qty": 305,
+     "reason": "initial purchase at target weights",
+     "ref_close": 97.2172,
+     "side": "buy",
+     "symbol": "IEF"
+    },
+    {
+     "qty": 64,
+     "reason": "initial purchase at target weights",
+     "ref_close": 609.5832,
+     "side": "buy",
+     "symbol": "SPY"
+    }
+   ],
+   "reason": "initial purchase at target weights",
+   "return_since_start": 0.0,
+   "risk_interventions": [],
+   "strategy": "fixed_weight",
+   "unfilled_at_open": []
+  },
+  "P2": {
+   "carried_marks": [],
+   "cash": 100000.0,
+   "corporate_actions": [],
+   "day_return": 0.0,
+   "decision": "TRADE",
+   "equity": 100000.0,
+   "fills_at_open": [],
+   "holdings": {},
+   "marks": {
+    "EFA": 85.2775,
+    "GLD": 382.4562,
+    "IEF": 97.2172,
+    "SPY": 609.5832
+   },
+   "orders_for_next_open": [
+    {
+     "qty": 19,
+     "reason": "tranche 1 of 12",
+     "ref_close": 85.2775,
+     "side": "buy",
+     "symbol": "EFA"
+    },
+    {
+     "qty": 2,
+     "reason": "tranche 1 of 12",
+     "ref_close": 382.4562,
+     "side": "buy",
+     "symbol": "GLD"
+    },
+    {
+     "qty": 25,
+     "reason": "tranche 1 of 12",
+     "ref_close": 97.2172,
+     "side": "buy",
+     "symbol": "IEF"
+    },
+    {
+     "qty": 5,
+     "reason": "tranche 1 of 12",
+     "ref_close": 609.5832,
+     "side": "buy",
+     "symbol": "SPY"
+    }
+   ],
+   "reason": "tranche 1 of 12",
+   "return_since_start": 0.0,
+   "risk_interventions": [],
+   "strategy": "dca",
+   "unfilled_at_open": []
+  }
+ },
+ "provenance": "rehearsal",
+ "session": "2026-11-16"
+}

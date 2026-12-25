@@ -1,0 +1,132 @@
+{
+ "alerts": [
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P0 2026-12-08: past the deadline 2026-12-09T14:00:00+00:00"
+  },
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P1 2026-12-08: past the deadline 2026-12-09T14:00:00+00:00"
+  },
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P2 2026-12-08: past the deadline 2026-12-09T14:00:00+00:00"
+  },
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P0 2026-12-09: past the deadline 2026-12-10T14:00:00+00:00"
+  },
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P1 2026-12-09: past the deadline 2026-12-10T14:00:00+00:00"
+  },
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P2 2026-12-09: past the deadline 2026-12-10T14:00:00+00:00"
+  }
+ ],
+ "config_version": "shadow_v1-rehearsal",
+ "data": {
+  "closes": {
+   "EFA": 84.1725,
+   "GLD": 375.7076,
+   "IEF": 99.5241,
+   "SPY": 624.2835
+  },
+  "problems": {},
+  "snapshot_id": "6de87039c9a59b00",
+  "source": "replay",
+  "status": "complete"
+ },
+ "portfolios": {
+  "P0": {
+   "carried_marks": [],
+   "cash": 1653.840005,
+   "corporate_actions": [],
+   "day_return": 0.006774311845050063,
+   "decision": "MISSED",
+   "equity": 101259.252105,
+   "fills_at_open": [],
+   "holdings": {
+    "EFA": 232,
+    "GLD": 26,
+    "IEF": 305,
+    "SPY": 64
+   },
+   "marks": {
+    "EFA": 84.1725,
+    "GLD": 375.7076,
+    "IEF": 99.5241,
+    "SPY": 624.2835
+   },
+   "orders_for_next_open": [],
+   "reason": "decision would be written after its deadline; no orders",
+   "return_since_start": 0.012592521049999972,
+   "risk_interventions": [],
+   "strategy": "buy_and_hold",
+   "unfilled_at_open": []
+  },
+  "P1": {
+   "carried_marks": [],
+   "cash": 1020.087892,
+   "corporate_actions": [],
+   "day_return": 0.006993917503367086,
+   "decision": "MISSED",
+   "equity": 101288.801092,
+   "fills_at_open": [],
+   "holdings": {
+    "EFA": 228,
+    "GLD": 27,
+    "IEF": 305,
+    "SPY": 65
+   },
+   "marks": {
+    "EFA": 84.1725,
+    "GLD": 375.7076,
+    "IEF": 99.5241,
+    "SPY": 624.2835
+   },
+   "orders_for_next_open": [],
+   "reason": "decision would be written after its deadline; no orders",
+   "return_since_start": 0.012888010920000026,
+   "risk_interventions": [],
+   "strategy": "fixed_weight",
+   "unfilled_at_open": []
+  },
+  "P2": {
+   "carried_marks": [],
+   "cash": 84221.914912,
+   "corporate_actions": [],
+   "day_return": 0.0010419969896440229,
+   "decision": "MISSED",
+   "equity": 100142.340312,
+   "fills_at_open": [],
+   "holdings": {
+    "EFA": 38,
+    "GLD": 4,
+    "IEF": 50,
+    "SPY": 10
+   },
+   "marks": {
+    "EFA": 84.1725,
+    "GLD": 375.7076,
+    "IEF": 99.5241,
+    "SPY": 624.2835
+   },
+   "orders_for_next_open": [],
+   "reason": "decision would be written after its deadline; no orders",
+   "return_since_start": 0.0014234031199999997,
+   "risk_interventions": [],
+   "strategy": "dca",
+   "unfilled_at_open": []
+  }
+ },
+ "provenance": "rehearsal",
+ "session": "2026-12-09"
+}

@@ -1,0 +1,114 @@
+{
+ "alerts": [
+  {
+   "code": "data_partial",
+   "level": "warning",
+   "message": "2026-11-20: recorded without ['GLD']"
+  }
+ ],
+ "config_version": "shadow_v1-rehearsal",
+ "data": {
+  "closes": {
+   "EFA": 85.3434,
+   "IEF": 98.7085,
+   "SPY": 609.2071
+  },
+  "problems": {
+   "GLD": "stale: latest bar 2026-11-19"
+  },
+  "snapshot_id": "0a36b5a097da8b02",
+  "source": "replay",
+  "status": "partial"
+ },
+ "portfolios": {
+  "P0": {
+   "carried_marks": [
+    "GLD"
+   ],
+   "cash": 1562.340005,
+   "corporate_actions": [],
+   "day_return": 0.006749309666316261,
+   "decision": "SKIP",
+   "equity": 100197.270305,
+   "fills_at_open": [],
+   "holdings": {
+    "EFA": 232,
+    "GLD": 26,
+    "IEF": 305,
+    "SPY": 64
+   },
+   "marks": {
+    "EFA": 85.3434,
+    "GLD": 374.6121,
+    "IEF": 98.7085,
+    "SPY": 609.2071
+   },
+   "orders_for_next_open": [],
+   "reason": "missing or rejected data for ['GLD']; no orders",
+   "return_since_start": 0.0019727030500000797,
+   "risk_interventions": [],
+   "strategy": "buy_and_hold",
+   "unfilled_at_open": []
+  },
+  "P1": {
+   "carried_marks": [
+    "GLD"
+   ],
+   "cash": 1562.340005,
+   "corporate_actions": [],
+   "day_return": 0.006749309666316261,
+   "decision": "SKIP",
+   "equity": 100197.270305,
+   "fills_at_open": [],
+   "holdings": {
+    "EFA": 232,
+    "GLD": 26,
+    "IEF": 305,
+    "SPY": 64
+   },
+   "marks": {
+    "EFA": 85.3434,
+    "GLD": 374.6121,
+    "IEF": 98.7085,
+    "SPY": 609.2071
+   },
+   "orders_for_next_open": [],
+   "reason": "missing or rejected data for ['GLD']; no orders",
+   "return_since_start": 0.0019727030500000797,
+   "risk_interventions": [],
+   "strategy": "fixed_weight",
+   "unfilled_at_open": []
+  },
+  "P2": {
+   "carried_marks": [
+    "GLD"
+   ],
+   "cash": 92133.260466,
+   "corporate_actions": [],
+   "day_return": 0.0005232718000036662,
+   "decision": "SKIP",
+   "equity": 100017.757266,
+   "fills_at_open": [],
+   "holdings": {
+    "EFA": 19,
+    "GLD": 2,
+    "IEF": 25,
+    "SPY": 5
+   },
+   "marks": {
+    "EFA": 85.3434,
+    "GLD": 374.6121,
+    "IEF": 98.7085,
+    "SPY": 609.2071
+   },
+   "orders_for_next_open": [],
+   "reason": "missing or rejected data for ['GLD']; no orders",
+   "return_since_start": 0.0001775726599999583,
+   "risk_interventions": [],
+   "strategy": "dca",
+   "unfilled_at_open": []
+  }
+ },
+ "provenance": "rehearsal",
+ "session": "2026-11-20"
+}

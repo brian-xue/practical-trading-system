@@ -1,0 +1,141 @@
+{
+ "alerts": [
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P0 2026-12-09: past the deadline 2026-12-10T14:00:00+00:00"
+  },
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P1 2026-12-09: past the deadline 2026-12-10T14:00:00+00:00"
+  },
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P2 2026-12-09: past the deadline 2026-12-10T14:00:00+00:00"
+  }
+ ],
+ "config_version": "shadow_v1-rehearsal",
+ "data": {
+  "closes": {
+   "EFA": 83.8555,
+   "GLD": 189.145,
+   "IEF": 100.3072,
+   "SPY": 610.8181
+  },
+  "problems": {},
+  "snapshot_id": "4af338270ad84c02",
+  "source": "replay",
+  "status": "complete"
+ },
+ "portfolios": {
+  "P0": {
+   "carried_marks": [],
+   "cash": 1653.840005,
+   "corporate_actions": [
+    {
+     "cash_in_lieu": 0.0,
+     "shares_after": 52,
+     "shares_before": 26,
+     "split_factor": 2.0,
+     "symbol": "GLD"
+    }
+   ],
+   "day_return": -0.006215152560552273,
+   "decision": "HOLD",
+   "equity": 100629.910405,
+   "fills_at_open": [],
+   "holdings": {
+    "EFA": 232,
+    "GLD": 52,
+    "IEF": 305,
+    "SPY": 64
+   },
+   "marks": {
+    "EFA": 83.8555,
+    "GLD": 189.145,
+    "IEF": 100.3072,
+    "SPY": 610.8181
+   },
+   "orders_for_next_open": [],
+   "reason": "buy and hold: no trading after the initial purchase",
+   "return_since_start": 0.006299104050000004,
+   "risk_interventions": [],
+   "strategy": "buy_and_hold",
+   "unfilled_at_open": []
+  },
+  "P1": {
+   "carried_marks": [],
+   "cash": 1020.087892,
+   "corporate_actions": [
+    {
+     "cash_in_lieu": 0.0,
+     "shares_after": 54,
+     "shares_before": 27,
+     "split_factor": 2.0,
+     "symbol": "GLD"
+    }
+   ],
+   "day_return": -0.006308265998919649,
+   "decision": "HOLD",
+   "equity": 100649.844392,
+   "fills_at_open": [],
+   "holdings": {
+    "EFA": 228,
+    "GLD": 54,
+    "IEF": 305,
+    "SPY": 65
+   },
+   "marks": {
+    "EFA": 83.8555,
+    "GLD": 189.145,
+    "IEF": 100.3072,
+    "SPY": 610.8181
+   },
+   "orders_for_next_open": [],
+   "reason": "rebalance already done this month",
+   "return_since_start": 0.0064984439199999855,
+   "risk_interventions": [],
+   "strategy": "fixed_weight",
+   "unfilled_at_open": []
+  },
+  "P2": {
+   "carried_marks": [],
+   "cash": 84221.914912,
+   "corporate_actions": [
+    {
+     "cash_in_lieu": 0.0,
+     "shares_after": 8,
+     "shares_before": 4,
+     "split_factor": 2.0,
+     "symbol": "GLD"
+    }
+   ],
+   "day_return": -0.0009707721998220009,
+   "decision": "HOLD",
+   "equity": 100045.124912,
+   "fills_at_open": [],
+   "holdings": {
+    "EFA": 38,
+    "GLD": 8,
+    "IEF": 50,
+    "SPY": 10
+   },
+   "marks": {
+    "EFA": 83.8555,
+    "GLD": 189.145,
+    "IEF": 100.3072,
+    "SPY": 610.8181
+   },
+   "orders_for_next_open": [],
+   "reason": "tranche already invested this month",
+   "return_since_start": 0.00045124911999994133,
+   "risk_interventions": [],
+   "strategy": "dca",
+   "unfilled_at_open": []
+  }
+ },
+ "provenance": "rehearsal",
+ "session": "2026-12-10"
+}

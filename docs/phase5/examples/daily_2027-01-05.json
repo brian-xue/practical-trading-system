@@ -1,0 +1,159 @@
+{
+ "alerts": [],
+ "config_version": "shadow_v1-rehearsal",
+ "data": {
+  "closes": {
+   "EFA": 83.7423,
+   "GLD": 199.4895,
+   "IEF": 99.9995,
+   "SPY": 639.9201
+  },
+  "problems": {},
+  "snapshot_id": "fe33616160d1a50c",
+  "source": "replay",
+  "status": "complete"
+ },
+ "portfolios": {
+  "P0": {
+   "carried_marks": [],
+   "cash": 2033.840005,
+   "corporate_actions": [],
+   "day_return": 0.007054874301206215,
+   "decision": "HOLD",
+   "equity": 103290.241505,
+   "fills_at_open": [],
+   "holdings": {
+    "EFA": 232,
+    "GLD": 52,
+    "IEF": 305,
+    "SPY": 64
+   },
+   "marks": {
+    "EFA": 83.7423,
+    "GLD": 199.4895,
+    "IEF": 99.9995,
+    "SPY": 639.9201
+   },
+   "orders_for_next_open": [],
+   "reason": "buy and hold: no trading after the initial purchase",
+   "return_since_start": 0.03290241504999991,
+   "risk_interventions": [],
+   "strategy": "buy_and_hold",
+   "unfilled_at_open": []
+  },
+  "P1": {
+   "carried_marks": [],
+   "cash": 1397.637892,
+   "corporate_actions": [],
+   "day_return": 0.00708809954958145,
+   "decision": "TRADE",
+   "equity": 103357.969292,
+   "fills_at_open": [],
+   "holdings": {
+    "EFA": 228,
+    "GLD": 54,
+    "IEF": 305,
+    "SPY": 65
+   },
+   "marks": {
+    "EFA": 83.7423,
+    "GLD": 199.4895,
+    "IEF": 99.9995,
+    "SPY": 639.9201
+   },
+   "orders_for_next_open": [
+    {
+     "qty": 16,
+     "reason": "monthly rebalance to target weights",
+     "ref_close": 83.7423,
+     "side": "buy",
+     "symbol": "EFA"
+    },
+    {
+     "qty": 3,
+     "reason": "monthly rebalance to target weights",
+     "ref_close": 199.4895,
+     "side": "sell",
+     "symbol": "GLD"
+    },
+    {
+     "qty": 2,
+     "reason": "monthly rebalance to target weights",
+     "ref_close": 99.9995,
+     "side": "buy",
+     "symbol": "IEF"
+    },
+    {
+     "qty": 1,
+     "reason": "monthly rebalance to target weights",
+     "ref_close": 639.9201,
+     "side": "sell",
+     "symbol": "SPY"
+    }
+   ],
+   "reason": "monthly rebalance to target weights",
+   "return_since_start": 0.03357969291999985,
+   "risk_interventions": [],
+   "strategy": "fixed_weight",
+   "unfilled_at_open": []
+  },
+  "P2": {
+   "carried_marks": [],
+   "cash": 84283.214912,
+   "corporate_actions": [],
+   "day_return": 0.0011460542346406477,
+   "decision": "TRADE",
+   "equity": 100460.514312,
+   "fills_at_open": [],
+   "holdings": {
+    "EFA": 38,
+    "GLD": 8,
+    "IEF": 50,
+    "SPY": 10
+   },
+   "marks": {
+    "EFA": 83.7423,
+    "GLD": 199.4895,
+    "IEF": 99.9995,
+    "SPY": 639.9201
+   },
+   "orders_for_next_open": [
+    {
+     "qty": 20,
+     "reason": "tranche 3 of 12",
+     "ref_close": 83.7423,
+     "side": "buy",
+     "symbol": "EFA"
+    },
+    {
+     "qty": 4,
+     "reason": "tranche 3 of 12",
+     "ref_close": 199.4895,
+     "side": "buy",
+     "symbol": "GLD"
+    },
+    {
+     "qty": 25,
+     "reason": "tranche 3 of 12",
+     "ref_close": 99.9995,
+     "side": "buy",
+     "symbol": "IEF"
+    },
+    {
+     "qty": 5,
+     "reason": "tranche 3 of 12",
+     "ref_close": 639.9201,
+     "side": "buy",
+     "symbol": "SPY"
+    }
+   ],
+   "reason": "tranche 3 of 12",
+   "return_since_start": 0.004605143120000044,
+   "risk_interventions": [],
+   "strategy": "dca",
+   "unfilled_at_open": []
+  }
+ },
+ "provenance": "rehearsal",
+ "session": "2027-01-05"
+}

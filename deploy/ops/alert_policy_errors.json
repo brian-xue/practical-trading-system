@@ -1,0 +1,14 @@
+{
+  "displayName": "PTS shadow: alert in the run log",
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "Log line with the PTS_ALERT marker",
+      "conditionMatchedLog": {
+        "filter": "resource.type=\"gce_instance\" AND (jsonPayload.message:\"PTS_ALERT\" OR textPayload:\"PTS_ALERT\")"
+      }
+    }
+  ],
+  "alertStrategy": {"notificationRateLimit": {"period": "3600s"}, "autoClose": "86400s"},
+  "notificationChannels": ["CHANNEL"]
+}

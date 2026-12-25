@@ -1,0 +1,457 @@
+{
+ "alerts": [
+  {
+   "code": "data_partial",
+   "level": "warning",
+   "message": "2026-11-20: recorded without ['GLD']",
+   "session": "2026-11-20"
+  },
+  {
+   "code": "data_revision",
+   "level": "warning",
+   "message": "GLD 2026-11-20: provider now serves a bar for a session recorded without it; ledger kept as recorded"
+  },
+  {
+   "code": "ledger_recovered",
+   "level": "warning",
+   "message": "torn last line moved to shadow_v1-rehearsal.jsonl.torn.20261203T132500Z"
+  },
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P0 2026-12-08: past the deadline 2026-12-09T14:00:00+00:00"
+  },
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P1 2026-12-08: past the deadline 2026-12-09T14:00:00+00:00"
+  },
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P2 2026-12-08: past the deadline 2026-12-09T14:00:00+00:00"
+  },
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P0 2026-12-09: past the deadline 2026-12-10T14:00:00+00:00"
+  },
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P1 2026-12-09: past the deadline 2026-12-10T14:00:00+00:00"
+  },
+  {
+   "code": "decision_missed",
+   "level": "warning",
+   "message": "P2 2026-12-09: past the deadline 2026-12-10T14:00:00+00:00"
+  },
+  {
+   "code": "paper_reconciliation",
+   "level": "critical",
+   "message": "P1 2026-12-17: {'IEF': 5}; orders blocked"
+  },
+  {
+   "code": "paper_reconciliation",
+   "level": "critical",
+   "message": "P1 2026-12-18: {'IEF': 5}; orders blocked"
+  },
+  {
+   "code": "paper_reconciliation",
+   "level": "critical",
+   "message": "P1 2026-12-21: {'IEF': 5}; orders blocked"
+  },
+  {
+   "code": "data_partial",
+   "level": "warning",
+   "message": "2027-01-04: recorded without ['SPY']",
+   "session": "2027-01-04"
+  },
+  {
+   "code": "data_revision",
+   "level": "warning",
+   "message": "SPY 2027-01-04: provider now serves a bar for a session recorded without it; ledger kept as recorded"
+  }
+ ],
+ "checks": {
+  "audit_problems": [],
+  "changed_config_exit_code": 1,
+  "changed_config_history_unchanged": true,
+  "deterministic_rerun": true,
+  "faulted_equals_reference_keyed_records": true,
+  "forward_ledger_refuses_synthetic_data_exit_code": 1,
+  "keyed_records": {
+   "paper_mirror": 98,
+   "shadow": 302
+  },
+  "overwrite_refused": true,
+  "run_on_tampered_ledger_exit_code": 1,
+  "tamper_detected": true,
+  "tamper_message": "record 98: payload hash mismatch; record 98: record hash mismatch"
+ },
+ "data_records": {
+  "complete": 35,
+  "partial": 2
+ },
+ "decisions": {
+  "P0 HALTED": 1,
+  "P0 HOLD": 31,
+  "P0 MISSED": 2,
+  "P0 SKIP": 2,
+  "P0 TRADE": 1,
+  "P1 HALTED": 1,
+  "P1 HOLD": 29,
+  "P1 MISSED": 2,
+  "P1 SKIP": 2,
+  "P1 TRADE": 3,
+  "P2 HALTED": 1,
+  "P2 HOLD": 29,
+  "P2 MISSED": 2,
+  "P2 SKIP": 2,
+  "P2 TRADE": 3
+ },
+ "final_equity": {
+  "P0": 103277.085605,
+  "P1": 103326.50564,
+  "P2": 100440.928239
+ },
+ "ledger_sha256": {
+  "paper_mirror": "1faa8bcbfb6172eab58a33f9d83863fe3041f79ac3cf4ac02777e8e7d8bacc09",
+  "shadow": "83b8b3b3f42bbf247804a0c5800d78b97d0439437088ba896dc1227aaa039739"
+ },
+ "non_hold_decisions": [
+  {
+   "action": "TRADE",
+   "orders": [
+    "buy 232 EFA",
+    "buy 26 GLD",
+    "buy 305 IEF",
+    "buy 64 SPY"
+   ],
+   "portfolio": "P0",
+   "reason": "initial purchase",
+   "session": "2026-11-16"
+  },
+  {
+   "action": "TRADE",
+   "orders": [
+    "buy 232 EFA",
+    "buy 26 GLD",
+    "buy 305 IEF",
+    "buy 64 SPY"
+   ],
+   "portfolio": "P1",
+   "reason": "initial purchase at target weights",
+   "session": "2026-11-16"
+  },
+  {
+   "action": "TRADE",
+   "orders": [
+    "buy 19 EFA",
+    "buy 2 GLD",
+    "buy 25 IEF",
+    "buy 5 SPY"
+   ],
+   "portfolio": "P2",
+   "reason": "tranche 1 of 12",
+   "session": "2026-11-16"
+  },
+  {
+   "action": "SKIP",
+   "orders": [],
+   "portfolio": "P0",
+   "reason": "missing or rejected data for ['GLD']; no orders",
+   "session": "2026-11-20"
+  },
+  {
+   "action": "SKIP",
+   "orders": [],
+   "portfolio": "P1",
+   "reason": "missing or rejected data for ['GLD']; no orders",
+   "session": "2026-11-20"
+  },
+  {
+   "action": "SKIP",
+   "orders": [],
+   "portfolio": "P2",
+   "reason": "missing or rejected data for ['GLD']; no orders",
+   "session": "2026-11-20"
+  },
+  {
+   "action": "TRADE",
+   "orders": [
+    "sell 4 EFA",
+    "buy 1 GLD",
+    "buy 1 SPY"
+   ],
+   "portfolio": "P1",
+   "reason": "monthly rebalance to target weights",
+   "session": "2026-12-01"
+  },
+  {
+   "action": "TRADE",
+   "orders": [
+    "buy 19 EFA",
+    "buy 2 GLD",
+    "buy 25 IEF",
+    "buy 5 SPY"
+   ],
+   "portfolio": "P2",
+   "reason": "tranche 2 of 12",
+   "session": "2026-12-01"
+  },
+  {
+   "action": "MISSED",
+   "orders": [],
+   "portfolio": "P0",
+   "reason": "decision would be written after its deadline; no orders",
+   "session": "2026-12-08"
+  },
+  {
+   "action": "MISSED",
+   "orders": [],
+   "portfolio": "P1",
+   "reason": "decision would be written after its deadline; no orders",
+   "session": "2026-12-08"
+  },
+  {
+   "action": "MISSED",
+   "orders": [],
+   "portfolio": "P2",
+   "reason": "decision would be written after its deadline; no orders",
+   "session": "2026-12-08"
+  },
+  {
+   "action": "MISSED",
+   "orders": [],
+   "portfolio": "P0",
+   "reason": "decision would be written after its deadline; no orders",
+   "session": "2026-12-09"
+  },
+  {
+   "action": "MISSED",
+   "orders": [],
+   "portfolio": "P1",
+   "reason": "decision would be written after its deadline; no orders",
+   "session": "2026-12-09"
+  },
+  {
+   "action": "MISSED",
+   "orders": [],
+   "portfolio": "P2",
+   "reason": "decision would be written after its deadline; no orders",
+   "session": "2026-12-09"
+  },
+  {
+   "action": "HALTED",
+   "orders": [],
+   "portfolio": "P0",
+   "reason": "trading halted by the HALT switch; no orders",
+   "session": "2026-12-15"
+  },
+  {
+   "action": "HALTED",
+   "orders": [],
+   "portfolio": "P1",
+   "reason": "trading halted by the HALT switch; no orders",
+   "session": "2026-12-15"
+  },
+  {
+   "action": "HALTED",
+   "orders": [],
+   "portfolio": "P2",
+   "reason": "trading halted by the HALT switch; no orders",
+   "session": "2026-12-15"
+  },
+  {
+   "action": "SKIP",
+   "orders": [],
+   "portfolio": "P0",
+   "reason": "missing or rejected data for ['SPY']; no orders",
+   "session": "2027-01-04"
+  },
+  {
+   "action": "SKIP",
+   "orders": [],
+   "portfolio": "P1",
+   "reason": "missing or rejected data for ['SPY']; no orders",
+   "session": "2027-01-04"
+  },
+  {
+   "action": "SKIP",
+   "orders": [],
+   "portfolio": "P2",
+   "reason": "missing or rejected data for ['SPY']; no orders",
+   "session": "2027-01-04"
+  },
+  {
+   "action": "TRADE",
+   "orders": [
+    "buy 16 EFA",
+    "sell 3 GLD",
+    "buy 2 IEF",
+    "sell 1 SPY"
+   ],
+   "portfolio": "P1",
+   "reason": "monthly rebalance to target weights",
+   "session": "2027-01-05"
+  },
+  {
+   "action": "TRADE",
+   "orders": [
+    "buy 20 EFA",
+    "buy 4 GLD",
+    "buy 25 IEF",
+    "buy 5 SPY"
+   ],
+   "portfolio": "P2",
+   "reason": "tranche 3 of 12",
+   "session": "2027-01-05"
+  }
+ ],
+ "paper_mirror": {
+  "broker_positions_end": {
+   "EFA": 240,
+   "GLD": 24,
+   "IEF": 307,
+   "SPY": 64
+  },
+  "final_orders": [
+   {
+    "client_order_id": "paper-P1-20261116-EFA-buy-0",
+    "detail": null,
+    "filled_qty": 232,
+    "qty": 232,
+    "status": "filled"
+   },
+   {
+    "client_order_id": "paper-P1-20261116-GLD-buy-0",
+    "detail": null,
+    "filled_qty": 26,
+    "qty": 26,
+    "status": "filled"
+   },
+   {
+    "client_order_id": "paper-P1-20261116-IEF-buy-0",
+    "detail": null,
+    "filled_qty": 305,
+    "qty": 305,
+    "status": "filled"
+   },
+   {
+    "client_order_id": "paper-P1-20261116-SPY-buy-0",
+    "detail": null,
+    "filled_qty": 64,
+    "qty": 64,
+    "status": "filled"
+   },
+   {
+    "client_order_id": "paper-P1-20261201-EFA-sell-0",
+    "detail": "order paper-P1-20261201-EFA-sell-0 rejected: mock rejection",
+    "filled_qty": 0,
+    "qty": 4,
+    "status": "rejected"
+   },
+   {
+    "client_order_id": "paper-P1-20261201-GLD-buy-0",
+    "detail": null,
+    "filled_qty": 1,
+    "qty": 1,
+    "status": "filled"
+   },
+   {
+    "client_order_id": "paper-P1-20261201-SPY-buy-0",
+    "detail": null,
+    "filled_qty": 1,
+    "qty": 1,
+    "status": "filled"
+   },
+   {
+    "client_order_id": "paper-P1-20270105-EFA-buy-0",
+    "detail": null,
+    "filled_qty": 8,
+    "qty": 16,
+    "status": "expired"
+   },
+   {
+    "client_order_id": "paper-P1-20270105-GLD-sell-0",
+    "detail": null,
+    "filled_qty": 3,
+    "qty": 3,
+    "status": "filled"
+   },
+   {
+    "client_order_id": "paper-P1-20270105-IEF-buy-0",
+    "detail": null,
+    "filled_qty": 2,
+    "qty": 2,
+    "status": "filled"
+   },
+   {
+    "client_order_id": "paper-P1-20270105-SPY-sell-0",
+    "detail": null,
+    "filled_qty": 1,
+    "qty": 1,
+    "status": "filled"
+   }
+  ],
+  "kinds": {
+   "mock_open": 37,
+   "paper_final": 11,
+   "paper_submit": 10,
+   "reconcile": 37,
+   "reconcile_mismatch": 3,
+   "submit_timeout": 1,
+   "unblock": 1
+  },
+  "mismatches": [
+   {
+    "detail": "positions differ by {'IEF': 5}",
+    "session": "2026-12-17"
+   },
+   {
+    "detail": "positions differ by {'IEF': 5}",
+    "session": "2026-12-18"
+   },
+   {
+    "detail": "positions differ by {'IEF': 5}",
+    "session": "2026-12-21"
+   }
+  ],
+  "shadow_P1_positions_end": {
+   "EFA": 244,
+   "GLD": 51,
+   "IEF": 307,
+   "SPY": 64
+  }
+ },
+ "scenario": {
+  "early_closes": [
+   "2026-11-27",
+   "2026-12-24"
+  ],
+  "exit_codes": {
+   "-9": 1,
+   "0": 130,
+   "75": 11
+  },
+  "first_session": "2026-11-16",
+  "holidays_skipped": [
+   "2026-11-26",
+   "2026-12-25",
+   "2027-01-01"
+  ],
+  "injected": [
+   "2026-12-01: simulated process kill between records",
+   "2026-12-02: torn ledger write appended (simulated kill mid-write)",
+   "2026-12-03: duplicate run and a concurrent run while the lock was held",
+   "halt switch on before the 2026-12-15 decision",
+   "halt switch off",
+   "broker-side position drift injected (IEF +5)",
+   "drift removed and an operator unblock recorded"
+  ],
+  "last_session": "2027-01-08",
+  "sessions": 37,
+  "timer_runs": 142
+ }
+}

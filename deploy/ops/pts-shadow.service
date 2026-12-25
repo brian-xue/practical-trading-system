@@ -1,0 +1,12 @@
+[Unit]
+Description=PTS shadow portfolios: one run (data, decisions, records)
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/var/pts/ops_shadow_run.sh
+# 75 = data not ready yet; the next timer run tries again.
+SuccessExitStatus=75
+TimeoutStartSec=20min
+Nice=5
