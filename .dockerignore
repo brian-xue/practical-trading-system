@@ -1,6 +1,7 @@
 .git
 .env
 .env.*
+scripts/cloud/config.env
 data/
 runs/
 artifacts/

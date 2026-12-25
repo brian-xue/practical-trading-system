@@ -85,7 +85,8 @@ def test_deploy_installs_every_sourced_script_and_runs_the_ops_tests_in_the_imag
         assert f"/tmp/{name}" in deploy
         for sourced in re.findall(r'source "\$\(dirname "\$0"\)/(\S+?)"', (cloud / name).read_text()):
             assert f"$HERE/{sourced}" in deploy and f"/tmp/{sourced}" in deploy, sourced
-    for t in sorted((ROOT / "tests").glob("test_ops_*.py")):
+    tests = ROOT / "tests"
+    for t in sorted([*tests.glob("test_ops_*.py"), *tests.glob("test_phase5_*.py")]):
         if t.name != "test_ops_deploy.py":  # deploy/ is not copied into the image
             assert f"tests/{t.name}" in deploy, t.name
     dockerfile = (ROOT / "Dockerfile").read_text()
@@ -99,3 +100,225 @@ def test_scripts_parse():
     for f in sorted((ROOT / "scripts" / "cloud").glob("*.sh")):
         out = subprocess.run(["bash", "-n", str(f)], capture_output=True, text=True)
         assert out.returncode == 0, (f.name, out.stderr)
+
+
+MUTATING = re.compile(
+    r"\b(create|delete|update|patch|add-iam-policy-binding|remove-iam-policy-binding|link|unlink|"
+    r"enable|disable|scp|ssh|cp|rsync|write|start|stop|deploy|configure-docker)\b"
+)
+
+
+def _cloud_copy(tmp_path, config_env=None):
+    """scripts/cloud, deploy/ops and the shadow config copied into an isolated tree."""
+    import shutil
+
+    shutil.copytree(ROOT / "scripts" / "cloud", tmp_path / "scripts" / "cloud")
+    shutil.copytree(ROOT / "deploy" / "ops", tmp_path / "deploy" / "ops")
+    (tmp_path / "configs" / "ops").mkdir(parents=True)
+    shutil.copyfile(
+        ROOT / "configs" / "ops" / "shadow_v1.yaml", tmp_path / "configs" / "ops" / "shadow_v1.yaml"
+    )
+    (tmp_path / "scripts" / "cloud" / "config.env").write_text(
+        config_env
+        or "PROJECT_ID=demo\nREGION=test\nZONE=test-a\nBUCKET=demo-data\n"
+        "OPS_MACHINE=e2-small\nBILLING_ACCOUNT=fake\n"
+    )
+    return tmp_path / "scripts" / "cloud"
+
+
+def _stubs(tmp_path, body):
+    tools = tmp_path / "bin"
+    tools.mkdir(exist_ok=True)
+    for name in ("git", "docker", "gcloud"):
+        (tools / name).write_text("#!/bin/bash\n" + 'echo "${0##*/} $*" >> "$TRACE"\n' + body)
+        (tools / name).chmod(0o755)
+    return tools
+
+
+PREFLIGHT_STUB = r"""
+case "${0##*/} $*" in
+  "git rev-parse --abbrev-ref HEAD") echo feat/phase5-shadow-ops ;;
+  "git rev-parse --verify HEAD"|"git rev-parse @{u}") echo 0123456789abcdef ;;
+  "git status --porcelain") if [[ "$MODE" == dirty ]]; then echo " M src/x.py"; fi ;;
+  "docker info"|"docker buildx version") ;;
+  "gcloud components list"*) printf 'alpha\nbeta\n' ;;
+  "gcloud auth list"*) echo fake-account ;;
+  "gcloud config get-value project") echo "$ACTIVE_PROJECT" ;;
+  "gcloud billing projects describe"*) printf 'True\tbillingAccounts/fake\n' ;;
+  "gcloud services list"*)
+    printf '%s.googleapis.com\n' compute storage artifactregistry logging monitoring iam billingbudgets ;;
+  "gcloud compute firewall-rules list"*) printf 'allow-ssh-from-iap\tINGRESS\t35.235.240.0/20\tFalse\n' ;;
+  "gcloud compute instances list"*)
+    if [[ "$MODE" == error ]]; then echo "ERROR: permission" >&2; exit 17; fi
+    if [[ "$MODE" == existing ]]; then printf 'pts-ops\ttest-a\tRUNNING\te2-small\n'; fi ;;
+  "gcloud compute disks list"*) ;;
+  "gcloud storage buckets list"*) echo demo-data ;;
+  "gcloud storage ls gs://demo-data/ops/shadow/")
+    if [[ "$MODE" == prior ]]; then echo gs://demo-data/ops/shadow/snapshots/; exit 0; fi
+    echo "ERROR: (gcloud.storage.ls) One or more URLs matched no objects." >&2; exit 1 ;;
+  "gcloud storage buckets get-iam-policy"*)
+    printf 'roles/storage.objectCreator\nroles/storage.objectViewer\n' ;;
+  "gcloud artifacts repositories list"*) echo pts ;;
+  "gcloud iam service-accounts list"*) echo pts-ops-vm@demo.iam.gserviceaccount.com ;;
+  "gcloud projects get-iam-policy"*)
+    printf 'roles/logging.logWriter\nroles/monitoring.metricWriter\n'
+    if [[ "$MODE" == extra ]]; then echo roles/editor; fi ;;
+  "gcloud logging metrics list"*|"gcloud alpha monitoring policies list"*) ;;
+  "gcloud billing budgets list"*) echo pts-research-scope ;;
+  *) echo "unexpected ${0##*/} $*" >> "$TRACE"; exit 99 ;;
+esac
+"""
+
+
+def test_preflight_is_read_only_and_stops_on_conflicts_and_unknowns(tmp_path):
+    import os
+    import subprocess
+
+    cloud = _cloud_copy(tmp_path)
+    fake_key = "offline-fixture-never-print"
+    (tmp_path / ".env").write_text(f"TIINGO_API_KEY={fake_key}\nALPACA_API_KEY=other-never-print\n")
+    tools = _stubs(tmp_path, PREFLIGHT_STUB)
+    trace = tmp_path / "calls"
+    env = dict(os.environ, PATH=f"{tools}:{os.environ['PATH']}", TRACE=str(trace), ACTIVE_PROJECT="demo")
+
+    def run(mode, *args):
+        trace.write_text("")
+        r = subprocess.run(
+            ["bash", str(cloud / "preflight_ops_shadow.sh"), *args],
+            env=dict(env, MODE=mode),
+            capture_output=True,
+            text=True,
+            cwd=tmp_path,
+        )
+        calls = trace.read_text()
+        assert fake_key not in r.stdout + r.stderr + calls and "other-never-print" not in r.stdout + calls
+        assert "unexpected" not in calls, calls
+        for line in calls.splitlines():
+            if line.startswith("gcloud"):
+                assert not MUTATING.search(line), line
+        return r.returncode, r.stdout
+
+    code, out = run("ok")
+    assert code == 0 and "  STOP  " not in out and "no STOP lines" in out, out
+    assert "shadow_v1.yaml unchanged" in out and "no earlier shadow backups" in out
+    for mode, needle in [
+        ("existing", "a pts-ops VM already exists"),
+        ("error", "could not list instances (unknown)"),
+        ("prior", "already holds backups"),
+        ("extra", "extra project roles: roles/editor"),
+        ("dirty", "working tree has changes"),
+    ]:
+        code, out = run(mode)
+        assert code == 1 and needle in out, (mode, out)
+    assert run("ok", "--apply")[0] == 2 and not trace.read_text()
+    cfg = tmp_path / "configs" / "ops" / "shadow_v1.yaml"
+    original = cfg.read_text()
+    cfg.write_text(original.replace("2027-01-04", "2027-01-05"))
+    code, out = run("ok")
+    assert code == 1 and "differs from the reviewed file" in out
+    cfg.write_text(original)
+    env["ACTIVE_PROJECT"] = "other"
+    code, out = run("ok")
+    assert code == 1 and "gcloud compute" not in trace.read_text()
+    env["ACTIVE_PROJECT"] = "demo"
+    (tmp_path / ".env").write_text(f"TIINGO_API_KEY={fake_key}\nTIINGO_API_KEY=duplicate\n")
+    code, out = run("ok")
+    assert code == 1 and "gcloud auth" not in trace.read_text()
+
+
+def test_preflight_pins_the_reviewed_shadow_config():
+    import hashlib
+
+    script = (ROOT / "scripts" / "cloud" / "preflight_ops_shadow.sh").read_text()
+    want = re.search(r"EXPECTED_CONFIG_SHA=([0-9a-f]{64})", script).group(1)
+    got = hashlib.sha256((ROOT / "configs" / "ops" / "shadow_v1.yaml").read_bytes()).hexdigest()
+    assert want == got
+
+
+def test_ops_vm_installs_no_unrelated_scheduled_job_by_default(tmp_path):
+    import os
+    import subprocess
+
+    cloud = _cloud_copy(tmp_path)
+    tools = _stubs(
+        tmp_path,
+        'case "$*" in "iam service-accounts describe"*) exit 0 ;; '
+        '"compute instances describe"*) exit 1 ;; esac\n',
+    )
+    env = dict(os.environ, PATH=f"{tools}:{os.environ['PATH']}", TRACE=str(tmp_path / "calls"))
+
+    def startup(*args):
+        r = subprocess.run(
+            ["bash", str(cloud / "create_ops_vm.sh"), *args], env=env, capture_output=True, text=True
+        )
+        assert r.returncode == 0, r.stderr
+        path = re.search(r"startup-script=(\S+)", r.stdout).group(1)
+        return open(path).read(), r.stdout
+
+    text, out = startup()
+    assert "cron" not in text and "ops_daily.sh" not in out
+    assert "--service-account=pts-ops-vm@demo" in out and "--machine-type=e2-small" in out
+    text, out = startup("--with-daily-collector")
+    assert "/etc/cron.d/pts" in text and "ops_daily.sh" in out
+
+
+ALERTS_STUB = r"""
+S="$STUBSTATE"; mkdir -p "$S"
+case "$*" in
+  "logging metrics describe"*) [[ -f "$S/metric" ]] ;;
+  "logging metrics create"*) touch "$S/metric" ;;
+  "beta monitoring channels list"*) cat "$S/channel" 2>/dev/null; true ;;
+  "beta monitoring channels create"*) echo projects/demo/notificationChannels/1 | tee "$S/channel" ;;
+  "alpha monitoring policies list"*)
+    if [[ "$MODE" == failpolicies ]]; then exit 3; fi
+    cat "$S/policies" 2>/dev/null; true ;;
+  "alpha monitoring policies create"*)
+    f="${!#}"; f="${f#--policy-from-file=}"
+    sed -n 's/^  "displayName": "\(.*\)",$/\1/p' "$f" | head -n 1 >> "$S/policies" ;;
+  "billing budgets list"*) cat "$S/budgets" 2>/dev/null; true ;;
+  "billing budgets create"*) echo "PTS monthly" >> "$S/budgets" ;;
+  *) echo "unexpected $*" >> "$TRACE"; exit 99 ;;
+esac
+"""
+
+
+def test_alert_setup_can_be_rerun_without_duplicates(tmp_path):
+    import os
+    import subprocess
+
+    cloud = _cloud_copy(tmp_path)
+    tools = _stubs(tmp_path, ALERTS_STUB)
+    trace = tmp_path / "calls"
+    env = dict(
+        os.environ,
+        PATH=f"{tools}:{os.environ['PATH']}",
+        TRACE=str(trace),
+        STUBSTATE=str(tmp_path / "gcp"),
+        MODE="ok",
+    )
+
+    def run(*args, **extra):
+        trace.write_text("")
+        r = subprocess.run(
+            ["bash", str(cloud / "setup_ops_alerts.sh"), "me@example.com", *args],
+            env=dict(env, **extra),
+            capture_output=True,
+            text=True,
+        )
+        assert "unexpected" not in trace.read_text(), trace.read_text()
+        return r, trace.read_text()
+
+    r, calls = run()  # dry run: listings only
+    assert r.returncode == 0 and " create" not in calls, r.stderr
+    r, calls = run("--apply")
+    assert r.returncode == 0, r.stderr
+    assert calls.count(" create") == 5  # metric, channel, 2 policies, budget
+    assert "--filter-projects=projects/demo" in calls
+    assert (tmp_path / "gcp" / "policies").read_text().count("\n") == 2
+    r, calls = run("--apply")
+    assert r.returncode == 0 and " create" not in calls and r.stdout.count("already done") == 5, r.stdout
+    (tmp_path / "gcp" / "policies").unlink()
+    r, calls = run("--apply", MODE="failpolicies")
+    assert (
+        r.returncode != 0 and "policies create" not in calls and "Could not list alert policies" in r.stderr
+    )
