@@ -59,8 +59,8 @@ exploration only, small effects, or theory without a direct test here.
   5-session half-life), build the target from the averaged forecast, and rebalance weekly or
   move half the gap each session.
 - **Trade size:** from the smoothed target, not the raw one.
-- **Rationale:** about 30% of turnover was forecast noise. Averaging removes it before it
-  becomes trades: +3.4 to +6.3 pp a year in the base market with less turnover. This is a
+- **Rationale:** removing forecast noise cut turnover by about 30% in the ablation (41.6× to
+  29.2×). Averaging removes much of it before it becomes trades: +3.4 to +6.3 pp a year in the base market with less turnover. This is a
   change to the forecast, not to position management.
 - **Applies when:** forecast errors are short-lived compared with the signal.
 - **Fails when:** forecast errors persist for weeks (C4: no gain or a small loss), or when

@@ -27,7 +27,7 @@ value over a year:
 Price drift is **under 2%** of turnover. This is why no-trade bands, which exist to stop
 trading on drift, have almost nothing to work on here.
 
-Within the target moves:
+Within the target moves (accounting split of the turnover itself):
 
 | Source of target change | × a year | Share |
 |---|---:|---:|
@@ -40,6 +40,11 @@ On average 5.0 of 10 names are eligible and 4.4 names enter or leave at every we
 rebalance. The eligibility rule f > 0 sits exactly where the forecast is least informative,
 and the forecast crosses zero often because its observed value is the latent signal plus
 noise 1.5 times larger.
+
+This accounting split says *where* the trades land, not *why* the target moved. A crossing
+can be caused by a genuine change in the latent signal or by forecast noise alone, so the
+29.3× of crossings is not "signal turnover" and the 12.2× of held-name changes is not "noise
+turnover". The causal question is answered separately by the ablations in section 3.
 
 ## 3. Controlled ablations (frictionless, same paths unless noted)
 
@@ -67,12 +72,16 @@ One change at a time. Effects interact, so the reductions do not add.
 
 ## 4. What this means
 
-1. **About 30% of the turnover is forecast noise.** Removing the noise lowers turnover from
-   41.6× to 29.2× and almost doubles the predictable return captured. A five-session EWMA of
+1. **Removing forecast noise lowers turnover by about 30%.** In the ablation, a noise-free
+   forecast lowers turnover from 41.6× to 29.2× and almost doubles the predictable return
+   captured. A five-session EWMA of
    the forecast removes most of that noise turnover (26.8×) and raises capture from 8.1% to
    8.9% with no trading rule at all.
-2. **About 70% is the signal itself changing sign.** Even a perfect forecast of a 6.6-day
-   signal turns the eligible set over every week. That turnover is the cost of following a
+2. **Even a noise-free forecast keeps about 70% of the turnover (29.2× of 41.6×).** A
+   perfect forecast of a 6.6-day signal still turns the eligible set over every week. This
+   70% comes from the ablation and is a different quantity from the 70% share of crossings in
+   section 2: the two splits are not parts of one decomposition, their similar shares are a
+   coincidence, and some crossings in the base case are themselves caused by noise. That turnover is the cost of following a
    short-lived signal; only slower trading or a slower signal can reduce it, and slower
    trading gives up capture (monthly: 4.2% vs 8.1%).
 3. **Drift (under 2%), caps, integer rounding and gross changes are minor.** Execution-side

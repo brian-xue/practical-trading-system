@@ -14,6 +14,7 @@ synthetic. Start with `FINAL_REPORT.md` and `DECISION_MEMO.md`.
 | `CLOSED_LOOP_ARCHITECTURE.md` | Phase 4.0 runner: layers, timeline, state, mandatory vs discretionary trades |
 | `EXECUTION_AND_ACCOUNTING_AUDIT.md` | Corrections to first-round demos, Phase 3 compatibility, invariants, known simplifications |
 | `TURNOVER_DECOMPOSITION.md` | Where Phase 3's 41.6× turnover comes from |
+| `CORRECTIONS_2026-12-25.md` | Wording correction to the turnover split (no numbers changed) |
 | `EXPERIMENTAL_DESIGN.md` | Market, environments, policy families, fairness rules, stages, runtime |
 | `EXPLORATORY_RESULTS.md` | Stage B results (300 paths per cell) |
 | `POLICY_COMPARISON.md` | Family-by-family verdicts (A–J) and candidate reduction |

@@ -47,13 +47,16 @@ costly failure, a signal that stops working, is not addressed by any adjustment-
 
 ### 2. What actually caused the previous high turnover?
 
-Of Phase 3's 41.6× a year [explore, exact accounting split]:
+Of Phase 3's 41.6× a year [explore]:
 
-- **Target movement is 98% of it; price drift under 2%.**
-- About **70% is names entering and leaving the eligible set**, because the eligibility rule
-  (forecast > 0) sits where the forecast crosses zero most often.
-- About **30% is forecast noise**: with a noise-free forecast turnover falls to 29.2× and
-  predictable capture nearly doubles.
+- **Target movement is 98% of it; price drift under 2%** (exact accounting split).
+- **Where the trades land (accounting split):** 29.3× (about 70%) comes from names entering
+  and leaving the eligible set, because the eligibility rule (forecast > 0) sits where the
+  forecast crosses zero most often; 12.2× (about 30%) from weight changes among names held.
+- **What noise causes (separate ablation):** with a noise-free forecast turnover falls to
+  29.2×, about 30% lower, and predictable capture nearly doubles.
+- These are two different splits. The similar shares are a coincidence, and some of the
+  crossings are themselves caused by noise, so crossings are not "signal turnover".
 - Caps, gross changes and whole-share rounding are minor.
 
 So most unnecessary trading enters *before* the target exists, which is why execution-side

@@ -83,7 +83,8 @@ discovery.
 Entry at forecast z > 0.5, exit at z < 0 reduced daily turnover from 195× to 174× and raised
 capture slightly, but still lost about 4 pp to weekly at 5 bp. Combined with partial 0.2 it
 came within 0.2 pp of weekly. Widening the dead zone delays genuine exits as well as noisy
-ones, because about 70% of name changes are real sign changes of a short-lived signal.
+ones, because a short-lived signal really does change sign often: even a noise-free forecast keeps
+29.2× of the 41.6× turnover.
 
 ## 7. Family H — asymmetric adjustment
 

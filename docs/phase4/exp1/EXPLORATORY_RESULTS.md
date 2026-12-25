@@ -25,8 +25,8 @@ as well as with A5.
    hl60, 5 bp: monthly 11.30% vs partial 0.1 10.93%). Partial adjustment never catches up
    fully with an old target; periodic full rebalancing does.
 4. **No-trade bands do not help here.** Bands to target barely reduce daily turnover (195× to
-   185× at 5 pp) because about 70% of turnover is names entering and leaving the target and
-   another 30% is forecast noise; drift is under 2% (`TURNOVER_DECOMPOSITION.md`). Bands to the
+   185× at 5 pp) because about 70% of turnover lands on names entering and leaving the target (and a
+   noise-free forecast would cut turnover by about 30%, a separate ablation); drift is under 2% (`TURNOVER_DECOMPOSITION.md`). Bands to the
    boundary cut turnover more but leave residual positions in names whose target became zero:
    gross drifts to 0.85 against a 0.70 target and positions are held for years. Forcing a full
    exit at a zero target restores the exposure (0.57) but brings turnover back to 125×. Every
