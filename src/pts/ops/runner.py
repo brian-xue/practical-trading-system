@@ -89,6 +89,7 @@ class Runner:
         code_version: str = "unknown",
         paper=None,
         log_stream=None,
+        probe_publication: bool | None = None,
     ) -> None:
         self.cfg = cfg
         self.state = Path(state_dir)
@@ -99,6 +100,8 @@ class Runner:
         self.code_version = code_version
         self.paper = paper
         self.log_stream = log_stream if log_stream is not None else sys.stdout
+        # Read-only publication-time probe before start_session (forward runs only by default).
+        self.probe_publication = provenance == "forward" if probe_publication is None else probe_publication
         self.universe = list(cfg["universe"])
         self.weights = dict(cfg["weights"])
         self.cm = CostModel.from_dict(cfg.get("costs"))
@@ -242,6 +245,8 @@ class Runner:
         latest = self.cal.latest_finished(now, self.ready_delay)
         if latest is None or latest < self.start:
             self.log("INFO", "nothing_to_do", latest_finished=str(latest), start=self.start.isoformat())
+            if self.probe_publication:
+                self._probe(now)
             self._paper_tick()
             return EXIT_OK
         todo = [s for s in self.cal.sessions_between(self.start, latest) if not self._done(s)]
@@ -253,6 +258,25 @@ class Runner:
         self._paper_tick()
         self.log("INFO", "run_complete", processed=[s.isoformat() for s in todo])
         return EXIT_OK
+
+    def _probe(self, now) -> None:
+        from pts.ops.probe import probe_publication
+
+        try:
+            rec = probe_publication(self.source, self.cal, self.universe, now, self.state)
+        except Exception as exc:  # the probe is informational; it never fails or blocks a run
+            self.log("WARNING", "publication_probe_failed", error=f"{type(exc).__name__}: {exc}"[:200])
+            return
+        if rec is not None:
+            self.log(
+                "INFO",
+                "publication_probe",
+                session=rec["session"],
+                minutes_after_close=rec["minutes_after_close"],
+                present=rec["present"],
+                absent=rec["absent"],
+                error=rec.get("error"),
+            )
 
     def _paper_tick(self) -> None:
         if self.paper is not None:

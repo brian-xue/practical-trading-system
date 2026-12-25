@@ -17,15 +17,17 @@ come from `scripts/cloud/config.env` (gitignored).
 
 Holidays and weekends produce no session. The timer keeps running; the runner does nothing.
 
-## 2. First deployment (needs Brian's go-ahead: it creates the VM)
+## 2. First deployment (Brian runs it on his Mac; it creates the VM)
+
+The full step-by-step version is [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md).
+
 
 1. `scripts/cloud/create_ops_vm.sh --apply` (existing script: e2-small, Debian 12, Docker, no
    inbound ports, SSH through IAP). It also installs the existing `ops_daily.sh` research data
    cron; the shadow system does not depend on it.
-2. Copy the Tiingo token to the VM yourself (not through the repo or bucket):
-   `gcloud compute scp --tunnel-through-iap .env pts-ops:/tmp/.env --zone=<zone>` then
-   `sudo install -m 600 -o root /tmp/.env /etc/pts/.env && rm /tmp/.env`.
-   Only `TIINGO_API_KEY` is needed for shadow mode. No Alpaca keys yet.
+2. Copy only the Tiingo key to the VM yourself (not through the repo or bucket), with the
+   commands in [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md) step 8: they copy the single
+   `TIINGO_API_KEY` line, never the whole `.env`, so Alpaca keys stay on the Mac.
 3. Build the image from a clean, pushed commit: `scripts/cloud/build_image.sh --apply`. Note the
    digest it prints.
 4. `scripts/cloud/deploy_ops_shadow.sh <region>-docker.pkg.dev/<project>/pts/pts@sha256:<digest> --apply`.

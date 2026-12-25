@@ -68,7 +68,7 @@ or the real provider; not claimed.
 |---|---|---|
 | Provider access and limits for SPY, EFA, IEF, GLD | PASS | real run 2026-12-25: 53 bars each, 11 requests on the free tier |
 | Raw OHLCV, dividends and splits, calendar alignment | PASS | no missing or extra sessions (12-24 early close included); 5 dividends seen; no split in the window |
-| Same-evening publication delay | UNVERIFIED | fetched the day after the last session; the first VM week shows it |
+| Same-evening publication delay | UNVERIFIED | fetched the day after the last session. Before 2027-01-04 the runner fetches nothing, so a read-only probe records when each bar first appears (`probe.py`, `test_ops_probe.py`, runbook step 13); never written to the ledger |
 | Retry and missing-data behaviour | PASS | runner tests; real provider: unknown ticker 404, future window 0 rows, bad token 403 |
 | ≥ 20 real sessions replayed through P0, P1, P2 as reconstruction | PASS | 25 sessions, all exit 0, 204 records, audit clean, no alerts; private `reconstruction` ledger |
 
@@ -103,8 +103,9 @@ project. Exit 0 = pass, 1 = a check failed, 2 = could not run.
 ## 3. Remaining blockers and decisions
 
 1. Done 2026-12-25: real-data check PASS.
-2. **Go-ahead to create the ops VM** (e2-small, ≈ $18/month from Free Trial credit, inside the
-   approved $200 scope).
+2. **Running the deployment.** The cloud sessions have no Google Cloud login, so Brian runs
+   [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md) on his Mac (e2-small, ≈ $18/month from Free
+   Trial credit, inside the approved $200 scope).
 3. **Universe, weights, capital, start date** (SPY/EFA/IEF/GLD 40/20/30/10, $100k each, first
    session 2027-01-04). If the VM is deployed after 2027-01-04, sessions before the deploy are
    recorded MISSED; to avoid that, give the config a new version with a later `start_session`.
@@ -125,21 +126,24 @@ project. Exit 0 = pass, 1 = a check failed, 2 = could not run.
 
 ## 5. Exact deployment procedure
 
-All commands from the repository on Brian's Mac unless stated; each script is a dry run without
-`--apply`. Details and recovery in [OPERATIONS.md](OPERATIONS.md).
+The cloud sessions have no Google Cloud login, so Brian runs every `--apply` command on his Mac.
+The step-by-step version, with a dry run before each `--apply`, a read-only check of what
+already exists in the project, what each step should print and where to stop, is
+[DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md). In short:
 
-1. `uv run python scripts/ops_validate_real_data.py --out ~/pts-private/realdata-<date>` → PASS.
-2. Push the branch; `scripts/cloud/build_image.sh --apply` from a clean checkout; note the digest.
-3. `scripts/cloud/create_ops_vm.sh --apply`.
-4. Copy the token: `gcloud compute scp --tunnel-through-iap .env pts-ops:/tmp/.env --zone=<zone>`,
-   then on the VM `sudo install -m 600 -o root /tmp/.env /etc/pts/.env && rm /tmp/.env`.
-5. `scripts/cloud/deploy_ops_shadow.sh <region>-docker.pkg.dev/<project>/pts/pts@sha256:<digest> --apply`
-   (runs the ops tests inside the image on the VM, enables the timer).
-6. On the VM: `journalctl -u pts-shadow -n 50`; one run should log `nothing_to_do` (before the
-   start date). In Logs Explorer confirm the line has `resource.type="gce_instance"` and
-   `jsonPayload.message`.
-7. `scripts/cloud/setup_ops_alerts.sh <email> --apply` after the first logged run.
-8. Test the alert path: on the VM,
-   `gcloud logging write pts-shadow-host "PTS_ALERT test" --severity=ERROR`; confirm the email.
-9. Check the bucket has `snapshots/<id>/manifest.json` after the next run.
-10. Record the deploy in OPERATIONS §6.
+0. Settle universe, weights, capital and start date: the first run writes the config into the
+   ledger, and a later change needs a new config version.
+1. Switch the Mac's checkout to `feat/phase5-shadow-ops`; check `gcloud auth list`, the project
+   and `scripts/cloud/config.env`.
+2. List what exists (image repository, bucket, VM, log metric, alert policies).
+3. `setup_project.sh` and `create_bucket.sh` only where something is missing.
+4. `build_image.sh --apply` from the clean branch; read the digest.
+5. `create_ops_vm.sh --apply`.
+6. Copy only `TIINGO_API_KEY` to `/etc/pts/.env` (the Alpaca keys stay on the Mac).
+7. `deploy_ops_shadow.sh <image>@sha256:<digest> --apply` (ops tests run in the image on the VM,
+   then the timer starts).
+8. Check `journalctl` and Logs Explorer: `nothing_to_do` and `publication_probe` lines before
+   the start date.
+9. `setup_ops_alerts.sh <email> --apply` after the first logged run; send a test alert.
+10. Check the bucket snapshots; after a few sessions read `ops_run.py probe-report`; record the
+    deploy in OPERATIONS §6.

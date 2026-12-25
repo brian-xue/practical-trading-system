@@ -72,6 +72,7 @@ def main(argv: list[str] | None = None) -> int:
             "mark-uploaded",
             "restore",
             "accept-restore",
+            "probe-report",
         ],
     )
     ap.add_argument("--config", type=Path, default=Path("configs/ops/shadow_v1.yaml"))
@@ -100,6 +101,23 @@ def main(argv: list[str] | None = None) -> int:
         if alerts.exists():
             for line in alerts.read_text().splitlines()[-10:]:
                 print(line)
+        return EXIT_OK
+
+    if a.command == "probe-report":
+        from pts.ops.probe import summarize
+
+        rows = summarize(state)
+        if not rows:
+            print("no publication probe records yet")
+            return EXIT_OK
+        print("session     symbol  last check without bar  first check with bar  (minutes after close)")
+        for r in rows:
+            absent = r.get("last_absent_minutes")
+            seen = r.get("first_seen_minutes")
+            print(
+                f"{r['session']}  {r['symbol']:<6}  {'-' if absent is None else absent:>22}  "
+                f"{'not yet' if seen is None else seen:>20}"
+            )
         return EXIT_OK
 
     if a.command == "halt":

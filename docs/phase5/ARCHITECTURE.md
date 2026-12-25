@@ -51,6 +51,7 @@ The image is the same either way, so moving to a job later only changes where st
 | `corrections.py` | Corporate actions that reach the ledger after the decision deadline: computes the entitlement each portfolio missed (shares, cash in lieu, dividend cash, mark ratio) and records it as a separate `ca_correction`; applied once, at the next session's settlement |
 | `backup.py` | Snapshots with manifests, `check-extends` before upload, staged and validated restore that never replaces a healthy local ledger and carries HALT |
 | `real_data.py` | Read-only real-data check and 25-session `reconstruction` replay (`scripts/ops_validate_real_data.py`) |
+| `probe.py` | Before `start_session` only: read-only note of when each symbol's bar for the latest session first appears; writes `state/probe/publication.jsonl`, never the ledger; `ops_run.py probe-report` summarises it |
 | `runner.py` | The run loop, alerts, heartbeat, and `audit()`, which recomputes every book and decision from the recorded data and compares |
 | `report.py` | Daily report (Markdown + JSON), labelled with the ledger's provenance |
 | `broker/` | Paper path, offline only: adapter interface, mock broker, Alpaca paper adapter with live-trading isolation, order manager (PAPER_TRADING_PATH.md) |

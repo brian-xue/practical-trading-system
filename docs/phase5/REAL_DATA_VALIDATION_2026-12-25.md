@@ -38,6 +38,11 @@ monthly tranches). These counts match each strategy's schedule.
 
 - **Same-evening publication time.** The data was fetched the day after the last session, so
   this run does not show how soon after the close Tiingo publishes. The runner's first attempt
-  is close + 120 min with retries to next open − 60 min; the first week of VM runs before
-  2027-01-04 (logs `waiting_for_data` / `run_complete`) will show it.
+  is close + 120 min with retries to next open − 60 min. Correction (2026-12-25, later the same
+  day): an earlier version said the first week of VM runs before 2027-01-04 would show this.
+  It would not have, because before `start_session` the runner logs `nothing_to_do` and
+  fetches nothing. A read-only publication probe now fills that gap: on those pre-start runs
+  it notes when each ETF's bar first appears and writes only `state/probe/publication.jsonl`,
+  never the ledger (`src/pts/ops/probe.py`, `ops_run.py probe-report`,
+  DEPLOY_RUNBOOK_MAC step 13). Until the probe has a few sessions, this stays unverified.
 - A real split (none in the window); covered by synthetic tests only.

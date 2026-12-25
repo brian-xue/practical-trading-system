@@ -8,7 +8,8 @@ corrections in this round: [CORRECTIONS_2026-12-25.md](CORRECTIONS_2026-12-25.md
 | Document | Contents |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | hosting decision, components, records and guarantees, universe and portfolios |
-| [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md) | PASS / FAIL / UNVERIFIED checklist, real-data blocker, deployment procedure |
+| [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md) | PASS / FAIL / UNVERIFIED checklist, real-data result, deployment procedure |
+| [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md) | Step-by-step deployment from the Mac: dry runs, what exists, expected output, where to stop |
 | [CORRECTIONS_2026-12-25.md](CORRECTIONS_2026-12-25.md) | ledger integrity, restore, delayed corporate actions, monitoring: before and after |
 | [OPERATIONS.md](OPERATIONS.md) | deployment steps, daily cycle, recovery, backups, monthly cost, Free Trial |
 | [PAPER_TRADING_PATH.md](PAPER_TRADING_PATH.md) | Alpaca paper-only path built against a mock broker; gaps before enabling |

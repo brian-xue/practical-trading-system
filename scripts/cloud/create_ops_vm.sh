@@ -2,10 +2,8 @@
 # The always-on ops VM (Debian, Docker). It runs the daily data refresh (ops_daily.sh) and,
 # later, paper trading. No inbound ports: SSH only through IAP.
 # Usage: scripts/cloud/create_ops_vm.sh [--apply]
-# Afterwards copy your .env (Tiingo/Alpaca keys) yourself:
-#   gcloud compute scp --tunnel-through-iap .env pts-ops:/tmp/.env --zone=$ZONE
-#   gcloud compute ssh pts-ops --tunnel-through-iap --zone=$ZONE \
-#     --command='sudo install -m 600 -o root /tmp/.env /etc/pts/.env && rm /tmp/.env'
+# Afterwards copy only the Tiingo key to the VM yourself (shadow mode needs no Alpaca keys);
+# the exact commands are step 8 of docs/phase5/DEPLOY_RUNBOOK_MAC.md.
 source "$(dirname "$0")/_common.sh"
 STARTUP="$(mktemp)"
 cat > "$STARTUP" <<SH

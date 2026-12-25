@@ -76,3 +76,28 @@ reported in its place.
 ## 7. Deferred (documented, not fixed)
 
 Phase 4 minimum-fee repeated selling; Phase 5 paper cash reconciliation (DEPLOYMENT_READINESS §4).
+
+## Addendum (later on 2026-12-25): publication time and who runs the deploy
+
+Found by the coordinating session's check of `19e5f6f`.
+
+1. **The first VM week would not have shown Tiingo's publication delay.** REAL_DATA_VALIDATION
+   and DEPLOYMENT_READINESS said it would, but before `start_session` the runner logs
+   `nothing_to_do` and fetches nothing. Fix: a read-only probe (`src/pts/ops/probe.py`) runs only
+   on those pre-start forward runs, notes which ETFs already have a complete bar for the latest
+   finished session, stops asking once all four are seen, and writes only
+   `state/probe/publication.jsonl`, never the ledger. A failed request is noted and never fails
+   the run. `ops_run.py probe-report` prints, per session and symbol, the last check without the
+   bar and the first check with it. Tests: `tests/test_ops_probe.py` (6), also run inside the
+   image at deploy. The config file and its hash are unchanged, so the forward ledger's config
+   record is the same as before.
+2. **The deployment runs on Brian's Mac.** Neither cloud session has a Google Cloud login, so
+   the task's question "should I create the VM" was misleading. New
+   [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md): branch switch, login and config checks, a
+   read-only list of what already exists, a dry run before each `--apply`, expected output and
+   stop points.
+3. **Only the Tiingo key goes to the VM.** The documented step copied the whole `.env`, which can
+   also hold Alpaca keys that shadow mode does not need. The runbook copies the single
+   `TIINGO_API_KEY` line; OPERATIONS and `create_ops_vm.sh` point to it.
+4. The runbook states that the first run writes the config into the ledger, so universe,
+   weights, capital and start date must be settled before deploying.
