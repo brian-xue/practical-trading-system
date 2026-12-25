@@ -301,8 +301,12 @@ def test_forced_exit_overrides_a_band():
     forced = np.zeros((1, T, 2), bool)
     forced[0, 10:, 0] = True
     r = sim.run(
-        a, M.Policy("hold", EnterThenHold()), FixedTarget([0.25, 0.25]),
-        sim.SimConfig(k_real_bps=0, warmup=5, hard_cap=None), forced=forced, keep_weights=True,
+        a,
+        M.Policy("hold", EnterThenHold()),
+        FixedTarget([0.25, 0.25]),
+        sim.SimConfig(k_real_bps=0, warmup=5, hard_cap=None),
+        forced=forced,
+        keep_weights=True,
     )
     w = r.extra["weights"][0]
     assert w[3, 0] == pytest.approx(0.25) and w[-1, 0] == 0.0 and w[-1, 1] == pytest.approx(0.25)

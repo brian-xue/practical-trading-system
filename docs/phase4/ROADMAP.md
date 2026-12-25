@@ -1,6 +1,6 @@
 # Phase 4 — Prioritised roadmap
 
-Status: proposal, 2026-12-24. Effort in working sessions of the kind used in Phase 3. Every
+Status: proposal 2026-12-24; updated 2026-12-25 after Experiment 1 (section 5). Effort in working sessions of the kind used in Phase 3. Every
 experiment gets a frozen protocol before confirmation. No step involves real-money or paper
 trading, real-market threshold fitting or paid data.
 
@@ -12,8 +12,8 @@ asset. The roadmap measures those channels in order of expected decision value p
 
 | Order | Step | Channel | Why now | Effort |
 |---|---|---|---|---|
-| P4.0 | Closed-loop runner and position state; regression test that immediate adjustment reproduces Phase 3 path by path | — | every later step needs it; small | 1–2 |
-| P4.1 | **Experiment 1**: cost-aware tracking (partial adjustment, cost-scaled bands, eligibility hysteresis) on Phase 3 environments | costs | strongest theory; D5 already positive; may change Phase 3 rankings | 2–3 |
+| P4.0 ✓ | Closed-loop runner and position state; regression test that immediate adjustment reproduces Phase 3 path by path | — | every later step needs it; small | 1–2 |
+| P4.1 ✓ | **Experiment 1**: cost-aware tracking (partial adjustment, cost-scaled bands, eligibility hysteresis) on Phase 3 environments | costs | strongest theory; D5 already positive; may change Phase 3 rankings | 2–3 |
 | P4.2 | **Experiment 2**: stops and exits against exposure-matched benchmarks under i.i.d., momentum, regimes and gaps; whipsaw, missed-recovery and loss-avoided accounting; filter-based benchmark | persistence | the brief's high-priority question; settles when stops are worth their cost | 3–4 |
 | P4.3 | **Experiment 3**: dip buying and grids with inventory caps and invalidation under uncertain mean reversion, moving levels and impairment | reversion | the motivating question of the phase; decides whether any concave rule deserves forward research | 2–3 |
 | P4.4 | Entry and deployment with cash flows (lump sum, DCA, evidence-based scaling); TWR, MWR, contribution-adjusted wealth | premium, information | needed before any real deployment plan; mostly confirms known results | 1–2 |
@@ -65,3 +65,24 @@ rules enter it only after a confirmed synthetic result and Brian's decision.
   equities, recommend no stop rules except explicit constraints and close the stop question.
 - If Experiment 3 finds dip buying needs reversion that is both strong and stable, recommend
   dropping concave rules from forward consideration unless a forecast model supplies the level.
+
+## 5. Update after Experiment 1 (2026-12-25)
+
+P4.0 and P4.1 are done (`exp1/FINAL_REPORT.md`). Changes to the plan:
+
+- **P4.2 Experiment 2 gains a second question.** Besides stops on a single position, it should
+  test a portfolio-level *forecast-skill monitor*: reduce gross or fall back to a slow
+  benchmark when realised forecast skill collapses. Experiment 1 showed that no adjustment
+  rule notices a dead or inverted signal (cells C6, C7), and that this is where the largest
+  avoidable losses were.
+- **Forecast smoothing moves to the forecasting layer.** Its large gain is conditional on
+  short-lived forecast errors. Before any adoption, the persistence of real forecast errors
+  must be measured on the forecasts actually used (a historical check, not a threshold fit).
+- **Small-account execution becomes an explicit design input.** Minimum trade size and
+  order-count budgets dominate at $10,000 and below; P4.4 (deployment with cash flows) should
+  include them.
+- **No change to the Phase 3 allocation default** (capped linear stays ahead of equal weight
+  under every manager). No Phase 3 correction is needed.
+- **Bands are dropped for signal-driven portfolios.** They may still be the right tool for a
+  slow strategic allocation; that case is not on the roadmap.
+- **Policy J (control-theoretic benchmark)** stays deferred.

@@ -1,0 +1,1841 @@
+{
+ "source": [
+  "results/confirmation.json (frozen protocol exp1-confirmation-v1)",
+  "results/exploration.json"
+ ],
+ "baseline": "A5 immediate weekly",
+ "near_zero_threshold": 0.005,
+ "confirmation": {
+  "C0": {
+   "env": "base",
+   "cost_bp": 0,
+   "rows": {
+    "A1 immediate daily": {
+     "log_growth_diff": 0.01779617994115748,
+     "log_growth_diff_se": 0.0006011097089417057,
+     "arith_diff": 0.017817672970152423,
+     "gross_return_diff": 0.017817672970152423,
+     "cost_saved": 0.0,
+     "identity_residual": 0.0,
+     "pred_capture_diff": 0.018071512442802237,
+     "capture_retained_vs_daily": 1.0,
+     "capture_retained_vs_weekly": 1.2209646961076503,
+     "gross_ratio": 1.002283483263555,
+     "turnover_ratio": 4.693556232904089,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A21 immediate monthly": {
+     "log_growth_diff": -0.040765719053407416,
+     "log_growth_diff_se": 0.000700825419751241,
+     "arith_diff": -0.04085646660106687,
+     "gross_return_diff": -0.04085646660106687,
+     "cost_saved": 0.0,
+     "identity_residual": 0.0,
+     "pred_capture_diff": -0.039228665616541404,
+     "capture_retained_vs_daily": 0.4261726352269976,
+     "capture_retained_vs_weekly": 0.5203417420593277,
+     "gross_ratio": 0.9904636485752027,
+     "turnover_ratio": 0.2590071284032678,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial 0.2": {
+     "log_growth_diff": -0.009287839360035932,
+     "log_growth_diff_se": 0.000435151425012197,
+     "arith_diff": -0.010587375140371766,
+     "gross_return_diff": -0.010587375140371766,
+     "cost_saved": 0.0,
+     "identity_residual": 0.0,
+     "pred_capture_diff": -0.010300885926452563,
+     "capture_retained_vs_daily": 0.7158672252002806,
+     "capture_retained_vs_weekly": 0.8740486090700874,
+     "gross_ratio": 0.9976425389627827,
+     "turnover_ratio": 0.8437426454828344,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial, cost-scaled": {
+     "log_growth_diff": 0.017796179941157477,
+     "log_growth_diff_se": 0.0006011097089417057,
+     "arith_diff": 0.017817672970152423,
+     "gross_return_diff": 0.017817672970152423,
+     "cost_saved": 0.0,
+     "identity_residual": 0.0,
+     "pred_capture_diff": 0.018071512442802237,
+     "capture_retained_vs_daily": 1.0,
+     "capture_retained_vs_weekly": 1.2209646961076503,
+     "gross_ratio": 1.002283483263555,
+     "turnover_ratio": 4.693556232904089,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "D band 0.05 to boundary, zero exit": {
+     "log_growth_diff": 0.006054463966976197,
+     "log_growth_diff_se": 0.0005805501312070604,
+     "arith_diff": 0.003407840805004461,
+     "gross_return_diff": 0.0034078408050044473,
+     "cost_saved": 0.0,
+     "identity_residual": 1.3877787807814457e-17,
+     "pred_capture_diff": 0.010162753625157867,
+     "capture_retained_vs_daily": 0.9207984619828928,
+     "capture_retained_vs_weekly": 1.1242624143113347,
+     "gross_ratio": 0.8265666707661411,
+     "turnover_ratio": 3.012448743389,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A5 weekly, exposure-matched to the band": {
+     "log_growth_diff": -0.014544851579718599,
+     "log_growth_diff_se": 0.0002149240296062126,
+     "arith_diff": -0.017058476653118174,
+     "gross_return_diff": -0.017058476653118188,
+     "cost_saved": 0.0,
+     "identity_residual": 1.3877787807814457e-17,
+     "pred_capture_diff": -0.010857556093445436,
+     "capture_retained_vs_daily": 0.710292502995361,
+     "capture_retained_vs_weekly": 0.8672420700672733,
+     "gross_ratio": 0.8348409062064305,
+     "turnover_ratio": 0.8612499745675453,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 10": {
+     "log_growth_diff": 0.02724113224062785,
+     "log_growth_diff_se": 0.0006045396063802912,
+     "arith_diff": 0.027261048457391177,
+     "gross_return_diff": 0.027261048457391177,
+     "cost_saved": 0.0,
+     "identity_residual": 0.0,
+     "pred_capture_diff": 0.026393456179667582,
+     "capture_retained_vs_daily": 1.0833393404008094,
+     "capture_retained_vs_weekly": 1.3227190885339368,
+     "gross_ratio": 1.002142991980634,
+     "turnover_ratio": 0.6836923418348353,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 5 + B partial 0.5": {
+     "log_growth_diff": 0.0333509699961141,
+     "log_growth_diff_se": 0.000551407895909493,
+     "arith_diff": 0.03319029311807596,
+     "gross_return_diff": 0.03319029311807596,
+     "cost_saved": 0.0,
+     "identity_residual": 0.0,
+     "pred_capture_diff": 0.032700814631959216,
+     "capture_retained_vs_daily": 1.1465038016980993,
+     "capture_retained_vs_weekly": 1.3998406658265858,
+     "gross_ratio": 1.0011590768023273,
+     "turnover_ratio": 0.645109587729147,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast Kalman + B partial 0.5": {
+     "log_growth_diff": 0.033453116696200456,
+     "log_growth_diff_se": 0.0005331325706151131,
+     "arith_diff": 0.03315758424000241,
+     "gross_return_diff": 0.03315758424000241,
+     "cost_saved": 0.0,
+     "identity_residual": 0.0,
+     "pred_capture_diff": 0.03335998354173417,
+     "capture_retained_vs_daily": 1.1531049881384752,
+     "capture_retained_vs_weekly": 1.407900481422709,
+     "gross_ratio": 1.001323944150578,
+     "turnover_ratio": 0.9492765529691165,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    }
+   }
+  },
+  "C1": {
+   "env": "base",
+   "cost_bp": 5,
+   "rows": {
+    "A1 immediate daily": {
+     "log_growth_diff": -0.05900644452102407,
+     "log_growth_diff_se": 0.0006022659479203087,
+     "arith_diff": -0.05900804891430359,
+     "gross_return_diff": 0.017781285229410165,
+     "cost_saved": -0.07678781717828669,
+     "identity_residual": -1.516965427071637e-06,
+     "pred_capture_diff": 0.018047370642367666,
+     "capture_retained_vs_daily": 1.0,
+     "capture_retained_vs_weekly": 1.2206043888808957,
+     "gross_ratio": 1.0019529966966239,
+     "turnover_ratio": 4.693390973290243,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A21 immediate monthly": {
+     "log_growth_diff": -0.025369599591252002,
+     "log_growth_diff_se": 0.0007015722594166372,
+     "arith_diff": -0.025455323647187,
+     "gross_return_diff": -0.040861299652245706,
+     "cost_saved": 0.015405658059831255,
+     "identity_residual": 3.1794522745154374e-07,
+     "pred_capture_diff": -0.039236106335254414,
+     "capture_retained_vs_daily": 0.4263398866743355,
+     "capture_retained_vs_weekly": 0.5203923368296776,
+     "gross_ratio": 0.9905590944964757,
+     "turnover_ratio": 0.25900851845198386,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial 0.2": {
+     "log_growth_diff": -0.006046561794871142,
+     "log_growth_diff_se": 0.0004358205832374308,
+     "arith_diff": -0.0073484903559117715,
+     "gross_return_diff": -0.010601796095216276,
+     "cost_saved": 0.0032540567720882943,
+     "identity_residual": -7.510327837897957e-07,
+     "pred_capture_diff": -0.010313309310162444,
+     "capture_retained_vs_daily": 0.7159845782071329,
+     "capture_retained_vs_weekly": 0.8739339185306633,
+     "gross_ratio": 0.9975888790438967,
+     "turnover_ratio": 0.8434842355174621,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial, cost-scaled": {
+     "log_growth_diff": -0.006046561794871142,
+     "log_growth_diff_se": 0.0004358205832374308,
+     "arith_diff": -0.0073484903559117715,
+     "gross_return_diff": -0.010601796095216276,
+     "cost_saved": 0.0032540567720882943,
+     "identity_residual": -7.510327837897957e-07,
+     "pred_capture_diff": -0.010313309310162444,
+     "capture_retained_vs_daily": 0.7159845782071329,
+     "capture_retained_vs_weekly": 0.8739339185306633,
+     "gross_ratio": 0.9975888790438967,
+     "turnover_ratio": 0.8434842355174621,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "D band 0.05 to boundary, zero exit": {
+     "log_growth_diff": -0.035785356897976454,
+     "log_growth_diff_se": 0.0005813458775896355,
+     "arith_diff": -0.03844660544303147,
+     "gross_return_diff": 0.003386735715857056,
+     "cost_saved": -0.04183165681290958,
+     "identity_residual": -1.684345978941737e-06,
+     "pred_capture_diff": 0.010151177104150533,
+     "capture_retained_vs_daily": 0.920924295818416,
+     "capture_retained_vs_weekly": 1.1240842373030069,
+     "gross_ratio": 0.8263667777412589,
+     "turnover_ratio": 3.0120465634783504,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A5 weekly, exposure-matched to the band": {
+     "log_growth_diff": -0.011666706573469895,
+     "log_growth_diff_se": 0.00021510539408000414,
+     "arith_diff": -0.014181450982444485,
+     "gross_return_diff": -0.017068030419925898,
+     "cost_saved": 0.0028858151728241854,
+     "identity_residual": 7.642646572270095e-07,
+     "pred_capture_diff": -0.010863680757410829,
+     "capture_retained_vs_daily": 0.7104729339519656,
+     "capture_retained_vs_weekly": 0.867206381362856,
+     "gross_ratio": 0.8348025366267542,
+     "turnover_ratio": 0.8611961623398409,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 10": {
+     "log_growth_diff": 0.03379277804809204,
+     "log_growth_diff_se": 0.0006051861330729133,
+     "arith_diff": 0.03380545961662258,
+     "gross_return_diff": 0.02722466071664889,
+     "cost_saved": 0.006582013218522045,
+     "identity_residual": -1.2143185483537433e-06,
+     "pred_capture_diff": 0.02636931437923301,
+     "capture_retained_vs_daily": 1.0833393404008094,
+     "capture_retained_vs_weekly": 1.3223287535405626,
+     "gross_ratio": 1.0018125517384027,
+     "turnover_ratio": 0.6834139958566172,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 5 + B partial 0.5": {
+     "log_growth_diff": 0.040700032204391445,
+     "log_growth_diff_se": 0.0005521401969233218,
+     "arith_diff": 0.04053317399596702,
+     "gross_return_diff": 0.03316037816402809,
+     "cost_saved": 0.007382806549726289,
+     "identity_residual": -1.0010717787355128e-05,
+     "pred_capture_diff": 0.03268116235273913,
+     "capture_retained_vs_daily": 1.1465487615955177,
+     "capture_retained_vs_weekly": 1.3994824504694445,
+     "gross_ratio": 1.000881841500407,
+     "turnover_ratio": 0.6448969111207182,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast Kalman + B partial 0.5": {
+     "log_growth_diff": 0.03448942559231573,
+     "log_growth_diff_se": 0.0005289989694425925,
+     "arith_diff": 0.03418522167270459,
+     "gross_return_diff": 0.033130969515064695,
+     "cost_saved": 0.0010606198149459914,
+     "identity_residual": -6.3676573060986175e-06,
+     "pred_capture_diff": 0.033342721143568746,
+     "capture_retained_vs_daily": 1.1531738812799803,
+     "capture_retained_vs_weekly": 1.407569100633161,
+     "gross_ratio": 1.0010716559911825,
+     "turnover_ratio": 0.9489856100282273,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    }
+   }
+  },
+  "C2": {
+   "env": "base",
+   "cost_bp": 20,
+   "rows": {
+    "A1 immediate daily": {
+     "log_growth_diff": -0.2897908925819685,
+     "log_growth_diff_se": 0.0006110036329745457,
+     "arith_diff": -0.28966859861976124,
+     "gross_return_diff": 0.017671841207323388,
+     "cost_saved": -0.3074381039767044,
+     "identity_residual": 9.766414961975833e-05,
+     "pred_capture_diff": 0.017974761674197884,
+     "capture_retained_vs_daily": 1.0,
+     "capture_retained_vs_weekly": 1.219522007985596,
+     "gross_ratio": 1.0009602347474644,
+     "turnover_ratio": 4.692347468848933,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A21 immediate monthly": {
+     "log_growth_diff": 0.020897379498308527,
+     "log_growth_diff_se": 0.0007045242926782184,
+     "arith_diff": 0.020786347317042347,
+     "gross_return_diff": -0.040875815030161064,
+     "cost_saved": 0.06169711565216608,
+     "identity_residual": -3.495330496267046e-05,
+     "pred_capture_diff": -0.03925847230113805,
+     "capture_retained_vs_daily": 0.4268430406011921,
+     "capture_retained_vs_weekly": 0.5205444819686431,
+     "gross_ratio": 0.9908460296290872,
+     "turnover_ratio": 0.2590144622059694,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial 0.2": {
+     "log_growth_diff": 0.0037604517614931135,
+     "log_growth_diff_se": 0.0004386933833574371,
+     "arith_diff": 0.0024031061570153264,
+     "gross_return_diff": -0.010645244308505053,
+     "cost_saved": 0.01309656080909212,
+     "identity_residual": -4.821034357174042e-05,
+     "pred_capture_diff": -0.010350721253040221,
+     "capture_retained_vs_daily": 0.7163370555807677,
+     "capture_retained_vs_weekly": 0.8735888044163472,
+     "gross_ratio": 0.9974269464238416,
+     "turnover_ratio": 0.8427096299106057,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial, cost-scaled": {
+     "log_growth_diff": 0.0195714455150756,
+     "log_growth_diff_se": 0.00046338791215616527,
+     "arith_diff": 0.01801383231062955,
+     "gross_return_diff": -0.02936296178640324,
+     "cost_saved": 0.047422501906870085,
+     "identity_residual": -4.5707809837293445e-05,
+     "pred_capture_diff": -0.028900918761223943,
+     "capture_retained_vs_daily": 0.5305678082127131,
+     "capture_retained_vs_weekly": 0.6470391188440845,
+     "gross_ratio": 0.991496273504695,
+     "turnover_ratio": 0.43045330875582233,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "D band 0.05 to boundary, zero exit": {
+     "log_growth_diff": -0.1614294271127427,
+     "log_growth_diff_se": 0.0005895743940844565,
+     "arith_diff": -0.16407889166167972,
+     "gross_return_diff": 0.0033239774479254802,
+     "cost_saved": -0.16741777963697524,
+     "identity_residual": 1.4910527370043392e-05,
+     "pred_capture_diff": 0.010116963893356964,
+     "capture_retained_vs_daily": 0.9213088066004042,
+     "capture_retained_vs_weekly": 1.123556365800138,
+     "gross_ratio": 0.8257688254910794,
+     "turnover_ratio": 3.010696159281981,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A5 weekly, exposure-matched to the band": {
+     "log_growth_diff": -0.0030039696943667217,
+     "log_growth_diff_se": 0.00021579140076642795,
+     "arith_diff": -0.0055367007931261016,
+     "gross_return_diff": -0.017096795369491408,
+     "cost_saved": 0.011570727853284321,
+     "identity_residual": -1.0633276919014972e-05,
+     "pred_capture_diff": -0.010882121113435533,
+     "capture_retained_vs_daily": 0.7110154005378186,
+     "capture_retained_vs_weekly": 0.8670989289725634,
+     "gross_ratio": 0.8346870107612216,
+     "turnover_ratio": 0.8610349623251269,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 10": {
+     "log_growth_diff": 0.053542284530810634,
+     "log_growth_diff_se": 0.0006090772299622644,
+     "arith_diff": 0.05348487163185453,
+     "gross_return_diff": 0.027115216694562114,
+     "cost_saved": 0.02642952558759988,
+     "identity_residual": -5.987065030746419e-05,
+     "pred_capture_diff": 0.02629670541106323,
+     "capture_retained_vs_daily": 1.0833393404008094,
+     "capture_retained_vs_weekly": 1.3211561677353862,
+     "gross_ratio": 1.000819928945881,
+     "turnover_ratio": 0.6825800359683225,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 5 + B partial 0.5": {
+     "log_growth_diff": 0.06284652418443697,
+     "log_growth_diff_se": 0.0005555459625943642,
+     "arith_diff": 0.06261067619391684,
+     "gross_return_diff": 0.033070362565331315,
+     "cost_saved": 0.029619837658289426,
+     "identity_residual": -7.952402970388961e-05,
+     "pred_capture_diff": 0.032622028558158905,
+     "capture_retained_vs_daily": 1.1466837074824703,
+     "capture_retained_vs_weekly": 1.3984060174733899,
+     "gross_ratio": 1.0000487195780972,
+     "turnover_ratio": 0.6442642236253563,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast Kalman + B partial 0.5": {
+     "log_growth_diff": 0.0376856108206294,
+     "log_growth_diff_se": 0.0005491919823619355,
+     "arith_diff": 0.037311613823093975,
+     "gross_return_diff": 0.033050868324290814,
+     "cost_saved": 0.004319974845647667,
+     "identity_residual": -5.9229346844505426e-05,
+     "pred_capture_diff": 0.03329076611004449,
+     "capture_retained_vs_daily": 1.1533807182094844,
+     "capture_retained_vs_weekly": 1.4065731694426993,
+     "gross_ratio": 1.0003133976196281,
+     "turnover_ratio": 0.9481168795263357,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    }
+   }
+  },
+  "C3": {
+   "env": "base",
+   "cost_bp": 5,
+   "rows": {
+    "A1 immediate daily": {
+     "log_growth_diff": -0.060474182455960104,
+     "log_growth_diff_se": 0.0006094299885870679,
+     "arith_diff": -0.06048236866665191,
+     "gross_return_diff": 0.016305341384466945,
+     "cost_saved": -0.07678544799352265,
+     "identity_residual": -2.2620575962084555e-06,
+     "pred_capture_diff": 0.0161667299830367,
+     "capture_retained_vs_daily": 1.0,
+     "capture_retained_vs_weekly": 1.2193591660730152,
+     "gross_ratio": 1.0021055746422678,
+     "turnover_ratio": 4.693608640782385,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A21 immediate monthly": {
+     "log_growth_diff": -0.02020102320600667,
+     "log_growth_diff_se": 0.0007030171301170793,
+     "arith_diff": -0.020280140125378973,
+     "gross_return_diff": -0.035688475629528496,
+     "cost_saved": 0.015409385997309993,
+     "identity_residual": -1.050493160469762e-06,
+     "pred_capture_diff": -0.0350324956472702,
+     "capture_retained_vs_daily": 0.43027490847347827,
+     "capture_retained_vs_weekly": 0.5246596535783633,
+     "gross_ratio": 0.9905065488459214,
+     "turnover_ratio": 0.2587626593828487,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial 0.2": {
+     "log_growth_diff": -0.004662723617730978,
+     "log_growth_diff_se": 0.0004420017169295218,
+     "arith_diff": -0.005969558537544509,
+     "gross_return_diff": -0.009223531445860259,
+     "cost_saved": 0.003255455991738432,
+     "identity_residual": -1.4830834226819967e-06,
+     "pred_capture_diff": -0.00930774575288175,
+     "capture_retained_vs_daily": 0.7165299310377617,
+     "capture_retained_vs_weekly": 0.8737073391765602,
+     "gross_ratio": 0.9976914616231776,
+     "turnover_ratio": 0.8434028752194529,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial, cost-scaled": {
+     "log_growth_diff": -0.004662723617730978,
+     "log_growth_diff_se": 0.0004420017169295218,
+     "arith_diff": -0.005969558537544509,
+     "gross_return_diff": -0.009223531445860259,
+     "cost_saved": 0.003255455991738432,
+     "identity_residual": -1.4830834226819967e-06,
+     "pred_capture_diff": -0.00930774575288175,
+     "capture_retained_vs_daily": 0.7165299310377617,
+     "capture_retained_vs_weekly": 0.8737073391765602,
+     "gross_ratio": 0.9976914616231776,
+     "turnover_ratio": 0.8434028752194529,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "D band 0.05 to boundary, zero exit": {
+     "log_growth_diff": -0.03659096035306338,
+     "log_growth_diff_se": 0.0005825624639464905,
+     "arith_diff": -0.03925897572321018,
+     "gross_return_diff": 0.0025721551864652664,
+     "cost_saved": -0.04182870635545352,
+     "identity_residual": -2.4245542219261673e-06,
+     "pred_capture_diff": 0.009069454291038115,
+     "capture_retained_vs_daily": 0.9210242734448831,
+     "capture_retained_vs_weekly": 1.1230593900007573,
+     "gross_ratio": 0.8264997178815828,
+     "turnover_ratio": 3.0120853008539483,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A5 weekly, exposure-matched to the band": {
+     "log_growth_diff": -0.010404168394365683,
+     "log_growth_diff_se": 0.00021245795992091266,
+     "arith_diff": -0.012919023229823315,
+     "gross_return_diff": -0.01580862858770464,
+     "cost_saved": 0.002889258004114912,
+     "identity_residual": 3.473537664132331e-07,
+     "pred_capture_diff": -0.00977405223489218,
+     "capture_retained_vs_daily": 0.7113410536695551,
+     "capture_retained_vs_weekly": 0.8673802339960086,
+     "gross_ratio": 0.8348134839461873,
+     "turnover_ratio": 0.8610180886051643,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 10": {
+     "log_growth_diff": 0.031332840916261116,
+     "log_growth_diff_se": 0.000600238817281896,
+     "arith_diff": 0.03133871072910448,
+     "gross_return_diff": 0.024758970343908462,
+     "cost_saved": 0.006582742597040756,
+     "identity_residual": -3.002211844738145e-06,
+     "pred_capture_diff": 0.023688857496417,
+     "capture_retained_vs_daily": 1.0837033125652973,
+     "capture_retained_vs_weekly": 1.321423567480185,
+     "gross_ratio": 1.0020427769818843,
+     "turnover_ratio": 0.6833504840848609,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 5 + B partial 0.5": {
+     "log_growth_diff": 0.03773379222577338,
+     "log_growth_diff_se": 0.0005589906249500948,
+     "arith_diff": 0.037560279578648686,
+     "gross_return_diff": 0.030187287145393052,
+     "cost_saved": 0.007383514036365552,
+     "identity_residual": -1.0521603109915623e-05,
+     "pred_capture_diff": 0.029375807813244795,
+     "capture_retained_vs_daily": 1.14698548626762,
+     "capture_retained_vs_weekly": 1.398587266033137,
+     "gross_ratio": 1.0010549696148618,
+     "turnover_ratio": 0.6448309939357468,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast Kalman + B partial 0.5": {
+     "log_growth_diff": 0.03186475029335161,
+     "log_growth_diff_se": 0.0005365587896422195,
+     "arith_diff": 0.031555250581618025,
+     "gross_return_diff": 0.03041549817599483,
+     "cost_saved": 0.0011457537505035822,
+     "identity_residual": -6.001344880386672e-06,
+     "pred_capture_diff": 0.03015259275280223,
+     "capture_retained_vs_daily": 1.1556292472881737,
+     "capture_retained_vs_weekly": 1.409127115262894,
+     "gross_ratio": 1.001210012165702,
+     "turnover_ratio": 0.9448858336617916,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    }
+   }
+  },
+  "C4": {
+   "env": "noise_persistent",
+   "cost_bp": 5,
+   "rows": {
+    "A1 immediate daily": {
+     "log_growth_diff": -0.004137421427845097,
+     "log_growth_diff_se": 0.00040418873204528137,
+     "arith_diff": -0.00412606511550942,
+     "gross_return_diff": 0.0180486696761971,
+     "cost_saved": -0.022164759752754754,
+     "identity_residual": -9.975038951767767e-06,
+     "pred_capture_diff": 0.01798388698046388,
+     "capture_retained_vs_daily": 1.0,
+     "capture_retained_vs_weekly": 1.2197490379501603,
+     "gross_ratio": 1.002122807216635,
+     "turnover_ratio": 2.510768321037697,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A21 immediate monthly": {
+     "log_growth_diff": -0.030641776251344042,
+     "log_growth_diff_se": 0.0005950796454907738,
+     "arith_diff": -0.030721377246593504,
+     "gross_return_diff": -0.04024030583209129,
+     "cost_saved": 0.009516595046524412,
+     "identity_residual": 2.3335389733730727e-06,
+     "pred_capture_diff": -0.039080538872377335,
+     "capture_retained_vs_daily": 0.4283392356825708,
+     "capture_retained_vs_weekly": 0.5224663706401227,
+     "gross_ratio": 0.9904123577318557,
+     "turnover_ratio": 0.3513410259884971,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial 0.2": {
+     "log_growth_diff": -0.0059390145434675525,
+     "log_growth_diff_se": 0.00029320988745729743,
+     "arith_diff": -0.00667572278789845,
+     "gross_return_diff": -0.010199863054269828,
+     "cost_saved": 0.00352383485447212,
+     "identity_residual": 3.0541189925854806e-07,
+     "pred_capture_diff": -0.010343498510155771,
+     "capture_retained_vs_daily": 0.7162215408520437,
+     "capture_retained_vs_weekly": 0.8736105354134617,
+     "gross_ratio": 0.9976475254028564,
+     "turnover_ratio": 0.7598125075078559,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial, cost-scaled": {
+     "log_growth_diff": -0.0059390145434675525,
+     "log_growth_diff_se": 0.00029320988745729743,
+     "arith_diff": -0.00667572278789845,
+     "gross_return_diff": -0.010199863054269828,
+     "cost_saved": 0.00352383485447212,
+     "identity_residual": 3.0541189925854806e-07,
+     "pred_capture_diff": -0.010343498510155771,
+     "capture_retained_vs_daily": 0.7162215408520437,
+     "capture_retained_vs_weekly": 0.8736105354134617,
+     "gross_ratio": 0.9976475254028564,
+     "turnover_ratio": 0.7598125075078559,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "D band 0.05 to boundary, zero exit": {
+     "log_growth_diff": -0.0026176121843071182,
+     "log_growth_diff_se": 0.00038250221288823715,
+     "arith_diff": -0.0045553346175283005,
+     "gross_return_diff": -0.00047144926936579234,
+     "cost_saved": -0.004079799791273668,
+     "identity_residual": -4.085556888839756e-06,
+     "pred_capture_diff": 0.004102626177812707,
+     "capture_retained_vs_daily": 0.8609401208977897,
+     "capture_retained_vs_weekly": 1.0501308841977737,
+     "gross_ratio": 0.8781493730744926,
+     "turnover_ratio": 1.2780825215155522,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A5 weekly, exposure-matched to the band": {
+     "log_growth_diff": -0.0123232647530251,
+     "log_growth_diff_se": 0.00021355875578095638,
+     "arith_diff": -0.01483813386852359,
+     "gross_return_diff": -0.016786034389703164,
+     "cost_saved": 0.0019468084804021256,
+     "identity_residual": 1.0920407774485386e-06,
+     "pred_capture_diff": -0.010848485359501142,
+     "capture_retained_vs_daily": 0.7111626768758865,
+     "capture_retained_vs_weekly": 0.8674399909454233,
+     "gross_ratio": 0.8347905833793304,
+     "turnover_ratio": 0.8673039269485642,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 10": {
+     "log_growth_diff": -0.007599640098233216,
+     "log_growth_diff_se": 0.0004780136110997509,
+     "arith_diff": -0.007594129820278683,
+     "gross_return_diff": -0.014734726443219243,
+     "cost_saved": 0.00714863650958196,
+     "identity_residual": -8.03988664140054e-06,
+     "pred_capture_diff": -0.01568342861923472,
+     "capture_retained_vs_daily": 0.6627271179793787,
+     "capture_retained_vs_weekly": 0.8083607645788295,
+     "gross_ratio": 1.002119809133344,
+     "turnover_ratio": 0.512743034539427,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 5 + B partial 0.5": {
+     "log_growth_diff": -0.0032723342119511875,
+     "log_growth_diff_se": 0.0004036719639076218,
+     "arith_diff": -0.0033706386540072325,
+     "gross_return_diff": -0.009272076764593212,
+     "cost_saved": 0.005908629389071149,
+     "identity_residual": -7.191278485169095e-06,
+     "pred_capture_diff": -0.00982674943915765,
+     "capture_retained_vs_daily": 0.7213982365687219,
+     "capture_retained_vs_weekly": 0.8799248050336407,
+     "gross_ratio": 1.0009465674933116,
+     "turnover_ratio": 0.5972629434590839,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast Kalman + B partial 0.5": {
+     "log_growth_diff": 0.0031874494423018776,
+     "log_growth_diff_se": 0.00030761991137202074,
+     "arith_diff": 0.0028587280211833377,
+     "gross_return_diff": 0.009125769646148349,
+     "cost_saved": -0.006261617319567517,
+     "identity_residual": -5.424305397494153e-06,
+     "pred_capture_diff": 0.008942774834284226,
+     "capture_retained_vs_daily": 0.9094278264869755,
+     "capture_retained_vs_weekly": 1.1092737164425936,
+     "gross_ratio": 1.0010654426018781,
+     "turnover_ratio": 1.4267970052636307,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    }
+   }
+  },
+  "C5": {
+   "env": "zero_info",
+   "cost_bp": 5,
+   "rows": {
+    "A1 immediate daily": {
+     "log_growth_diff": -0.07706819332360501,
+     "log_growth_diff_se": 0.0005995881924982583,
+     "arith_diff": -0.07704298609646916,
+     "gross_return_diff": -0.00025344871651891004,
+     "cost_saved": -0.07679816353334552,
+     "identity_residual": 8.6261533952664e-06,
+     "pred_capture_diff": 0.0,
+     "capture_retained_vs_daily": null,
+     "capture_retained_vs_weekly": null,
+     "gross_ratio": 1.0022728475646554,
+     "turnover_ratio": 4.69328343775352,
+     "layer": "position management",
+     "near_zero_denominator": true
+    },
+    "A21 immediate monthly": {
+     "log_growth_diff": 0.01385961579260874,
+     "log_growth_diff_se": 0.0006901437077836076,
+     "arith_diff": 0.013766764307696012,
+     "gross_return_diff": -0.0016396227962457433,
+     "cost_saved": 0.015406685302941665,
+     "identity_residual": -2.9819899990957133e-07,
+     "pred_capture_diff": 0.0,
+     "capture_retained_vs_daily": null,
+     "capture_retained_vs_weekly": null,
+     "gross_ratio": 0.9898706238685205,
+     "turnover_ratio": 0.2590805164848939,
+     "layer": "position management",
+     "near_zero_denominator": true
+    },
+    "B partial 0.2": {
+     "log_growth_diff": 0.004249819764543989,
+     "log_growth_diff_se": 0.00043179806703277793,
+     "arith_diff": 0.0029506533481396015,
+     "gross_return_diff": -0.00029499625919247874,
+     "cost_saved": 0.0032486497848236984,
+     "identity_residual": -3.0001774916181556e-06,
+     "pred_capture_diff": 0.0,
+     "capture_retained_vs_daily": null,
+     "capture_retained_vs_weekly": null,
+     "gross_ratio": 0.9974006955820537,
+     "turnover_ratio": 0.8437699042094756,
+     "layer": "position management",
+     "near_zero_denominator": true
+    },
+    "B partial, cost-scaled": {
+     "log_growth_diff": 0.004249819764543989,
+     "log_growth_diff_se": 0.00043179806703277793,
+     "arith_diff": 0.0029506533481396015,
+     "gross_return_diff": -0.00029499625919247874,
+     "cost_saved": 0.0032486497848236984,
+     "identity_residual": -3.0001774916181556e-06,
+     "pred_capture_diff": 0.0,
+     "capture_retained_vs_daily": null,
+     "capture_retained_vs_weekly": null,
+     "gross_ratio": 0.9974006955820537,
+     "turnover_ratio": 0.8437699042094756,
+     "layer": "position management",
+     "near_zero_denominator": true
+    },
+    "D band 0.05 to boundary, zero exit": {
+     "log_growth_diff": -0.04594418877020202,
+     "log_growth_diff_se": 0.0005781315107894359,
+     "arith_diff": -0.04858999869751747,
+     "gross_return_diff": -0.006759491958732117,
+     "cost_saved": -0.04183230087806747,
+     "identity_residual": 1.7941392821130275e-06,
+     "pred_capture_diff": 0.0,
+     "capture_retained_vs_daily": null,
+     "capture_retained_vs_weekly": null,
+     "gross_ratio": 0.8264343754414692,
+     "turnover_ratio": 3.011747897187747,
+     "layer": "position management",
+     "near_zero_denominator": true
+    },
+    "A5 weekly, exposure-matched to the band": {
+     "log_growth_diff": -0.000808128052580392,
+     "log_growth_diff_se": 0.00021335046952874486,
+     "arith_diff": -0.003316528985415292,
+     "gross_return_diff": -0.006206361127397166,
+     "cost_saved": 0.002890097730158133,
+     "identity_residual": -2.65588176258727e-07,
+     "pred_capture_diff": 0.0,
+     "capture_retained_vs_daily": null,
+     "capture_retained_vs_weekly": null,
+     "gross_ratio": 0.8346859912495395,
+     "turnover_ratio": 0.8610129514926813,
+     "layer": "position management",
+     "near_zero_denominator": true
+    },
+    "F forecast EWMA 10": {
+     "log_growth_diff": 0.0074327253014182856,
+     "log_growth_diff_se": 0.0006005806248161196,
+     "arith_diff": 0.007438387588817354,
+     "gross_return_diff": 0.0008679830338545608,
+     "cost_saved": 0.006573903752872194,
+     "identity_residual": -3.4991979094012304e-06,
+     "pred_capture_diff": 0.0,
+     "capture_retained_vs_daily": null,
+     "capture_retained_vs_weekly": null,
+     "gross_ratio": 1.0021323577725527,
+     "turnover_ratio": 0.6838558536451644,
+     "layer": "forecasting",
+     "near_zero_denominator": true
+    },
+    "F forecast EWMA 5 + B partial 0.5": {
+     "log_growth_diff": 0.008020262272625919,
+     "log_growth_diff_se": 0.0005476322204249603,
+     "arith_diff": 0.007839931590060904,
+     "gross_return_diff": 0.0004842819837077017,
+     "cost_saved": 0.007359653087589143,
+     "identity_residual": -4.003481235940673e-06,
+     "pred_capture_diff": 0.0,
+     "capture_retained_vs_daily": null,
+     "capture_retained_vs_weekly": null,
+     "gross_ratio": 1.000998742837866,
+     "turnover_ratio": 0.6460685567799741,
+     "layer": "forecasting",
+     "near_zero_denominator": true
+    },
+    "F forecast Kalman + B partial 0.5": {
+     "log_growth_diff": 0.0011476245415283119,
+     "log_growth_diff_se": 0.0005248828684978376,
+     "arith_diff": 0.0008325450298318389,
+     "gross_return_diff": -0.00020677121231437584,
+     "cost_saved": 0.0010390727949036865,
+     "identity_residual": 2.434472425281997e-07,
+     "pred_capture_diff": 0.0,
+     "capture_retained_vs_daily": null,
+     "capture_retained_vs_weekly": null,
+     "gross_ratio": 1.0011874448919633,
+     "turnover_ratio": 0.9500301808340538,
+     "layer": "forecasting",
+     "near_zero_denominator": true
+    }
+   }
+  },
+  "C6": {
+   "env": "signal_vanishes",
+   "cost_bp": 20,
+   "rows": {
+    "A1 immediate daily": {
+     "log_growth_diff": -0.298743160346766,
+     "log_growth_diff_se": 0.0006097167487160072,
+     "arith_diff": -0.298565470663063,
+     "gross_return_diff": 0.008774972548923773,
+     "cost_saved": -0.30746477759557306,
+     "identity_residual": 0.00012433438358627757,
+     "pred_capture_diff": 0.009072110373901897,
+     "capture_retained_vs_daily": 1.0,
+     "capture_retained_vs_weekly": 1.2221122233585204,
+     "gross_ratio": 1.001119319176895,
+     "turnover_ratio": 4.691977086543727,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A21 immediate monthly": {
+     "log_growth_diff": 0.040472333662699825,
+     "log_growth_diff_se": 0.0006963028827272241,
+     "arith_diff": 0.04034947851113111,
+     "gross_return_diff": -0.021313104833699324,
+     "cost_saved": 0.06170411274415642,
+     "identity_residual": -4.1529399325987426e-05,
+     "pred_capture_diff": -0.01969270090912522,
+     "capture_retained_vs_daily": 0.4237451742216957,
+     "capture_retained_vs_weekly": 0.5178641570055201,
+     "gross_ratio": 0.9905057470836457,
+     "turnover_ratio": 0.25906904791355095,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial 0.2": {
+     "log_growth_diff": 0.008877521397950144,
+     "log_growth_diff_se": 0.00043620153534696873,
+     "arith_diff": 0.0075170451912539024,
+     "gross_return_diff": -0.005515722770622664,
+     "cost_saved": 0.013087708105726528,
+     "identity_residual": -5.4940143849962174e-05,
+     "pred_capture_diff": -0.0052186835989272845,
+     "capture_retained_vs_daily": 0.7137078734841024,
+     "capture_retained_vs_weekly": 0.8722311160921378,
+     "gross_ratio": 0.997335585542791,
+     "turnover_ratio": 0.8428453534756669,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial, cost-scaled": {
+     "log_growth_diff": 0.033938863915662976,
+     "log_growth_diff_se": 0.0004606816784609777,
+     "arith_diff": 0.03237267860140341,
+     "gross_return_diff": -0.014991739307457452,
+     "cost_saved": 0.04742205120332811,
+     "identity_residual": -5.763329446725057e-05,
+     "pred_capture_diff": -0.014522223698698891,
+     "capture_retained_vs_daily": 0.5273270268807813,
+     "capture_retained_vs_weekly": 0.6444528052583098,
+     "gross_ratio": 0.9912428329631083,
+     "turnover_ratio": 0.43056525755972774,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "D band 0.05 to boundary, zero exit": {
+     "log_growth_diff": -0.16643909929192052,
+     "log_growth_diff_se": 0.0005883587846843896,
+     "arith_diff": -0.16906272960881288,
+     "gross_return_diff": -0.001666147304592358,
+     "cost_saved": -0.16743244532862828,
+     "identity_residual": 3.586302440775069e-05,
+     "pred_capture_diff": 0.00512471196561607,
+     "capture_retained_vs_daily": 0.9209204830282856,
+     "capture_retained_vs_weekly": 1.1254681790501007,
+     "gross_ratio": 0.8257998861996995,
+     "turnover_ratio": 3.010496150262713,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A5 weekly, exposure-matched to the band": {
+     "log_growth_diff": 0.0024537321048792794,
+     "log_growth_diff_se": 0.00021492849713519325,
+     "arith_diff": -7.872674551728364e-05,
+     "gross_return_diff": -0.011645185391912491,
+     "cost_saved": 0.011580907482029737,
+     "identity_residual": -1.4448835634529693e-05,
+     "pred_capture_diff": -0.005429295132753344,
+     "capture_retained_vs_daily": 0.7094886240846303,
+     "capture_retained_vs_weekly": 0.867074719827645,
+     "gross_ratio": 0.8346286932540822,
+     "turnover_ratio": 0.8609387215036491,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 10": {
+     "log_growth_diff": 0.0400026845647049,
+     "log_growth_diff_se": 0.0006059386399687466,
+     "arith_diff": 0.039939083146138324,
+     "gross_return_diff": 0.013589936037860212,
+     "cost_saved": 0.026401048389853764,
+     "identity_residual": -5.1901281575651714e-05,
+     "pred_capture_diff": 0.01276564211246492,
+     "capture_retained_vs_daily": 1.0739937233576833,
+     "capture_retained_vs_weekly": 1.3125408571257537,
+     "gross_ratio": 1.0009789910762557,
+     "turnover_ratio": 0.6829813597566512,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 5 + B partial 0.5": {
+     "log_growth_diff": 0.046321733500959396,
+     "log_growth_diff_se": 0.0005526105562654208,
+     "arith_diff": 0.04607616855125353,
+     "gross_return_diff": 0.016569826777754912,
+     "cost_saved": 0.029574384943515608,
+     "identity_residual": -6.804317001699034e-05,
+     "pred_capture_diff": 0.016119205468749613,
+     "capture_retained_vs_daily": 1.1411767494723941,
+     "capture_retained_vs_weekly": 1.3946460545427566,
+     "gross_ratio": 1.000106530419023,
+     "turnover_ratio": 0.6448765532951392,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast Kalman + B partial 0.5": {
+     "log_growth_diff": 0.020843691278379494,
+     "log_growth_diff_se": 0.0005586386770641376,
+     "arith_diff": 0.02046580527874427,
+     "gross_return_diff": 0.016234755952054702,
+     "cost_saved": 0.0042953640159128365,
+     "identity_residual": -6.431468922326808e-05,
+     "pred_capture_diff": 0.01647250655594181,
+     "capture_retained_vs_daily": 1.1482545451319595,
+     "capture_retained_vs_weekly": 1.4032959151327453,
+     "gross_ratio": 1.000370710287979,
+     "turnover_ratio": 0.94842210659338,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    }
+   }
+  },
+  "C7": {
+   "env": "signal_inverts_6m",
+   "cost_bp": 5,
+   "rows": {
+    "A1 immediate daily": {
+     "log_growth_diff": -0.0649763947548025,
+     "log_growth_diff_se": 0.0006019334551464188,
+     "arith_diff": -0.0649664577943353,
+     "gross_return_diff": 0.011822905630822445,
+     "cost_saved": -0.07679165764289302,
+     "identity_residual": 2.294217735274162e-06,
+     "pred_capture_diff": 0.012083991645831224,
+     "capture_retained_vs_daily": 1.0,
+     "capture_retained_vs_weekly": 1.2215641681855067,
+     "gross_ratio": 1.0020600015211334,
+     "turnover_ratio": 4.693298571249055,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A21 immediate monthly": {
+     "log_growth_diff": -0.012080966256476198,
+     "log_growth_diff_se": 0.0007017770431999189,
+     "arith_diff": -0.012171038972525465,
+     "gross_return_diff": -0.027577068835018675,
+     "cost_saved": 0.0154059785433594,
+     "identity_residual": 5.131913381056785e-08,
+     "pred_capture_diff": -0.025957824491839362,
+     "capture_retained_vs_daily": 0.42900268323436447,
+     "capture_retained_vs_weekly": 0.5240543058945368,
+     "gross_ratio": 0.9903271371901446,
+     "turnover_ratio": 0.2590487002184307,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial 0.2": {
+     "log_growth_diff": -0.002540104261942308,
+     "log_growth_diff_se": 0.0004362690859208896,
+     "arith_diff": -0.0038439061292684096,
+     "gross_return_diff": -0.007094722254701369,
+     "cost_saved": 0.0032523728597527585,
+     "identity_residual": -1.5567343197991912e-06,
+     "pred_capture_diff": -0.006805553367372451,
+     "capture_retained_vs_daily": 0.7164730653649745,
+     "capture_retained_vs_weekly": 0.8752178241198851,
+     "gross_ratio": 0.9975270392949335,
+     "turnover_ratio": 0.8435769664987074,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial, cost-scaled": {
+     "log_growth_diff": -0.002540104261942308,
+     "log_growth_diff_se": 0.0004362690859208896,
+     "arith_diff": -0.0038439061292684096,
+     "gross_return_diff": -0.007094722254701369,
+     "cost_saved": 0.0032523728597527585,
+     "identity_residual": -1.5567343197991912e-06,
+     "pred_capture_diff": -0.006805553367372451,
+     "capture_retained_vs_daily": 0.7164730653649745,
+     "capture_retained_vs_weekly": 0.8752178241198851,
+     "gross_ratio": 0.9975270392949335,
+     "turnover_ratio": 0.8435769664987074,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "D band 0.05 to boundary, zero exit": {
+     "log_growth_diff": -0.03912210265367652,
+     "log_growth_diff_se": 0.0005814811692938439,
+     "arith_diff": -0.04177781252834794,
+     "gross_return_diff": 5.4646650923348417e-05,
+     "cost_saved": -0.04183204116142339,
+     "identity_residual": -4.180178478987995e-07,
+     "pred_capture_diff": 0.006816401196763203,
+     "capture_retained_vs_daily": 0.920934899602238,
+     "capture_retained_vs_weekly": 1.1249810745856108,
+     "gross_ratio": 0.8263921235195683,
+     "turnover_ratio": 3.011914088017024,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A5 weekly, exposure-matched to the band": {
+     "log_growth_diff": -0.008052568634940865,
+     "log_growth_diff_se": 0.00021586922862253986,
+     "arith_diff": -0.010567375852984395,
+     "gross_return_diff": -0.013455098137208452,
+     "cost_saved": 0.0028873744992584244,
+     "identity_residual": 3.477849656319254e-07,
+     "pred_capture_diff": -0.007249913324583641,
+     "capture_retained_vs_daily": 0.7098033432274335,
+     "capture_retained_vs_weekly": 0.8670703305449114,
+     "gross_ratio": 0.8347635973667201,
+     "turnover_ratio": 0.8611315806937914,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 10": {
+     "log_growth_diff": 0.02467851588246367,
+     "log_growth_diff_se": 0.0006052491176460603,
+     "arith_diff": 0.02469239205517522,
+     "gross_return_diff": 0.01811517400437261,
+     "cost_saved": 0.00657894369414177,
+     "identity_residual": -1.725643339160754e-06,
+     "pred_capture_diff": 0.017254828269007955,
+     "capture_retained_vs_daily": 1.0776128517782217,
+     "capture_retained_vs_weekly": 1.3163732469084752,
+     "gross_ratio": 1.001919541563917,
+     "turnover_ratio": 0.6835853777386125,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 5 + B partial 0.5": {
+     "log_growth_diff": 0.02964881628013002,
+     "log_growth_diff_se": 0.0005525658678303368,
+     "arith_diff": 0.029481383956636492,
+     "gross_return_diff": 0.022114426592819716,
+     "cost_saved": 0.007375214049931057,
+     "identity_residual": -8.256686114281597e-06,
+     "pred_capture_diff": 0.02163254121803776,
+     "capture_retained_vs_daily": 1.1433211328555526,
+     "capture_retained_vs_weekly": 1.3966401286256043,
+     "gross_ratio": 1.0009207642286735,
+     "turnover_ratio": 0.6452887156058514,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast Kalman + B partial 0.5": {
+     "log_growth_diff": 0.02316900396025133,
+     "log_growth_diff_se": 0.0005295586477477795,
+     "arith_diff": 0.02286530305065891,
+     "gross_return_diff": 0.021816079938481267,
+     "cost_saved": 0.001055169419650854,
+     "identity_residual": -5.9463074732098165e-06,
+     "pred_capture_diff": 0.022025326018563857,
+     "capture_retained_vs_daily": 1.1492167259143875,
+     "capture_retained_vs_weekly": 1.4038419738564802,
+     "gross_ratio": 1.0011101230638233,
+     "turnover_ratio": 0.9492515745897191,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    }
+   }
+  },
+  "C8": {
+   "env": "hl60",
+   "cost_bp": 20,
+   "rows": {
+    "A1 immediate daily": {
+     "log_growth_diff": -0.30273270059201657,
+     "log_growth_diff_se": 0.0006031134620396099,
+     "arith_diff": -0.30261339568211804,
+     "gross_return_diff": 0.0028276004234601138,
+     "cost_saved": -0.3055369478770321,
+     "identity_residual": 9.59517714539948e-05,
+     "pred_capture_diff": 0.0021782707310910587,
+     "capture_retained_vs_daily": 1.0,
+     "capture_retained_vs_weekly": 1.0222212136052702,
+     "gross_ratio": 1.001127633720722,
+     "turnover_ratio": 4.949905039390808,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A21 immediate monthly": {
+     "log_growth_diff": 0.04906720378051285,
+     "log_growth_diff_se": 0.0006664928666280054,
+     "arith_diff": 0.04898261265438259,
+     "gross_return_diff": -0.00927656028971069,
+     "cost_saved": 0.058289824968912086,
+     "identity_residual": -3.06520248188058e-05,
+     "pred_capture_diff": -0.008460455204368889,
+     "capture_retained_vs_daily": 0.893830285405526,
+     "capture_retained_vs_weekly": 0.9136922791043818,
+     "gross_ratio": 0.9912763766742803,
+     "turnover_ratio": 0.24644376076382982,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial 0.2": {
+     "log_growth_diff": 0.011147640998421565,
+     "log_growth_diff_se": 0.00042612086730595296,
+     "arith_diff": 0.009901657839893517,
+     "gross_return_diff": -0.0018392514731964127,
+     "cost_saved": 0.011792013654583905,
+     "identity_residual": -5.110434149397519e-05,
+     "pred_capture_diff": -0.00205295065970372,
+     "capture_retained_vs_daily": 0.9577743077345949,
+     "capture_retained_vs_weekly": 0.9790572152124052,
+     "gross_ratio": 0.99768711495212,
+     "turnover_ratio": 0.8475558046827384,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial, cost-scaled": {
+     "log_growth_diff": 0.03911343970993704,
+     "log_growth_diff_se": 0.0004409460265270964,
+     "arith_diff": 0.037726526778414184,
+     "gross_return_diff": -0.0068694538215176015,
+     "cost_saved": 0.04464580283640808,
+     "identity_residual": -4.982223647629486e-05,
+     "pred_capture_diff": -0.006890436237271411,
+     "capture_retained_vs_daily": 0.909498370724752,
+     "capture_retained_vs_weekly": 0.9297085282942721,
+     "gross_ratio": 0.992140808731373,
+     "turnover_ratio": 0.42283025723569717,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "D band 0.05 to boundary, zero exit": {
+     "log_growth_diff": -0.17208773379557807,
+     "log_growth_diff_se": 0.0005906614602870314,
+     "arith_diff": -0.17469537605794905,
+     "gross_return_diff": -0.009854157067453295,
+     "cost_saved": -0.16484685544583907,
+     "identity_residual": 5.636455343321911e-06,
+     "pred_capture_diff": -0.003775928401933318,
+     "capture_retained_vs_daily": 0.9405797624239173,
+     "capture_retained_vs_weekly": 0.9614805862375335,
+     "gross_ratio": 0.8291320369594214,
+     "turnover_ratio": 3.131098806797351,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A5 weekly, exposure-matched to the band": {
+     "log_growth_diff": -0.005858748286059665,
+     "log_growth_diff_se": 0.00022596155212388055,
+     "arith_diff": -0.00838931377225962,
+     "gross_return_diff": -0.01899982469004967,
+     "cost_saved": 0.01062156104023912,
+     "identity_residual": -1.1050122449070277e-05,
+     "pred_capture_diff": -0.013016378100212764,
+     "capture_retained_vs_daily": 0.848364217710902,
+     "capture_retained_vs_weekly": 0.8672159002077239,
+     "gross_ratio": 0.8347087561370699,
+     "turnover_ratio": 0.8626871225540855,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 10": {
+     "log_growth_diff": 0.10168417406248226,
+     "log_growth_diff_se": 0.0005639286499972154,
+     "arith_diff": 0.1016635735073636,
+     "gross_return_diff": 0.0623563181133403,
+     "cost_saved": 0.039425441035705416,
+     "identity_residual": -0.00011818564168211698,
+     "pred_capture_diff": 0.06171590782859718,
+     "capture_retained_vs_daily": 1.5941589224704764,
+     "capture_retained_vs_weekly": 1.6295830684074404,
+     "gross_ratio": 1.00125596826485,
+     "turnover_ratio": 0.4903177854293006,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 5 + B partial 0.5": {
+     "log_growth_diff": 0.1002677670015089,
+     "log_growth_diff_se": 0.0005347663854653489,
+     "arith_diff": 0.1001285972512056,
+     "gross_return_diff": 0.06114486598457991,
+     "cost_saved": 0.03910554767609218,
+     "identity_residual": -0.00012181640946648531,
+     "pred_capture_diff": 0.06073147282615768,
+     "capture_retained_vs_daily": 1.5843347025516754,
+     "capture_retained_vs_weekly": 1.6195405423993183,
+     "gross_ratio": 1.0003488817960005,
+     "turnover_ratio": 0.4944532865593063,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast Kalman + B partial 0.5": {
+     "log_growth_diff": 0.09446378513608142,
+     "log_growth_diff_se": 0.000582081487382775,
+     "arith_diff": 0.09431726478430966,
+     "gross_return_diff": 0.0526311009272597,
+     "cost_saved": 0.04178409468524785,
+     "identity_residual": -9.793082819789523e-05,
+     "pred_capture_diff": 0.05210494940253957,
+     "capture_retained_vs_daily": 1.4982458667846617,
+     "capture_retained_vs_weekly": 1.5315387082236969,
+     "gross_ratio": 1.0003222527470317,
+     "turnover_ratio": 0.4598257025527815,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    }
+   }
+  },
+  "C9": {
+   "env": "base",
+   "cost_bp": 5,
+   "rows": {
+    "A1 immediate daily": {
+     "log_growth_diff": -0.1405389929752858,
+     "log_growth_diff_se": 0.0008181254160723796,
+     "arith_diff": -0.14053386574863677,
+     "gross_return_diff": 0.017768059802486025,
+     "cost_saved": -0.15577388322974123,
+     "identity_residual": -0.0025280423213815684,
+     "pred_capture_diff": 0.018028395981449383,
+     "capture_retained_vs_daily": 1.0,
+     "capture_retained_vs_weekly": 1.220326113122205,
+     "gross_ratio": 1.0016726962735012,
+     "turnover_ratio": 4.693838578309036,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A21 immediate monthly": {
+     "log_growth_diff": -0.015328744066757874,
+     "log_growth_diff_se": 0.0007188328472724501,
+     "arith_diff": -0.01541442641776615,
+     "gross_return_diff": -0.040833841581080665,
+     "cost_saved": 0.025201347281246386,
+     "identity_residual": 0.00021806788206812922,
+     "pred_capture_diff": -0.039244311804826855,
+     "capture_retained_vs_daily": 0.4264375695892582,
+     "capture_retained_vs_weekly": 0.5203929017861393,
+     "gross_ratio": 0.9905869488872097,
+     "turnover_ratio": 0.25900616088635325,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial 0.2": {
+     "log_growth_diff": -0.19318785290310608,
+     "log_growth_diff_se": 0.0007683135443324914,
+     "arith_diff": -0.19376584629157206,
+     "gross_return_diff": -0.014842302034609248,
+     "cost_saved": -0.17491633419618963,
+     "identity_residual": -0.004007210060773203,
+     "pred_capture_diff": -0.016547240126820906,
+     "capture_retained_vs_daily": 0.653739335090266,
+     "capture_retained_vs_weekly": 0.797775181785799,
+     "gross_ratio": 1.0484028771675424,
+     "turnover_ratio": 0.8116268283643029,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "B partial, cost-scaled": {
+     "log_growth_diff": -0.19318785290310608,
+     "log_growth_diff_se": 0.0007683135443324914,
+     "arith_diff": -0.19376584629157206,
+     "gross_return_diff": -0.014842302034609248,
+     "cost_saved": -0.17491633419618963,
+     "identity_residual": -0.004007210060773203,
+     "pred_capture_diff": -0.016547240126820906,
+     "capture_retained_vs_daily": 0.653739335090266,
+     "capture_retained_vs_weekly": 0.797775181785799,
+     "gross_ratio": 1.0484028771675424,
+     "turnover_ratio": 0.8116268283643029,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "D band 0.05 to boundary, zero exit": {
+     "log_growth_diff": -0.09041221080350995,
+     "log_growth_diff_se": 0.0006203006247908482,
+     "arith_diff": -0.09307803598490108,
+     "gross_return_diff": 0.0034054432323751965,
+     "cost_saved": -0.09580403159138627,
+     "identity_residual": -0.0006794476258900062,
+     "pred_capture_diff": 0.010151298229126943,
+     "capture_retained_vs_daily": 0.9211141308655278,
+     "capture_retained_vs_weekly": 1.1240596270610677,
+     "gross_ratio": 0.826269814416828,
+     "turnover_ratio": 3.011721219585356,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "A5 weekly, exposure-matched to the band": {
+     "log_growth_diff": -0.014077998724740377,
+     "log_growth_diff_se": 0.00021938108880220164,
+     "arith_diff": -0.01659296523053111,
+     "gross_return_diff": -0.017029563137826192,
+     "cost_saved": 0.0003839636453015216,
+     "identity_residual": 5.263426199356158e-05,
+     "pred_capture_diff": -0.010864081191781894,
+     "capture_retained_vs_daily": 0.7106538163010283,
+     "capture_retained_vs_weekly": 0.8672294094220954,
+     "gross_ratio": 0.8347486963616684,
+     "turnover_ratio": 0.8612007632475508,
+     "layer": "position management",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 10": {
+     "log_growth_diff": -0.03107556512585117,
+     "log_growth_diff_se": 0.0006870711890256349,
+     "arith_diff": -0.031087997253080396,
+     "gross_return_diff": 0.02724778432022809,
+     "cost_saved": -0.05763031638379647,
+     "identity_residual": -0.0007054651895120195,
+     "pred_capture_diff": 0.026356293264215527,
+     "capture_retained_vs_daily": 1.0834004395870196,
+     "capture_retained_vs_weekly": 1.322101847396116,
+     "gross_ratio": 1.0016114751444238,
+     "turnover_ratio": 0.6831293215311299,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast EWMA 5 + B partial 0.5": {
+     "log_growth_diff": -0.04230859890164875,
+     "log_growth_diff_se": 0.0006573143822163627,
+     "arith_diff": -0.04164571585874006,
+     "gross_return_diff": 0.02955891877537134,
+     "cost_saved": -0.07023488384446983,
+     "identity_residual": -0.0009697507896415727,
+     "pred_capture_diff": 0.02652936977455707,
+     "capture_retained_vs_daily": 1.0851337291023146,
+     "capture_retained_vs_weekly": 1.3242170258532313,
+     "gross_ratio": 1.0688688442346572,
+     "turnover_ratio": 0.6105294480663375,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    },
+    "F forecast Kalman + B partial 0.5": {
+     "log_growth_diff": -0.0667322990423589,
+     "log_growth_diff_se": 0.000694865019035727,
+     "arith_diff": -0.06621399267985181,
+     "gross_return_diff": 0.02926454476831966,
+     "cost_saved": -0.09423044530788148,
+     "identity_residual": -0.0012480921402899942,
+     "pred_capture_diff": 0.026984959816651055,
+     "capture_retained_vs_daily": 1.0896962745434955,
+     "capture_retained_vs_weekly": 1.329784819197411,
+     "gross_ratio": 1.0675719155733374,
+     "turnover_ratio": 0.9044768186825328,
+     "layer": "forecasting",
+     "near_zero_denominator": false
+    }
+   }
+  }
+ },
+ "break_even_cost_confirmation": {
+  "A1 immediate daily": {
+   "diff_by_cost": {
+    "0": 0.01779617994115748,
+    "5": -0.05900644452102407,
+    "20": -0.2897908925819685
+   },
+   "crossings": [
+    {
+     "bp": 1.158565873612855,
+     "direction": "becomes worse above"
+    }
+   ]
+  },
+  "A21 immediate monthly": {
+   "diff_by_cost": {
+    "0": -0.040765719053407416,
+    "5": -0.025369599591252002,
+    "20": 0.020897379498308527
+   },
+   "crossings": [
+    {
+     "bp": 13.224958736384071,
+     "direction": "becomes better above"
+    }
+   ]
+  },
+  "B partial 0.2": {
+   "diff_by_cost": {
+    "0": -0.009287839360035932,
+    "5": -0.006046561794871142,
+    "20": 0.0037604517614931135
+   },
+   "crossings": [
+    {
+     "bp": 14.248322784687948,
+     "direction": "becomes better above"
+    }
+   ]
+  },
+  "B partial, cost-scaled": {
+   "diff_by_cost": {
+    "0": 0.017796179941157477,
+    "5": -0.006046561794871142,
+    "20": 0.0195714455150756
+   },
+   "crossings": [
+    {
+     "bp": 3.731991089402646,
+     "direction": "becomes worse above"
+    },
+    {
+     "bp": 8.540416935077207,
+     "direction": "becomes better above"
+    }
+   ]
+  },
+  "D band 0.05 to boundary, zero exit": {
+   "diff_by_cost": {
+    "0": 0.006054463966976197,
+    "5": -0.035785356897976454,
+    "20": -0.1614294271127427
+   },
+   "crossings": [
+    {
+     "bp": 0.7235289064117087,
+     "direction": "becomes worse above"
+    }
+   ]
+  },
+  "A5 weekly, exposure-matched to the band": {
+   "diff_by_cost": {
+    "0": -0.014544851579718599,
+    "5": -0.011666706573469895,
+    "20": -0.0030039696943667217
+   },
+   "crossings": []
+  },
+  "F forecast EWMA 10": {
+   "diff_by_cost": {
+    "0": 0.02724113224062785,
+    "5": 0.03379277804809204,
+    "20": 0.053542284530810634
+   },
+   "crossings": []
+  },
+  "F forecast EWMA 5 + B partial 0.5": {
+   "diff_by_cost": {
+    "0": 0.0333509699961141,
+    "5": 0.040700032204391445,
+    "20": 0.06284652418443697
+   },
+   "crossings": []
+  },
+  "F forecast Kalman + B partial 0.5": {
+   "diff_by_cost": {
+    "0": 0.033453116696200456,
+    "5": 0.03448942559231573,
+    "20": 0.0376856108206294
+   },
+   "crossings": []
+  }
+ },
+ "exploration": {
+  "monthly_vs_weekly": {
+   "hl1": {
+    "diff_by_cost": {
+     "0": -0.028903590248800036,
+     "1": -0.025409107514282603,
+     "5": -0.011424557328820546,
+     "10": 0.006071053475057701,
+     "20": 0.04111222458315046,
+     "50": 0.14663914355093954
+    },
+    "crossings": [
+     {
+      "bp": 8.264978129911322,
+      "direction": "becomes better above"
+     }
+    ]
+   },
+   "hl5": {
+    "diff_by_cost": {
+     "0": -0.0401790201373026,
+     "1": -0.037041016730303876,
+     "5": -0.024483590558566845,
+     "10": -0.008774603054993432,
+     "20": 0.022684214893845887,
+     "50": 0.11739060814433269
+    },
+    "crossings": [
+     {
+      "bp": 12.789234824163879,
+      "direction": "becomes better above"
+     }
+    ]
+   },
+   "hl20": {
+    "diff_by_cost": {
+     "0": -0.016721748972432948,
+     "1": -0.01378211563216146,
+     "5": -0.002018794709226751,
+     "10": 0.012696153839856103,
+     "20": 0.042162191747952917,
+     "50": 0.1308526517033505
+    },
+    "crossings": [
+     {
+      "bp": 5.685967301378223,
+      "direction": "becomes better above"
+     }
+    ]
+   },
+   "hl60": {
+    "diff_by_cost": {
+     "0": -0.005319916590034765,
+     "1": -0.0024096174633396333,
+     "5": 0.009236298135373383,
+     "10": 0.02380433526184972,
+     "20": 0.052976040822400115,
+     "50": 0.14077913915097062
+    },
+    "crossings": [
+     {
+      "bp": 1.8276266276928603,
+      "direction": "becomes better above"
+     }
+    ]
+   },
+   "hl120": {
+    "diff_by_cost": {
+     "0": -0.0015393124368266314,
+     "1": 0.0013719058684204671,
+     "5": 0.013021504186950167,
+     "10": 0.027594158481233255,
+     "20": 0.056775135265203266,
+     "50": 0.14460632490594305
+    },
+    "crossings": [
+     {
+      "bp": 0.5287519778411044,
+      "direction": "becomes better above"
+     }
+    ]
+   }
+  },
+  "partial_0.1_vs_weekly": {
+   "hl1": {
+    "diff_by_cost": {
+     "0": -0.019354963890408812,
+     "1": -0.01669008049545844,
+     "5": -0.006022713244953112,
+     "10": 0.007329158236482516,
+     "20": 0.03409201919446026,
+     "50": 0.11485813411147427
+    },
+    "crossings": [
+     {
+      "bp": 7.255381671897854,
+      "direction": "becomes better above"
+     }
+    ]
+   },
+   "hl5": {
+    "diff_by_cost": {
+     "0": -0.029986488528961533,
+     "1": -0.027575198583268318,
+     "5": -0.01792336339855198,
+     "10": -0.0058435167332583915,
+     "20": 0.018366553159762766,
+     "50": 0.09140372683121495
+    },
+    "crossings": [
+     {
+      "bp": 12.41367197991562,
+      "direction": "becomes better above"
+     }
+    ]
+   },
+   "hl20": {
+    "diff_by_cost": {
+     "0": -0.015061994553769914,
+     "1": -0.012805526629827355,
+     "5": -0.0037736990626130312,
+     "10": 0.007529516677601961,
+     "20": 0.030180903148108985,
+     "50": 0.09849855301959244
+    },
+    "crossings": [
+     {
+      "bp": 6.669303297992813,
+      "direction": "becomes better above"
+     }
+    ]
+   },
+   "hl60": {
+    "diff_by_cost": {
+     "0": -0.005585319575153139,
+     "1": -0.0033592098851574076,
+     "5": 0.00555102629048157,
+     "10": 0.016701894740246553,
+     "20": 0.03904739327215807,
+     "50": 0.10643747640136235
+    },
+    "crossings": [
+     {
+      "bp": 2.5080228263047175,
+      "direction": "becomes better above"
+     }
+    ]
+   },
+   "hl120": {
+    "diff_by_cost": {
+     "0": -0.002160285423536523,
+     "1": 6.570479370877902e-05,
+     "5": 0.008975447851931634,
+     "10": 0.020125665440535748,
+     "20": 0.04246974500550679,
+     "50": 0.10985466245784467
+    },
+    "crossings": [
+     {
+      "bp": 0.9704828919733126,
+      "direction": "becomes better above"
+     }
+    ]
+   }
+  },
+  "weekly_vs_daily": {
+   "hl1": {
+    "diff_by_cost": {
+     "0": -0.06390373980740055,
+     "1": -0.047329693548700764,
+     "5": 0.018995138385230488,
+     "10": 0.10196583491155903,
+     "20": 0.2681239498810309,
+     "50": 0.768355392875648
+    },
+    "crossings": [
+     {
+      "bp": 3.8544176995938844,
+      "direction": "becomes better above"
+     }
+    ]
+   },
+   "hl5": {
+    "diff_by_cost": {
+     "0": -0.024607683702579694,
+     "1": -0.009195630107072778,
+     "5": 0.05247768743578975,
+     "10": 0.12962599422302667,
+     "20": 0.2841126516493892,
+     "50": 0.7491152849422446
+    },
+    "crossings": [
+     {
+      "bp": 1.5964089803135288,
+      "direction": "becomes better above"
+     }
+    ]
+   },
+   "hl20": {
+    "diff_by_cost": {
+     "0": -0.008524144864488645,
+     "1": 0.006759317153153088,
+     "5": 0.06791793017370074,
+     "10": 0.1444220986916781,
+     "20": 0.29761795086282217,
+     "50": 0.7587272323095615
+    },
+    "crossings": [
+     {
+      "bp": 0.557736516415535,
+      "direction": "becomes better above"
+     }
+    ]
+   },
+   "hl60": {
+    "diff_by_cost": {
+     "0": -0.0027589959046969703,
+     "1": 0.012508929527046408,
+     "5": 0.07360535291333384,
+     "10": 0.1500316882379425,
+     "20": 0.30307151664096676,
+     "50": 0.763710385516499
+    },
+    "crossings": [
+     {
+      "bp": 0.18070535627327414,
+      "direction": "becomes better above"
+     }
+    ]
+   },
+   "hl120": {
+    "diff_by_cost": {
+     "0": -0.0019437781885862093,
+     "1": 0.013330036786230015,
+     "5": 0.07445004938002525,
+     "10": 0.15090594757142706,
+     "20": 0.30400517644556774,
+     "50": 0.7648243383244384
+    },
+    "crossings": [
+     {
+      "bp": 0.1272621274901621,
+      "direction": "becomes better above"
+     }
+    ]
+   }
+  },
+  "by_forecast_strength": {
+   "5": {
+    "zero_info": {
+     "A1 immediate daily": -0.07202970999201787,
+     "A5 immediate weekly": 0.0032626398185062896,
+     "A21 immediate monthly": 0.020693509505666993,
+     "B partial 0.1": 0.015902634206945855,
+     "B partial 0.2": 0.007177400771533599,
+     "F forecast EWMA 5": 0.0035063683754489347
+    },
+    "weak": {
+     "A1 immediate daily": -0.022000728978613125,
+     "A5 immediate weekly": 0.04435379215700837,
+     "A21 immediate monthly": 0.04214056569537907,
+     "B partial 0.1": 0.04230364177031061,
+     "B partial 0.2": 0.042927901799990204,
+     "F forecast EWMA 5": 0.0663910620687146
+    },
+    "base": {
+     "A1 immediate daily": 0.02801131913764082,
+     "A5 immediate weekly": 0.08553840684685193,
+     "A21 immediate monthly": 0.06393194902456668,
+     "B partial 0.1": 0.06902413931935754,
+     "B partial 0.2": 0.0788599599784106,
+     "F forecast EWMA 5": 0.12925349317274
+    },
+    "strong_diag": {
+     "A1 immediate daily": 0.12798465632281178,
+     "A5 immediate weekly": 0.16818769278363543,
+     "A21 immediate monthly": 0.10854825176406327,
+     "B partial 0.1": 0.12342229148987358,
+     "B partial 0.2": 0.1512678770869975,
+     "F forecast EWMA 5": 0.25491161447695465
+    }
+   },
+   "20": {
+    "zero_info": {
+     "A1 immediate daily": -0.36537972192517704,
+     "A5 immediate weekly": -0.05924584492682805,
+     "A21 immediate monthly": 0.004412201355597175,
+     "B partial 0.1": -0.010998073150150013,
+     "B partial 0.2": -0.04549315194691572,
+     "F forecast EWMA 5": -0.06170270459128244
+    },
+    "weak": {
+     "A1 immediate daily": -0.31529690325487136,
+     "A5 immediate weekly": -0.018105565089132067,
+     "A21 immediate monthly": 0.025887660558504385,
+     "B partial 0.1": 0.015426229197888433,
+     "B partial 0.2": -0.009706002616849502,
+     "F forecast EWMA 5": 0.0012090236461543295
+    },
+    "base": {
+     "A1 immediate daily": -0.26523137689449794,
+     "A5 immediate weekly": 0.02312759158418374,
+     "A21 immediate monthly": 0.04770716441216859,
+     "B partial 0.1": 0.042170323732046856,
+     "B partial 0.2": 0.0262628605613808,
+     "F forecast EWMA 5": 0.0640974727075903
+    },
+    "strong_diag": {
+     "A1 immediate daily": -0.16515213368401524,
+     "A5 immediate weekly": 0.10587254829478761,
+     "A21 immediate monthly": 0.09237900324793011,
+     "B partial 0.1": 0.09661655096745,
+     "B partial 0.2": 0.09874482969180098,
+     "F forecast EWMA 5": 0.1898046087927708
+    }
+   }
+  }
+ }
+}
