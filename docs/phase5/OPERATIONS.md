@@ -33,7 +33,13 @@ Holidays and weekends produce no session. The timer keeps running; the runner do
    digest in `/etc/pts/shadow.env`, runs the ops test files inside the image on the VM, and
    enables the timer.
 5. `scripts/cloud/setup_ops_alerts.sh <email> --apply`: email channel, an alert on any log line
-   with `PTS_ALERT`, an alert when no run has finished for 26 hours, and a $25/month budget alert.
+   with `PTS_ALERT`, an alert when no timer run has been logged for 3 hours, and a $25/month budget alert.
+   The timer runs every 30 minutes and every normal run logs `run_complete`, `nothing_to_do` or
+   `waiting_for_data`, so 3 hours means about six missed runs. A late data feed does not trip it; that
+   has its own `data_missing` alert. Google allows at most 23.5 hours of absence and at most 25 hours for
+   alignment period plus absence time (Cloud Monitoring docs, read 2026-12-25); `tests/test_ops_deploy.py`
+   checks the policy against these limits. The policy starts working only after the first data point
+   arrives once it is created, so apply it after the timer is running.
    On the first deploy, check in Logs Explorer that the container's lines arrive as
    `jsonPayload.message` (docker `gcplogs` driver) so the two filters match; adjust if not.
 6. Record the deploy below (date, digest, commit, config version).

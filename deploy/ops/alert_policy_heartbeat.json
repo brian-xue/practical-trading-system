@@ -1,15 +1,22 @@
 {
-  "displayName": "PTS shadow: no completed run for 26 hours",
+  "displayName": "PTS shadow: no timer run logged for 3 hours",
   "combiner": "OR",
   "conditions": [
     {
-      "displayName": "No run_complete or nothing_to_do log lines",
+      "displayName": "No run_complete, nothing_to_do or waiting_for_data log lines",
       "conditionAbsent": {
         "filter": "metric.type=\"logging.googleapis.com/user/pts_shadow_runs\" AND resource.type=\"gce_instance\"",
-        "duration": "93600s",
-        "aggregations": [{"alignmentPeriod": "3600s", "perSeriesAligner": "ALIGN_COUNT"}]
+        "duration": "10800s",
+        "aggregations": [
+          {
+            "alignmentPeriod": "1800s",
+            "perSeriesAligner": "ALIGN_COUNT"
+          }
+        ]
       }
     }
   ],
-  "notificationChannels": ["CHANNEL"]
+  "notificationChannels": [
+    "CHANNEL"
+  ]
 }
