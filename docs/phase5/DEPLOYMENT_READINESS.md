@@ -1,22 +1,26 @@
-# Phase 5 — Deployment readiness for GCP shadow operation (2026-12-25, rev 3)
+# Phase 5 — Deployment readiness for GCP shadow operation (2026-12-25, rev 4)
 
-Branch `feat/phase5-shadow-ops`. Scope of this round: ledger integrity and backup recovery,
-delayed corporate actions, deployment and monitoring review, read-only real-data validation.
-Nothing was provisioned on GCP, no paper or live order was sent, nothing was merged.
+Branch `feat/phase5-shadow-ops`. Nothing was provisioned on GCP, no `--apply` command was run,
+no paper or live order was sent, nothing was merged. `configs/ops/shadow_v1.yaml` is unchanged.
 
-Rev 3 adds the second review of `19e5f6f` (seven failing cases, all fixed): rows marked
-"rev 3" below, record in [CORRECTIONS_2026-12-25b.md](CORRECTIONS_2026-12-25b.md).
+Rev 4 closes the three findings of the review of `2aff9f8` (snapshot download failure, HALT
+restore with identical ledgers, failed probe requests) and prepares the deployment: a
+read-only Mac preflight and inventory, a VM script with no unrelated scheduled job, an alert
+setup that is safe to rerun, an operational summary command and runbook rev 2. Rows marked
+"rev 4" below; record in [CORRECTIONS_2026-12-25c.md](CORRECTIONS_2026-12-25c.md).
 
-**Recommendation: ready for GCP shadow deployment.** Every offline requirement passes, and the
-read-only real-data check passed on Brian's Mac on 2026-12-25 (§2,
-[REAL_DATA_VALIDATION_2026-12-25.md](REAL_DATA_VALIDATION_2026-12-25.md)). What remains are the
-first-deploy checks that only GCP can answer (marked UNVERIFIED); none needs a code change
-unless it fails.
+**First command on the Mac** (repository root, Docker running):
+
+```bash
+git fetch origin && git switch feat/phase5-shadow-ops && git pull && bash scripts/cloud/preflight_ops_shadow.sh
+```
+
+It changes nothing. Then follow [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md) from step 3.
 
 ## 1. Checklist
 
 PASS = verified offline by a test or the rehearsal in this repository. UNVERIFIED = needs GCP
-or the real provider; not claimed.
+or the real provider; not claimed. Every UNVERIFIED row names the runbook step that checks it.
 
 ### Ledger integrity and recovery (brief §1)
 
@@ -39,6 +43,9 @@ or the real provider; not claimed.
 | Upload refused when local history is shorter than the bucket's | PASS | `check-extends`: halt + host alert, nothing uploaded |
 | rev 3: a failed bucket listing is never taken as an empty bucket | PASS (offline) | `test_failed_remote_listing_is_not_an_empty_bucket`, `test_any_failed_listing_exits_non_zero`, `test_backup_aborts_on_failed_listing_and_on_an_emptied_bucket` (gcloud stub) |
 | rev 3: nothing in the bucket is overwritten (heartbeats are new objects) | PASS (offline) | `heartbeats/<day>/<time>.json`; same backup test |
+| rev 4: newest snapshot listed but not downloadable never leads to an older snapshot and resumed decisions | PASS | restore script aborts by default; forced fallback installs under RESTORE_HOLD + HALT; `test_phase5_restore_probe.py`, `test_ops_final_fixes.py` |
+| rev 4: HALT restored when local and backup ledgers are identical; dry run changes nothing; idempotent | PASS | `halt_only`; same test files |
+| rev 4: restore rehearsal on the VM (dry run) | UNVERIFIED | runbook step 12 |
 | Same with `gs://` bucket and `gcloud storage` | UNVERIFIED | only a gcloud stub and a local directory were run; gcloud's "matched no objects" wording for an empty prefix is from its documented behaviour, check it at step 12 of the runbook |
 
 ### Delayed corporate actions (brief §2)
@@ -70,6 +77,13 @@ or the real provider; not claimed.
 | Alert policies accepted by the Monitoring API; email delivered | UNVERIFIED | `setup_ops_alerts.sh --apply`, then a test alert |
 | rev 3: VM account cannot delete or replace bucket objects | PASS (offline) | dedicated `pts-ops-vm` account from `setup_ops_identity.sh`: Object Creator + Object Viewer on the bucket, Artifact Registry Reader, Logs Writer, Monitoring Metric Writer; no delete. `test_vm_account_has_no_delete_permission` |
 | VM account can pull the image, write the bucket and logs | UNVERIFIED | the bindings above; check at runbook steps 7, 10 and 12 |
+| rev 4: one read-only preflight and inventory; stops on conflicts and on any failed listing; key never printed | PASS (offline) | `preflight_ops_shadow.sh`; `test_preflight_is_read_only_and_stops_on_conflicts_and_unknowns` (gcloud stub) |
+| rev 4: the same preflight against the real project | UNVERIFIED | runbook step 2 (gcloud output formats are from its documentation) |
+| rev 4: no unrelated scheduled job on the VM; no secret copied at VM creation | PASS (offline) | `create_ops_vm.sh` cron only with `--with-daily-collector`; `test_ops_vm_installs_no_unrelated_scheduled_job_by_default` |
+| rev 4: alert setup safe to rerun; budget limited to this project | PASS (offline) | `test_alert_setup_can_be_rerun_without_duplicates` |
+| rev 4: no billing change, firewall change or extra job without a visible dry run | PASS (review) | `setup_project.sh` is the only script that can link billing or change firewall rules; the preflight warns first and the runbook says when to skip it; CORRECTIONS_2026-12-25c §2 |
+| rev 4: deployed image matches the built digest | UNVERIFIED | runbook step 9 compares `/etc/pts/shadow.env` with the digest from step 6 |
+| Email and heartbeat alert delivered | UNVERIFIED | runbook step 11 (test alert; optional 2-hour timer stop before 2027-01-04) |
 | Monthly cost ≈ $18 from Free Trial credit | UNVERIFIED | list prices, OPERATIONS §5; budget alert at $25 |
 
 ### Real market data (brief §4)
@@ -78,6 +92,7 @@ or the real provider; not claimed.
 |---|---|---|
 | Provider access and limits for SPY, EFA, IEF, GLD | PASS | real run 2026-12-25: 53 bars each, 11 requests on the free tier |
 | Raw OHLCV, dividends and splits, calendar alignment | PASS | no missing or extra sessions (12-24 early close included); 5 dividends seen; no split in the window |
+| rev 4: a failed probe request is unknown availability, not a missing bar; old probe records read correctly | PASS | `test_ops_probe.py`, `test_phase5_restore_probe.py` |
 | Same-evening publication delay | UNVERIFIED | fetched the day after the last session. Before 2027-01-04 the runner fetches nothing, so a read-only probe records when each bar first appears (`probe.py`, `test_ops_probe.py`, runbook step 13); never written to the ledger |
 | Retry and missing-data behaviour | PASS | runner tests; real provider: unknown ticker 404, future window 0 rows, bad token 403 |
 | ≥ 20 real sessions replayed through P0, P1, P2 as reconstruction | PASS | 25 sessions, all exit 0, 204 records, audit clean, no alerts; private `reconstruction` ledger |
@@ -89,8 +104,9 @@ No synthetic result is presented as real-data validation.
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Full test suite | PASS | rev 3: 946 passed (926 + 8 review items + 12 follow-up), ruff clean |
-| 37-session rehearsal | PASS | rev 3: results file identical to the committed one (same decisions and final equity) |
+| Full test suite at rev 4 | PASS | 972 passed, ruff clean (5f08743: 948) |
+| Phase 5 tests at rev 4 | PASS | 130 passed, including the patch's regression tests unchanged |
+| 37-session rehearsal | PASS | rev 4: results file identical to the committed one (287 values, 0 differences: same decisions and final equity) |
 | New failure and recovery scenarios | PASS | 12 integrity + 7 corporate-action + 4 deploy + 5 real-data harness tests |
 
 ## 2. Real-data check (blocked from the cloud session; passed on Brian's Mac 2026-12-25)
@@ -113,17 +129,31 @@ project. Exit 0 = pass, 1 = a check failed, 2 = could not run.
 
 ## 3. Remaining blockers and decisions
 
-1. Done 2026-12-25: real-data check PASS.
-2. **Running the deployment.** The cloud sessions have no Google Cloud login, so Brian runs
-   [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md) on his Mac (e2-small, ≈ $18/month from Free
-   Trial credit, inside the approved $200 scope).
-3. **Universe, weights, capital, start date** (SPY/EFA/IEF/GLD 40/20/30/10, $100k each, first
-   session 2027-01-04). If the VM is deployed after 2027-01-04, sessions before the deploy are
-   recorded MISSED; to avoid that, give the config a new version with a later `start_session`.
-4. **Alert email address.**
+No code blocker is known. What is left needs Brian's Mac, his Google login, or his decision:
+
+1. **Run the deployment** from the Mac with [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md),
+   starting with the preflight above. The cloud sessions have no Google Cloud login.
+2. **Live checks only GCP can give** (runbook steps): preflight output formats (2), IAM bindings
+   and image pull with the VM account (7, 9), deployed digest (9), container log format in
+   Logs Explorer (10), alert policies accepted and email delivered (11), `gcloud storage`
+   "matched no objects" wording and a restore dry run (12), same-evening publication time (13),
+   actual cost and remaining credit (15).
+3. **Alert email address** (step 11).
+4. **Deploy before 2027-01-04**, or the sessions before the first run are recorded MISSED
+   (`shadow_v1.yaml` stays as it is).
 5. **After the Free Trial (early March 2027)**: upgrade and keep e2-small, upgrade and use
    e2-micro, or run the image on the Mac.
 6. **Merge** of this branch into `main` (not done).
+
+## 3a. Continuous observation
+
+Before 2027-01-04 the publication probe records when each ETF's bar first appears (runbook
+step 13). `ops_run.py ops-summary` gives, for any window: runs that ended normally, waited for
+data or failed; failed data requests and probe runs; publication latency and failed checks;
+missing or revised bars and corporate-action corrections; backup age; ledger integrity; alerts;
+state size and the VM cost estimate. From the first session the ledger keeps every decision,
+simulated fill with its cost, position, cash and equity per portfolio, and a snapshot of it is
+uploaded after every run without overwriting earlier ones.
 
 ## 4. Outstanding issues deferred to separate tasks (not fixed here)
 
@@ -137,25 +167,22 @@ project. Exit 0 = pass, 1 = a check failed, 2 = could not run.
 
 ## 5. Exact deployment procedure
 
-The cloud sessions have no Google Cloud login, so Brian runs every `--apply` command on his Mac.
-The step-by-step version, with a dry run before each `--apply`, a read-only check of what
-already exists in the project, what each step should print and where to stop, is
-[DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md). In short:
+Brian runs every command on his Mac; each `--apply` comes after its dry run. Full version with
+expected output and stop points: [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md).
 
-0. Settle universe, weights, capital and start date: the first run writes the config into the
-   ledger, and a later change needs a new config version.
-1. Switch the Mac's checkout to `feat/phase5-shadow-ops`; check `gcloud auth list`, the project
-   and `scripts/cloud/config.env`.
-2. List what exists (image repository, bucket, VM, log metric, alert policies).
-3. `setup_project.sh` and `create_bucket.sh` only where something is missing.
-4. `build_image.sh --apply` from the clean branch; read the digest.
-5. `setup_ops_identity.sh --apply` (the create-and-read-only VM account), then
-   `create_ops_vm.sh --apply`.
-6. Copy only `TIINGO_API_KEY` to `/etc/pts/.env` (the Alpaca keys stay on the Mac).
-7. `deploy_ops_shadow.sh <image>@sha256:<digest> --apply` (ops tests run in the image on the VM,
-   then the timer starts).
-8. Check `journalctl` and Logs Explorer: `nothing_to_do` and `publication_probe` lines before
-   the start date.
-9. `setup_ops_alerts.sh <email> --apply` after the first logged run; send a test alert.
-10. Check the bucket snapshots; after a few sessions read `ops_run.py probe-report`; record the
-    deploy in OPERATIONS §6.
+1. `git fetch origin && git switch feat/phase5-shadow-ops && git pull`
+2. `bash scripts/cloud/preflight_ops_shadow.sh` (read-only; stop on any STOP line).
+3. `setup_project.sh` dry run; `--apply` only if it lists something missing.
+4. `create_bucket.sh` only if the preflight found no bucket.
+5. `build_image.sh --apply`; read the digest.
+6. `setup_ops_identity.sh --apply`, then `create_ops_vm.sh --apply`.
+7. Copy only `TIINGO_API_KEY` to `/etc/pts/.env` (mode 600).
+8. `deploy_ops_shadow.sh <region>-docker.pkg.dev/<project>/pts/pts@sha256:<digest> --apply`;
+   check the digest in `/etc/pts/shadow.env`.
+9. Check the first runs (`journalctl`, Logs Explorer, `ops-summary`).
+10. `setup_ops_alerts.sh <email> --apply`; send a test alert.
+11. Check snapshots and run a restore dry run; after a few sessions, `probe-report`.
+12. Record the deploy in OPERATIONS §6.
+
+Emergency stop, rollback (redeploy an earlier digest) and cleanup are in the runbook's last
+section. Cost: about $18 a month, about $41 of Free Trial credit to early March 2027.

@@ -1,9 +1,10 @@
-# Phase 5 — Operations: deploy, run, recover, cost (2026-12-25, rev 3)
+# Phase 5 — Operations: deploy, run, recover, cost (2026-12-25, rev 4)
 
 Nothing here has been run against GCP. Every cloud script is a dry run unless `--apply` is
 passed, and this round created no resource. Placeholders: `<project>`, `<zone>`, `<bucket>`
 come from `scripts/cloud/config.env` (gitignored). Rev 3 changes are recorded in
-[CORRECTIONS_2026-12-25b.md](CORRECTIONS_2026-12-25b.md).
+[CORRECTIONS_2026-12-25b.md](CORRECTIONS_2026-12-25b.md), rev 4 changes in
+[CORRECTIONS_2026-12-25c.md](CORRECTIONS_2026-12-25c.md).
 
 ## 1. Daily cycle (times America/New_York)
 
@@ -20,13 +21,18 @@ Holidays and weekends produce no session. The timer keeps running; the runner do
 
 ## 2. First deployment (Brian runs it on his Mac; it creates the VM)
 
-The full step-by-step version is [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md).
+The full step-by-step version is [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md). It starts with
+`bash scripts/cloud/preflight_ops_shadow.sh`, a read-only check and inventory that stops on an
+existing `pts-ops` VM, earlier shadow backups, extra roles on the VM account, a changed
+`shadow_v1.yaml` or any listing that fails.
 
 
 1. `scripts/cloud/setup_ops_identity.sh --apply`, then `scripts/cloud/create_ops_vm.sh --apply`
    (the VM runs as `pts-ops-vm`, which can create and read bucket objects but not delete
-   them; e2-small, Debian 12, Docker, no inbound ports, SSH through IAP). It also installs the existing `ops_daily.sh` research data
-   cron; the shadow system does not depend on it.
+   them; e2-small, Debian 12, Docker, no inbound ports, SSH through IAP). It installs no
+   scheduled job of its own and refuses to run if `pts-ops` already exists. The Stage 1
+   `ops_daily.sh` research cron is added only with `--with-daily-collector`, which the shadow
+   deployment does not use.
 2. Copy only the Tiingo key to the VM yourself (not through the repo or bucket), with the
    commands in [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md) step 8: they copy the single
    `TIINGO_API_KEY` line, never the whole `.env`, so Alpaca keys stay on the Mac.
@@ -36,9 +42,10 @@ The full step-by-step version is [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md).
    It installs the run, backup and restore scripts and the systemd units, pins the image by
    digest in `/etc/pts/shadow.env`, runs the ops test files inside the image on the VM, and
    enables the timer.
-5. `scripts/cloud/setup_ops_alerts.sh <email> --apply`: email channel, an alert on any log line
+5. `scripts/cloud/setup_ops_alerts.sh <email> --apply` (safe to rerun: each existing item is
+   skipped; a listing that fails stops it before anything is created): email channel, an alert on any log line
    with `PTS_ALERT` (container logs and the host log `pts-shadow-host`), an alert when no timer run
-   has been logged for 2 hours, and a $25/month budget alert.
+   has been logged for 2 hours, and a $25/month budget alert limited to this project.
    The timer runs every 30 minutes and every normal run logs `run_complete`, `nothing_to_do` or
    `waiting_for_data`, so 2 hours means about four missed runs: the process or the VM is down.
    Late data is a different alert (`data_missing` at the final attempt); retries while waiting
@@ -66,6 +73,8 @@ heartbeat alert for a week before the first real session.
 | emergency stop | `... ops_run.py halt --reason "..."`: decisions become HALTED, no orders are proposed |
 | resume | `... ops_run.py resume --reason "..."` (the only way to clear HALT; recorded as a `halt_state` event) |
 | accept a restore from an older backup | `... ops_run.py accept-restore --reason "..."` (clears RESTORE_HOLD after review; HALT stays until `resume`) |
+| operational summary (read-only) | `... ops_run.py ops-summary --state /app/state [--days 7] [--json]`: runs ok / waiting / failed, data-request and probe failures, publication latency, backup age, ledger integrity, decisions, revisions, per-portfolio equity, cash and costs, alerts, state size and VM cost estimate; exit 1 if the ledger fails its audit or a hold is set |
+| publication probe (before 2027-01-04) | `... ops_run.py probe-report --state /app/state`: last confirmed absence and first sighting per session and ETF; failed checks are unknown, not absent |
 | real-data check (read-only) | `scripts/ops_validate_real_data.py --out <private dir>` (DEPLOYMENT_READINESS §2) |
 | logs | `journalctl -u pts-shadow`, Logs Explorer (label app=pts-shadow), `$S/logs/` |
 
@@ -113,7 +122,11 @@ The newest five snapshots are downloaded to a staging directory. Nothing in the 
 until a candidate passes every check (manifest hashes, hash chain, anchors) and contains all
 history that is still valid locally; a healthy local ledger is never replaced (`kept_local`).
 Replaced files are kept in `state/pre_restore/`. HALT is carried over and never turned off by
-a restore. If only an older snapshot is valid, it is installed with RESTORE_HOLD and HALT set:
+a restore, and a HALT that exists in the backup but was lost locally is put back even when the
+ledgers are identical (`halt_only`). If a listed snapshot cannot be downloaded, the script
+prints "Restore aborted; nothing changed", exits non-zero and leaves the state as it was: keep
+the timer stopped and retry. Only when that snapshot is known to be lost for good,
+`PTS_RESTORE_ALLOW_MISSING=1` lets an older one be installed, always with RESTORE_HOLD and HALT. If only an older snapshot is valid, it is installed with RESTORE_HOLD and HALT set:
 runs stop until `ops_run.py accept-restore` and `ops_run.py resume` after review. After an
 integrity failure (`INTEGRITY_HOLD`) the local ledger counts as untrusted: the snapshot that
 holds the trusted anchor is installed (or an older one with RESTORE_HOLD), HALT stays on, and

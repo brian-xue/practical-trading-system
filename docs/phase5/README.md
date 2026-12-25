@@ -9,9 +9,10 @@ corrections in this round: [CORRECTIONS_2026-12-25.md](CORRECTIONS_2026-12-25.md
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | hosting decision, components, records and guarantees, universe and portfolios |
 | [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md) | PASS / FAIL / UNVERIFIED checklist, real-data result, deployment procedure |
-| [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md) | Step-by-step deployment from the Mac: dry runs, what exists, expected output, where to stop |
+| [DEPLOY_RUNBOOK_MAC.md](DEPLOY_RUNBOOK_MAC.md) | Step-by-step deployment from the Mac: read-only preflight first, dry runs, expected output, where to stop, emergency stop, rollback and cleanup |
 | [CORRECTIONS_2026-12-25.md](CORRECTIONS_2026-12-25.md) | ledger integrity, restore, delayed corporate actions, monitoring: before and after |
 | [CORRECTIONS_2026-12-25b.md](CORRECTIONS_2026-12-25b.md) | second review: rollback recovery, real-data acceptance, withdrawn revisions, bucket listing and permissions |
+| [CORRECTIONS_2026-12-25c.md](CORRECTIONS_2026-12-25c.md) | third round: snapshot download failure, HALT-only restore, failed probe requests, Mac preflight, alert rerun safety, ops-summary |
 | [OPERATIONS.md](OPERATIONS.md) | deployment steps, daily cycle, recovery, backups, monthly cost, Free Trial |
 | [PAPER_TRADING_PATH.md](PAPER_TRADING_PATH.md) | Alpaca paper-only path built against a mock broker; gaps before enabling |
 | [REHEARSAL_RESULTS.md](REHEARSAL_RESULTS.md) | 37-session rehearsal with injected faults; integrity checks |

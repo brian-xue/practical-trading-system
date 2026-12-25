@@ -1,10 +1,10 @@
 # Phase 5 — Corrections, 2026-12-25 (second review, of `19e5f6f`)
 
 The independent review of `19e5f6f` sent seven failing regression cases
-(`tests/test_phase5_review.py`, kept with its assertions unchanged; the GLD and all-symbols
-real-data cases are one parametrized test, so the file has eight test items). All eight were
+(`tests/test_phase5_review.py`, six functions including one parametrized over GLD
+and all symbols, with all assertions unchanged). All seven were
 reproduced on `34c6159` before any change, and pass after it. Related cases are in
-`tests/test_ops_review_followup.py` (12 tests).
+`tests/test_ops_review_followup.py` (13 tests).
 
 Nothing was provisioned on GCP, no order was sent, no strategy or config changed, nothing was
 merged. The 37-session rehearsal gives the same results file byte for byte as before.
@@ -86,7 +86,7 @@ run.
 
 ## Validation
 
-- Full suite: **946 passed** (926 before this round + 8 review items + 12 follow-up tests), ruff clean (`scripts/profitability_calcs.py` is unrelated and
+- Full suite: **946 passed** (926 before this round + 7 review items + 13 follow-up tests), ruff clean (`scripts/profitability_calcs.py` is unrelated and
   left as it was).
 - 37-session rehearsal: PASSED; `REHEARSAL_RESULTS.json` identical to the committed one, so
   ordinary decisions and final equity are unchanged.

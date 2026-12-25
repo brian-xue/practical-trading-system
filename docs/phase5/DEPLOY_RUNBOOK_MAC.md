@@ -1,27 +1,38 @@
-# Phase 5 — Deployment runbook for the Mac (2026-12-25)
+# Phase 5 — Deployment runbook for the Mac (2026-12-25, rev 2)
 
 The cloud sessions that prepared this branch have no Google Cloud login, so every command that
 creates or changes a cloud resource runs on Brian's Mac, signed in to `gcloud` as himself.
 Each script is a dry run unless `--apply` is added: run the dry run first, read what it
 prints, then run the same line with `--apply`. Run the steps in order from the repository
 root. **Stop** marks a point where something is wrong; nothing later should run until it is
-sorted out.
+sorted out. Rev 2 changes are listed in [CORRECTIONS_2026-12-25c.md](CORRECTIONS_2026-12-25c.md).
 
 Nothing here buys data, upgrades billing or places orders. On the Billing page, never press
-"Activate full account". The VM is about $18 a month from Free Trial credit (OPERATIONS §5).
+"Activate full account". The VM is about $18 a month from Free Trial credit (step 15).
+
+Commands that run on the VM use this helper; paste it once per terminal after step 2:
+
+```bash
+source scripts/cloud/config.env
+vm() { gcloud compute ssh pts-ops --tunnel-through-iap --zone="$ZONE" --project="$PROJECT_ID" --command="$1"; }
+ops() { vm "sudo bash -c 'source /etc/pts/shadow.env && docker run --rm -v /var/pts/state:/app/state \$SHADOW_IMAGE python scripts/ops_run.py $1 --state /app/state'"; }
+```
+
+`ops` runs one `ops_run.py` command inside the pinned image on the VM. Keep apostrophes out of
+a `--reason` text, because the command passes through two layers of quoting.
 
 ## 0. Settle the configuration first
 
 The first run on the VM writes `configs/ops/shadow_v1.yaml` into the forward ledger as its
 `config` record, together with one `init` record per portfolio. After that, changing the
 universe, weights, capital, costs or start date under the same version is refused; a change
-needs a new config version and a new ledger. So decide these before step 9:
+needs a new config version and a new ledger. The deployed file is the reviewed one
+(sha256 `ed078931…`, checked by the preflight):
 
 - Universe and weights: SPY / EFA / IEF / GLD at 40 / 20 / 30 / 10.
 - Capital: $100,000 per portfolio (P0 buy and hold, P1 monthly fixed weight, P2 12-month DCA).
 - First session: 2027-01-04. If the VM first runs after that date, the sessions before the
-  first run are recorded MISSED; to avoid that, give the config a new version with a later
-  `start_session` before deploying.
+  first run are recorded MISSED.
 - The email address that alerts go to (step 11).
 
 ## 1. Switch to the branch
@@ -30,53 +41,64 @@ needs a new config version and a new ledger. So decide these before step 9:
 git fetch origin
 git switch feat/phase5-shadow-ops
 git pull
-git status --short
 git log --oneline -1
 ```
 
-`git status --short` prints nothing and `git log` shows the newest commit of the branch.
-**Stop** if `git status` lists changes: the image must be built from one clean commit.
+`git log` shows the newest commit of the branch.
 
-## 2. Check the login, project and config file
+## 2. Preflight: one read-only command
 
-```bash
-gcloud auth list
-gcloud config get-value project
-test -f scripts/cloud/config.env && grep -E '^(PROJECT_ID|REGION|ZONE|BUCKET|BILLING_ACCOUNT|OPS_MACHINE)=' scripts/cloud/config.env
-```
-
-Expected: your account is marked active, the project is `pts-research-48213`, and the grep
-prints six lines with `OPS_MACHINE=e2-small`. **Stop** if `config.env` is missing (copy
-`config.env.example` and fill it in) or names another project.
-
-## 3. See what already exists (read-only)
+With Docker Desktop running:
 
 ```bash
-source scripts/cloud/config.env
-scripts/cloud/list_resources.sh
-gcloud artifacts repositories list --location="$REGION" --project="$PROJECT_ID"
-gcloud storage buckets describe "gs://$BUCKET" --format='value(name,location)'
-gcloud compute instances describe pts-ops --zone="$ZONE" --project="$PROJECT_ID" --format='value(status)'
-gcloud logging metrics list --project="$PROJECT_ID" --format='value(name)'
-gcloud alpha monitoring policies list --project="$PROJECT_ID" --format='value(displayName)'
-gcloud iam service-accounts list --project="$PROJECT_ID" --format='value(email)'
+bash scripts/cloud/preflight_ops_shadow.sh
 ```
 
-Write down which of these exist: the `pts` image repository, the bucket, a `pts-ops` VM, the
-`pts_shadow_runs` metric, alert policies, a `pts-ops-vm@…` service account. "NOT_FOUND" or an empty list just means "not yet".
-**Stop** and tell Claude if a `pts-ops` VM already exists, or if `list_resources.sh` shows a
-running instance you don't expect.
+It creates, changes, uploads and SSHes into nothing, and it never prints the key: every cloud
+call goes through a guard that refuses anything but a listing or a description. It checks, in
+nine groups: a clean checkout that matches its upstream; the reviewed `shadow_v1.yaml`;
+`config.env`; Docker and buildx; one plain `TIINGO_API_KEY` line in `.env`; the gcloud alpha
+and beta components; the active account and project; the billing link; enabled APIs;
+firewall rules; instances and unattached disks; the bucket and any earlier shadow backups; the
+image repository; the VM service account and its roles; the log metric, alert policies and
+budgets; Cloud Scheduler and Cloud Run jobs if those APIs are on.
 
-## 4. Project and APIs (skip if step 3 showed everything working)
+The last line is either `Preflight: no STOP lines, N WARN` (exit 0) or `Preflight: N STOP …`
+(exit 1). A listing that fails counts as STOP, never as "nothing there". **Stop** on any STOP
+line and tell Claude what it says. Typical ones: a `pts-ops` VM already exists, the bucket
+already holds `ops/shadow/` backups (that is a restore, OPERATIONS §4, not a first deploy),
+the VM account has more roles than it should, or the working tree has changes. Read each WARN
+line; the expected ones are listed with the step they concern.
+
+## 3. What each later step will change
+
+| Step | Creates or changes | Skips what exists |
+|---|---|---|
+| 4 `setup_project.sh` | links billing if unlinked; enables APIs; deletes `default-allow-ssh` and `default-allow-rdp`; adds `allow-ssh-from-iap`; turns on Private Google Access | yes |
+| 5 `create_bucket.sh` | the private bucket | yes |
+| 6 `build_image.sh` | the `pts` image repository and one image | repository yes |
+| 7 `setup_ops_identity.sh` | the `pts-ops-vm` account and its five roles | yes |
+| 7 `create_ops_vm.sh` | the e2-small VM; no scheduled job of its own | refuses if `pts-ops` exists |
+| 9 `deploy_ops_shadow.sh` | scripts and systemd timer on the VM | reinstalls |
+| 11 `setup_ops_alerts.sh` | log metric, email channel, two alert policies, $25 budget for this project | yes, rerun is safe |
+
+## 4. Project and APIs
 
 ```bash
 scripts/cloud/setup_project.sh
+```
+
+Stage 1 already ran this. If the dry run prints only `already done: …` lines, skip the
+`--apply`. Otherwise read what it would do: deleting `default-allow-ssh` / `default-allow-rdp`
+is a firewall change (SSH then works only through IAP), and linking billing is only expected if
+the preflight said billing is not enabled, in which case **Stop** and decide first. Only if the
+dry run listed something you want:
+
+```bash
 scripts/cloud/setup_project.sh --apply
 ```
 
-It prints `already done: …` for each step that is in place and only does the rest.
-
-## 5. Bucket (only if step 3 found none)
+## 5. Bucket (only if the preflight found none)
 
 ```bash
 scripts/cloud/create_bucket.sh
@@ -85,19 +107,18 @@ scripts/cloud/create_bucket.sh --apply
 
 ## 6. Build and push the image
 
-Docker Desktop must be running.
-
 ```bash
 scripts/cloud/build_image.sh
 scripts/cloud/build_image.sh --apply
 COMMIT=$(git rev-parse HEAD | cut -c1-12)
-gcloud artifacts docker images describe "$REGION-docker.pkg.dev/$PROJECT_ID/pts/pts:$COMMIT" --format='value(image_summary.digest)'
+DIGEST=$(gcloud artifacts docker images describe "$REGION-docker.pkg.dev/$PROJECT_ID/pts/pts:$COMMIT" --format='value(image_summary.digest)')
+echo "$DIGEST"
+REF="$REGION-docker.pkg.dev/$PROJECT_ID/pts/pts@$DIGEST"
 ```
 
 The dry run prints `[skip] Artifact Registry repository pts exists` (or the line that would
-create it) and the `docker buildx build` line. The last command prints `sha256:…`; the image
-reference for step 9 is `$REGION-docker.pkg.dev/$PROJECT_ID/pts/pts@sha256:…`.
-**Stop** if the build fails or no digest is printed.
+create it) and the `docker buildx build` line. `echo` prints `sha256:…`. **Stop** if the build
+fails or no digest is printed. Write the digest down: it is also the rollback point later.
 
 ## 7. Create the ops VM
 
@@ -120,60 +141,60 @@ scripts/cloud/create_ops_vm.sh --apply
 ```
 
 The dry run prints the `gcloud compute instances create pts-ops … --machine-type=e2-small`
-line with `--service-account=pts-ops-vm@…`. After `--apply`, wait about two minutes for the start-up script, then check:
+line with `--service-account=pts-ops-vm@…` and copies only `config.env` (no key) to the VM.
+It installs no cron job; the Stage 1 daily collector is added only with
+`--with-daily-collector`, which this deployment does not use. After `--apply`, wait about two
+minutes for the start-up script, then:
 
 ```bash
-gcloud compute ssh pts-ops --tunnel-through-iap --zone="$ZONE" --project="$PROJECT_ID" \
-  --command='docker --version && ls /etc/pts /var/pts'
+vm 'docker --version && ls /etc/pts /var/pts && ls /etc/cron.d'
 ```
 
-Expected: a Docker version line and `config.env` in `/etc/pts`. The script also installs the
-Stage 1 weekday data refresh (`ops_daily.sh`, 23:45 UTC); it is separate from the shadow
-system and uses only the Tiingo key.
+Expected: a Docker version line, `config.env` in `/etc/pts`, and no `pts` file in `/etc/cron.d`.
 
 ## 8. Copy only the Tiingo key to the VM
 
 Shadow mode needs only `TIINGO_API_KEY`. Your `.env` may also hold Alpaca keys, which stay on
-the Mac.
+the Mac. Nothing below prints the key.
 
 ```bash
 umask 077; KEYF="$(mktemp)"
 grep -E '^TIINGO_API_KEY=' .env > "$KEYF"; wc -l < "$KEYF"
 gcloud compute scp --tunnel-through-iap --zone="$ZONE" --project="$PROJECT_ID" "$KEYF" pts-ops:/tmp/pts.env
 rm -f "$KEYF"
-gcloud compute ssh pts-ops --tunnel-through-iap --zone="$ZONE" --project="$PROJECT_ID" \
-  --command='sudo install -m 600 -o root /tmp/pts.env /etc/pts/.env && rm /tmp/pts.env && sudo grep -c . /etc/pts/.env'
+vm 'sudo install -m 600 -o root /tmp/pts.env /etc/pts/.env && rm /tmp/pts.env && sudo grep -c . /etc/pts/.env && sudo stat -c %a /etc/pts/.env'
 ```
 
-Both counts print `1`. **Stop** if the first prints `0`: the line in `.env` is written another
-way (for example with `export` or quotes, which Docker's `--env-file` does not accept).
+Expected: `1`, then `1` and `600`. **Stop** if the first prints `0`.
 
 ## 9. Install the shadow system and start its timer
 
 ```bash
-REF="$REGION-docker.pkg.dev/$PROJECT_ID/pts/pts@sha256:<digest from step 6>"
 scripts/cloud/deploy_ops_shadow.sh "$REF"
 scripts/cloud/deploy_ops_shadow.sh "$REF" --apply
+vm 'cat /etc/pts/shadow.env; systemctl list-timers pts-shadow.timer --no-pager'
 ```
 
-The dry run lists the copy and install commands. With `--apply` the VM pulls the image, runs
-the ops test files inside it (expect a line ending in `passed`), and enables the timer, whose
-next run is listed at the end. **Stop** if any test fails: the timer is then not enabled.
+With `--apply` the VM pulls the image, runs the ops test files inside it (expect a line ending
+in `passed`), and enables the timer. **Stop** if any test fails: the timer is then not enabled.
+The last command shows `SHADOW_IMAGE=…@sha256:<your digest>` and the next run at :05 or :35.
+**Stop** if the digest differs from step 6.
 
 ## 10. Check the first runs
 
-Wait for the next :05 or :35, then:
+After the next :05 or :35:
 
 ```bash
-gcloud compute ssh pts-ops --tunnel-through-iap --zone="$ZONE" --project="$PROJECT_ID" \
-  --command='sudo journalctl -u pts-shadow -n 40 --no-pager'
+vm 'sudo journalctl -u pts-shadow -n 40 --no-pager'
+ops ops-summary
 ```
 
 Expected before 2027-01-04: a `nothing_to_do` line on every run and, while the latest
-session's bars are still missing, a `publication_probe` line. In Logs Explorer, the same line
-shows `resource.type="gce_instance"` and the JSON in `jsonPayload.message`. **Stop** if the
-line is missing from Logs Explorer or looks different: the alert filters in step 11 depend on
-that format.
+session's bars are still missing, a `publication_probe` line. The summary shows runs with
+`failed 0`, `Ledger integrity: OK` (no ledger yet before the first session) and a backup age
+under an hour once the first backup has run. In Logs Explorer, the same lines show
+`resource.type="gce_instance"` with the JSON in `jsonPayload.message`. **Stop** if the lines
+are missing from Logs Explorer or look different: the alert filters in step 11 depend on it.
 
 ## 11. Alerts
 
@@ -182,61 +203,82 @@ scripts/cloud/setup_ops_alerts.sh you@example.com
 scripts/cloud/setup_ops_alerts.sh you@example.com --apply
 ```
 
-Use your own address in place of `you@example.com`. Skip any item that step 3 showed already
-exists, so it isn't created twice. Run this after step 10: the heartbeat policy only starts
-once a run has been logged. Then test the email path:
+Use your own address. The script checks what exists first and prints `already done: …` for it,
+so a rerun creates nothing twice; a listing that fails stops it before anything is created.
+Run it after step 10, because the heartbeat policy starts only once a run has been logged.
+Then test the email path:
 
 ```bash
-gcloud compute ssh pts-ops --tunnel-through-iap --zone="$ZONE" --project="$PROJECT_ID" \
-  --command='gcloud logging write pts-shadow-host "PTS_ALERT test" --severity=ERROR'
+vm 'gcloud logging write pts-shadow-host "PTS_ALERT test" --severity=ERROR'
 ```
 
-An email should arrive within a few minutes.
+An email should arrive within a few minutes. **Stop** if none arrives within 15 minutes:
+check the channel's address in Monitoring > Alerting > Notification channels.
 
-## 12. Backups
+The heartbeat alert can be tested without touching the ledger: `vm 'sudo systemctl stop
+pts-shadow.timer'`, wait a little over two hours for the "no timer run logged" email, then
+`vm 'sudo systemctl start pts-shadow.timer'`. Do this only before 2027-01-04, when no session
+can be missed.
 
-After the next run:
+## 12. Backups and a restore rehearsal
 
 ```bash
 gcloud storage ls "gs://$BUCKET/ops/shadow/snapshots/" | tail -3
-```
-
-Each entry should hold a `manifest.json`. Heartbeats are new objects each run, never replaced,
-and the last command, on a folder that does not exist, should print "matched no objects":
-
-```bash
 gcloud storage ls "gs://$BUCKET/ops/shadow/heartbeats/**" | tail -3
 gcloud storage ls "gs://$BUCKET/ops/shadow/no-such-prefix/"
 ```
 
-**Stop** and tell Claude if the last command prints anything else: the backup relies on that
-wording to tell an empty prefix from a failed listing.
+Each snapshot holds a `manifest.json`; heartbeats are new objects each run. The last command,
+on a folder that does not exist, should print "matched no objects". **Stop** if it prints
+anything else: the backup relies on that wording to tell an empty prefix from a failed listing.
+
+Then a restore rehearsal, which only reads (dry run):
+
+```bash
+vm 'sudo systemctl stop pts-shadow.timer && sudo /var/pts/ops_shadow_restore.sh; sudo systemctl start pts-shadow.timer'
+```
+
+Expected: the report says `already_current` or `kept_local`, with no `download_failed` and
+no hold. If a listed snapshot cannot be downloaded the script says
+"Restore aborted; nothing changed" and exits non-zero; that is the safe outcome, retry later.
 
 ## 13. Publication time, before the start date
 
 The runner fetches nothing before 2027-01-04 except the read-only publication probe, which
 notes, for the latest finished session, when each ETF's bar first appears at Tiingo. It writes
-only `state/probe/publication.jsonl`, never the ledger, and stops on its own once forward
-recording starts. After a few sessions:
+only `state/probe/publication.jsonl`, never the ledger. After a few sessions:
 
 ```bash
-gcloud compute ssh pts-ops --tunnel-through-iap --zone="$ZONE" --project="$PROJECT_ID" \
-  --command='source /etc/pts/shadow.env && sudo docker run --rm -v /var/pts/state:/app/state "$SHADOW_IMAGE" python scripts/ops_run.py probe-report --state /app/state'
+ops probe-report
+ops ops-summary
 ```
 
-Each row gives the last check without the bar and the first check with it, in minutes after
-the close. The runner waits until close + 120 minutes and retries until 60 minutes before the
-next open, so most bars should appear well inside that window.
+Each probe row gives the last check that confirmed the bar absent and the first check that
+saw it, in minutes after the close. Failed checks (network, authentication, provider errors)
+are counted separately and are unknown, not absent. Compare the first sightings with the first
+decision check at close + 120 minutes.
 
 ## 14. Record the deploy
 
-Add the date, image digest and git commit to the deploy log in OPERATIONS §6.
+Add the date, image digest, git commit and config version to the deploy log in OPERATIONS §6.
 
-## To stop it
+## 15. Cost and remaining credit
 
-```bash
-gcloud compute ssh pts-ops --tunnel-through-iap --zone="$ZONE" --project="$PROJECT_ID" \
-  --command='sudo systemctl disable --now pts-shadow.timer'
-```
+About $18 a month: e2-small $12.23, 20 GB disk $2.00, external IPv4 $3.65; bucket, logs and
+alerts about $0 now (OPERATIONS §5). From a deploy around 2026-12-28 to early March 2027 that
+is about $41 of credit. The remaining credit is in the Console under Billing > Credits; the
+preflight cannot read it. The $25 budget alert from step 11 emails at 50%, 90% and 100%.
 
-This stops new runs and keeps the ledger. Deleting the VM is a separate decision.
+## Emergency stop, rollback and cleanup
+
+| Goal | Command | Keeps |
+|---|---|---|
+| Stop new decisions, keep running and logging | `ops 'halt --reason "..."'` (undo: `ops 'resume --reason "..."'`) | everything |
+| Stop the timer | `vm 'sudo systemctl disable --now pts-shadow.timer'` (undo: `enable --now`) | ledger, VM |
+| Stop the VM (the VM charge stops; the disk still costs about $2/month) | `scripts/cloud/stop_all.sh --ops`, then `--ops --apply`; its dry run also lists any Spot job VMs and unattached `pts` disks it would delete | disk, ledger, bucket |
+| Roll back the code | `scripts/cloud/deploy_ops_shadow.sh "$REGION-docker.pkg.dev/$PROJECT_ID/pts/pts@<earlier digest>" --apply` | ledger (the ledger never depends on the image) |
+| Delete the VM | stop the timer, check step 12 shows a snapshot from the last run, then `gcloud compute instances delete pts-ops --zone="$ZONE" --project="$PROJECT_ID"` | bucket backups; a new VM restores them (OPERATIONS §4) |
+| Remove alerts and budget | Monitoring > Alerting (two "PTS shadow" policies, the "PTS alerts" channel), Billing > Budgets ("PTS monthly") | — |
+
+Deleting the VM, the bucket or the service account is a separate decision; nothing in this
+runbook deletes the bucket.
