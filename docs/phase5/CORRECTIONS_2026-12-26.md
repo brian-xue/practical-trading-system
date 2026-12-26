@@ -66,3 +66,12 @@ Result: 1 STOP, 4 WARN. Nothing was created; the preflight only lists.
 
 The project `get-iam-policy` call keeps `--filter`: that command accepts it, and it worked in
 Brian's run. No other script passes `--filter` to a command that rejects it.
+
+## Addendum 2: first `setup_ops_identity.sh --apply` (2026-12-26 03:33Z)
+
+The account was created, then the first bucket binding failed with "HTTPError 400: Service
+account pts-ops-vm@… does not exist": a new service account takes a while to be visible to other
+services. The script stopped there (set -e), so no binding was made. Change: each binding retries
+only that error, every 15 s for up to 3 minutes; any other error still stops. Test
+`test_identity_bindings_wait_for_a_new_service_account` (two lagging failures, then five
+bindings; a permission error stops after one call).

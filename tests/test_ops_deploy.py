@@ -335,3 +335,58 @@ def test_alert_setup_can_be_rerun_without_duplicates(tmp_path):
     assert (
         r.returncode != 0 and "policies create" not in calls and "could not list alert policies" in r.stderr
     )
+
+
+IDENTITY_STUB = r"""
+echo "gcloud $*" >> "$TRACE"
+case "$*" in
+  "iam service-accounts describe"*) exit "${DESCRIBE_RC:-1}" ;;
+  "iam service-accounts create"*) exit 0 ;;
+  *add-iam-policy-binding*)
+    n=$(( $(cat "$COUNT" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$COUNT"
+    if [[ "$MODE" == lag && $n -le 2 ]]; then
+      echo "ERROR: HTTPError 400: Service account pts-ops-vm@demo does not exist." >&2; exit 1
+    fi
+    if [[ "$MODE" == denied ]]; then echo "ERROR: HTTPError 403: permission denied" >&2; exit 1; fi
+    exit 0 ;;
+  *) echo "unexpected $*" >> "$TRACE"; exit 99 ;;
+esac
+"""
+
+
+def test_identity_bindings_wait_for_a_new_service_account(tmp_path):
+    """Brian's first run (2026-12-26): the first binding failed because the new account was not
+    visible yet. The script retries only that error and stops on any other."""
+    import os
+    import subprocess
+
+    cloud = _cloud_copy(tmp_path)
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    (tools / "gcloud").write_text("#!/bin/bash\n" + IDENTITY_STUB)
+    (tools / "gcloud").chmod(0o755)
+    (tools / "sleep").write_text("#!/bin/bash\nexit 0\n")
+    (tools / "sleep").chmod(0o755)
+    trace, count = tmp_path / "calls", tmp_path / "count"
+
+    def run(mode, *args):
+        trace.write_text("")
+        count.unlink(missing_ok=True)
+        env = dict(
+            os.environ, PATH=f"{tools}:{os.environ['PATH']}", TRACE=str(trace), COUNT=str(count), MODE=mode
+        )
+        return subprocess.run(
+            ["bash", str(cloud / "setup_ops_identity.sh"), *args], env=env, capture_output=True, text=True
+        )
+
+    r = run("ok")
+    assert r.returncode == 0 and "add-iam-policy-binding" not in trace.read_text()
+    assert r.stdout.count("[dry run]") == 6
+    r = run("lag", "--apply")
+    calls = trace.read_text()
+    assert r.returncode == 0, r.stderr
+    assert "unexpected" not in calls and calls.count("add-iam-policy-binding") == 7  # 2 retries + 5
+    assert r.stdout.count("not visible yet") == 2 and r.stdout.count("  bound") == 5
+    r = run("denied", "--apply")
+    assert r.returncode != 0 and "permission denied" in r.stderr
+    assert trace.read_text().count("add-iam-policy-binding") == 1

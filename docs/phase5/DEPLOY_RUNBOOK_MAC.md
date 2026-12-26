@@ -148,6 +148,10 @@ scripts/cloud/setup_ops_identity.sh --apply
 The dry run prints one `gcloud iam service-accounts create pts-ops-vm` line (or "exists") and
 five `add-iam-policy-binding` lines: Object Creator and Object Viewer on the bucket, Artifact
 Registry Reader, Logs Writer, Monitoring Metric Writer. **Stop** if any line shows another role.
+A brand-new account can take a minute or two to be visible to the bucket and the registry. With
+`--apply`, a binding that fails with "Service account … does not exist" is retried every 15 s for
+up to 3 minutes; any other error stops. Rerunning the script is safe: it skips the existing
+account, and a binding that is already there is a no-op.
 Then the VM:
 
 ```bash
