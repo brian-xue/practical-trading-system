@@ -157,7 +157,15 @@ case "${0##*/} $*" in
     if [[ "$MODE" == prior ]]; then echo gs://demo-data/ops/shadow/snapshots/; exit 0; fi
     echo "ERROR: (gcloud.storage.ls) One or more URLs matched no objects." >&2; exit 1 ;;
   "gcloud storage buckets get-iam-policy"*)
-    printf 'roles/storage.objectCreator\nroles/storage.objectViewer\n' ;;
+    # Like gcloud 570: this command takes no --filter.
+    if [[ "$*" == *--filter* ]]; then
+      echo "ERROR: (gcloud.storage.buckets.get-iam-policy) unrecognized arguments: --filter" >&2; exit 2
+    fi
+    sa=serviceAccount:pts-ops-vm@demo.iam.gserviceaccount.com
+    printf 'roles/storage.objectCreator\t%s\nroles/storage.objectViewer\t%s\n' "$sa" "$sa"
+    printf 'roles/storage.legacyBucketOwner\tprojectOwner:demo\n'
+    printf 'roles/storage.admin\tserviceAccount:other@demo.iam.gserviceaccount.com\n'
+    if [[ "$MODE" == bucketextra ]]; then printf 'roles/storage.objectAdmin\t%s\n' "$sa"; fi ;;
   "gcloud artifacts repositories list"*) echo pts ;;
   "gcloud iam service-accounts list"*) echo pts-ops-vm@demo.iam.gserviceaccount.com ;;
   "gcloud projects get-iam-policy"*)
@@ -201,11 +209,14 @@ def test_preflight_is_read_only_and_stops_on_conflicts_and_unknowns(tmp_path):
     code, out = run("ok")
     assert code == 0 and "  STOP  " not in out and "no STOP lines" in out, out
     assert "shadow_v1.yaml unchanged" in out and "no earlier shadow backups" in out
+    # Brian's preflight 2026-12-26: the bucket policy read failed because of --filter.
+    assert "bucket roles of the VM account: roles/storage.objectCreator roles/storage.objectViewer" in out
     for mode, needle in [
         ("existing", "a pts-ops VM already exists"),
         ("error", "could not list instances (unknown)"),
         ("prior", "already holds backups"),
         ("extra", "extra project roles: roles/editor"),
+        ("bucketextra", "more than create and read on the bucket: roles/storage.objectAdmin"),
         ("dirty", "working tree has changes"),
     ]:
         code, out = run(mode)

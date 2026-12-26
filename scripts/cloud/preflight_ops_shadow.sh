@@ -108,7 +108,7 @@ echo "4. APIs"
 if apis="$(ro gcloud services list --enabled --project="$PROJECT_ID" --format='value(config.name)')"; then
   for api in compute storage artifactregistry logging monitoring iam billingbudgets; do
     grep -qx "$api.googleapis.com" <<<"$apis" && ok "$api API enabled" \
-      || warn "$api API not enabled (setup_project.sh enables compute, storage, artifactregistry, billingbudgets)"
+      || warn "$api API not enabled (setup_project.sh enables compute, storage, artifactregistry, iam, billingbudgets)"
   done
   for api in cloudscheduler run cloudfunctions; do
     grep -qx "$api.googleapis.com" <<<"$apis" && warn "$api API is enabled; jobs there are listed below"
@@ -159,14 +159,16 @@ if buckets="$(ro gcloud storage buckets list --project="$PROJECT_ID" --format='v
     else
       stop "could not list gs://$BUCKET/ops/shadow/ (unknown)"
     fi
-    if roles="$(ro gcloud storage buckets get-iam-policy "gs://$BUCKET" --flatten='bindings[].members' \
-                  --filter="bindings.members:serviceAccount:$SA" --format='value(bindings.role)')"; then
-      roles="$(grep . <<<"$roles" | sort -u | tr '\n' ' ')"
+    # gcloud storage buckets get-iam-policy takes no --filter (gcloud 570 rejects it), so read
+    # role and member per binding and pick the VM account's lines here.
+    if pol="$(ro gcloud storage buckets get-iam-policy "gs://$BUCKET" --flatten='bindings[].members' \
+                  --format='value(bindings.role,bindings.members)')"; then
+      roles="$(awk -F'\t' -v m="serviceAccount:$SA" '$2 == m {print $1}' <<<"$pol" | sort -u | tr '\n' ' ')"
       extra="$(tr ' ' '\n' <<<"$roles" | grep . | grep -vx 'roles/storage.objectCreator' | grep -vx 'roles/storage.objectViewer' | tr '\n' ' ')"
       [[ -z "$extra" ]] && ok "bucket roles of the VM account: ${roles:-none yet}" \
         || stop "the VM account has more than create and read on the bucket: $extra"
     else
-      stop "could not read the bucket's IAM policy (unknown)"
+      stop "could not read the bucket's IAM policy (unknown): $(head -c 300 "$ERR" | tr '\n' ' ')"
     fi
   else
     ok "bucket $BUCKET does not exist yet (create_bucket.sh makes it)"

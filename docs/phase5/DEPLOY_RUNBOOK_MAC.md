@@ -1,11 +1,12 @@
-# Phase 5 — Deployment runbook for the Mac (2026-12-26, rev 3)
+# Phase 5 — Deployment runbook for the Mac (2026-12-26, rev 4)
 
 The cloud sessions that prepared this branch have no Google Cloud login, so every command that
 creates or changes a cloud resource runs on Brian's Mac, signed in to `gcloud` as himself.
 Each script is a dry run unless `--apply` is added: run the dry run first, read what it
 prints, then run the same line with `--apply`. Run the steps in order from the repository
 root. **Stop** marks a point where something is wrong; nothing later should run until it is
-sorted out. Rev 2 changes are listed in [CORRECTIONS_2026-12-25c.md](CORRECTIONS_2026-12-25c.md).
+sorted out. Rev 2 changes are listed in [CORRECTIONS_2026-12-25c.md](CORRECTIONS_2026-12-25c.md);
+rev 3 and rev 4 changes in [CORRECTIONS_2026-12-26.md](CORRECTIONS_2026-12-26.md).
 
 Nothing here buys data, upgrades billing or places orders. On the Billing page, never press
 "Activate full account". The VM is about $18 a month from Free Trial credit (step 15).
@@ -70,6 +71,15 @@ already holds `ops/shadow/` backups (that is a restore, OPERATIONS §4, not a fi
 the VM account has more roles than it should, or the working tree has changes. Read each WARN
 line; the expected ones are listed with the step they concern.
 
+Brian's first preflight (2026-12-26, at `dfd078c`) gave these lines, all expected now:
+
+| Line | What to do |
+|---|---|
+| STOP could not read the bucket's IAM policy | A preflight bug: `gcloud storage buckets get-iam-policy` takes no `--filter`. Fixed after `dfd078c`; pull and rerun. |
+| WARN gcloud alpha / beta component missing | `gcloud components install alpha beta` before step 11 (a local install on the Mac, no cloud change). If gcloud came from a package manager that disables components, install them with that package manager. |
+| WARN iam API not enabled | Step 4 enables it (`setup_project.sh` now lists `iam.googleapis.com`); step 7 needs it to create the VM account. |
+| WARN ingress open to 0.0.0.0/0: default-allow-icmp | Ping only, no ports. Nothing in these steps changes it; leaving it is fine. |
+
 ## 3. What each later step will change
 
 | Step | Creates or changes | Skips what exists |
@@ -92,8 +102,9 @@ Stage 1 already ran this. The script first reads the project, its billing link a
 budgets, and changes nothing until all three are known. It prints `STOP:` and exits 1 if the
 billing link can't be read, if the project is linked to another billing account than
 `config.env` (it never switches accounts), or if the budget list can't be read. **Stop** on any
-`STOP:` line. If the dry run prints only `already done: …` lines, skip the
-`--apply`. Otherwise read what it would do: deleting `default-allow-ssh` / `default-allow-rdp`
+`STOP:` line. The `gcloud services enable …` line always prints (enabling an API that is on is a
+no-op). On pts-research-48213 it now also enables `iam.googleapis.com`, which step 7 needs, so
+run the `--apply` once even if every other line says `already done: …`. Otherwise read what it would do: deleting `default-allow-ssh` / `default-allow-rdp`
 is a firewall change (SSH then works only through IAP), and linking billing is only expected if
 the preflight said billing is not enabled, in which case **Stop** and decide first. Only if the
 dry run listed something you want:

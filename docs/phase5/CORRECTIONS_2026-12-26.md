@@ -52,3 +52,17 @@ the five failure cases were reproduced independently; the new tests are in
 - `setup_project.sh` still reads "project describe failed" as "project does not exist" and the
   firewall listing keeps its retry loop; the preflight checks both first. Noted, not changed.
 - Deferred as before: Phase 4 minimum-fee repeated selling; Phase 5 paper cash reconciliation.
+
+## Addendum: Brian's first preflight (2026-12-26 02:53Z, at `dfd078c`)
+
+Result: 1 STOP, 4 WARN. Nothing was created; the preflight only lists.
+
+| Line | Cause | Change |
+|---|---|---|
+| STOP could not read the bucket's IAM policy (unknown) | `gcloud storage buckets get-iam-policy` does not accept `--filter` (checked offline with gcloud 570: "unrecognized arguments: --filter"). The test stub accepted any flag, so the tests passed. | The preflight reads every binding as role and member and picks the VM account's lines itself; the STOP line now quotes gcloud's error. The stub now rejects `--filter` like gcloud, returns role and member, and a new case checks that an extra bucket role on the VM account stops. |
+| WARN iam API not enabled | `setup_project.sh` enabled compute, storage, artifactregistry and billingbudgets, but `setup_ops_identity.sh` creates the service account through the IAM API. | `setup_project.sh` also enables `iam.googleapis.com`. |
+| WARN gcloud alpha / beta missing | Local gcloud components; `setup_ops_alerts.sh` needs both. | None; runbook step 2 says to install them. |
+| WARN default-allow-icmp open to 0.0.0.0/0 | The default network's ping rule. | None; ping only, left as it is. |
+
+The project `get-iam-policy` call keeps `--filter`: that command accepts it, and it worked in
+Brian's run. No other script passes `--filter` to a command that rejects it.

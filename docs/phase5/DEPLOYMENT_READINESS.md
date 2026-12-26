@@ -1,4 +1,4 @@
-# Phase 5 — Deployment readiness for GCP shadow operation (2026-12-26, rev 5)
+# Phase 5 — Deployment readiness for GCP shadow operation (2026-12-26, rev 6)
 
 Branch `feat/phase5-shadow-ops`. Nothing was provisioned on GCP, no `--apply` command was run,
 no paper or live order was sent, nothing was merged. `configs/ops/shadow_v1.yaml` is unchanged.
@@ -84,7 +84,8 @@ or the real provider; not claimed. Every UNVERIFIED row names the runbook step t
 | rev 3: VM account cannot delete or replace bucket objects | PASS (offline) | dedicated `pts-ops-vm` account from `setup_ops_identity.sh`: Object Creator + Object Viewer on the bucket, Artifact Registry Reader, Logs Writer, Monitoring Metric Writer; no delete. `test_vm_account_has_no_delete_permission` |
 | VM account can pull the image, write the bucket and logs | UNVERIFIED | the bindings above; check at runbook steps 7, 10 and 12 |
 | rev 4: one read-only preflight and inventory; stops on conflicts and on any failed listing; key never printed | PASS (offline) | `preflight_ops_shadow.sh`; `test_preflight_is_read_only_and_stops_on_conflicts_and_unknowns` (gcloud stub) |
-| rev 4: the same preflight against the real project | UNVERIFIED | runbook step 2 (gcloud output formats are from its documentation) |
+| rev 4: the same preflight against the real project | PARTLY VERIFIED | Brian's run at `dfd078c` (2026-12-26): every listing worked except the bucket IAM read |
+| rev 6: bucket IAM read fixed (no `--filter`, which gcloud rejects); iam API added to `setup_project.sh` | PASS (offline) | stub now rejects `--filter`; `bucketextra` case; CORRECTIONS_2026-12-26 addendum. Rerun on the Mac still needed |
 | rev 4: no unrelated scheduled job on the VM; no secret copied at VM creation | PASS (offline) | `create_ops_vm.sh` cron only with `--with-daily-collector`; `test_ops_vm_installs_no_unrelated_scheduled_job_by_default` |
 | rev 4: alert setup safe to rerun; budget limited to this project | PASS (offline) | `test_alert_setup_can_be_rerun_without_duplicates` |
 | rev 5: `ops-summary` changes nothing (torn or unterminated record left for the run, which records the recovery) | PASS | `test_summary_leaves_a_torn_record_for_the_run_to_recover`, `test_summary_reports_a_missing_newline_without_adding_it`; backup snapshot and `verify` also open read-only (`test_backup_and_verify_do_not_consume_a_torn_record`) |

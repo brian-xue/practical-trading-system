@@ -70,8 +70,9 @@ else
 fi
 
 # Enabling an API that is already on is a no-op.
+# iam: setup_ops_identity.sh creates the VM's service account through the IAM API.
 run gcloud services enable compute.googleapis.com storage.googleapis.com \
-    artifactregistry.googleapis.com billingbudgets.googleapis.com --project="$PROJECT_ID"
+    artifactregistry.googleapis.com iam.googleapis.com billingbudgets.googleapis.com --project="$PROJECT_ID"
 
 # Email alerts as Free Trial credit is used (the trial itself stops billing at the limit).
 if grep -qx "pts-research-scope" <<<"$BUDGETS"; then
