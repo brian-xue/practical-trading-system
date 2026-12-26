@@ -166,4 +166,4 @@ Confirm in the GCP pricing calculator before `--apply`.
 
 | Date | Image digest | Commit | Config | By |
 |---|---|---|---|---|
-| — | — | — | — | not deployed yet |
+| 2026-12-26 05:10Z | `sha256:3dab0081854c7ada30a1bb1506f873423014da5eb8ab66720ec66e54dbe06ad2` | image built at `cc80b71`; deploy scripts at `9abb5b4` | `configs/ops/shadow_v1.yaml` (sha256 `ed078931aeb0…`) | Brian (Mac); timer enabled, first run 05:35Z |
