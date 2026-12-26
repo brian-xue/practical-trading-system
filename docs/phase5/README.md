@@ -13,6 +13,7 @@ corrections in this round: [CORRECTIONS_2026-12-25.md](CORRECTIONS_2026-12-25.md
 | [CORRECTIONS_2026-12-25.md](CORRECTIONS_2026-12-25.md) | ledger integrity, restore, delayed corporate actions, monitoring: before and after |
 | [CORRECTIONS_2026-12-25b.md](CORRECTIONS_2026-12-25b.md) | second review: rollback recovery, real-data acceptance, withdrawn revisions, bucket listing and permissions |
 | [CORRECTIONS_2026-12-25c.md](CORRECTIONS_2026-12-25c.md) | third round: snapshot download failure, HALT-only restore, failed probe requests, Mac preflight, alert rerun safety, ops-summary |
+| [CORRECTIONS_2026-12-26.md](CORRECTIONS_2026-12-26.md) | fourth round: read-only ops-summary, alert setup that lists before it creates, billing states in setup_project |
 | [OPERATIONS.md](OPERATIONS.md) | deployment steps, daily cycle, recovery, backups, monthly cost, Free Trial |
 | [PAPER_TRADING_PATH.md](PAPER_TRADING_PATH.md) | Alpaca paper-only path built against a mock broker; gaps before enabling |
 | [REHEARSAL_RESULTS.md](REHEARSAL_RESULTS.md) | 37-session rehearsal with injected faults; integrity checks |

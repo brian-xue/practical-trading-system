@@ -1,4 +1,4 @@
-# Phase 5 — Deployment runbook for the Mac (2026-12-25, rev 2)
+# Phase 5 — Deployment runbook for the Mac (2026-12-26, rev 3)
 
 The cloud sessions that prepared this branch have no Google Cloud login, so every command that
 creates or changes a cloud resource runs on Brian's Mac, signed in to `gcloud` as himself.
@@ -74,7 +74,7 @@ line; the expected ones are listed with the step they concern.
 
 | Step | Creates or changes | Skips what exists |
 |---|---|---|
-| 4 `setup_project.sh` | links billing if unlinked; enables APIs; deletes `default-allow-ssh` and `default-allow-rdp`; adds `allow-ssh-from-iap`; turns on Private Google Access | yes |
+| 4 `setup_project.sh` | links billing only if the project has no billing account (stops if the link can't be read or names another account); enables APIs; deletes `default-allow-ssh` and `default-allow-rdp`; adds `allow-ssh-from-iap`; turns on Private Google Access | yes |
 | 5 `create_bucket.sh` | the private bucket | yes |
 | 6 `build_image.sh` | the `pts` image repository and one image | repository yes |
 | 7 `setup_ops_identity.sh` | the `pts-ops-vm` account and its five roles | yes |
@@ -88,7 +88,11 @@ line; the expected ones are listed with the step they concern.
 scripts/cloud/setup_project.sh
 ```
 
-Stage 1 already ran this. If the dry run prints only `already done: …` lines, skip the
+Stage 1 already ran this. The script first reads the project, its billing link and its
+budgets, and changes nothing until all three are known. It prints `STOP:` and exits 1 if the
+billing link can't be read, if the project is linked to another billing account than
+`config.env` (it never switches accounts), or if the budget list can't be read. **Stop** on any
+`STOP:` line. If the dry run prints only `already done: …` lines, skip the
 `--apply`. Otherwise read what it would do: deleting `default-allow-ssh` / `default-allow-rdp`
 is a firewall change (SSH then works only through IAP), and linking billing is only expected if
 the preflight said billing is not enabled, in which case **Stop** and decide first. Only if the
@@ -191,7 +195,8 @@ ops ops-summary
 
 Expected before 2027-01-04: a `nothing_to_do` line on every run and, while the latest
 session's bars are still missing, a `publication_probe` line. The summary shows runs with
-`failed 0`, `Ledger integrity: OK` (no ledger yet before the first session) and a backup age
+`failed 0`, `Ledger integrity: OK` (no ledger yet before the first session; `ops-summary`
+reads the state without changing it and exits 1 on an integrity problem or a hold) and a backup age
 under an hour once the first backup has run. In Logs Explorer, the same lines show
 `resource.type="gce_instance"` with the JSON in `jsonPayload.message`. **Stop** if the lines
 are missing from Logs Explorer or look different: the alert filters in step 11 depend on it.
@@ -203,8 +208,12 @@ scripts/cloud/setup_ops_alerts.sh you@example.com
 scripts/cloud/setup_ops_alerts.sh you@example.com --apply
 ```
 
-Use your own address. The script checks what exists first and prints `already done: …` for it,
-so a rerun creates nothing twice; a listing that fails stops it before anything is created.
+Use your own address. The script lists log metrics, email channels, alert policies and budgets
+first, checks the address and both policy files, and then prints one line per item:
+`already done: …` or `plan: create …`. The dry run ends with `[dry run] N item(s) would be
+created`. A listing that fails prints `STOP: could not list …` and `Nothing was created.`:
+**Stop** there. With `--apply` it creates the planned items in order; if one fails, it prints
+`Created in this run: …` and `Not created: …`, and a rerun creates only what is left.
 Run it after step 10, because the heartbeat policy starts only once a run has been logged.
 Then test the email path:
 

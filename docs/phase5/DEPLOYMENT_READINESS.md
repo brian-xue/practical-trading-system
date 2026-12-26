@@ -1,7 +1,13 @@
-# Phase 5 — Deployment readiness for GCP shadow operation (2026-12-25, rev 4)
+# Phase 5 — Deployment readiness for GCP shadow operation (2026-12-26, rev 5)
 
 Branch `feat/phase5-shadow-ops`. Nothing was provisioned on GCP, no `--apply` command was run,
 no paper or live order was sent, nothing was merged. `configs/ops/shadow_v1.yaml` is unchanged.
+
+Rev 5 closes the three findings of the review of `e4753d4`: `ops-summary` is now read-only
+and checks the heartbeat anchor like a run; the alert setup lists everything before it creates
+anything; `setup_project.sh` never plans a billing link from an unknown state and never
+switches billing accounts. Rows marked "rev 5" below; record in
+[CORRECTIONS_2026-12-26.md](CORRECTIONS_2026-12-26.md).
 
 Rev 4 closes the three findings of the review of `2aff9f8` (snapshot download failure, HALT
 restore with identical ledgers, failed probe requests) and prepares the deployment: a
@@ -81,6 +87,12 @@ or the real provider; not claimed. Every UNVERIFIED row names the runbook step t
 | rev 4: the same preflight against the real project | UNVERIFIED | runbook step 2 (gcloud output formats are from its documentation) |
 | rev 4: no unrelated scheduled job on the VM; no secret copied at VM creation | PASS (offline) | `create_ops_vm.sh` cron only with `--with-daily-collector`; `test_ops_vm_installs_no_unrelated_scheduled_job_by_default` |
 | rev 4: alert setup safe to rerun; budget limited to this project | PASS (offline) | `test_alert_setup_can_be_rerun_without_duplicates` |
+| rev 5: `ops-summary` changes nothing (torn or unterminated record left for the run, which records the recovery) | PASS | `test_summary_leaves_a_torn_record_for_the_run_to_recover`, `test_summary_reports_a_missing_newline_without_adding_it`; backup snapshot and `verify` also open read-only (`test_backup_and_verify_do_not_consume_a_torn_record`) |
+| rev 5: `ops-summary` rejects a joint ledger + anchor rollback the heartbeat contradicts, reports holds and a missing ledger, exits 1 | PASS | `test_summary_rejects_a_rollback_that_the_heartbeat_contradicts`, `test_summary_reports_integrity_and_restore_holds_and_a_missing_ledger` |
+| rev 5: alert setup lists metrics, channels, policies and budgets before any create; a failed listing creates nothing | PASS (offline) | `test_alerts_a_failed_listing_creates_nothing` (each listing, dry run and `--apply`) |
+| rev 5: a failed create reports what was and wasn't created; a rerun finishes without duplicates | PASS (offline) | `test_alerts_a_failed_create_reports_what_was_made_and_a_rerun_finishes`, `test_alerts_fresh_init_plans_then_creates_all_five` |
+| rev 5: billing linked / confirmed unlinked / other account / unknown handled; no link from unknown; no account switch | PASS (offline) | 7 `test_project_*` tests (gcloud stub) |
+| rev 5: the same scripts against the real project | UNVERIFIED | runbook steps 4 and 11 |
 | rev 4: no billing change, firewall change or extra job without a visible dry run | PASS (review) | `setup_project.sh` is the only script that can link billing or change firewall rules; the preflight warns first and the runbook says when to skip it; CORRECTIONS_2026-12-25c §2 |
 | rev 4: deployed image matches the built digest | UNVERIFIED | runbook step 9 compares `/etc/pts/shadow.env` with the digest from step 6 |
 | Email and heartbeat alert delivered | UNVERIFIED | runbook step 11 (test alert; optional 2-hour timer stop before 2027-01-04) |
@@ -104,9 +116,9 @@ No synthetic result is presented as real-data validation.
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Full test suite at rev 4 | PASS | 972 passed, ruff clean (5f08743: 948) |
-| Phase 5 tests at rev 4 | PASS | 130 passed, including the patch's regression tests unchanged |
-| 37-session rehearsal | PASS | rev 4: results file identical to the committed one (287 values, 0 differences: same decisions and final equity) |
+| Full test suite at rev 5 | PASS | 991 passed, ruff clean (rev 4: 972) |
+| Phase 5 tests at rev 5 | PASS | 149 passed (rev 4: 130), including the earlier review tests unchanged |
+| 37-session rehearsal | PASS | rev 5: results file and all example reports byte-identical to the committed ones (same decisions, accounting and final equity) |
 | New failure and recovery scenarios | PASS | 12 integrity + 7 corporate-action + 4 deploy + 5 real-data harness tests |
 
 ## 2. Real-data check (blocked from the cloud session; passed on Brian's Mac 2026-12-25)

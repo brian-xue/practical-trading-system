@@ -1,0 +1,54 @@
+# Phase 5 — Corrections after the review of e4753d4 (2026-12-26)
+
+Branch `feat/phase5-shadow-ops`. Scope: the three operational findings of the review. No GCP
+resource was created, no `--apply` command was run, no billing or IAM setting was touched, no
+order was sent, nothing was merged. Strategies, accounting and `configs/ops/shadow_v1.yaml`
+(sha256 `ed078931…f147a9`) are unchanged. `test_shadow_deploy_review.py` was not attached, so
+the five failure cases were reproduced independently; the new tests are in
+`tests/test_shadow_deploy_review.py`.
+
+## Before and after
+
+| # | Case | Before (e4753d4) | After |
+|---|---|---|---|
+| 1a | `ops-summary` on a ledger with a torn last record | moved the line to `*.torn.<stamp>` and rewrote the ledger; the next run found nothing to recover and recorded no `recovery` event | no file changes (hashes of every state file equal); the summary lists it under "pending recovery"; the next run moves it aside and records the `recovery` event |
+| 1b | Ledger and anchor file both rolled back (92 → 20 records); heartbeat still names record 91 | `problems: []`, exit 0 | problem "the last heartbeat saw record 91 (8f0220192c27), which is not in the ledger: truncated, rolled back or replaced", exit 1, no file changes |
+| 1c | Missing ledger after history; INTEGRITY_HOLD / RESTORE_HOLD set | "Ledger: none yet" | reported as problems, exit 1 |
+| 2a | `setup_ops_alerts.sh --apply`, policy listing fails, fresh project | log metric and email channel created, then exit 1 | exit 1, 0 creates, "could not list alert policies", "Nothing was created." |
+| 2b | Same, budget listing fails | metric, channel and 2 policies created, then exit 1 | exit 1, 0 creates |
+| 2c | A create fails part-way | stopped with no account of what existed | "Created in this run: metric channel policy:0." and "Not created: policy:1 budget."; a rerun creates only those 2 |
+| 3a | `setup_project.sh`, billing query fails | planned (dry run) and ran (`--apply`) `billing projects link` | `STOP: could not read the billing link`, exit 1, no link planned or run, nothing changed |
+| 3b | Project linked to another billing account | silently relinked it to the `config.env` account | `STOP: … never switches billing accounts`, exit 1 |
+
+## What changed
+
+1. **Read-only ledger inspection** (`ledger.py`, `summary.py`, `runner.py`, `backup.py`,
+   `ops_run.py`). `Ledger(read_only=True)` verifies the chain and every anchor the same way a
+   run does but never repairs, moves or appends; a torn tail, a missing final newline or a cut
+   anchor line goes into `ledger.pending` and stays on disk for the run. The heartbeat anchor
+   check is one function shared by the run and the summary. `ops-summary` exits 1 on any
+   integrity problem or hold; a pending recovery alone exits 0, because the next run handles it
+   and records it. The same read-only open is now used by the backup snapshot (which refuses a
+   ledger that needs recovery, as before, but no longer repairs it first) and by `verify`.
+2. **Alert setup in four steps** (`setup_ops_alerts.sh`): discover (four read-only listings,
+   log metrics now by `list` so a failed query is not read as "absent"), validate (address and
+   policy files), plan (one line per item), apply. Nothing is created before all listings
+   succeed. Idempotent: existing items are skipped.
+3. **Billing states** (`setup_project.sh`): the project, billing and budget checks run first and
+   are read-only. Linked to the configured account and enabled: skip. Confirmed not linked (the
+   query worked and names no account, or the project is new): link. Linked to another account,
+   linked but disabled, or unknown: stop with nothing changed. A failed budget listing also stops
+   instead of creating a second budget.
+
+## Checks
+
+- New tests: 19 in `tests/test_shadow_deploy_review.py` (6 summary, 6 alert setup, 7 billing),
+  plus the alert stub in `test_ops_deploy.py` now covers each listing and create failure.
+- Phase 5 tests, full suite, ruff: see DEPLOYMENT_READINESS rev 5 §1.
+- 37-session rehearsal: `REHEARSAL_RESULTS.json` and all example reports byte-identical.
+
+## Not changed (outside these findings)
+
+- `setup_project.sh` still reads "project describe failed" as "project does not exist" and the
+  firewall listing keeps its retry loop; the preflight checks both first. Noted, not changed.
+- Deferred as before: Phase 4 minimum-fee repeated selling; Phase 5 paper cash reconciliation.

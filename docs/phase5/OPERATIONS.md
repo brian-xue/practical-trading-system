@@ -1,4 +1,4 @@
-# Phase 5 — Operations: deploy, run, recover, cost (2026-12-25, rev 4)
+# Phase 5 — Operations: deploy, run, recover, cost (2026-12-26, rev 5)
 
 Nothing here has been run against GCP. Every cloud script is a dry run unless `--apply` is
 passed, and this round created no resource. Placeholders: `<project>`, `<zone>`, `<bucket>`
@@ -42,8 +42,9 @@ existing `pts-ops` VM, earlier shadow backups, extra roles on the VM account, a 
    It installs the run, backup and restore scripts and the systemd units, pins the image by
    digest in `/etc/pts/shadow.env`, runs the ops test files inside the image on the VM, and
    enables the timer.
-5. `scripts/cloud/setup_ops_alerts.sh <email> --apply` (safe to rerun: each existing item is
-   skipped; a listing that fails stops it before anything is created): email channel, an alert on any log line
+5. `scripts/cloud/setup_ops_alerts.sh <email> --apply` (it lists everything that exists,
+   validates, prints a plan, then creates; a failed listing stops it with nothing created, a
+   failed create reports what was and wasn't created, and a rerun skips what exists): email channel, an alert on any log line
    with `PTS_ALERT` (container logs and the host log `pts-shadow-host`), an alert when no timer run
    has been logged for 2 hours, and a $25/month budget alert limited to this project.
    The timer runs every 30 minutes and every normal run logs `run_complete`, `nothing_to_do` or
@@ -73,7 +74,7 @@ heartbeat alert for a week before the first real session.
 | emergency stop | `... ops_run.py halt --reason "..."`: decisions become HALTED, no orders are proposed |
 | resume | `... ops_run.py resume --reason "..."` (the only way to clear HALT; recorded as a `halt_state` event) |
 | accept a restore from an older backup | `... ops_run.py accept-restore --reason "..."` (clears RESTORE_HOLD after review; HALT stays until `resume`) |
-| operational summary (read-only) | `... ops_run.py ops-summary --state /app/state [--days 7] [--json]`: runs ok / waiting / failed, data-request and probe failures, publication latency, backup age, ledger integrity, decisions, revisions, per-portfolio equity, cash and costs, alerts, state size and VM cost estimate; exit 1 if the ledger fails its audit or a hold is set |
+| operational summary (read-only) | `... ops_run.py ops-summary --state /app/state [--days 7] [--json]`: runs ok / waiting / failed, data-request and probe failures, publication latency, backup age, ledger integrity, decisions, revisions, per-portfolio equity, cash and costs, alerts, state size and VM cost estimate. It writes nothing: a torn or unterminated last record is reported as "pending recovery" and left for the next run, which records the recovery. It checks the hash chain, the anchor file and the heartbeat's anchor as the run does. Exit 1 on an integrity problem (incl. a rollback the heartbeat contradicts, a missing ledger after history), INTEGRITY_HOLD, RESTORE_HOLD or HALT; a pending recovery alone exits 0 |
 | publication probe (before 2027-01-04) | `... ops_run.py probe-report --state /app/state`: last confirmed absence and first sighting per session and ETF; failed checks are unknown, not absent |
 | real-data check (read-only) | `scripts/ops_validate_real_data.py --out <private dir>` (DEPLOYMENT_READINESS §2) |
 | logs | `journalctl -u pts-shadow`, Logs Explorer (label app=pts-shadow), `$S/logs/` |
