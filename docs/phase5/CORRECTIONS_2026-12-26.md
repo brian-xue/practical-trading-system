@@ -75,3 +75,11 @@ services. The script stopped there (set -e), so no binding was made. Change: eac
 only that error, every 15 s for up to 3 minutes; any other error still stops. Test
 `test_identity_bindings_wait_for_a_new_service_account` (two lagging failures, then five
 bindings; a permission error stops after one call).
+
+## Addendum 3: runbook steps 6 and 9 (2026-12-26 03:40Z)
+
+Step 9 used `$REF` from step 6, which a new terminal or a `git pull` loses, and recomputing
+`COMMIT` from a newer HEAD names a tag with no image. Step 6 now has the tag written down with the
+digest; step 9 looks the digest up by that tag and stops if it is empty or differs. Docs only.
+The image built at `cc80b71` stays valid after `5d17333`, which changes only a Mac-side script,
+a test and docs.

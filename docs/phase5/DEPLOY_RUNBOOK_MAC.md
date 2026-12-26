@@ -133,7 +133,9 @@ REF="$REGION-docker.pkg.dev/$PROJECT_ID/pts/pts@$DIGEST"
 
 The dry run prints `[skip] Artifact Registry repository pts exists` (or the line that would
 create it) and the `docker buildx build` line. `echo` prints `sha256:…`. **Stop** if the build
-fails or no digest is printed. Write the digest down: it is also the rollback point later.
+fails or no digest is printed. Write down both the digest and `$COMMIT` (the 12-character tag):
+the digest is also the rollback point later. A later `git pull` that changes only Mac-side
+scripts or docs needs no rebuild; step 9 looks the image up by this tag, not by the new HEAD.
 
 ## 7. Create the ops VM
 
@@ -187,6 +189,18 @@ vm 'sudo install -m 600 -o root /tmp/pts.env /etc/pts/.env && rm /tmp/pts.env &&
 Expected: `1`, then `1` and `600`. **Stop** if the first prints `0`.
 
 ## 9. Install the shadow system and start its timer
+
+Set the image reference from the tag written down at step 6 (a new terminal, or a `git pull`
+since then, leaves `$REF` unset or `$COMMIT` pointing at a commit with no image):
+
+```bash
+IMAGE_TAG=<the 12-character tag from step 6>
+DIGEST=$(gcloud artifacts docker images describe "$REGION-docker.pkg.dev/$PROJECT_ID/pts/pts:$IMAGE_TAG" --format='value(image_summary.digest)')
+REF="$REGION-docker.pkg.dev/$PROJECT_ID/pts/pts@$DIGEST"
+echo "$REF"
+```
+
+**Stop** if the digest in that line is empty or differs from the one written down at step 6.
 
 ```bash
 scripts/cloud/deploy_ops_shadow.sh "$REF"
