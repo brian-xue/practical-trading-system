@@ -208,8 +208,9 @@ scripts/cloud/deploy_ops_shadow.sh "$REF" --apply
 vm 'cat /etc/pts/shadow.env; systemctl list-timers pts-shadow.timer --no-pager'
 ```
 
-With `--apply` the VM pulls the image, runs the ops test files inside it (expect a line ending
-in `passed`), and enables the timer. **Stop** if any test fails: the timer is then not enabled.
+With `--apply` the VM pulls the image, runs the ops test files inside it (about 8 minutes on
+an e2-small; expect a line ending in `passed`), and enables the timer. One docs check is left out
+there, since the image holds no `docs/`. **Stop** if any test fails: the timer is then not enabled.
 The last command shows `SHADOW_IMAGE=…@sha256:<your digest>` and the next run at :05 or :35.
 **Stop** if the digest differs from step 6.
 

@@ -289,11 +289,15 @@ def test_backup_uploads_each_log_day_once_and_complete(tmp_path):
     assert "second" in (bucket / "logs" / f"{day}.jsonl").read_text()
 
 
+RUNBOOK = ROOT / "docs" / "phase5" / "DEPLOY_RUNBOOK_MAC.md"
+
+
+@pytest.mark.skipif(not RUNBOOK.exists(), reason="docs/ is not copied into the image")
 def test_runbook_commands_carry_no_trailing_comments():
     """zsh on a Mac does not treat # as a comment interactively, so none may follow a command."""
     import re
 
-    text = (ROOT / "docs" / "phase5" / "DEPLOY_RUNBOOK_MAC.md").read_text()
+    text = RUNBOOK.read_text()
     blocks = re.findall(r"```(?:bash|sh|zsh)?\n(.*?)```", text, flags=re.S)
     bad = [
         line

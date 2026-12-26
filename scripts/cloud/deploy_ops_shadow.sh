@@ -11,6 +11,8 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 SSH=(gcloud compute ssh pts-ops --tunnel-through-iap --zone="$ZONE" --project="$PROJECT_ID" --command)
 IMAGE_TESTS="tests/test_ops_core.py tests/test_ops_runner.py tests/test_ops_broker.py tests/test_ops_integrity.py tests/test_ops_corporate_actions.py tests/test_ops_real_data.py tests/test_ops_probe.py tests/test_phase5_review.py tests/test_ops_review_followup.py"
 IMAGE_TESTS+=" tests/test_phase5_restore_probe.py tests/test_ops_final_fixes.py tests/test_ops_summary.py"
+# A docs check (the image holds no docs/); images built before 2026-12-26 04:55Z lack its skip.
+IMAGE_TESTS+=" --deselect tests/test_ops_review_followup.py::test_runbook_commands_carry_no_trailing_comments"
 TMP="$(mktemp)"; printf 'SHADOW_IMAGE=%s\nSHADOW_CONFIG=configs/ops/shadow_v1.yaml\n' "$REF" > "$TMP"
 run gcloud compute scp --tunnel-through-iap --zone="$ZONE" --project="$PROJECT_ID" \
     "$HERE/ops_shadow_lib.sh" "$HERE/ops_shadow_run.sh" "$HERE/ops_shadow_backup.sh" "$HERE/ops_shadow_restore.sh" \

@@ -83,3 +83,14 @@ Step 9 used `$REF` from step 6, which a new terminal or a `git pull` loses, and 
 digest; step 9 looks the digest up by that tag and stops if it is empty or differs. Docs only.
 The image built at `cc80b71` stays valid after `5d17333`, which changes only a Mac-side script,
 a test and docs.
+
+## Addendum 4: the image tests at step 9 (2026-12-26 04:55Z)
+
+Brian's first step 9 `--apply`: inside the image, 118 passed and 1 failed,
+`test_runbook_commands_carry_no_trailing_comments`, with FileNotFoundError for
+`docs/phase5/DEPLOY_RUNBOOK_MAC.md`. The Dockerfile copies no `docs/`, and this docs check was
+added to an image test file after the test list was set. The deploy stopped as designed: shadow.env
+was installed, but the timer was not enabled (`0 timers listed`). Fix: the test skips when the
+runbook is absent, and deploy_ops_shadow.sh deselects it, so the image built at cc80b71 can be
+used unchanged (no rebuild). Checked by running the image's test files from a copy with no `docs/`
+(18 passed, 1 skipped). Nothing about the shadow system itself changed.
