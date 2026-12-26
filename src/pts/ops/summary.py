@@ -1,9 +1,14 @@
 """Read-only operational summary of a shadow state directory (``ops_run.py ops-summary``).
 
 It reads the run logs, alerts, publication probe, backup marker, hold switches and the
-forward ledger, and changes nothing. The ledger is checked with the same ``audit`` as
-``verify``, under the run lock, so a summary never reads a half-written record; if a run holds
-the lock, the ledger part says so and the rest is still reported.
+forward ledger, and changes nothing. The ledger is opened read-only (``Ledger(read_only=True)``):
+a torn last record or a missing newline is reported as pending recovery and left for the next
+run, which records the recovery event itself. The checks are the ones a run makes before it
+touches the ledger: the hash chain, the anchor file, the anchor in the last heartbeat, a recorded
+INTEGRITY_HOLD or RESTORE_HOLD, plus the same ``audit`` as ``verify``. Any integrity failure is
+listed under ``problems`` and makes ``ops_run.py ops-summary`` exit non-zero. It runs under the
+run lock, so a summary never reads a half-written record; if a run holds the lock, the ledger
+part says so and the rest is still reported.
 
 Cost and request figures are estimates from counts in the state directory; the billing
 console and the provider's own dashboard are the records of what was actually used.
@@ -21,7 +26,7 @@ from pathlib import Path
 from pts.ops.calendar import MarketCalendar
 from pts.ops.ledger import Ledger, LedgerCorruptError, LockHeldError, RunLock
 from pts.ops.probe import summarize as probe_summary
-from pts.ops.runner import audit
+from pts.ops.runner import audit, heartbeat_anchor_problem, read_integrity_hold
 
 # OPERATIONS §5: e2-small, 20 GB balanced disk, logs and a small bucket, from Free Trial credit.
 EST_MONTHLY_USD = 18.0
@@ -108,20 +113,65 @@ def _backup(state: Path, now: datetime) -> dict:
     return {"last_id": sid, "age_hours": age, "halt_in_backup": bool(rec.get("halt"))}
 
 
+def _provenance(path: Path) -> str:
+    """Provenance from the first complete line, without opening the ledger for writing."""
+    for line in path.read_bytes().split(b"\n"):
+        if line.strip():
+            return json.loads(line)["provenance"]
+    return "forward"
+
+
 def _ledger(state: Path, cfg: dict) -> dict:
     path = state / "ledger" / f"{cfg['version']}.jsonl"
+    ihold = read_integrity_hold(state)
+    held = []
+    if ihold:
+        held.append(
+            f"INTEGRITY_HOLD since {ihold.get('detected_utc')}: {str(ihold.get('reason'))[:300]} "
+            f"(trusted anchor {ihold.get('trusted_anchor')})"
+        )
+    if (state / "RESTORE_HOLD").exists():
+        held.append("RESTORE_HOLD: an older snapshot was installed; accept-restore, then resume")
     if not path.exists():
-        return {"exists": False}
+        # A run has recorded history before: a missing ledger is a failure, not a fresh start.
+        try:
+            Ledger(path, "forward", read_only=True)  # raises if the anchor file names history
+        except LedgerCorruptError as exc:
+            held.append(f"ledger unreadable: {exc}")
+        try:
+            hb = json.loads((state / "heartbeat.json").read_text())
+        except (OSError, ValueError):
+            hb = {}
+        if hb.get("ledger_anchor"):
+            held.append(
+                f"ledger file is missing but the last heartbeat saw record {hb['ledger_anchor'][:24]}"
+            )
+        if not held:
+            return {"exists": False}  # a fresh state: the ledger starts at the first session
+        return {"exists": False, "checked": True, "problems": held, "pending_recovery": []}
     try:
         with RunLock(state / "run.lock").hold():
-            first = json.loads(path.read_text().splitlines()[0])
-            led = Ledger(path, first["provenance"])
-            problems = audit(led, cfg, MarketCalendar(cfg.get("calendar", "XNYS")))
+            prov = _provenance(path)
+            led = Ledger(path, prov, read_only=True)
+            hb = heartbeat_anchor_problem(state, led, prov)
+            problems = held + ([hb] if hb else [])
+            problems += audit(led, cfg, MarketCalendar(cfg.get("calendar", "XNYS")))
             recs = list(led.records)
+            pending = list(led.pending)
     except LockHeldError:
-        return {"exists": True, "checked": False, "note": "a run holds the lock; try again in a minute"}
+        return {
+            "exists": True,
+            "checked": False,
+            "problems": held,
+            "note": "a run holds the lock; try again in a minute",
+        }
     except (LedgerCorruptError, ValueError, KeyError) as exc:
-        return {"exists": True, "checked": True, "problems": [f"ledger unreadable: {exc}"]}
+        return {
+            "exists": True,
+            "checked": True,
+            "problems": [*held, f"ledger unreadable: {exc}"],
+            "pending_recovery": [],
+        }
     kinds = Counter(r["kind"] for r in recs)
     decisions = [r["payload"] for r in recs if r["kind"] == "decision"]
     books: dict[str, dict] = {}
@@ -152,6 +202,7 @@ def _ledger(state: Path, cfg: dict) -> dict:
         "records": len(recs),
         "head": recs[-1]["hash"][:16] if recs else None,
         "problems": problems,
+        "pending_recovery": pending,
         "sessions_done": len(sessions),
         "last_session": sessions[-1] if sessions else None,
         "decisions": dict(Counter(d.get("action") for d in decisions)),
@@ -225,16 +276,22 @@ def render(s: dict) -> str:
         f"- Backup: last snapshot {b['last_id'] or 'none yet'}"
         + (f", {b['age_hours']} h old" if b.get("age_hours") is not None else "")
     )
-    if not led.get("exists"):
+    if not led.get("exists") and not led.get("problems"):
         lines.append("- Ledger: none yet (it starts at the first session)")
+    elif not led.get("exists"):
+        lines.append(f"- Ledger: missing, {len(led['problems'])} PROBLEMS: " + "; ".join(led["problems"][:3]))
     elif not led.get("checked"):
-        lines.append(f"- Ledger: not checked, {led['note']}")
+        probs = led.get("problems") or []
+        extra = f"; {len(probs)} PROBLEMS: " + "; ".join(probs[:3]) if probs else ""
+        lines.append(f"- Ledger: not checked, {led['note']}{extra}")
     else:
         probs = led["problems"]
         lines.append(
             f"- Ledger: {led.get('records', 0)} records, head {led.get('head')}, integrity "
             + ("OK" if not probs else f"{len(probs)} PROBLEMS: " + "; ".join(probs[:3]))
         )
+        for note in led.get("pending_recovery", []):
+            lines.append(f"  - Pending recovery (left for the next run, nothing changed): {note}")
         if led.get("sessions_done"):
             lines.append(
                 f"  - {led['sessions_done']} sessions done, last {led['last_session']}; decisions "

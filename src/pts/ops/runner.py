@@ -94,6 +94,28 @@ def read_integrity_hold(state: Path) -> dict | None:
         return {"reason": "unreadable INTEGRITY_HOLD file", "trusted_anchor": None}
 
 
+def heartbeat_anchor_problem(state: Path, ledger: Ledger, provenance: str) -> str | None:
+    """The check a run makes before it touches the ledger: the ledger head that the previous
+    heartbeat saw must still be in it. Read-only; also used by ``ops-summary``."""
+    hb = Path(state) / "heartbeat.json"
+    if not hb.exists():
+        return None
+    try:
+        prev = json.loads(hb.read_text())
+    except (OSError, ValueError):
+        return None
+    anchor = prev.get("ledger_anchor")
+    if not anchor or prev.get("provenance") != provenance:
+        return None
+    seq, _, h = str(anchor).partition(":")
+    if not ledger.holds(int(seq), h):
+        return (
+            f"the last heartbeat saw record {seq} ({h[:12]}), which is not in the ledger: "
+            "truncated, rolled back or replaced"
+        )
+    return None
+
+
 class Runner:
     def __init__(
         self,
@@ -216,22 +238,9 @@ class Runner:
 
     def _check_heartbeat_anchor(self) -> None:
         """The previous heartbeat names the ledger head it saw; it must still be in the ledger."""
-        hb = self.state / "heartbeat.json"
-        if not hb.exists():
-            return
-        try:
-            prev = json.loads(hb.read_text())
-        except (OSError, ValueError):
-            return
-        anchor = prev.get("ledger_anchor")
-        if not anchor or prev.get("provenance") != self.provenance:
-            return
-        seq, _, h = str(anchor).partition(":")
-        if not self.ledger.holds(int(seq), h):
-            raise LedgerCorruptError(
-                f"the last heartbeat saw record {seq} ({h[:12]}), which is not in the ledger: "
-                "truncated, rolled back or replaced"
-            )
+        problem = heartbeat_anchor_problem(self.state, self.ledger, self.provenance)
+        if problem:
+            raise LedgerCorruptError(problem)
 
     def _sync_halt(self) -> None:
         """Record HALT switch changes in the ledger, and recreate a HALT file that went missing.

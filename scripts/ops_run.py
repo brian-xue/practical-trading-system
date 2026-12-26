@@ -235,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     ledger_path = state / "ledger" / f"{cfg['version']}.jsonl"
     with RunLock(state / "run.lock").hold():
         first = json.loads(ledger_path.read_text().splitlines()[0])
-        ledger = Ledger(ledger_path, first["provenance"])
+        ledger = Ledger(ledger_path, first["provenance"], read_only=a.command == "verify")
         if a.command == "verify":
             problems = audit(ledger, cfg, MarketCalendar(cfg.get("calendar", "XNYS")))
             for anchor in a.anchor:

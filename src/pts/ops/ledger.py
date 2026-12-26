@@ -72,14 +72,20 @@ def record_hash(rec: dict) -> str:
 
 
 class Ledger:
-    def __init__(self, path: Path, provenance: str, clock=None) -> None:
+    def __init__(self, path: Path, provenance: str, clock=None, read_only: bool = False) -> None:
+        """``read_only`` checks the ledger exactly as a run would but writes nothing: a torn last
+        line, a missing final newline or a cut anchor line is listed in ``pending`` (what the next
+        run will repair) instead of being repaired, and ``append`` is refused."""
         if provenance not in PROVENANCES:
             raise ValueError(f"unknown provenance {provenance!r}")
         self.path = Path(path)
         self.provenance = provenance
+        self.read_only = read_only
         self._clock = clock or (lambda: datetime.now(UTC))
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if not read_only:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
         self.recovered: list[str] = []
+        self.pending: list[str] = []
         self._records: list[dict] = []
         self._by_key: dict[str, dict] = {}
         self._load()
@@ -133,7 +139,19 @@ class Ledger:
         problems = self.check_anchors(anchors or [])
         if problems:
             raise LedgerCorruptError("; ".join(problems))
-        if tail:
+        if self.read_only:
+            if tail:
+                self.pending.append(
+                    f"incomplete last record ({len(tail)} bytes, no newline) is not part of the "
+                    "chain; the next run moves it to a .torn file"
+                )
+            elif not terminated:
+                self.pending.append("the last complete record has no newline; the next run adds it")
+            if self.anchor_path.exists() and _anchor_tail_needs_repair(self.anchor_path):
+                self.pending.append(
+                    "the anchor file ends in a cut or unterminated line; the next run repairs it"
+                )
+        elif tail:
             stamp = self._clock().strftime("%Y%m%dT%H%M%SZ")
             torn = self.path.with_name(f"{self.path.name}.torn.{stamp}")
             torn.write_bytes(tail)
@@ -149,7 +167,7 @@ class Ledger:
                 fh.flush()
                 os.fsync(fh.fileno())
             self.recovered.append("newline added after the last complete record")
-        if self.anchor_path.exists():
+        if self.anchor_path.exists() and not self.read_only:
             note = _repair_anchor_tail(self.anchor_path)
             if note:
                 self.recovered.append(note)
@@ -183,6 +201,8 @@ class Ledger:
 
     def adopt_anchors(self) -> None:
         """Rewrite the anchor file from the ledger itself. Only after an independent check."""
+        if self.read_only:
+            raise LedgerCorruptError("ledger opened read-only; nothing is written")
         tmp = self.anchor_path.with_name(self.anchor_path.name + ".tmp")
         tmp.write_text("".join(canonical({"seq": r["seq"], "hash": r["hash"]}) + "\n" for r in self._records))
         _fsync_file(tmp)
@@ -229,6 +249,8 @@ class Ledger:
     # -- writing ---------------------------------------------------------------------------
     def append(self, key: str, kind: str, payload: dict) -> tuple[dict, bool]:
         """Write ``payload`` under ``key``. Returns ``(record, created)``."""
+        if self.read_only:
+            raise LedgerCorruptError("ledger opened read-only; nothing is written")
         digest = sha256(canonical(payload))
         existing = self._by_key.get(key)
         if existing is not None:
@@ -284,6 +306,11 @@ def _ends_with_newline(path: Path) -> bool:
 def _fsync_file(path: Path) -> None:
     with open(path, "rb") as fh:
         os.fsync(fh.fileno())
+
+
+def _anchor_tail_needs_repair(path: Path) -> bool:
+    data = Path(path).read_bytes()
+    return bool(data) and not data.endswith(b"\n")
 
 
 def _repair_anchor_tail(path: Path) -> str | None:

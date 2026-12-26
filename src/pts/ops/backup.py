@@ -82,9 +82,11 @@ def make_snapshot(state: Path, out_root: Path, *, clock=None) -> dict:
         ledgers, files = {}, {}
         blobs: dict[str, bytes] = {}
         for p in _ledger_files(state):
-            led = Ledger(p, _provenance_of(p))  # verifies the chain and every anchor
-            if led.recovered:
-                raise LedgerCorruptError(f"{p.name} needed recovery ({led.recovered}); run once first")
+            # Verifies the chain and every anchor, and writes nothing: a torn record is left for the
+            # next run, which records the recovery itself.
+            led = Ledger(p, _provenance_of(p), read_only=True)
+            if led.pending:
+                raise LedgerCorruptError(f"{p.name} needs recovery ({led.pending}); run once first")
             ledgers[p.name] = {
                 "records": len(led.records),
                 "head": led.head,
@@ -203,7 +205,7 @@ def _local_evidence(state: Path) -> dict:
         except LedgerCorruptError:
             info["anchors"] = []
         try:
-            led = Ledger(p, _provenance_of(p))
+            led = Ledger(p, _provenance_of(p), read_only=True)
             info.update(records=len(led.records), head=led.head)
         except Exception as exc:
             info["status"] = "corrupt"
