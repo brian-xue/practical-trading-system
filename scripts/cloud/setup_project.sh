@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Project, APIs, budget alerts and locked-down firewall. Costs nothing by itself.
 # Safe to rerun: each step checks whether it is already done and skips it if so.
+# The project, billing and budget checks run first and are read-only; if one cannot be read, the
+# script stops before it changes anything. It never switches a project to another billing account.
 # Usage: scripts/cloud/setup_project.sh [--apply]
 # First confirm in Cloud Console > Billing > Overview that the account is on the Free Trial
 # (it shows the credit left, days remaining and an "Activate full account" button). Do not
@@ -12,16 +14,58 @@
 source "$(dirname "$0")/_common.sh"
 skip() { echo "already done: $*"; }
 
+stop() { echo "STOP: $*" >&2; echo "Nothing was changed by this step or any after it." >&2; exit 1; }
+
+# -- Read-only checks first: project, billing link and budgets, before anything is changed --------
 if gcloud projects describe "$PROJECT_ID" --format="value(projectId)" >/dev/null 2>&1; then
+  NEW_PROJECT=0
+else
+  NEW_PROJECT=1
+fi
+
+# Billing has four states, and only one of them leads to a link:
+#   linked to $BILLING_ACCOUNT   -> nothing to do
+#   confirmed not linked         -> link it (the query worked and names no billing account)
+#   linked to another account    -> STOP: this script never switches billing accounts
+#   unknown (the query failed)   -> STOP: nothing is planned or changed
+# A project that does not exist yet has no billing link, so it counts as not linked.
+if [[ $NEW_PROJECT -eq 1 ]]; then
+  BILLING_STATE=unlinked
+else
+  BILLING_INFO="$(gcloud billing projects describe "$PROJECT_ID"       --format="value(billingEnabled,billingAccountName)")"     || stop "could not read the billing link of $PROJECT_ID (permission, network or API error). Check it in Cloud Console > Billing > My projects, then rerun."
+  LINKED="$(printf '%s\n' "$BILLING_INFO" | sed -n '1p' | cut -f2)"
+  case "$LINKED" in
+    "billingAccounts/$BILLING_ACCOUNT")
+      [[ "$(printf '%s\n' "$BILLING_INFO" | sed -n '1p' | cut -f1)" == True ]] \
+        || stop "$PROJECT_ID is linked to $BILLING_ACCOUNT but billing is not enabled (the account may be closed or the trial over). Check Cloud Console > Billing; this script changes nothing about it."
+      BILLING_STATE=linked ;;
+    "") BILLING_STATE=unlinked ;;
+    billingAccounts/*)
+      stop "$PROJECT_ID is linked to $LINKED, not billingAccounts/$BILLING_ACCOUNT from config.env. This script never switches billing accounts: fix config.env or change the link yourself in Cloud Console, then rerun." ;;
+    *) stop "unexpected billing answer for $PROJECT_ID: \"$BILLING_INFO\"" ;;
+  esac
+fi
+
+# A failed budget listing is not "no budget yet".
+if [[ $NEW_PROJECT -eq 1 ]]; then
+  BUDGETS=""
+else
+  BUDGETS="$(gcloud billing budgets list --billing-project="$PROJECT_ID" --billing-account="$BILLING_ACCOUNT" \
+      --format="value(displayName)")" \
+    || stop "could not list budgets on billingAccounts/$BILLING_ACCOUNT; no budget was planned or created."
+fi
+
+# -- Changes ----------------------------------------------------------------------------------------
+if [[ $NEW_PROJECT -eq 0 ]]; then
   skip "project $PROJECT_ID exists"
 else
   run gcloud projects create "$PROJECT_ID" --labels="$LABELS"
 fi
 
-LINKED="$(gcloud billing projects describe "$PROJECT_ID" --format="value(billingAccountName)" 2>/dev/null || true)"
-if [[ "$LINKED" == "billingAccounts/$BILLING_ACCOUNT" ]]; then
+if [[ $BILLING_STATE == linked ]]; then
   skip "billing linked to $BILLING_ACCOUNT"
 else
+  echo "billing: $PROJECT_ID has no billing account; it will be linked to $BILLING_ACCOUNT"
   run gcloud billing projects link "$PROJECT_ID" --billing-account="$BILLING_ACCOUNT"
 fi
 
@@ -30,8 +74,7 @@ run gcloud services enable compute.googleapis.com storage.googleapis.com \
     artifactregistry.googleapis.com billingbudgets.googleapis.com --project="$PROJECT_ID"
 
 # Email alerts as Free Trial credit is used (the trial itself stops billing at the limit).
-if gcloud billing budgets list --billing-project="$PROJECT_ID" --billing-account="$BILLING_ACCOUNT" \
-     --format="value(displayName)" 2>/dev/null | grep -qx "pts-research-scope"; then
+if grep -qx "pts-research-scope" <<<"$BUDGETS"; then
   skip "budget pts-research-scope exists"
 else
   run gcloud billing budgets create --billing-project="$PROJECT_ID" --billing-account="$BILLING_ACCOUNT" \

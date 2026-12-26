@@ -264,19 +264,21 @@ def test_ops_vm_installs_no_unrelated_scheduled_job_by_default(tmp_path):
 
 ALERTS_STUB = r"""
 S="$STUBSTATE"; mkdir -p "$S"
+fail() { [[ ",$MODE," == *",$1,"* ]] && { echo "ERROR: $1" >&2; exit 3; }; true; }
 case "$*" in
-  "logging metrics describe"*) [[ -f "$S/metric" ]] ;;
-  "logging metrics create"*) touch "$S/metric" ;;
-  "beta monitoring channels list"*) cat "$S/channel" 2>/dev/null; true ;;
-  "beta monitoring channels create"*) echo projects/demo/notificationChannels/1 | tee "$S/channel" ;;
-  "alpha monitoring policies list"*)
-    if [[ "$MODE" == failpolicies ]]; then exit 3; fi
-    cat "$S/policies" 2>/dev/null; true ;;
+  "logging metrics list"*) fail listmetrics; if [[ -f "$S/metric" ]]; then echo pts_shadow_runs; fi ;;
+  "logging metrics create"*) fail createmetric; touch "$S/metric" ;;
+  "beta monitoring channels list"*) fail listchannels; cat "$S/channel" 2>/dev/null; true ;;
+  "beta monitoring channels create"*)
+    fail createchannel; echo projects/demo/notificationChannels/1 | tee "$S/channel" ;;
+  "alpha monitoring policies list"*) fail listpolicies; cat "$S/policies" 2>/dev/null; true ;;
   "alpha monitoring policies create"*)
     f="${!#}"; f="${f#--policy-from-file=}"
+    grep -q "notificationChannels/1" "$f" || { echo "ERROR: no channel in policy" >&2; exit 4; }
+    if grep -q "no timer run logged" "$f"; then fail createheartbeat; fi
     sed -n 's/^  "displayName": "\(.*\)",$/\1/p' "$f" | head -n 1 >> "$S/policies" ;;
-  "billing budgets list"*) cat "$S/budgets" 2>/dev/null; true ;;
-  "billing budgets create"*) echo "PTS monthly" >> "$S/budgets" ;;
+  "billing budgets list"*) fail listbudgets; cat "$S/budgets" 2>/dev/null; true ;;
+  "billing budgets create"*) fail createbudget; echo "PTS monthly" >> "$S/budgets" ;;
   *) echo "unexpected $*" >> "$TRACE"; exit 99 ;;
 esac
 """
@@ -318,7 +320,7 @@ def test_alert_setup_can_be_rerun_without_duplicates(tmp_path):
     r, calls = run("--apply")
     assert r.returncode == 0 and " create" not in calls and r.stdout.count("already done") == 5, r.stdout
     (tmp_path / "gcp" / "policies").unlink()
-    r, calls = run("--apply", MODE="failpolicies")
+    r, calls = run("--apply", MODE="listpolicies")
     assert (
-        r.returncode != 0 and "policies create" not in calls and "Could not list alert policies" in r.stderr
+        r.returncode != 0 and "policies create" not in calls and "could not list alert policies" in r.stderr
     )
