@@ -94,3 +94,13 @@ was installed, but the timer was not enabled (`0 timers listed`). Fix: the test 
 runbook is absent, and deploy_ops_shadow.sh deselects it, so the image built at cc80b71 can be
 used unchanged (no rebuild). Checked by running the image's test files from a copy with no `docs/`
 (18 passed, 1 skipped). Nothing about the shadow system itself changed.
+
+## Addendum 5: the alert policies at step 11 (2026-12-26 05:47Z)
+
+Brian's first `setup_ops_alerts.sh --apply` created the log metric, the email channel and the
+error policy, then the heartbeat policy failed: Monitoring could not yet find the metric made a
+moment earlier ("it could take up to 10 minutes to become available"). The partial-failure report
+was correct (`Created in this run: metric channel policy:0`, `Not created: policy:1 budget`).
+Fix: the policy create retries that one error every 30 s for up to 10 minutes; any other error
+still stops at once. Test `test_alert_policies_wait_for_a_new_log_metric`. A rerun of the script
+before the fix was already safe: it skips the existing items.

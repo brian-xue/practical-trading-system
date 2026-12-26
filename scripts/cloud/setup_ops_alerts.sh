@@ -99,9 +99,23 @@ for key in "${PLAN[@]}"; do
       [[ -n "$CH" ]] || failed "$key"
       f="$(mktemp)"; sed "s#\"CHANNEL\"#\"$CH\"#" "$ROOT/deploy/ops/${POLICY_FILES[$i]}.json" > "$f"
       echo "+ create alert policy \"${NAMES[$i]}\""
-      gcloud alpha monitoring policies create --project="$PROJECT_ID" --policy-from-file="$f" \
-        || { rm -f "$f"; failed "$key"; }
-      rm -f "$f" ;;
+      # A log metric made a moment ago can take up to 10 minutes to reach Monitoring; only that
+      # error is retried (every 30 s, up to 10 minutes). Any other error stops at once.
+      err="$(mktemp)"; ok=0
+      for try in $(seq 1 21); do
+        if gcloud alpha monitoring policies create --project="$PROJECT_ID" --policy-from-file="$f" 2>"$err"; then
+          ok=1; break
+        fi
+        if grep -q "Cannot find metric" "$err" && [[ $try -lt 21 ]]; then
+          echo "  the new log metric is not visible to Monitoring yet; retrying in ${PTS_RETRY_SECONDS:-30} s ($try of 20)"
+          sleep "${PTS_RETRY_SECONDS:-30}"
+        else
+          break
+        fi
+      done
+      [[ $ok -eq 1 ]] || cat "$err" >&2
+      rm -f "$err" "$f"
+      [[ $ok -eq 1 ]] || failed "$key" ;;
     budget)
       echo "+ create budget \"$BUDGET\""
       gcloud billing budgets create --billing-account="$BILLING_ACCOUNT" --display-name="$BUDGET" \

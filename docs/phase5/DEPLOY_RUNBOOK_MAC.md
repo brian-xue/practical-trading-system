@@ -244,6 +244,8 @@ first, checks the address and both policy files, and then prints one line per it
 created`. A listing that fails prints `STOP: could not list …` and `Nothing was created.`:
 **Stop** there. With `--apply` it creates the planned items in order; if one fails, it prints
 `Created in this run: …` and `Not created: …`, and a rerun creates only what is left.
+A log metric made a moment ago can take up to 10 minutes to reach Monitoring; while it is not
+visible, the policy create is retried every 30 s for up to 10 minutes.
 Run it after step 10, because the heartbeat policy starts only once a run has been logged.
 Then test the email path:
 

@@ -287,6 +287,13 @@ case "$*" in
     f="${!#}"; f="${f#--policy-from-file=}"
     grep -q "notificationChannels/1" "$f" || { echo "ERROR: no channel in policy" >&2; exit 4; }
     if grep -q "no timer run logged" "$f"; then fail createheartbeat; fi
+    if [[ "$MODE" == metriclag ]]; then
+      n=$(( $(cat "$S/lag" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$S/lag"
+      if [[ $n -le 2 ]]; then
+        echo 'ERROR: Cannot find metric(s) that match type = "logging.googleapis.com/user/x".' >&2
+        exit 1
+      fi
+    fi
     sed -n 's/^  "displayName": "\(.*\)",$/\1/p' "$f" | head -n 1 >> "$S/policies" ;;
   "billing budgets list"*) fail listbudgets; cat "$S/budgets" 2>/dev/null; true ;;
   "billing budgets create"*) fail createbudget; echo "PTS monthly" >> "$S/budgets" ;;
@@ -390,3 +397,32 @@ def test_identity_bindings_wait_for_a_new_service_account(tmp_path):
     r = run("denied", "--apply")
     assert r.returncode != 0 and "permission denied" in r.stderr
     assert trace.read_text().count("add-iam-policy-binding") == 1
+
+
+def test_alert_policies_wait_for_a_new_log_metric(tmp_path):
+    """Brian's first --apply: the policy create failed while the new metric was not yet visible."""
+    import os
+    import subprocess
+
+    cloud = _cloud_copy(tmp_path)
+    tools = _stubs(tmp_path, ALERTS_STUB)
+    trace = tmp_path / "calls"
+    trace.write_text("")
+    env = dict(
+        os.environ,
+        PATH=f"{tools}:{os.environ['PATH']}",
+        TRACE=str(trace),
+        STUBSTATE=str(tmp_path / "gcp"),
+        MODE="metriclag",
+        PTS_RETRY_SECONDS="0",
+    )
+    r = subprocess.run(
+        ["bash", str(cloud / "setup_ops_alerts.sh"), "me@example.com", "--apply"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.count("not visible to Monitoring yet") == 2
+    assert (tmp_path / "gcp" / "policies").read_text().count("\n") == 2
+    assert "Created: metric channel policy:0 policy:1 budget." in r.stdout
