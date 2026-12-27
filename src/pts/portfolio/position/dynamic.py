@@ -269,9 +269,15 @@ class Progressive:
 
 @dataclass(frozen=True)
 class DrawdownCap:
-    """Grossman-Zhou style drawdown control on the strategy's own paper wealth (marked at
-    closes, no costs): exposure = min(base, mult x (1 - alpha x max wealth / wealth)), so that
-    wealth stays above alpha x its running maximum in continuous time."""
+    """Grossman-Zhou style drawdown control on the strategy's own *paper* wealth (marked at
+    closes, filled at the same close, no costs): exposure = min(base, mult x (1 - alpha x max
+    wealth / wealth)).
+
+    Only in continuous time with continuous prices and no costs does this keep wealth above
+    alpha x its running maximum. Here the account trades at the next open, pays costs and goes
+    through overnight gaps, so the executed account can and does fall below the floor (56 of
+    24,000 confirmation paths beyond 20%, worst 21.6%; correction round v2). It is a soft
+    target, not a guarantee. :class:`ExecutedDrawdownCap` uses the executed account instead."""
 
     alpha: float = 0.80
     mult: float = 3.0
@@ -298,6 +304,60 @@ class DrawdownCap:
             w[:, t] = e
             prev = e
         return w
+
+
+@dataclass
+class ExecutedDrawdownCap:
+    """Trade rule (for :class:`pts.portfolio.position.managers.Policy`) that applies the
+    drawdown cap to the *executed* account (v2 correction).
+
+    At each decision close t it reads the account wealth from the simulator (holdings after the
+    fills at the open of t and their fees, marked at the close of t, cash with interest), keeps
+    its running maximum M since the first decision, and limits the weight to
+
+        cap_t = clip(mult x (1 - alpha x M / W_t), 0, base).
+
+    The target is min(desired weight, cap_t); ``inner`` (a trade rule, the experiment's band by
+    default) then decides the trade, except that a holding above cap_t + ``tol`` is always cut to
+    cap_t, so the band never keeps a position the cap has asked to reduce. Orders still fill at
+    the next open, so an overnight gap or a fall between the close and the fill can take the
+    account below alpha x M: the rule bounds the risk it takes, it does not guarantee the floor.
+    """
+
+    alpha: float = 0.80
+    mult: float = 3.0
+    base: float = 1.0
+    tol: float = 0.005
+    inner: object = None
+    name: str = "exec_ddcap"
+
+    def __post_init__(self):
+        if self.inner is None:
+            from .managers import Band
+
+            self.inner = Band(b=0.02, to="target", zero_exit=True)
+        self._M = None
+
+    @property
+    def label(self) -> str:
+        return f"execddcap{1 - self.alpha:.0%}_m{self.mult:g}"
+
+    def reset(self, P: int, m: int) -> None:
+        self._M = None
+        if hasattr(self.inner, "reset"):
+            self.inner.reset(P, m)
+
+    def cap(self, wealth: np.ndarray) -> np.ndarray:
+        W = np.asarray(wealth, float)
+        self._M = W.copy() if self._M is None else np.maximum(self._M, W)
+        return np.clip(self.mult * (1.0 - self.alpha * self._M / np.maximum(W, _EPS)), 0.0, self.base)
+
+    def __call__(self, st):
+        c = self.cap(st.wealth)[:, None]
+        tgt = np.minimum(np.nan_to_num(st.w_tgt, nan=0.0), c)
+        w = np.asarray(self.inner(replace(st, w_tgt=tgt)), float)
+        over = st.w_pre > c + self.tol
+        return np.where(over, np.minimum(w, c), w)
 
 
 @dataclass(frozen=True)

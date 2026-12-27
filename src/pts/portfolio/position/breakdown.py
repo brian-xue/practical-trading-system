@@ -144,21 +144,41 @@ class RollMean:
 @dataclass(frozen=True)
 class ActiveDrawdown:
     """Drawdown of the hypothetical active P&L (w_active - w0) x r, in units of its own
-    annualised volatility: alarm above h, resume once the drawdown is back below h / 2."""
+    annualised volatility: alarm above h, resume once the drawdown is back below h / 2.
+
+    ``init`` sets the starting value of the EWMA variance of the active return:
+
+    * ``"causal"`` (v2, default): each path's own mean square active return over the warm-up
+      sessions 1..start, all known at the close of ``start``. The alarm at t then depends only on
+      that path's data up to t.
+    * ``"pooled_v1"``: the frozen v1 rule, the mean over *all paths* of the squared active return
+      of sessions start+1..start+63. It looks up to 63 sessions ahead and mixes paths, so an
+      alarm can change when a later price or another path in the batch changes. Kept only to
+      reproduce the frozen Experiment 2 results (protocol exp2-confirmation-v1); never use it
+      for new work.
+    """
 
     h: float = 1.5
     name: str = "active_dd"
+    init: str = "causal"
 
     def alarms(self, u: np.ndarray, start: int, mu0: float, *, w_act=None, r=None, w0=0.5, **_) -> np.ndarray:
         P, T = u.shape
         a = np.zeros((P, T))
         a[:, 1:] = (w_act[:, :-1] - w0) * r[:, 1:]
+        if self.init == "causal":
+            v = (a[:, 1 : start + 1] ** 2).mean(1) + 1e-12
+        elif self.init == "pooled_v1":
+            v = None
+        else:
+            raise ValueError("init must be 'causal' or 'pooled_v1'")
         a[:, : start + 1] = 0.0
+        if v is None:
+            v = np.full(P, np.mean(a[:, start + 1 : start + 64] ** 2) + 1e-12)
         A = np.cumsum(a, axis=1)
         lam = 0.5 ** (1 / 252)
         out = np.zeros((P, T), bool)
         al = np.zeros(P, bool)
-        v = np.full(P, np.mean(a[:, start + 1 : start + 64] ** 2) + 1e-12)
         M = np.zeros(P)
         for t in range(start + 1, T):
             v = lam * v + (1 - lam) * a[:, t] ** 2
@@ -350,7 +370,12 @@ def detection_stats(state: np.ndarray, tau: np.ndarray, loading: np.ndarray, sta
     false alarm: alarmed before tau (or ever, when there is no breakdown); delay: first alarmed
     session at or after tau minus tau (missed when never); missed-opportunity share: share of
     sessions with an intact loading (= 1) spent alarmed; recovery delay (temporary breaks):
-    first non-alarmed session after the loading is back to 1 minus that session."""
+    first non-alarmed session after the loading is back to 1 minus that session.
+
+    v1, kept to reproduce the frozen results. Known defects (corrected in
+    :func:`detection_stats_v2`): ``detected`` counts an alarm already running at tau and an alarm
+    first raised after the signal has recovered; the recovery delay is 0 for paths not in alarm
+    at the recovery, so its median mixes those paths in."""
     _P, T = state.shape
     al = state > thr
     tt = np.arange(T)
@@ -383,6 +408,91 @@ def detection_stats(state: np.ndarray, tau: np.ndarray, loading: np.ndarray, sta
             out["never_resumed"] = float(np.isnan(r).mean())
     live = intact & (tt[None, :] > start)
     out["alarmed_while_intact"] = float((al & live).sum() / max(live.sum(), 1))
+    return out
+
+
+def detection_stats_v2(
+    state: np.ndarray, tau: np.ndarray, loading: np.ndarray, start: int, thr: float = 0.5
+) -> dict:
+    """Detection diagnostics with mutually exclusive outcomes (protocol v2).
+
+    The failure window of a path with a breakdown is [tau, end), where end is the first session
+    at or after tau whose loading is back to 1 (the path length when it never is). The loading
+    at tau first changes the return observed at tau + 1, so an alarm *onset* (alarmed at t and
+    not at t - 1) counts as a response to the breakdown only at t > tau. Each such path falls in
+    exactly one class:
+
+    * ``pre_existing``: already in alarm at tau (an earlier false alarm still running);
+    * ``timely``: not pre-existing, and an onset at tau < t < end (delay = first onset - tau);
+    * ``late_after_recovery``: no onset inside the window, an onset at or after end (only
+      temporary failures have an end);
+    * ``never``: no onset at or after tau and not pre-existing.
+
+    ``missed`` = late_after_recovery + never. Recovery (temporary failures): among the paths in
+    alarm at end - 1 or at end, the share that leave the alarm before the path ends, the median
+    and 90th percentile of (first non-alarmed session at or after end) - end over those that do,
+    and ``never_resumed`` = the share that do not. Paths not in alarm at the boundary are left
+    out, so the delay is conditional. ``false_alarm`` is the share with any alarm at
+    start < t < tau (any time when there is no breakdown), as in v1."""
+    P, T = state.shape
+    al = state > thr
+    tt = np.arange(T)
+    intact = loading >= 1.0 - 1e-9
+    has = tau >= 0
+    pre = np.where(has[:, None], tt[None, :] < tau[:, None], True) & (tt[None, :] > start)
+    out: dict = {"paths": int(P), "false_alarm": float((al & pre).any(1).mean())}
+    live = intact & (tt[None, :] > start)
+    out["alarmed_while_intact"] = float((al & live).sum() / max(live.sum(), 1))
+    if not has.any():
+        return out
+    onset = al.copy()
+    onset[:, 1:] &= ~al[:, :-1]
+    cls = {"pre_existing": 0, "timely": 0, "late_after_recovery": 0, "never": 0}
+    delays, late_lag, rec, unres, at_boundary, temp = [], [], [], 0, 0, 0
+    window_share = []
+    for p in np.flatnonzero(has):
+        t0 = int(tau[p])
+        back = np.flatnonzero(intact[p, t0:])
+        end = t0 + int(back[0]) if back.size else T
+        temporary = end < T
+        temp += temporary
+        if end > t0:
+            window_share.append(float(al[p, t0:end].mean()))
+        ons = np.flatnonzero(onset[p, t0 + 1 :]) + t0 + 1
+        if al[p, t0]:
+            cls["pre_existing"] += 1
+        elif ons.size and ons[0] < end:
+            cls["timely"] += 1
+            delays.append(ons[0] - t0)
+        elif ons.size:
+            cls["late_after_recovery"] += 1
+            late_lag.append(ons[0] - end)
+        else:
+            cls["never"] += 1
+        if temporary and (al[p, end - 1] or al[p, end]):
+            at_boundary += 1
+            idx = np.flatnonzero(~al[p, end:])
+            if idx.size:
+                rec.append(idx[0])
+            else:
+                unres += 1
+    n = int(has.sum())
+    out["breakdown_paths"] = n
+    for k, v in cls.items():
+        out[k] = v / n
+    out["missed"] = (cls["late_after_recovery"] + cls["never"]) / n
+    out["delay_median"] = float(np.median(delays)) if delays else None
+    out["delay_p90"] = float(np.quantile(delays, 0.9)) if delays else None
+    out["late_lag_median"] = float(np.median(late_lag)) if late_lag else None
+    out["alarmed_share_of_window"] = float(np.mean(window_share)) if window_share else None
+    if temp:
+        out["temporary_paths"] = int(temp)
+        out["alarmed_at_recovery"] = at_boundary / temp
+        if at_boundary:
+            out["resumed_share"] = len(rec) / at_boundary
+            out["never_resumed"] = unres / at_boundary
+            out["recovery_delay_median"] = float(np.median(rec)) if rec else None
+            out["recovery_delay_p90"] = float(np.quantile(rec, 0.9)) if rec else None
     return out
 
 

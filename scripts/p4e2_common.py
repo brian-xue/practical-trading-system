@@ -188,12 +188,16 @@ STRATEGY = B.Strategy(w0=0.5, kappa=0.25)
 FA_TARGETS = (0.20, 0.50)  # probability of at least one false alarm in ten intact years
 
 
-def switch_detectors():
-    """(name, factory(h), search range, increasing) for threshold calibration."""
+def switch_detectors(version: str = "v1"):
+    """(name, factory(h), search range, increasing) for threshold calibration.
+
+    ``version`` "v1" reproduces the frozen protocol (ActiveDrawdown with the pooled look-ahead
+    initialisation); "v2" uses the causal per-path warm-up (correction round 2026-12-27)."""
+    init = {"v1": "pooled_v1", "v2": "causal"}[version]
     return [
         ("cusum", lambda h: B.Cusum(h=h), (0.5, 400.0), True),
         ("rollmean252", lambda h: B.RollMean(n=252, h=h), (0.0, 6.0), True),
-        ("active_dd", lambda h: B.ActiveDrawdown(h=h), (0.2, 8.0), True),
+        ("active_dd", lambda h: B.ActiveDrawdown(h=h, init=init), (0.2, 8.0), True),
         ("hmm_switch", lambda h: B.HMMSwitch(h=h), (1e-6, 0.5), False),
     ]
 
