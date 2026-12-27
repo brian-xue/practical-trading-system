@@ -108,6 +108,20 @@ P4.2 is done (`exp2/FINAL_REPORT.md`). Changes to the plan:
 - **Policy J and full POMDP solvers stay deferred.** The gap between the implementable rules
   and the oracle is small except under signal inversion, where simple switch rules already
   capture most of it.
+
+### 6.1 Correction round v2 (2026-12-27)
+
+A review of 407b957 found four problems (`exp2/CORRECTIONS_V2_2026-12-27.md`). After the fixes:
+
+- **The drawdown cap is a limit with a breach rate, not a floor.** Enforced on executed wealth it
+  breached 20% on 1 of 24,000 paths (by 0.3 pp) and 10% on 7 (by up to 5 pp), through overnight
+  gaps between the close that triggers a cut and the open that fills it.
+- **No default cooldown.** The 21-session cooldown pays only when a fall lasts about as long as
+  the cooldown; across 16 fall and recovery lengths it was worse than the matched constant in 6.
+  Any cooldown in a forward test needs a stated reason for its length.
+- **Detection is reported in four classes** (timely, already on, after the recovery, never). The
+  active-drawdown fallback is unchanged economically with a causal per-path start and stays the
+  forward candidate; temporary failures are mostly detected late or not at all.
 - **P4.3 (Experiment 3) is next and is not started.** Experiment 2's mean-reversion
   environment, where every exit lost, is the mirror image of Experiment 3's question; its
   environments and accounting can be reused.

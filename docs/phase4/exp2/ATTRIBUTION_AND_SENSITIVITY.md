@@ -4,6 +4,12 @@ Where the results in `CONFIRMATION_RESULTS.md` come from, how much persistence a
 how the conclusions move with costs, account size, the comparison used and the skill the trader
 assumes. Synthetic paths; pp a year of log growth unless stated otherwise.
 
+> **Correction v2 (2026-12-27).** The numbers below are the frozen v1 results and are left as
+> they were. Two of them are revised in `CORRECTIONS_V2_2026-12-27.md`: the drawdown cap is now
+> enforced on executed wealth (it costs 0.01 to 0.04 pp more and is a limit with a breach rate,
+> not a floor), and the 21-session cooldown rows hold only for falls about as long as the
+> cooldown (§5 there). The active-drawdown numbers are unchanged within 0.008 pp.
+
 ## 1. Where the result comes from (attribution, 5 bp)
 
 Each candidate's yearly log growth against buy-and-hold is split into four parts that add up

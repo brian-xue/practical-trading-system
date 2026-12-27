@@ -177,6 +177,22 @@ def test_detection_v2_onset_at_tau_is_not_a_response():
     assert "temporary_paths" not in d  # a permanent break has no recovery
 
 
+def test_detection_v2_gradual_decay_has_an_open_window():
+    """A decay's loading is still 1 at tau; its window must not close at tau (found in the v2 run)."""
+    T = 900
+    tau = np.array([400, 400])
+    tt = np.arange(T)
+    frac = np.clip((tt - 400) / 252, 0.0, 1.0)
+    loading = np.tile(np.where(tt >= 400, 1.0 - frac, 1.0), (2, 1))
+    assert loading[0, 400] == 1.0
+    s = np.zeros((2, T))
+    s[0, 600:] = 1  # raised 200 sessions into the decay
+    d = B.detection_stats_v2(s, tau, loading, START)
+    assert d["timely"] == 0.5 and d["never"] == 0.5 and d["late_after_recovery"] == 0.0
+    assert d["delay_median"] == 200
+    assert "temporary_paths" not in d
+
+
 def test_detection_v2_without_breakdowns_reports_false_alarms_only():
     s = np.zeros((3, 600))
     s[0, 300] = 1

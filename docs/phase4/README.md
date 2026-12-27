@@ -36,6 +36,6 @@ uv run --frozen pytest tests/test_p4_demos.py -q
 | Folder | Experiment | Status |
 |---|---|---|
 | `exp1/` | Experiment 1: cost-aware position adjustment (start with `exp1/README.md`) | closed 2026-12-25; minimum-fee correction v1.4 on 2026-12-27 |
-| `exp2/` | Experiment 2: dynamic exit, re-entry and signal breakdown detection (start with `exp2/README.md`) | closed 2026-12-27 |
+| `exp2/` | Experiment 2: dynamic exit, re-entry and signal breakdown detection (start with `exp2/README.md`) | closed 2026-12-27; correction round v2 on 2026-12-27 (`exp2/CORRECTIONS_V2_2026-12-27.md`) |
 
 Experiment 3 (dip buying and grids) is not started.

@@ -11,17 +11,22 @@ live trading; rule 2.6 names the one candidate worth a forward test.
    constant position. Without return persistence a smaller constant gives more growth and a
    smaller drawdown than any exit rule of the same average exposure (`CONFIRMATION_RESULTS.md` §2.3).
 2. **Use an exit only as an explicit constraint, not as a return source.** The one rule that
-   reliably did what it was built for is the portfolio drawdown cap: it bounds the drawdown, at
-   a cost of 0.4 to 3.6 pp a year against buy-and-hold. Adopt it only if Brian sets a drawdown
-   limit he will not cross, and state the cost next to the limit.
+   lowered the drawdown against its fair comparison is the portfolio drawdown cap, at a cost of
+   0.4 to 3.6 pp a year against buy-and-hold. Compute it on executed wealth after fees
+   (`ExecutedDrawdownCap`, v2) and treat it as a soft limit: at 20% it was breached on 1 of
+   24,000 paths by 0.3 pp, at 10% on 7 paths by up to 5 pp, through next-open fills and gaps.
+   Adopt it only if Brian sets a drawdown limit he will not cross, and state the cost and the
+   breach rate next to the limit.
 3. **Never re-enter immediately after a stop.** Immediate re-entry was the worst re-entry rule
    in 5 of 7 grid environments and never better than the matched constant outside the V-shaped
-   recovery.
-4. **If a stop is used, pair it with a 21-session cooldown.** Among rules that ever help,
-   trailing 10% + cooldown and fixed 10% + cooldown have the smallest worst cases (−1.34 and
-   −0.29 pp a year against the matched constant). The fixed 10% stop with cooldown is close to
-   doing nothing (within about half a point of the matched constant everywhere); the trailing version earns 1.4 to 1.8 pp where returns
-   persist strongly or a fall recovers fast, and gives up 1.3 pp where they mean-revert.
+   recovery. (Inside V-shaped episodes of other lengths it was not worse in 13 of 16 cells, so
+   this rule rests on the twelve confirmation environments, not on the episode grid.)
+4. **No default cooldown.** [v2 correction; the frozen rule "pair a stop with a 21-session
+   cooldown" is withdrawn.] Across 16 fall and recovery lengths the 21-session cooldown was worse
+   than its matched constant in 6 cells, by up to 6.7 pp a year; a cooldown helps only when its
+   length is close to the fall's, which cannot be known in advance. Every stop lost when the fall
+   was a one-session gap. If a stop is ever used, choose the cooldown from the episode lengths of
+   the asset itself, measured out of sample, and report its loss when the fall is a gap.
 5. **Do not use the 200-day trend filter as an overlay on a single position** unless there is
    outside evidence of a monthly return autocorrelation above about 0.08, the top of its
    break-even against buy-and-hold. It is the largest winner
@@ -52,7 +57,9 @@ live trading; rule 2.6 names the one candidate worth a forward test.
 5. **Keep recording the forecast while out.** The fallback holds the benchmark weight but keeps
    scoring the forecast on paper; resumption depends on that record (active-drawdown rule:
    back in once the hypothetical drawdown has recovered by half; median 97 sessions after a
-   temporary inversion at IC 0.10).
+   temporary inversion at IC 0.10). [Correction v2: 237 sessions, counting only paths in alarm
+   when skill returned; 160 to 555 across the temporary cells. Expect one to two years out
+   after a failure that has already passed.]
 6. **The one candidate for forward validation:** the active-drawdown fallback. It tracks the
    drawdown of the forecast's own hypothetical active P&L, z(t−1)·r(t)/σ(t−1), falls back to
    the benchmark weight when that drawdown passes a threshold set for a 20% ten-year false-alarm

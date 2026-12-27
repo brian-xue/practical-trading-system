@@ -16,13 +16,22 @@ to historical market returns. The deployed Phase 5 shadow system and `shadow_v1`
   error of about 0.09.
 - **Partial cuts are half doses.** They change the size of the result, never its sign. A smaller
   constant position beats both when the aim is lower risk.
-- **Re-entry matters as much as exit, and immediate re-entry wastes the exit.** A fixed 21-session
-  cooldown is the re-entry rule that fails least.
-- **The drawdown cap is the only reliable risk control,** at 0.4 to 3.6 pp a year against
-  buy-and-hold. It is worth paying only for a drawdown limit that is real.
+- **Re-entry matters as much as exit, and immediate re-entry wastes the exit.** No cooldown
+  length is a safe default. The 21-session cooldown that looked best came from one episode shape
+  (15-session fall, 30-session recovery); across 16 fall and recovery lengths it was worse than
+  its matched constant in 6 cells, by up to 6.7 pp a year, and every stop lost when the fall was
+  a one-session gap (v2 correction).
+- **The drawdown cap lowers drawdowns against its fair comparison, but it is a soft limit,** at
+  0.4 to 3.6 pp a year against buy-and-hold. As first built (on paper wealth) it let 56 of 24,000
+  paths fall past 20%, worst 21.6%. Rebuilt on executed wealth (v2) it let 1 path through, by
+  0.3 pp; next-open fills and overnight gaps mean no daily rule can promise a floor. It is worth
+  paying only for a drawdown limit that is real.
 - **Signal breakdown can be detected, slowly.** At IC 0.10 an inversion is found about nine months
   after it happens and a switch to the benchmark weight recovers 84 to 85% of what an oracle
-  would; at IC 0.05, two years and 59 to 66%; at IC 0.02, nothing in time.
+  would; at IC 0.05, two years and 59 to 66%; at IC 0.02, nothing in time. A failure that lasts
+  a year and then passes is mostly missed: a timely alarm comes on only 3 to 21% of zero-skill or
+  weak inverted failures, and a detector that does alarm stays off a median 160 to 930 sessions
+  after skill returns (v2 counts, `CORRECTIONS_V2_2026-12-27.md` §4).
 - **Detection only pays under inversion.** A forecast that fades or vanishes costs little to keep
   trading, and a detector cannot save much there.
 - **Never suspend to cash; never use a gradual dial.** Both lose more than they protect.
@@ -89,8 +98,12 @@ exit rules **raise** the drawdown where returns do not persist (the 200-day filt
 maximum drawdown in iid_drift). A smaller constant position is then better on both growth and
 drawdown. The only rule that reduces risk against its fair comparison everywhere is the
 portfolio drawdown cap (−1.5 to −6.9 pp), and it costs 0.4 to 3.6 pp a year against
-buy-and-hold. That is the price of a hard drawdown limit; it should be paid only if the limit is
-a real constraint.
+buy-and-hold. That is the price of a drawdown limit; it should be paid only if the limit is a real
+constraint. The limit is not hard: the v1 cap, computed on the price path and traded through the
+2% band, breached 20% on 56 of 24,000 paths (worst 21.6%). The v2 cap, computed on executed
+wealth after fees and cutting inside the band, breached on 1 path by 0.3 pp at 20%, and on 7 paths
+by up to 5 pp at a 10% limit, because an order placed at the close fills at the next open
+(`CORRECTIONS_V2_2026-12-27.md` §3).
 
 ### Q3. Is partial liquidation generally preferable to full liquidation?
 
@@ -108,7 +121,12 @@ the exit rule 23%; the best re-entry rule averages +3.33 pp over all exits and i
 re-entry −0.52. Where exits do not pay, the exit rule explains most of the variance, and no
 re-entry rule turns a loss into a gain. Immediate re-entry is the worst choice in five of seven
 environments. Waiting for evidence (calm, a trend, a recovery) helps in slow bear regimes and
-fails in fast recoveries; a fixed cooldown is the compromise that fails least.
+fails in fast recoveries. A fixed cooldown looked like the compromise that fails least, but that
+was measured on one episode shape. The v2 duration grid shows that a cooldown pays only when its
+length is close to the fall's: 21 sessions gains 1.8 to 3.4 pp a year against the matched
+constant when the fall lasts 15 to 30 sessions and the recovery 30 or more, and loses 2.2 to 6.7 pp
+when the fall is short or the recovery fast. No length passed the pre-written robustness rule
+in a way that carries beyond V-shaped episodes (`CORRECTIONS_V2_2026-12-27.md` §5).
 
 ### Q5. How much return persistence is needed for exits to pay for themselves after costs?
 
@@ -132,6 +150,15 @@ year against continuing). At IC 0.05 detection took 423 to 475 sessions and reco
 zero. A forecast that simply vanishes is found later (463 to 731 sessions), and a slow decay later
 still. Faster rules exist: the gradual Bayesian and change-point rules react within 94 to 407
 sessions. They buy that speed with alarms on 79 to 95% of intact paths.
+
+The v2 correction separates timely alarms from alarms that were already on at the break and from
+alarms first raised after a temporary failure had passed. The delays above, for lasting breaks,
+stand (active drawdown 199 sessions at inverted IC 0.10, 495 at IC 0.05). For a one-year failure
+at zero or weak inverted skill, v1's "detections" were mostly alarms raised after skill had
+returned: only 3 to 21% of those paths get a timely alarm, 10 to 22% get their first alarm after
+the recovery, and 57 to 80% never alarm. Among paths still in alarm when skill returned, the
+active-drawdown fallback resumes after a median 160 to 555 sessions and CUSUM after 451 to 928;
+v1 reported most of these delays as 0.
 
 ### Q7. When is suspending a strategy worse than continuing it?
 
@@ -167,9 +194,12 @@ Fat tails, volatility clustering and crash gaps did not change any exit conclusi
 - **The active-drawdown fallback** on a real forecast: one statistic (the drawdown of the
   forecast's own hypothetical active P&L), one threshold set by simulation at a conservative IC,
   fallback to the benchmark weight, resume at half the threshold, forecast scoring kept while out.
-- **The portfolio drawdown cap,** only as an explicit risk limit with its stated cost, not as a
-  return source.
-- **A 21-session cooldown** as the default re-entry rule if any stop is ever used.
+- **The portfolio drawdown cap on executed wealth** (v2), only as an explicit risk limit with its
+  stated cost and its measured breach rate, not as a return source or a guaranteed floor.
+- ~~A 21-session cooldown as the default re-entry rule if any stop is ever used.~~ [Withdrawn in
+  v2: no cooldown length is robust to the fall and recovery durations, which cannot be seen in
+  advance. If a stop is ever used, its cooldown has to be justified by the episode lengths of the
+  asset it is used on, measured out of sample.]
 
 Nothing else here is worth the forward-validation slot. Forward validation is not paper trading:
 it would record the rule's decisions beside a forecast, and it needs a forecast with an honest

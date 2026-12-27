@@ -32,7 +32,10 @@ average) or for a recovery above the exit price all buy back late after a V-shap
 volatility-normalised re-entry averages −2.33 pp over the 13 exits in v_recovery, against
 +1.86 in regime_bear. Gradual rebuilding over 21 sessions loses a further 1.2 pp there. The
 only re-entry rule that does well in v_recovery is the fixed 21-session cooldown, because it
-does not wait for evidence. No rule does well in both v_recovery and regime_bear; which of the
+does not wait for evidence. [v2 correction: that holds only for the frozen episode shape, a
+15-session fall and a 30-session recovery. With a one-session fall it loses 0.9 to 6.7 pp a year
+against its matched constant, and with a 10-session recovery after a 5- or 15-session fall
+2.2 to 2.8 pp; see `CORRECTIONS_V2_2026-12-27.md` §5.] No rule does well in both v_recovery and regime_bear; which of the
 two a fall is cannot be seen when it starts.
 
 ### 1.4 Immediate re-entry wastes the exit
@@ -87,7 +90,12 @@ When the signal fails for one year and then returns, the detectors catch it on o
 of paths, a median 170 to 378 sessions after the failure began, often after the signal is back.
 CUSUM and the rolling mean then wait 298 to 318 sessions to resume after a temporary inversion at
 IC 0.10, and 1 to 11% of paths never resume within the window. The active-drawdown rule resumes
-after 97 sessions. Every response loses in temporary cells: CUSUM and the rolling mean 0.41 to 0.80 pp a year at
+after 97 sessions. [Correction v2: these counts mixed alarms raised after the signal was back
+and zeros from paths never in alarm. Counted correctly, only 3 to 21% of zero-skill or weak
+inverted failures get a timely alarm and 57 to 80% get none; among paths in alarm when the
+signal returned, the active-drawdown rule resumes after a median 160 to 555 sessions (237 at
+temporary inversion IC 0.10), CUSUM after 451 to 928, the rolling mean after 430 to 746. See
+`CORRECTIONS_V2_2026-12-27.md` §4.] Every response loses in temporary cells: CUSUM and the rolling mean 0.41 to 0.80 pp a year at
 IC 0.10, the active-drawdown rule 0.11 to 0.22. Against a failure that cures itself, the best
 response is usually none.
 

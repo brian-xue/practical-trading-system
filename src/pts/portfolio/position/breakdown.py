@@ -417,7 +417,7 @@ def detection_stats_v2(
     """Detection diagnostics with mutually exclusive outcomes (protocol v2).
 
     The failure window of a path with a breakdown is [tau, end), where end is the first session
-    at or after tau whose loading is back to 1 (the path length when it never is). The loading
+    after tau whose loading is back to 1 (the path length when it never is). The loading
     at tau first changes the return observed at tau + 1, so an alarm *onset* (alarmed at t and
     not at t - 1) counts as a response to the breakdown only at t > tau. Each such path falls in
     exactly one class:
@@ -452,8 +452,10 @@ def detection_stats_v2(
     window_share = []
     for p in np.flatnonzero(has):
         t0 = int(tau[p])
-        back = np.flatnonzero(intact[p, t0:])
-        end = t0 + int(back[0]) if back.size else T
+        # the loading at tau may still be 1 (a decay starts there), so the return is searched
+        # from tau + 1
+        back = np.flatnonzero(intact[p, t0 + 1 :])
+        end = t0 + 1 + int(back[0]) if back.size else T
         temporary = end < T
         temp += temporary
         if end > t0:

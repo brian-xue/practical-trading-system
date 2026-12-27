@@ -57,7 +57,7 @@ p values: `results/confirm_tables.md` and `results/confirm_tests.json`.
 | regime_bear | 11 | 1 | 0 | volatility-normalised re-entry gains most, +3.80 (0.07) |
 | impairment | 11 | 1 | 0 | trailing stops with a slow re-entry gain 1.4 to 1.9 pp |
 | regime_mild | 1 | 10 | 1 | only volatility-normalised re-entry gains (+0.61) |
-| v_recovery | 3 | 2 | 7 (2 below margin) | a 21-session cooldown gains (+1.76, +3.05 with a 5% trail); waiting for a trend or for a recovery above the exit price loses |
+| v_recovery | 3 | 2 | 7 (2 below margin) | a 21-session cooldown gains (+1.76, +3.05 with a 5% trail); waiting for a trend or for a recovery above the exit price loses. [Correction v2: this one environment has one fall and one recovery length; across 16 fall and recovery lengths the 21-session cooldown is worse than the matched constant in 6, see `CORRECTIONS_V2_2026-12-27.md` §5] |
 | mean_reversion | 0 | 1 | 11 | everything loses; the trend filter −4.34 (0.08) |
 | **All 144** | **43** | **50** | **51** | |
 
@@ -105,9 +105,11 @@ In iid_drift the 200-day filter holds 62% of the asset on average and its mean m
 is 28.0%; a constant 62% position has 20.9%, and 10% of its paths fall more than 30% against 34%
 for the filter. A smaller constant position gives a smaller drawdown **and** more growth than
 the exit rule whenever returns do not persist. The drawdown cap (ddcap20%) is the exception: it
-is the one rule built to bound the drawdown, and it does so (−1.5 to −6.9 pp against its
+is the one rule built to bound the drawdown, and it lowers it (−1.5 to −6.9 pp against its
 matched constant), but it sits at 40 to 48% exposure and loses 0.4 to 3.6 pp a year against
-buy-and-hold.
+buy-and-hold. [Correction v2, 2026-12-27: it does not bound the drawdown. 56 of 24,000 paths fell
+more than 20% below their peak, worst 21.6%; the executed-wealth version in
+`CORRECTIONS_V2_2026-12-27.md` §3 reduces that to 1 path, by 0.3 pp.]
 
 ### 2.4 Episode accounting
 
@@ -237,9 +239,12 @@ What the table shows:
   for a year and +0.26 to +0.49 when it inverts for a year; the switch rules lose up to 0.80 pp.
   They raise the alarm late, a median 170 to 378 sessions after the break when the failure
   lasts 252 (they detect only 24 to 40% of zero-skill failures at all), and then hold the
-  benchmark weight after skill has returned.
+  benchmark weight after skill has returned. [Correction v2: most of those detections were
+  alarms first raised after skill had returned; a timely alarm comes on only 3 to 21% of these
+  paths. See `CORRECTIONS_V2_2026-12-27.md` §4.]
 - **The active-drawdown rule is the only response that is never worse** than continuing in any
-  of the 18 cells (worst −0.22 pp, temporary invert IC 0.10), while it captures as much of the
+  of the 18 cells (worst −0.22 pp, temporary invert IC 0.10; [Correction v2] with the causal
+  per-path start the worst is −0.223 and every cell is within 0.008 pp of this run), while it captures as much of the
   inversion gain as the other switch rules. It also spends the least time alarmed while the
   signal is intact (1 to 10% of intact sessions, against up to 24% for the others).
 - **Suspending to cash** is worse than falling back to the benchmark weight in all 18 cells (the
@@ -270,7 +275,10 @@ Recovery from a temporary failure is slow where it happens: at temporary invert 
 median path that alarmed resumed 97 (active drawdown) to 318 (CUSUM) sessions after skill
 returned, and 1 to 11% of paths never resumed within the ten years. In the other temporary cells
 the median recovery delay is recorded as 0 because most paths were not in alarm when the loading
-returned (see §5).
+returned (see §5). [Correction v2: those medians mixed in the zeros of paths not in alarm.
+Counting only paths in alarm at the return, the active-drawdown fallback takes a median 237
+sessions at temporary invert IC 0.10 (CUSUM 507) and 160 to 555 sessions across the temporary
+cells; see `CORRECTIONS_V2_2026-12-27.md` §4.]
 
 ### 3.3 S6: against holding the benchmark weight throughout
 
@@ -308,7 +316,7 @@ marked held, partly held or not held, as worded.
 | # | Claim | Result |
 |---|---|---|
 | 1 | No exit beats the exposure-matched constant without persistence | **Held.** 0 of 60 contrasts better; 28 equivalent, 32 worse. |
-| 2 | Exits beat it only where returns persist; trend filter strongest in a strong trend, worst under mean reversion | **Held**, with one addition: the fast V-shaped recovery also rewards a 21-session cooldown (+1.76 and +3.05). The trend filter: +5.34 in trend_strong, −4.34 in mean_reversion. |
+| 2 | Exits beat it only where returns persist; trend filter strongest in a strong trend, worst under mean reversion | **Held**, with one addition: the fast V-shaped recovery also rewards a 21-session cooldown (+1.76 and +3.05). The trend filter: +5.34 in trend_strong, −4.34 in mean_reversion. [Correction v2: the cooldown gain holds only when the fall lasts about as long as the cooldown; `CORRECTIONS_V2_2026-12-27.md` §5.] |
 | 3 | Re-entry matters as much as the exit where exits help; immediate re-entry wastes the exit | **Held.** Re-entry explains 52% of the policy variance in trend_strong (exit 23%); immediate re-entry is the worst re-entry rule in 5 of 7 grid environments. |
 | 4 | Partial reduction gives up gain with persistence, loses less without; neither dominates | **Held.** Partial is better for all 13 exits without persistence and worse for 12 or 13 of 13 with it. |
 | 5 | Trailing stop + 21-session cooldown is the most robust stop, with the smallest worst case among stops that help | **Not held as worded.** Its worst case is −1.34 (mean reversion). Fixed 10% + cooldown (worst −0.29) and the volatility trailing stop (worst −0.70) have smaller worst cases and also help somewhere. The trailing stop + cooldown has the best balance of gain and worst case, which is a judgement, not the tested claim. |
@@ -350,7 +358,8 @@ Predictions (§8):
 - **Recovery delay of 0.** For temporary breaks the recovery delay is the number of sessions
   from the loading's return to the first session out of alarm. A path that is not in alarm when
   the loading returns counts 0. Most paths never alarmed during a temporary failure, so most
-  medians are 0; the "never resumed" column carries the information.
+  medians are 0; the "never resumed" column carries the information. [Correction v2: this
+  statistic is replaced by one conditional on being in alarm at the return.]
 - **HMM switch rule.** Left out of the tested set before the run because its threshold reached
   the search bound at some settings and could not be calibrated to the false-alarm target
   (calibrated values are in `results/confirm_tables.md` §14). It is a failure mode, not a
