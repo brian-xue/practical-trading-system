@@ -115,8 +115,6 @@ def test_uneconomic_discretionary_order_is_dropped_but_an_exit_is_not():
 def test_without_a_minimum_fee_nothing_changes():
     # proportional costs only: the same orders as before (no fee floor, no fee-aware room needed
     # beyond the proportional part, which is far below the tolerance of the existing tests)
-    r = both(
-        _flat(), M.Policy("p", M.Immediate()), FixedTarget([0.45, 0.45]), _cfg(fee_min=0.0)
-    )
+    r = both(_flat(), M.Policy("p", M.Immediate()), FixedTarget([0.45, 0.45]), _cfg(fee_min=0.0))
     assert r.counts["fee_floor_dropped"][0] == 0
     assert r.counts["sell_orders"][0] <= 2

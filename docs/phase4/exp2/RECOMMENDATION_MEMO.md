@@ -1,0 +1,39 @@
+# Phase 4 Experiment 2: recommendation memo
+
+2026-12-27. For Brian. Full evidence in `FINAL_REPORT.md`; all results are on synthetic paths.
+
+## What we learned
+
+1. **Stops and exits do not add return unless returns persist,** and the persistence that decides
+   the sign (a monthly autocorrelation of about 0.01 to 0.08) cannot be measured on one asset's
+   history (standard error about 0.09). Without persistence, a smaller constant position gives
+   more growth and a smaller drawdown than any exit rule.
+2. **Partial cuts, faster re-entry and smarter re-entry do not fix that.** Partial cuts are half
+   doses; immediate re-entry wastes the exit; rules that wait for evidence fail in fast recoveries.
+3. **A drawdown cap does bound drawdowns,** at 0.4 to 3.6 pp a year against buy-and-hold.
+4. **A forecast's own breakdown can be detected,** but only a lasting inversion of a forecast with
+   real skill is worth detecting, and it takes nine months (IC 0.10) to two years (IC 0.05).
+5. **The active-drawdown fallback to benchmark weight** is the only breakdown response that never
+   cost more than the margin and stayed robust when the trader overstated its skill.
+
+## Recommendations
+
+| # | Recommendation | Decision needed |
+|---|---|---|
+| 1 | Use no stop or exit rule as a source of return. Close the single-position stop question. | none |
+| 2 | Offer the 20% portfolio drawdown cap only as an explicit risk limit, with its cost stated. | Brian: is there a drawdown limit you will not cross? |
+| 3 | Keep the active-drawdown fallback as the forecast monitor design; validate it forward only once a forecast with an honest out-of-sample IC exists. No paper trading. | later, when a forecast exists |
+| 4 | Never suspend to cash on an alarm; drop gradual Bayesian or change-point scaling and HMM detection. | none |
+| 5 | Do not trade any forecast whose measured IC is near 0.02. | none |
+| 6 | Optional: measure the monthly return autocorrelation of the assets actually held, with its uncertainty and without fitting any threshold, to see whether any is near the break-even. | Brian's yes (uses historical data) |
+| 7 | Experiment 3 (dip buying and grids) next; reuse the Experiment 2 environments, in particular mean reversion. | Brian's go-ahead |
+
+## Still open from earlier
+
+- Merge of `research/phase4-dynamic-trading` into main: not done, needs your approval.
+- The Experiment 1 historical forecast-error persistence check: still waiting on your yes.
+
+## What did not change
+
+- Experiment 1 conclusions after the v1.4 minimum-fee fix (`../exp1/CORRECTIONS_V14_2026-12-27.md`).
+- The Phase 5 shadow system, `shadow_v1` and its forward records.

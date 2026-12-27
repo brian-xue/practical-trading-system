@@ -30,3 +30,12 @@ Reproduce the demonstrations (about 30 seconds) from the repository root:
 uv run --frozen python scripts/p4_demos.py
 uv run --frozen pytest tests/test_p4_demos.py -q
 ```
+
+## Experiments
+
+| Folder | Experiment | Status |
+|---|---|---|
+| `exp1/` | Experiment 1: cost-aware position adjustment (start with `exp1/README.md`) | closed 2026-12-25; minimum-fee correction v1.4 on 2026-12-27 |
+| `exp2/` | Experiment 2: dynamic exit, re-entry and signal breakdown detection (start with `exp2/README.md`) | closed 2026-12-27 |
+
+Experiment 3 (dip buying and grids) is not started.

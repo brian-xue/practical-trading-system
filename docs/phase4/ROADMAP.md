@@ -1,6 +1,6 @@
 # Phase 4 — Prioritised roadmap
 
-Status: proposal 2026-12-24; updated 2026-12-25 after Experiment 1 (section 5). Effort in working sessions of the kind used in Phase 3. Every
+Status: proposal 2026-12-24; updated 2026-12-25 after Experiment 1 (section 5) and 2026-12-27 after Experiment 2 (section 6). Effort in working sessions of the kind used in Phase 3. Every
 experiment gets a frozen protocol before confirmation. No step involves real-money or paper
 trading, real-market threshold fitting or paid data.
 
@@ -14,7 +14,7 @@ asset. The roadmap measures those channels in order of expected decision value p
 |---|---|---|---|---|
 | P4.0 ✓ | Closed-loop runner and position state; regression test that immediate adjustment reproduces Phase 3 path by path | — | every later step needs it; small | 1–2 |
 | P4.1 ✓ | **Experiment 1**: cost-aware tracking (partial adjustment, cost-scaled bands, eligibility hysteresis) on Phase 3 environments | costs | strongest theory; D5 already positive; may change Phase 3 rankings | 2–3 |
-| P4.2 | **Experiment 2**: stops and exits against exposure-matched benchmarks under i.i.d., momentum, regimes and gaps; whipsaw, missed-recovery and loss-avoided accounting; filter-based benchmark | persistence | the brief's high-priority question; settles when stops are worth their cost | 3–4 |
+| P4.2 ✓ | **Experiment 2** (done 2026-12-27, `exp2/`): stops and exits against exposure-matched benchmarks under i.i.d., momentum, regimes and gaps; whipsaw, missed-recovery and loss-avoided accounting; filter-based benchmark | persistence | the brief's high-priority question; settles when stops are worth their cost | 3–4 |
 | P4.3 | **Experiment 3**: dip buying and grids with inventory caps and invalidation under uncertain mean reversion, moving levels and impairment | reversion | the motivating question of the phase; decides whether any concave rule deserves forward research | 2–3 |
 | P4.4 | Entry and deployment with cash flows (lump sum, DCA, evidence-based scaling); TWR, MWR, contribution-adjusted wealth | premium, information | needed before any real deployment plan; mostly confirms known results | 1–2 |
 | P4.5 | Thesis-based management design with the Forward Research process: thesis records, invalidation, review dates (no trades, no sealed forecasts) | information | links Phase 4 to the industry-research track; mostly process | 1–2 |
@@ -86,3 +86,32 @@ P4.0 and P4.1 are done (`exp1/FINAL_REPORT.md`). Changes to the plan:
 - **Bands are dropped for signal-driven portfolios.** They may still be the right tool for a
   slow strategic allocation; that case is not on the roadmap.
 - **Policy J (control-theoretic benchmark)** stays deferred.
+
+## 6. Update after Experiment 2 (2026-12-27)
+
+P4.2 is done (`exp2/FINAL_REPORT.md`). Changes to the plan:
+
+- **The stop question is closed for single positions**, as section 4 anticipated. Exits pay
+  only above a return persistence that one asset's history cannot measure. No stop or exit
+  rule is recommended as a return source. A portfolio drawdown cap stays available as an
+  explicit constraint, with its cost stated, if Brian sets a drawdown limit.
+- **Forecast-skill monitoring is worth keeping, in one form.** Detection pays only against a
+  lasting inversion and only when the forecast had real skill (IC 0.05 or more): at IC 0.10 a
+  switch to the benchmark weight recovered about 85% of an oracle's gain, at IC 0.05 about 60%.
+  The active-drawdown fallback is the one rule that stayed near zero cost when the trader
+  overstated its own skill; it is the candidate for forward validation beside a real forecast.
+  Suspending to cash, gradual Bayesian or change-point scaling, and HMM regime detection are
+  dropped. The monitor needs an honest out-of-sample IC before it can be calibrated, so it waits
+  for a forecast worth monitoring.
+- **P4.6 (intraday paths) stays unneeded.** No Experiment 2 result depends on intraday fills:
+  every rule is close-triggered with next-open execution, and the gap paths were included.
+- **Policy J and full POMDP solvers stay deferred.** The gap between the implementable rules
+  and the oracle is small except under signal inversion, where simple switch rules already
+  capture most of it.
+- **P4.3 (Experiment 3) is next and is not started.** Experiment 2's mean-reversion
+  environment, where every exit lost, is the mirror image of Experiment 3's question; its
+  environments and accounting can be reused.
+- **A historical persistence check** (measuring the monthly autocorrelation of the assets
+  actually held, with its uncertainty, without fitting any threshold) would tell whether any
+  asset is anywhere near the break-even. It needs Brian's yes, like the forecast-error check
+  from Experiment 1.
