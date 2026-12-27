@@ -220,9 +220,35 @@ def estimates(arr: MarketArrays, cfg: SimConfig) -> Estimates:
 
 
 # --------------------------------------------------------------------------- mandatory
+# v1.4: relative tolerance on the portfolio gross limit. The buy checks accept gross up to
+# max_gross x (1 + 1e-12) plus 1e-9 in currency, so an absolute 1e-12 test counted states the buy
+# checks had accepted as breaches (floating-point noise started a mandatory cut).
+GROSS_RTOL = 1e-9
+
+
+def gross_over(g: np.ndarray, cfg: SimConfig) -> np.ndarray:
+    return g > cfg.max_gross * (1.0 + GROSS_RTOL)
+
+
+def _order_fees(dw: np.ndarray, W: np.ndarray, cfg: SimConfig) -> np.ndarray:
+    """Estimated fees (decision-time cost belief) of moving weights by ``dw`` at wealth W."""
+    n = np.abs(dw) * W[:, None]
+    c = cfg.k_est * n
+    if cfg.fee_min > 0:
+        c = np.where(n > 1e-12 * np.maximum(W[:, None], 1.0), np.maximum(c, cfg.fee_min), 0.0)
+    return c.sum(1)
+
+
 def apply_mandatory(w_req: np.ndarray, st, cfg: SimConfig, forced: np.ndarray | None):
-    """Rules that override any discretionary request. ``st`` needs ``w_pre`` and ``tradable``.
-    Returns (weights, n_mandatory per path)."""
+    """Rules that override any discretionary request. ``st`` needs ``w_pre`` and ``tradable``,
+    and ``wealth`` for the fee-aware gross cut (v1.4). Returns (weights, n_mandatory per path).
+
+    v1.4: with a minimum fee (``fee_min`` > 0) the gross limit applies after the estimated fees
+    of the orders the request implies, so that the gross at unchanged prices is within the limit
+    after those fees; with proportional costs only the rule is unchanged. Before v1.4 the cut landed
+    exactly on the limit at pre-fee wealth; its own fees pushed gross back over the limit, and
+    with a minimum fee the cut repeated every session at unchanged prices and targets
+    (docs/phase4/exp1/CORRECTIONS_V14_2026-12-27.md)."""
     w = np.maximum(np.nan_to_num(w_req, nan=0.0), 0.0)  # long-only
     n_mand = np.zeros(w.shape[0])
     if cfg.hard_cap is not None:
@@ -235,15 +261,31 @@ def apply_mandatory(w_req: np.ndarray, st, cfg: SimConfig, forced: np.ndarray | 
         w = np.where(forced, 0.0, w)
     w = np.where(st.tradable, w, st.w_pre)  # nothing can be done without a price
     g = w.sum(1)
-    over = g > cfg.max_gross + 1e-12
+    over = gross_over(g, cfg)
+    n_mand += over
+    W = getattr(st, "wealth", None)
+    fee_aware = W is not None and cfg.fee_min > 0
+    if fee_aware:
+        # v1.4: with a minimum fee the request must also fit after the fees of its own orders
+        Wv = np.asarray(W, dtype=float)
+
+        def fee_frac(wx):
+            dw = np.where(st.tradable, wx - st.w_pre, 0.0)
+            return np.divide(_order_fees(dw, Wv, cfg), Wv, out=np.zeros_like(g), where=Wv > 0)
+
+        over = over | (g > cfg.max_gross * (1.0 - fee_frac(w)) * (1.0 + GROSS_RTOL))
     if over.any():
         # scale tradable names down so that gross <= max_gross (untradeable ones stay as they are)
         fixed = np.where(st.tradable, 0.0, w).sum(1)
-        room = np.maximum(cfg.max_gross - fixed, 0.0)
         tw = np.where(st.tradable, w, 0.0).sum(1)
-        s = np.where(over, np.divide(room, tw, out=np.zeros_like(tw), where=tw > 0), 1.0)
-        w = np.where(st.tradable, w * s[:, None], w)
-        n_mand += over
+        ff = np.zeros_like(g)
+        for _ in range(6 if fee_aware else 1):
+            room = np.maximum(cfg.max_gross * (1.0 - ff) - fixed, 0.0)
+            s = np.where(over, np.divide(room, tw, out=np.zeros_like(tw), where=tw > 0), 1.0)
+            w_s = np.where(st.tradable, w * s[:, None], w)
+            if fee_aware:
+                ff = fee_frac(w_s)
+        w = w_s
     return w, n_mand
 
 
@@ -437,8 +479,8 @@ def _fee(n: np.ndarray, k, fee_min: float) -> np.ndarray:
 
 
 class _St:  # minimal state for apply_mandatory on non-decision sessions
-    def __init__(self, w_pre, tradable):
-        self.w_pre, self.tradable = w_pre, tradable
+    def __init__(self, w_pre, tradable, wealth=None):
+        self.w_pre, self.tradable, self.wealth = w_pre, tradable, wealth
 
 
 def _events(arr, delist, suspended):
@@ -520,6 +562,7 @@ def run(
         k: np.zeros(P)
         for k in (
             "orders",
+            "fee_floor_dropped",
             "buy_orders",
             "sell_orders",
             "reversals",
@@ -586,10 +629,10 @@ def run(
         # v1.3: names the mandatory rules require to be cut, measured from the actual pre-trade
         # weights (per-name cap, forced exits and the portfolio gross limit). A sale of such a name
         # is mandatory even when the discretionary target already asks for it.
-        w_need, _ = apply_mandatory(w_pre, _St(w_pre, tradable), cfg, f_t)
+        w_need, _ = apply_mandatory(w_pre, _St(w_pre, tradable, W), cfg, f_t)
         need_cut = tradable & (w_need < w_pre - 1e-12)
         g_pre = w_pre.sum(1)
-        cnt["passive_gross_breach"] += g_pre > cfg.max_gross + 1e-12
+        cnt["passive_gross_breach"] += gross_over(g_pre, cfg)
         if decide:
             ft = FA[:, t]
             var_t = est.var[:, t]
@@ -635,7 +678,7 @@ def run(
             cnt["decisions"] += 1
             w_raw_last = w_raw
         else:
-            w_req, n_mand = apply_mandatory(w_pre, _St(w_pre, tradable), cfg, f_t)
+            w_req, n_mand = apply_mandatory(w_pre, _St(w_pre, tradable, W), cfg, f_t)
             mand_mask = tradable & ((np.abs(w_req - w_pre) > 1e-12) | must_go)
             send = mand_mask
             cnt["mandatory"] += n_mand
@@ -653,6 +696,19 @@ def run(
                         & ~((mand_mask | need_cut) & (orders < 0))  # v1.3: only cuts are exempt
                     )
                     orders = np.where(small, 0.0, orders)
+                if cfg.fee_min > 0:
+                    # v1.4: a discretionary order whose minimum fee is at least its own notional is
+                    # not sent (exits and mandatory cuts excepted). Without it a rule that trades
+                    # to exact weights sold the drift its own fees had caused, every session, at
+                    # unchanged prices and targets.
+                    uneco = (
+                        (orders != 0)
+                        & (np.abs(orders) * Ct <= cfg.fee_min)
+                        & ~exits
+                        & ~((mand_mask | need_cut) & (orders < 0))
+                    )
+                    cnt["fee_floor_dropped"] += uneco.sum(1)
+                    orders = np.where(uneco, 0.0, orders)
                 orders = np.where(np.abs(orders) < 1e-12 * np.maximum(np.abs(h), 1.0), 0.0, orders)
         elif decide:
             w_req_open = w_req
@@ -894,7 +950,7 @@ def reference_run(
             f_t = np.array([[bool(forced[path_index, t, j]) or pend[j] for j in range(m)]])
             must = [pend[j] and shares[j] > 1e-12 for j in range(m)]
         brk = [cap is not None and w_pre[j] > cap + 1e-12 for j in range(m)]
-        w_need, _ = apply_mandatory(wp, _St(wp, trd_a), cfg, f_t)
+        w_need, _ = apply_mandatory(wp, _St(wp, trd_a, np.array([W])), cfg, f_t)
         need = [trd[j] and float(w_need[0, j]) < w_pre[j] - 1e-12 for j in range(m)]
         decide = ((t - cfg.warmup) % policy.decide_every) == (policy.offset % policy.decide_every)
         orders: list[tuple[int, float]] = []
@@ -939,7 +995,7 @@ def reference_run(
             ]
             send = list(trd)
         else:
-            w_req, _ = apply_mandatory(wp, _St(wp, trd_a), cfg, f_t)
+            w_req, _ = apply_mandatory(wp, _St(wp, trd_a, np.array([W])), cfg, f_t)
             req = [float(x) for x in w_req[0]]
             mand = [trd[j] and (abs(req[j] - w_pre[j]) > 1e-12 or must[j]) for j in range(m)]
             send = list(mand)
@@ -978,6 +1034,14 @@ def reference_run(
                 if (
                     cfg.min_notional > 0
                     and abs(q) * price[j] < cfg.min_notional
+                    and not is_exit
+                    and not ((mand[j] or need[j]) and q < 0)
+                ):
+                    continue
+                if (
+                    cfg.fee_min > 0
+                    and q != 0
+                    and abs(q) * price[j] <= cfg.fee_min
                     and not is_exit
                     and not ((mand[j] or need[j]) and q < 0)
                 ):

@@ -10,7 +10,11 @@ review led to five more simulator corrections (v1.2, `CORRECTIONS_V12_2026-12-25
 30 small-account exploration cells move by at most 0.14 pp. A last correction (v1.3,
 `CORRECTIONS_V13_2026-12-25.md`) makes a passive gross-limit breach a mandatory cut that the
 minimum trade size cannot drop; no published result uses a minimum trade size, so no result
-changed. **Experiment 1 is closed (2026-12-25).**
+changed. **Experiment 1 is closed (2026-12-25).** On 2026-12-27 the deferred minimum-fee issue
+(repeated small sales at unchanged prices and targets) was fixed (v1.4,
+`CORRECTIONS_V14_2026-12-27.md`; reruns in `results/v1_4/`): confirmation, attribution and
+turnover are identical, 6 whole-share exploration cells move by at most 0.032 pp, and no
+conclusion changes.
 
 ## Documents
 
@@ -27,6 +31,7 @@ changed. **Experiment 1 is closed (2026-12-25).**
 | `CORRECTIONS_BUGFIX_2026-12-25.md` | Five simulator issues from the independent review: root causes, fixes, tests, effect on results (v1.1) |
 | `CORRECTIONS_V12_2026-12-25.md` | Five further simulator issues from the second review: persistent exits, mandatory cuts below the minimum trade size, exact minimum fees, post-fee cap check, suspension marks (v1.2) |
 | `CORRECTIONS_V13_2026-12-25.md` | Gross-limit breach left unresolved by the minimum trade size; only cuts exempt; no result changed (v1.3, closes Experiment 1) |
+| `CORRECTIONS_V14_2026-12-27.md` | Repeated small sales under a minimum fee: fee-aware gross cut, fee floor on discretionary orders, relative gross tolerance; no conclusion changed (v1.4) |
 | `EXPERIMENTAL_DESIGN.md` | Market, environments, policy families, fairness rules, stages, runtime |
 | `EXPLORATORY_RESULTS.md` | Stage B results (300 paths per cell) |
 | `POLICY_COMPARISON.md` | Family-by-family verdicts (A–J) and candidate reduction |
@@ -52,10 +57,13 @@ changed. **Experiment 1 is closed (2026-12-25).**
 | `scripts/p4e1_v12_repro.py` | The five second-review cases and the 300-path fee diagnostic → `bugfix_v12/repro_before.json`, `bugfix_v12/repro_after.json` |
 | `scripts/p4e1_v12_compare.py` | v1.1 vs v1.2 results → `bugfix_v12/result_changes.json` |
 | `results/v1_2/` | All five result sets rerun with the v1.2 simulator (v1 and v1.1 files unchanged) |
+| `scripts/p4e1_v14_repro.py` | The minimum-fee cases (sales at flat prices, gross cut, random-walk control) |
+| `scripts/p4e1_v14_compare.py` | v1.2 vs v1.4 results → `bugfix_v14/result_changes.json` |
+| `results/v1_4/` | All five result sets rerun with the v1.4 simulator (earlier sets unchanged) |
 | `scripts/p4e1_figures.py` | Figures 1–10 → `figures/` |
 | `scripts/p4e1_report_tables.py` | Markdown tables for `CONFIRMATION_RESULTS.md` |
 | `configs/confirmation_v1.json` | Frozen configuration |
-| `tests/test_position_rules.py`, `tests/test_position_sim.py`, `tests/test_position_bugfix.py`, `tests/test_position_v12.py`, `tests/test_p4_demos.py` | Tests |
+| `tests/test_position_rules.py`, `tests/test_position_sim.py`, `tests/test_position_bugfix.py`, `tests/test_position_v12.py`, `tests/test_position_v13.py`, `tests/test_position_v14.py`, `tests/test_p4_demos.py` | Tests |
 
 ## Seeds
 
