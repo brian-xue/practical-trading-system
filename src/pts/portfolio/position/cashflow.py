@@ -1,0 +1,552 @@
+"""Cash-flow-aware multi-asset account engine for Phase 4 Experiment 4 (capital deployment).
+
+The accounting boundary is the whole household investment account: N risky assets plus the
+cash waiting to be invested. External flows (contributions in, withdrawals out) cross that
+boundary; nothing else does. Long-only, no leverage, no borrowing against future income.
+
+Time grid. ``t0 = warmup - 1`` is "time zero": the close at which the first decision is made.
+Flow index ``j = 0 .. n`` (``n = T - 1 - t0``) is the close of session ``t0 + j``; ``j = 0`` is
+time zero, so an initial lump sum is ``contrib[:, 0]``. Each session ``t > t0``:
+
+1. **open**: a withdrawal requested at the close of ``t - 1`` is paid out of cash; if cash is
+   short, every risky asset is sold pro rata (with costs) to cover it. Then the orders decided at
+   the close of ``t - 1`` fill at the open (sells first, then buys in asset order), through one
+   :class:`inventory.Book` per asset sharing a single cash array, so the Experiment 3 v3
+   affordability rules (minimum commission, whole shares, exact-budget orders) apply unchanged.
+   An asset that is closed (holiday, suspension) fills nothing; the order lapses.
+2. **close**: cash earns one session of the cash rate; the contribution for this session is
+   credited (it starts earning interest the next session); a withdrawal request is recorded.
+3. the policy sees everything up to this close and returns signed dollar orders per asset for
+   the next open (converted to shares at this close).
+
+Returns. The time-weighted return chains daily returns with flows removed:
+``r_t = (W_t - C_t) / (W_{t-1} - D_t) - 1`` where ``C_t`` is the contribution credited at the
+close and ``D_t`` the withdrawal paid at the open. Deposits therefore never appear as returns
+and cannot repair a drawdown of the unitised value (``nav``). The money-weighted return is the
+XIRR of the investor's flows and the terminal liquidation value.
+
+A shadow cash account receives the same flows and earns the cash rate: ``cash_only`` is the
+wealth of an investor who never invests, used for contribution-adjusted wealth.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from .inventory import Book, ExecConfig
+
+YEAR = 252
+MONTH = 21
+
+
+@dataclass(frozen=True)
+class CFExec:
+    commission_bps: float = 2.0
+    half_spread_bps: float = 3.0
+    fee_min: float = 0.0
+    integer_shares: bool = False
+    min_notional: float = 0.0
+    max_orders_month: int | None = None  # executed orders per path per 21-session block
+    cost_mult: float = 1.0
+    warmup: int = 252
+    record_paths: tuple[int, ...] = ()
+
+    def book_config(self) -> ExecConfig:
+        return ExecConfig(
+            capital=1.0,
+            warmup=max(2, self.warmup),
+            commission_bps=self.commission_bps,
+            half_spread_bps=self.half_spread_bps,
+            fee_min=self.fee_min,
+            integer_shares=self.integer_shares,
+            min_notional=self.min_notional,
+            cost_mult=self.cost_mult,
+        )
+
+
+@dataclass
+class MMarket:
+    """Observed multi-asset market. ``open``/``close``: (P, N, T); ``tradable``: (P, N, T)."""
+
+    open: np.ndarray
+    close: np.ndarray
+    tradable: np.ndarray
+    rf_d: np.ndarray  # (T,) cash rate per session
+    cpi: np.ndarray  # (T,) price index (inflation), 1.0 at t0
+    names: tuple[str, ...]
+    seed: int
+    spec_name: str
+    spread_fac: np.ndarray | None = None  # (N,) multiplies the half-spread per asset
+    cov_ann: np.ndarray | None = None  # (N, N) for tracking-error reporting only
+    signal: np.ndarray | None = None  # (P, T) optional observable signal (synthetic skill)
+    truth: dict = field(default_factory=dict)  # hidden: never read by implementable policies
+
+    @property
+    def P(self) -> int:
+        return self.close.shape[0]
+
+    @property
+    def N(self) -> int:
+        return self.close.shape[1]
+
+    @property
+    def T(self) -> int:
+        return self.close.shape[2]
+
+
+@dataclass
+class Flows:
+    """External flows on the flow grid j = 0..n (close of session t0 + j)."""
+
+    contrib: np.ndarray  # (P, n+1) >= 0; contrib[:, 0] is the cash at time zero
+    withdraw: np.ndarray | None = None  # (P, n+1) >= 0, requested at the close, paid next open
+    holdings0: float = 0.0  # an existing portfolio at time zero (dollars, at ``weights0``)
+    weights0: np.ndarray | None = None  # (N,) composition of holdings0 (sums to 1)
+
+    def total_in(self) -> np.ndarray:
+        return self.contrib.sum(1) + self.holdings0
+
+
+@dataclass
+class Ctx:
+    t: int
+    j: int
+    close: np.ndarray  # (P, N, t+1) observed closes up to t
+    px: np.ndarray  # (P, N) close at t
+    tradable: np.ndarray  # (P, N)
+    cash: np.ndarray  # (P,)
+    sh: np.ndarray  # (P, N)
+    wealth: np.ndarray  # (P,)
+    contrib_today: np.ndarray  # (P,)
+    cum_contrib: np.ndarray  # (P,)
+    pending_withdraw: np.ndarray  # (P,)
+    nav: np.ndarray  # (P,) unitised value, 1 at t0
+    signal: np.ndarray | None  # (P, t+1) or None
+    truth: dict | None  # only for policies with ``oracle = True``
+
+
+def xirr(times: np.ndarray, flows: np.ndarray, lo: float = -0.99, hi: float = 2.0, it: int = 80):
+    """Annual IRR per path. ``flows`` (P, K) in investor sign (deposits < 0, receipts > 0) at
+    ``times`` (K,) in years. Returns (irr, status) with status 0 = unique root bracketed,
+    1 = root found but the flow sequence has more than one sign change (possibly not unique),
+    2 = undefined (no sign change in NPV over [lo, hi], e.g. no deposits)."""
+    flows = np.asarray(flows, float)
+    times = np.asarray(times, float)
+
+    def npv(r):
+        return (flows * (1.0 + r[:, None]) ** (-times[None, :])).sum(1)
+
+    P = flows.shape[0]
+    a = np.full(P, lo)
+    b = np.full(P, hi)
+    fa, fb = npv(a), npv(b)
+    ok = np.sign(fa) * np.sign(fb) < 0
+    for _ in range(it):
+        m = 0.5 * (a + b)
+        fm = npv(m)
+        left = np.sign(fa) * np.sign(fm) <= 0
+        b = np.where(left, m, b)
+        a = np.where(left, a, m)
+        fa = np.where(left, fa, fm)
+    irr = np.where(ok, 0.5 * (a + b), np.nan)
+    nz = np.where(np.abs(flows) > 1e-9, np.sign(flows), 0.0)
+    changes = np.zeros(P, dtype=int)
+    last = np.zeros(P)
+    for k in range(flows.shape[1]):
+        s = nz[:, k]
+        changes += (s != 0) & (last != 0) & (s != last)
+        last = np.where(s != 0, s, last)
+    status = np.where(~ok, 2, np.where(changes > 1, 1, 0))
+    return irr, status
+
+
+@dataclass
+class CFResult:
+    name: str
+    wealth: np.ndarray  # terminal mark-to-market
+    liquidation: np.ndarray  # after selling everything at the final close
+    contrib: np.ndarray  # total external contributions (incl. time zero and holdings0)
+    withdrawn: np.ndarray  # total withdrawals paid
+    unpaid: np.ndarray  # withdrawal requests that could not be paid
+    cash_only: np.ndarray  # terminal wealth of the never-invest shadow account (same flows)
+    real_liq: np.ndarray  # liquidation / cpi_T
+    twr: np.ndarray  # annualised time-weighted return (geometric)
+    twr_log: np.ndarray  # annualised mean log of the unitised value
+    mwr: np.ndarray  # annual XIRR
+    mwr_status: np.ndarray
+    nav_maxdd: np.ndarray
+    nav_uw_frac: np.ndarray  # share of sessions with nav more than 5% below its peak
+    nav_uw_max: np.ndarray  # longest spell below the nav peak (sessions)
+    wealth_maxdd: np.ndarray  # drawdown of raw wealth (deposits included): illustration only
+    exp_mean: np.ndarray  # mean risky value / wealth
+    cash_mean: np.ndarray  # mean cash / wealth
+    interest: np.ndarray
+    commission: np.ndarray
+    spread: np.ndarray
+    turnover: np.ndarray  # traded notional / mean wealth, per year
+    n_buys: np.ndarray
+    n_sells: np.ndarray
+    sold: np.ndarray  # notional sold (excluding forced withdrawal sales)
+    forced_sold: np.ndarray  # notional sold to pay withdrawals
+    realized: np.ndarray  # realized P&L (average cost), a tax diagnostic
+    unrealized: np.ndarray  # terminal shares x close - cost basis
+    dropped: np.ndarray  # orders dropped by the order budget
+    te_dist: np.ndarray  # mean Euclidean distance of weights from target (if target given)
+    te_cov: np.ndarray  # mean ex-ante tracking error sqrt(d' S d), annual (if cov given)
+    drift_max: np.ndarray  # max absolute weight deviation
+    monthly_W: np.ndarray  # (P, M+1) wealth at j = 0, 21, 42, ...
+    monthly_nav: np.ndarray
+    monthly_exp: np.ndarray  # (P, M+1) exposure
+    years: float
+    diag: dict = field(default_factory=dict)
+    traj: dict = field(default_factory=dict)
+
+    def summary(self) -> dict:
+        def m(x):
+            return float(np.nanmean(x))
+
+        c = np.maximum(self.contrib, 1e-9)
+        rel = self.liquidation / c
+        q5 = np.quantile(rel, 0.05)
+        return {
+            "mean_liq": m(self.liquidation),
+            "median_liq": float(np.median(self.liquidation)),
+            "mean_liq_over_contrib": m(rel),
+            "median_liq_over_contrib": float(np.median(rel)),
+            "q05_liq_over_contrib": float(q5),
+            "es05_liq_over_contrib": float(np.mean(rel[rel <= q5])),
+            "mean_net_gain_over_contrib": m((self.liquidation + self.withdrawn - c) / c),
+            "mean_excess_vs_cash_only_over_contrib": m((self.liquidation - self.cash_only) / c),
+            "mean_real_liq": m(self.real_liq),
+            "twr": m(self.twr),
+            "twr_log": m(self.twr_log),
+            "mwr": m(self.mwr),
+            "mwr_undefined": float(np.mean(self.mwr_status == 2)),
+            "mwr_nonunique": float(np.mean(self.mwr_status == 1)),
+            "nav_maxdd": m(self.nav_maxdd),
+            "wealth_maxdd": m(self.wealth_maxdd),
+            "nav_uw_frac": m(self.nav_uw_frac),
+            "nav_uw_max": m(self.nav_uw_max),
+            "exp_mean": m(self.exp_mean),
+            "cash_mean": m(self.cash_mean),
+            "interest_over_contrib": m(self.interest / c),
+            "costs_over_contrib": m((self.commission + self.spread) / c),
+            "turnover": m(self.turnover),
+            "n_buys_per_year": m(self.n_buys) / self.years,
+            "n_sells_per_year": m(self.n_sells) / self.years,
+            "sold_over_contrib": m(self.sold / c),
+            "realized_over_contrib": m(self.realized / c),
+            "p_realized_gain": float(np.mean(self.realized > 1e-9)),
+            "forced_sold_over_contrib": m(self.forced_sold / c),
+            "p_unpaid": float(np.mean(self.unpaid > 1e-6)),
+            "dropped_per_year": m(self.dropped) / self.years,
+            "te_dist": m(self.te_dist),
+            "te_cov": m(self.te_cov),
+            "drift_max": m(self.drift_max),
+            "p_loss_vs_contrib": float(np.mean(self.liquidation + self.withdrawn < c - 1e-9)),
+        }
+
+
+def _zeros(P):
+    return np.zeros(P, dtype=float)
+
+
+def run(
+    policy,
+    mk: MMarket,
+    flows: Flows,
+    ex: CFExec,
+    target: np.ndarray | None = None,
+) -> CFResult:
+    """Run one policy on all paths. ``target`` (N,) weights of wealth for tracking error."""
+    P, N, T = mk.close.shape
+    t0 = ex.warmup - 1
+    n = T - 1 - t0
+    if flows.contrib.shape != (P, n + 1):
+        raise ValueError(f"contrib must be (P, n+1) = {(P, n + 1)}, got {flows.contrib.shape}")
+    wd = flows.withdraw if flows.withdraw is not None else np.zeros((P, n + 1))
+    if np.any(flows.contrib < 0) or np.any(wd < 0):
+        raise ValueError("flows must be non-negative (direction is given by the array)")
+    bc = ex.book_config()
+    sfac = mk.spread_fac if mk.spread_fac is not None else np.ones(N)
+    cash = np.zeros(P, dtype=float)
+    books = []
+    for _ in range(N):
+        b = Book(P, bc)
+        b.cash = cash  # every book debits and credits the same array, in place
+        books.append(b)
+
+    # time zero: existing holdings (no cost), then the first contribution
+    if flows.holdings0 > 0:
+        w0 = np.asarray(flows.weights0 if flows.weights0 is not None else np.ones(N) / N, float)
+        for i in range(N):
+            books[i].sh += flows.holdings0 * w0[i] / mk.close[:, i, t0]
+            books[i].basis += flows.holdings0 * w0[i]
+    cash += flows.contrib[:, 0]
+    shadow = flows.contrib[:, 0] + flows.holdings0
+    interest = _zeros(P)
+    pending = wd[:, 0].copy()
+    cum_c = flows.contrib[:, 0] + flows.holdings0
+    withdrawn = _zeros(P)
+    unpaid = _zeros(P)
+    n_buys, n_sells = _zeros(P), _zeros(P)
+    sold, forced = _zeros(P), _zeros(P)
+    dropped = _zeros(P)
+    budget = ex.max_orders_month
+
+    def sh_mat():
+        return np.stack([b.sh for b in books], axis=1)
+
+    def wealth_at(px):
+        return cash + (sh_mat() * px).sum(1)
+
+    W_prev = wealth_at(mk.close[:, :, t0])
+    nav = np.ones(P)
+    nav_peak = np.ones(P)
+    nav_maxdd, uw5, spell, uw_max = _zeros(P), _zeros(P), _zeros(P), _zeros(P)
+    w_peak = W_prev.copy()
+    w_maxdd = _zeros(P)
+    sum_lr = _zeros(P)
+    exp_sum, cash_sum, te_sum, tec_sum, drift_max = _zeros(P), _zeros(P), _zeros(P), _zeros(P), _zeros(P)
+    traded = _zeros(P)
+    W_sum = _zeros(P)
+    tgt = None if target is None else np.asarray(target, float)
+    covd = None if mk.cov_ann is None else np.asarray(mk.cov_ann, float)
+    mW = [W_prev.copy()]
+    mN = [nav.copy()]
+    risky0 = (sh_mat() * mk.close[:, :, t0]).sum(1)
+    mE = [risky0 / np.maximum(W_prev, 1e-12)]
+    rec = list(ex.record_paths)
+    traj = {k: [] for k in ("W", "cash", "exp", "nav", "contrib")} if rec else {}
+    orders_used = np.zeros(P)
+    month_k = -1
+
+    policy.reset(mk, flows, ex, P)
+    pass_truth = getattr(policy, "oracle", False)
+
+    def ctx_at(t, j, W, contrib_today):
+        return Ctx(
+            t=t,
+            j=j,
+            close=mk.close[:, :, : t + 1],
+            px=mk.close[:, :, t],
+            tradable=mk.tradable[:, :, t],
+            cash=cash,
+            sh=sh_mat(),
+            wealth=W,
+            contrib_today=contrib_today,
+            cum_contrib=cum_c,
+            pending_withdraw=pending,
+            nav=nav,
+            signal=None if mk.signal is None else mk.signal[:, : t + 1],
+            truth=mk.truth if pass_truth else None,
+        )
+
+    dollars = np.nan_to_num(np.asarray(policy.decide(t0, ctx_at(t0, 0, W_prev, flows.contrib[:, 0])), float))
+    q_ord = dollars / np.maximum(mk.close[:, :, t0], 1e-12)
+
+    for j in range(1, n + 1):
+        t = t0 + j
+        mb = (j - 1) // MONTH
+        if mb != month_k:
+            month_k = mb
+            orders_used[:] = 0.0
+        o = mk.open[:, :, t]
+        c = mk.close[:, :, t]
+        trd = mk.tradable[:, :, t]
+        hs = bc.hs * sfac[None, :] * np.ones((P, N))
+        W_open = wealth_at(o)
+        paid = _zeros(P)
+        # 1a. withdrawal requested at the previous close
+        if np.any(pending > 0):
+            need = pending.copy()
+            short = np.maximum(need - cash, 0.0)
+            if np.any(short > 0):
+                risky_o = sh_mat() * o
+                tot = risky_o.sum(1)
+                for i in range(N):
+                    can = trd[:, i] & (short > 0) & (tot > 0)
+                    gross = short * risky_o[:, i] / np.maximum(tot, 1e-12)
+                    gross = gross / max(1e-9, 1.0 - hs[0, i] - bc.comm)  # cover costs approx.
+                    qs = np.where(can, gross / np.maximum(o[:, i], 1e-12), 0.0)
+                    qs = np.where(can & (qs * o[:, i] >= risky_o[:, i] * 0.999), books[i].sh, qs)
+                    s = books[i].sell(
+                        can & (qs > 0),
+                        qs,
+                        o[:, i] * (1 - hs[:, i]),
+                        o[:, i] * hs[:, i],
+                        W_open,
+                        force_all=can,
+                    )
+                    forced += s * o[:, i]
+                    n_sells += s > 0
+                    orders_used += s > 0
+            paid = np.minimum(need, cash)
+            cash -= paid
+            pending = need - paid
+            withdrawn += paid
+            shadow -= np.minimum(paid, shadow)
+        # 1b. policy orders: sells first, then buys
+        for i in range(N):
+            q = q_ord[:, i]
+            m = trd[:, i] & (q < 0)
+            if budget is not None:
+                over = m & (orders_used >= budget)
+                dropped += over
+                m &= ~over
+            s = books[i].sell(m, -q, o[:, i] * (1 - hs[:, i]), o[:, i] * hs[:, i], W_open)
+            sold += s * o[:, i]
+            n_sells += s > 0
+            orders_used += s > 0
+            traded += s * o[:, i]
+        for i in range(N):
+            q = q_ord[:, i]
+            m = trd[:, i] & (q > 0)
+            if budget is not None:
+                over = m & (orders_used >= budget)
+                dropped += over
+                m &= ~over
+            b = books[i].buy(m, q, o[:, i] * (1 + hs[:, i]), o[:, i] * hs[:, i], W_open)
+            n_buys += b > 0
+            orders_used += b > 0
+            traded += b * o[:, i]
+        # 2. close: interest, contribution, withdrawal request
+        it = cash * mk.rf_d[t]
+        interest += it
+        cash += it
+        shadow *= 1.0 + mk.rf_d[t]
+        cin = flows.contrib[:, j]
+        cash += cin
+        shadow += cin
+        cum_c = cum_c + cin
+        pending = pending + wd[:, j]
+        if j == n:
+            unpaid = pending.copy()
+        S = sh_mat()
+        risky = (S * c).sum(1)
+        W = cash + risky
+        denom = W_prev - paid
+        r = np.where(denom > 1e-9, (W - cin) / np.maximum(denom, 1e-9) - 1.0, 0.0)
+        sum_lr += np.log(np.maximum(1.0 + r, 1e-12))
+        nav = nav * (1.0 + r)
+        nav_peak = np.maximum(nav_peak, nav)
+        dd = 1.0 - nav / nav_peak
+        nav_maxdd = np.maximum(nav_maxdd, dd)
+        uw5 += dd > 0.05
+        spell = np.where(dd > 1e-12, spell + 1, 0.0)
+        uw_max = np.maximum(uw_max, spell)
+        w_peak = np.maximum(w_peak, W)
+        w_maxdd = np.maximum(w_maxdd, 1.0 - W / np.maximum(w_peak, 1e-12))
+        Wpos = np.maximum(W, 1e-12)
+        e = risky / Wpos
+        exp_sum += e
+        cash_sum += cash / Wpos
+        W_sum += W
+        if tgt is not None:
+            wv = S * c / Wpos[:, None]
+            d = wv - tgt[None, :]
+            te_sum += np.sqrt((d * d).sum(1))
+            drift_max = np.maximum(drift_max, np.abs(d).max(1))
+            if covd is not None:
+                tec_sum += np.sqrt(np.maximum(np.einsum("pi,ij,pj->p", d, covd, d), 0.0))
+        if j % MONTH == 0:
+            mW.append(W.copy())
+            mN.append(nav.copy())
+            mE.append(e.copy())
+        if rec:
+            traj["W"].append(W[rec].copy())
+            traj["cash"].append(cash[rec].copy())
+            traj["exp"].append(e[rec].copy())
+            traj["nav"].append(nav[rec].copy())
+            traj["contrib"].append(cum_c[rec].copy())
+        W_prev = W
+        if j < n:
+            dollars = np.nan_to_num(np.asarray(policy.decide(t, ctx_at(t, j, W, cin)), float))
+            q_ord = dollars / np.maximum(c, 1e-12)
+
+    if hasattr(policy, "finalize"):
+        policy.finalize()
+    years = n / YEAR
+    cT = mk.close[:, :, -1]
+    S = sh_mat()
+    liq = cash.copy()
+    for i in range(N):
+        notional = S[:, i] * cT[:, i] * (1 - bc.hs * sfac[i])
+        fee = np.where(S[:, i] > 0, np.maximum(bc.comm * notional, bc.fmin), 0.0)
+        liq += notional - np.minimum(fee, notional)
+    Wt = cash + (S * cT).sum(1)
+    # money-weighted return: deposits negative, receipts positive
+    jj = np.flatnonzero(np.any(flows.contrib > 0, axis=0) | np.any(wd > 0, axis=0))
+    jj = np.union1d(jj, [0, n])
+    cf = -flows.contrib[:, jj].copy()
+    cf[:, 0] -= flows.holdings0
+    # withdrawals are paid at the open after the request; dated at the request (one session early)
+    times = jj / YEAR
+    paid_by_j = _withdraw_paid_proxy(wd, withdrawn)
+    cf += paid_by_j[:, jj]
+    cf[:, -1] += liq
+    mwr, mstat = xirr(times, cf)
+    commission = sum(b.commission for b in books)
+    spread = sum(b.spread for b in books)
+    realized = sum(b.realized for b in books)
+    out = CFResult(
+        name=getattr(policy, "name", type(policy).__name__),
+        wealth=Wt,
+        liquidation=liq,
+        contrib=flows.total_in(),
+        withdrawn=withdrawn,
+        unpaid=unpaid,
+        cash_only=shadow,
+        real_liq=liq / mk.cpi[-1],
+        twr=np.exp(sum_lr / years) - 1.0,
+        twr_log=sum_lr / years,
+        mwr=mwr,
+        mwr_status=mstat,
+        nav_maxdd=nav_maxdd,
+        nav_uw_frac=uw5 / n,
+        nav_uw_max=uw_max,
+        wealth_maxdd=w_maxdd,
+        exp_mean=exp_sum / n,
+        cash_mean=cash_sum / n,
+        interest=interest,
+        commission=commission,
+        spread=spread,
+        turnover=traded / np.maximum(W_sum / n, 1e-9) / years,
+        n_buys=n_buys,
+        n_sells=n_sells,
+        sold=sold,
+        forced_sold=forced,
+        realized=realized,
+        unrealized=(S * cT).sum(1) - sum(b.basis for b in books),
+        dropped=dropped,
+        te_dist=te_sum / n,
+        te_cov=tec_sum / n,
+        drift_max=drift_max,
+        monthly_W=np.array(mW).T,
+        monthly_nav=np.array(mN).T,
+        monthly_exp=np.array(mE).T,
+        years=years,
+        diag=dict(getattr(policy, "diag", {}) or {}),
+    )
+    if rec:
+        out.traj = {k: np.array(v).T for k, v in traj.items()}
+    return out
+
+
+def _withdraw_paid_proxy(wd: np.ndarray, withdrawn: np.ndarray) -> np.ndarray:
+    """Withdrawals as receipts on the request grid, scaled so each path's total equals what was
+    actually paid (an unpaid request at the end is not a receipt)."""
+    req = wd.sum(1)
+    scale = np.where(req > 0, withdrawn / np.maximum(req, 1e-12), 0.0)
+    return wd * scale[:, None]
+
+
+def month_grid(n: int) -> np.ndarray:
+    return np.arange(0, n + 1, MONTH)
+
+
+def annual(x: float, years: float) -> float:
+    return x / years if years > 0 else math.nan
