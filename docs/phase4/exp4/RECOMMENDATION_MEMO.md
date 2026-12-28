@@ -1,13 +1,16 @@
 # Experiment 4 recommendation memo
 
 For: Brian. From: Experiment 4 (synthetic simulation and literature review only). Full evidence:
-`FINAL_REPORT.md`, `CONFIRMATION_RESULTS.md`, `FAILURE_MODES.md`.
+`FINAL_REPORT.md`, `CONFIRMATION_RESULTS.md`, `FAILURE_MODES.md`. Revision v2 (after the
+independent review of 897ea36; details in `CORRECTIONS_V2.md`): no recommendation changed; three
+explanations were corrected (marked below).
 
 **Bottom line.** With no information that predicts returns, invest investment capital when it
 arrives, invest every contribution when it arrives, and use contributions to rebalance before
 selling. Every "wait", "reserve" or "dip" rule tested lowered expected wealth, and none showed a
-meaningful advantage over simply holding the same lower exposure (the 12-month schedule and the 10%
-reserve were within the margin of their exposure-matched glides, H1b and H3b). Conditional rules paid only with a
+advantage over simply holding the same lower exposure (the 12-month schedule and the 10% reserve
+differ from their exposure-matched glides by +0.003 and +0.011, both intervals containing zero,
+H1b and H3b; v1's +0.25 to +0.28 came from a benchmark that lagged by one month). Conditional rules paid only with a
 signal of a quality that no real signal in this project has shown.
 
 ## 1. The default when no predictive information is available
@@ -17,8 +20,12 @@ signal of a quality that no real signal in this project has shown.
   waiting for a 10% dip cost 8.3% (H2a), with a deadline 2.4% (H2b).
 - Invest each contribution on arrival. A 10% tactical reserve cost 0.8 to 0.9% over 10 years for a
   saver, with mixed capital and with job loss in downturns (H3a, H5, H7); a 30% reserve 2.2% (H4).
-- Rebalance through contributions: send new money to the most underweight assets and sell only
-  outside a band. Same terminal wealth as monthly rebalancing (H6a, H6b), with far fewer sales.
+  Job loss tied to downturns changes the reserve's cost by only 0.02 points (v2: the earlier
+  claim that it makes the reserve clearly worse is withdrawn).
+- Rebalance through contributions: sell only outside a band (or not at all while contributions are
+  large), and send new money to the most underweight assets. Same terminal wealth as monthly
+  rebalancing (H6a, H6b), with far fewer sales. The selling rule produces the savings; where new
+  money goes keeps tracking error low (v2 attribution).
 
 ## 2. Decisions that depend on personal risk preferences
 
@@ -40,6 +47,9 @@ signal of a quality that no real signal in this project has shown.
 - Required quality in this experiment's designs: a daily regime signal of about 60% accuracy with
   independent errors (H8b Better, 55% not enough), or a valuation estimate with error well below
   the deviation's spread (H8d at one spread not enough). Persistent signal errors halve the value.
+  The regimes in this design last hundreds of sessions, so the 60% daily signal identifies the
+  current regime 86% of the time after smoothing (base rate 72%); 55% gives 71%, below the base
+  rate. The figure is not a threshold for real trading forecasts.
 - Experiment 3 found that a ten-year test detects only strong mean reversion. None of these rules
   should run on real money before such a signal is validated out of sample.
 
@@ -47,7 +57,8 @@ signal of a quality that no real signal in this project has shown.
 
 - Contribution-first rebalancing with a band: about 80% lower trading cost, no sales and no realised
   gain (H6a) or about 80% less selling and about 60% less realised gain (H6b), at no cost in
-  terminal wealth.
+  terminal wealth. The savings come from selling less; routing new cash to underweight assets
+  keeps tracking error low.
 - Small accounts with whole shares and a minimum fee: put each contribution into the single most
   underweight asset (H9, +0.46%, confirmed positive, below the margin); batch $100 contributions
   every 2 to 3 months only when a fixed fee is about 1% or more of each purchase.

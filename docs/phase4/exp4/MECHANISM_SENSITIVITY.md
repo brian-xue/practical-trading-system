@@ -2,11 +2,15 @@
 
 Status: **supplementary**, run after the confirmation and not part of it (`PROTOCOL.md` section 8).
 Seeds 451000 to 454999, disjoint from exploration (41xxxx) and confirmation (44xxxx). Results:
-`results/mech_<section>.json`, produced by `uv run python scripts/p4e4_mechanism.py all` from the
+`results_v2/mech_<section>.json` (revision v2; v1 files kept in `results/`), produced by `uv run python scripts/p4e4_mechanism.py all` from the
 repository root (sections `decomp`, `dist`, `traj`, `ratio`, `margin` can be run one at a time).
 Figures: `scripts/p4e4_figures.py` writes `figures/*.png` from the stored JSON only.
 
 Units as elsewhere: d_log is the mean paired log ratio of terminal household wealth in percent.
+
+**Revision v2.** The glide is now calibrated on the exposure after each month's fills
+(`CORRECTIONS_V2.md` section 1). Only the decomposition (section 1) and the margin table
+(section 5) changed; `mech_dist`, `mech_traj` and `mech_ratio` are identical to v1.
 
 ## 1. Decomposition of differences (`mech_decomp.json`)
 
@@ -18,10 +22,14 @@ zero-skill signal.
 
 | Case | Total | Exposure (EMG − B) | Timing (X − EMG) | Cash interest | Trading costs | Other |
 |---|---|---|---|---|---|---|
-| D1: $100k over 12 months vs now, A1, 5 y | −1.248 (0.108) | −1.536 | +0.288 | +0.908 | 0.000 | |
-| D2: $1k/month, 10% reserve vs on arrival, A1, 10 y | −0.925 (0.037) | −1.163 | +0.238 | +0.603 | +0.005 | |
-| D3: regime gate, accuracy 0.60, vs on arrival, A7, 10 y | +0.726 (0.020) | −0.113 | +0.840 | +0.091 | 0.000 | information +0.735; zero-skill gate vs B −0.009 |
-| D4: 4 assets, $120k + $1k/month, contributions only vs monthly, M1, 10 y | +0.119 (0.044) | −0.091 | +0.210 | 0.000 | +0.096 | monthly − buy-and-hold −0.444 (−0.347 at zero cost) |
+| D1: $100k over 12 months vs now, A1, 5 y | −1.248 (0.108) | −1.248 (v1 −1.536) | −0.001 (v1 +0.288) | +0.908 | 0.000 | |
+| D2: $1k/month, 10% reserve vs on arrival, A1, 10 y | −0.925 (0.037) | −0.911 (v1 −1.163) | −0.014 (v1 +0.238) | +0.603 | +0.005 | |
+| D3: regime gate, accuracy 0.60, vs on arrival, A7, 10 y | +0.726 (0.020) | −0.060 (v1 −0.113) | +0.786 (v1 +0.840) | +0.091 | 0.000 | information +0.735; zero-skill gate vs B −0.009 |
+| D4: 4 assets, $120k + $1k/month, contributions only vs monthly, M1, 10 y | +0.119 (0.044) | −0.000 (v1 −0.091) | +0.119 (v1 +0.210) | 0.000 | +0.096 | monthly − buy-and-hold −0.444 (−0.347 at zero cost) |
+
+Glide exposure now equals the policy's mean exposure to three decimals in D1 (0.909 against
+0.909; v1 0.892), D3 (0.971 against 0.978 for X, v1 0.941) and D4; for D2 it is 0.941 against
+0.942 (v1 0.903).
 
 How to read it:
 
@@ -30,19 +38,21 @@ How to read it:
   2.16 points, not 1.25.
 - **Costs and interest do not interact** (interaction ≤ 0.001 in every case), so their order does
   not matter.
-- **The exposure/timing split does depend on the order.** With interest removed first, D1's
-  exposure part is −2.614 and its timing part +0.457; D2's are −1.904 and +0.370. The reason is
-  that the EMG holds the schedule's average share in a monthly rebalanced glide: the interest the
-  idle cash earns is booked to whichever component holds the cash. The sign and the ranking do
-  not change: exposure is always the large negative part, timing a small positive part. Both
-  orders are reported; neither is "the" decomposition.
+- **The exposure/timing split barely depends on the order after v2.** With interest removed
+  first, D1's exposure part is −2.160 and its timing part +0.003; D2's are −1.520 and −0.014.
+  In v1 the two orders differed by up to 1 point (D1 −2.614 and +0.457), because the lagged
+  glide held less stock than the schedule and so the interest on its idle cash was booked to
+  timing. With the glide holding the same exposure, timing is zero within error in both orders.
+  The interest is part of the exposure decision: the idle cash earns it because it is not in
+  stock.
 - **D3 is the one case where timing is the main term.** The gate holds about the same exposure
-  as investing on arrival (0.978 against 0.998), so the exposure part is small (−0.11). Its gain
+  as investing on arrival (0.978 against 0.998), so the exposure part is small (−0.06). Its gain
   is information: the same rule with a coin-flip signal ends at −0.009.
 - **D4: the gain from contributions-only rebalancing is cost and a little drift.** Of +0.119,
-  +0.096 is saved trading cost (zero-cost total +0.023). Its "timing" part is not timing: the
-  multi-asset EMG matches only total risky exposure, so X − EMG here is the allocation difference
-  of letting the weights drift between contributions. Monthly rebalancing itself costs 0.44 points
+  +0.096 is saved trading cost (zero-cost total +0.023). Total risky exposure is the same, so the
+  whole difference sits in the "timing" column, but it is not timing: the multi-asset EMG matches
+  only total risky exposure, so X − EMG here is the allocation difference of letting the weights
+  drift between contributions. Monthly rebalancing itself costs 0.44 points
   against never rebalancing (0.35 at zero cost), which is the drift premium of letting stocks
   grow beyond 40% in a market where they have the highest expected return; it buys a tracking
   error of 0.13% instead of 1.18%.
@@ -115,7 +125,9 @@ immediate policy's terminal wealth, with every policy run on the same path and t
 
 ## 5. Margin sensitivity (`mech_margin.json`)
 
-Reported in `CONFIRMATION_RESULTS.md` section 6. In short: verdicts based on large effects
+Reported in `CONFIRMATION_RESULTS.md` section 6. Revision v2 changed two cells: at a 0.25%
+margin H1b and H3b are now Equivalent instead of Inconclusive, because their corrected values are
+about zero. In short: verdicts based on large effects
 (dip waiting, 12-month schedule, 30% reserve) hold at every margin from 0.25% to 1%; the 10%
 reserve's "Worse" holds up to about 0.75%; the regime-signal accuracy threshold moves with the
 margin (0.55 is enough at 0.25%, 0.60 is not enough at 1%).

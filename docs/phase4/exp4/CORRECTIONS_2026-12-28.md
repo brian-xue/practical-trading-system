@@ -24,6 +24,10 @@ of commit cecb4fd.
    (Equivalent). The sentence now says they lowered expected wealth with no meaningful advantage
    over holding the same lower exposure.
 
+   *Later note (revision v2):* the +0.275 and +0.254 above came from a glide that lagged the
+   schedule by one month. With the lag removed they are +0.003 and +0.011 (`CORRECTIONS_V2.md`
+   section 1).
+
 3. **H6b wording.** Summaries now say the same thing everywhere: with contribution-led rebalancing,
    H6a needed no sales and realised no gain; H6b sold about 80% less (0.33 against 1.65 of
    contributions) and realised about 60% less gain (0.117 against 0.287); trading cost was about

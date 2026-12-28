@@ -1,0 +1,397 @@
+# Experiment 4 correction round v2
+
+Reviewed commit 897ea36. Review script: `review_phase4_experiment4.py` (base run and
+`--paired --routing`), supplied by Brian on 2026-12-28. Every finding below was reproduced
+before any code was changed, with the reviewer's script and with separate hand calculations.
+
+The frozen protocol (`PROTOCOL.md`, `protocol.json`, SHA-256 checked by the scripts), its
+hypotheses, margins, seeds and sample sizes are unchanged. The original results stay in
+`results/` for audit. Corrected results are in `results_v2/`, produced by the same scripts with
+the same seeds (`PROTOCOL.md` section 7: "Defects found after confirmation are fixed, the
+affected cells re-run in full with the same seeds, and both versions reported").
+
+Two kinds of output are kept apart in this note:
+
+- **Corrected confirmation results**: `results_v2/confirm.json` and `results_v2/confirm_parts/`.
+  These replace the v1 verdict file for reporting. The verdict rules are the frozen ones.
+- **Supplementary diagnostics**: `results_v2/corrections_*.json`, written by
+  `scripts/p4e4_corrections_v2.py`. They are not hypothesis tests and change no verdict.
+
+## Summary
+
+| # | Finding | Severity | Effect on results | Conclusions changed |
+|---|---|---|---|---|
+| 1 | Exposure-matched glide (EMG) lagged the policy by one month | P0 | H1b +0.275 → +0.003, H3b +0.254 → +0.011 (log %); verdicts Equivalent both times | The "small positive drift effect" explanation is retracted. Schedules and reserves are pure de-risking: no measurable timing part |
+| 2 | Withdrawals: whole-share rounding left them unpaid; a $1 minimum fee was paid out of the withdrawal and sold stock repeatedly for no net proceeds | P0 | No confirmation hypothesis has withdrawals; exploration scenario D (expense shocks) rerun | None |
+| 3 | TWR split at the wrong point when a withdrawal was paid at the open; MWR dated payments by proportional scaling of requests; non-unique IRRs entered means | P1 | No confirmation path had a withdrawal or a non-unique IRR | None |
+| 4 | Income-risk attribution: "correlated job loss makes a reserve less attractive" | P1 | Paired controls show the opposite sign, +0.02 log %, negligible | The claim is withdrawn |
+| 5 | Rebalancing attribution: savings credited to contribution routing | P1 | Matched controls: the selling rule drives nearly all savings; routing drives tracking | Wording of the H6 conclusion |
+| 6 | Signal quality: raw 60% accuracy presented without its smoothed accuracy and base rate; H8d noise scale used the realised SD of the whole path | P1 | H8d +0.166 → +0.166 (log %); verdict Equivalent | The 60% figure is now stated as specific to this synthetic design |
+
+All 18 frozen verdicts are the same after the corrections. 15 hypotheses are bit-identical;
+H1b, H3b and H8d changed in value only.
+
+## 1. EMG benchmark lag (P0)
+
+**Finding.** The exposure-matched glide (EMG) is the benchmark for H1b and H3b. It is a
+deterministic path of risky shares, calibrated on independent paths so that it holds, month by
+month, the same average exposure as the policy. The v1 calibration recorded the exposure at the
+close on the day contributions arrived, before that month's orders had filled. The glide then
+traded to that exposure at the next month start. So the glide was one month behind: in the
+first invested month it held 0% where the 12-month schedule held 8.3%.
+
+**Root cause.** In `cashflow.py` the monthly exposure record was taken at the decision close
+(`monthly_exp`), which is the state before the orders that the decision creates. The glide in
+`exp4.py` used it as the target for the month that follows the fills, so it was matched to the
+previous month's position.
+
+**Reproduction.** Reviewer script, base run: H1b policy / benchmark mean exposure 90.87% /
+89.21%, d_log +0.275; H3b 94.20% / 90.33%, d_log +0.254. Hand case (flat prices, no costs,
+12 installments): schedule 8.33% in month 1, glide 0.0%; mean gap 8.33 points over the
+first year. Calibration samples (`results_v2/corrections_emg.json`):
+
+| Month | 1 | 2 | 3 |
+|---|---|---|---|
+| H1b v1 target (pre-trade close) | 0.0% | 8.38% | 16.76% |
+| H1b v2 target (post-fill open) | 8.33% | 16.71% | 25.09% |
+| H1b first close after the fills (reviewer's proxy) | 8.34% | 16.71% | 25.09% |
+| H3b v1 target | 0.0% | 46.5% | 62.2% |
+| H3b v2 target | 92.0% | 92.7% | 93.0% |
+
+The v1 target was 1.66 points below the v2 target on average for H1b and 3.77 points for H3b.
+
+**What the benchmark should match.** The policy's risky share as it stands once the month's
+orders have filled. Orders are decided at a close and fill at the next open, so the matching
+point is the open of the first session of the month, after fills, valued at the open. This is
+causal: it uses only the calibration paths, which are generated with seeds that the
+confirmation never uses (`seed × 31 + 1000 + batch`), and the glide never sees the evaluation
+path. It is the same quantity as the reviewer's "first post-fill close" up to one session of
+price movement (mean absolute difference 0.0004 points for H1b).
+
+**Fix.** `cashflow.py` now also records `monthly_exp_post`, the risky share at the open after
+that session's fills. `exp4.calibrate(..., basis="post_fill")` is the default and builds the
+glide from it. `basis="pre_trade"` reproduces v1 exactly for audit; any other value raises.
+The reviewer's numbers were not used anywhere in the code; the corrected numbers come from the
+calibration.
+
+**Remaining mismatch and its sources.** After the fix the mean exposures are:
+
+| | Policy | Glide v1 | Glide v2 |
+|---|---|---|---|
+| H1b | 90.872% | 89.214% | 90.869% |
+| H3b | 94.200% | 90.333% | 94.063% |
+
+- H1b: 0.003 points, which is calibration noise.
+- H3b: 0.14 points. The reserve policy trades at any close where a drawdown level fires, while
+  the glide trades only at month starts, so within a month the policy's exposure drifts from
+  the month-start value. The gap is about 0.03 points at month starts and grows to about 0.28
+  points by month end. A glide that also rebalanced daily would remove it but would no longer
+  be a simple passive benchmark; the gap is 3% of the margin and is reported, not removed.
+- Across paths the reserve's exposure at a month start has an SD of 3.1 points (0.2 for H1b).
+  A deterministic glide matches only the cross-path mean. The path-dependent part is exactly
+  the timing that H1b and H3b are meant to measure, so it stays in the comparison.
+
+**Regression coverage** (`tests/test_p4e4_corrections_v2.py`):
+`test_glide_matches_flat_price_twelve_installment_schedule_every_session` (flat price, zero
+cost, 12 installments: the v2 glide equals the schedule's exposure at every session; the v1
+glide is 0 in month 1 and 8.33 points low),
+`test_glide_matches_flat_price_with_costs_close_to_schedule`,
+`test_calibrate_post_fill_matches_mean_exposure_on_random_paths` (post-fill gap < 0.3 points,
+pre-trade gap > 1 point, bad basis raises).
+
+**Before and after** (log %, confirmation, same seeds; interval includes calibration SE):
+
+| | v1 Δ | v1 interval | v2 Δ | v2 interval | Verdict v1 / v2 |
+|---|---|---|---|---|---|
+| H1b | +0.275 | [+0.240, +0.311] | +0.003 | [−0.002, +0.008] | Equivalent / Equivalent |
+| H3b | +0.254 | [+0.220, +0.289] | +0.011 | [−0.023, +0.045] | Equivalent / Equivalent |
+
+Exploration (`results_v2/explore_delay.json`, 12-month schedule against its glide, log %):
+
+| Market | v1 | v2 |
+|---|---|---|
+| A1 positive premium, 1 / 5 / 10 years | +0.29 / +0.25 / +0.23 | −0.01 / 0.00 / 0.00 |
+| A2 zero premium | −0.11 | 0.00 |
+| A3 negative premium | −0.41 | +0.01 |
+| T1 up trend / T2 down trend | +0.38 / −0.99 | +0.05 / +0.05 |
+| MR2 fast reversion | +0.13 | −0.16 |
+| C2 early crash, slow recovery | −3.04 | +0.04 |
+| C4 sideways | −0.35 | −0.16 |
+
+Standard errors are 0.005 to 0.016 in v2.
+
+**Impact on conclusions.**
+
+- Retracted: "a fixed-dollar schedule has a mild momentum tilt relative to the glide path that
+  earns +0.25 to +0.28 in a rising market". That gain, its sign flip in A2 and A3 and the
+  large values in T2 and C2 were the one-month lag: a glide that holds less stock one month
+  later than the policy wins when prices fall and loses when they rise.
+- Now: in IID markets the 12-month schedule and the 10% reserve have no measurable timing part
+  (H1b +0.003 ± 0.002 SE; H3b +0.011 ± 0.011 SE). They are temporary de-risking and nothing
+  else. In mean-reverting and sideways markets the schedule's timing part is slightly negative
+  (−0.16), probably because the glide restores a fixed share after a fall, which buys more
+  before a reversion than a fixed-dollar installment does. None of these is near the margin.
+- Unchanged: H1a (schedule against investing now) and every other verdict.
+
+Mechanism decomposition (`results_v2/mech_decomp.json`, supplementary seeds, log %):
+
+| Case | Total | Exposure v1 → v2 | Timing v1 → v2 |
+|---|---|---|---|
+| D1 12-month schedule vs now, A1 5 y | −1.248 | −1.536 → −1.248 | +0.288 → −0.001 |
+| D2 10% reserve vs on arrival, A1 10 y | −0.925 | −1.163 → −0.911 | +0.238 → −0.014 |
+| D3 regime gate 60% vs on arrival, A7 10 y | +0.726 | −0.113 → −0.060 | +0.840 → +0.786 |
+| D4 contributions-only vs monthly, M1 10 y | +0.119 | −0.091 → −0.000 | +0.210 → +0.119 |
+
+With the order reversed (interest removed first) D1's timing is +0.003 in v2 against +0.457 in
+v1, so the order dependence of the timing part has essentially gone. D3's information part
+(+0.735, against the same rule with a coin-flip signal) does not use the glide and is unchanged.
+Figures: `confirmation.png` and `information.png` were regenerated from `results_v2`; the other
+figures use unchanged data and are identical.
+
+## 2. Withdrawal execution (P0)
+
+**Finding.** Ten $100 shares, no cash, a $50 withdrawal request, constant prices, zero spread.
+
+- Case A (whole shares, no fees): the engine sold nothing and left the $50 unpaid for ever.
+- Case B (fractional shares, $1 minimum fee): it paid $49, left $1 unpaid, and then sold $1 of
+  stock every session to cover the $1, paying the $1 fee each time. After 252 sessions: $49
+  paid, $1 unpaid, $301 of forced sales, $252 of commissions, account value $699.
+
+**Root cause.** The forced sale was sized to the cash shortfall without the cost of the sale.
+With whole shares, 0.5 of a share rounded down to 0. With a minimum fee, the fee took the whole
+of a $1 sale, so each session's sale raised nothing and the shortfall never closed. Nothing
+stopped a sale whose net proceeds were zero.
+
+**Fix** (`cashflow.py`, withdrawal step):
+
+- The amount to pay each session is the pending balance plus any new request.
+- `_sale_qty` sizes a sale so that its net proceeds cover the gap: gross ≥ max(gap ÷ (1 −
+  rate), gap + minimum fee), rounded up to a whole share where shares are whole.
+- `_raise_cash` sells pro rata across the open assets first and then, for any remainder, from
+  the largest holding. It skips assets that are closed and any sale whose net proceeds would be
+  zero or less.
+- Cash is never negative; an unpaid remainder stays pending and is paid from later
+  contributions or sales; a request larger than the account sells everything once and waits
+  for deposits.
+- Actual payments are recorded with their session (`pay_j`), which section 3 uses.
+
+**After the fix:** case A sells one share, pays $50 and keeps $50 of cash (account $950); case B
+sells $51 of stock, pays $50 and $1 of commission (account $949); in both one sale, nothing
+unpaid.
+
+**Regression coverage:** `test_withdrawal_whole_shares_rounds_the_sale_up`,
+`test_withdrawal_minimum_commission_is_part_of_the_sale`,
+`test_withdrawal_proportional_and_minimum_costs_pay_in_full` (four cost settings),
+`test_withdrawal_multi_asset_closed_asset_and_pending_across_sessions` (one asset closed; all
+assets closed for three sessions, paid when they reopen),
+`test_withdrawal_larger_than_account_then_contributions_pay_the_rest`,
+`test_no_sale_when_net_proceeds_would_be_zero`, and a randomized property test
+(`test_withdrawals_random_property`, 30 cases) checking that wealth is conserved to rounding,
+cash and wealth stay non-negative, paid plus unpaid equals requests, and the number of
+withdrawal sales is bounded so no repeated fee-only sales occur.
+
+**Impact.** No confirmation hypothesis has withdrawals, so no verdict can move. Exploration
+section 4 (scenario D with expense shocks) was rerun: every terminal-wealth result is unchanged
+to two decimals (expense shocks are large relative to one share, so the rounding and fee loops
+rarely bit there). TWR, MWR, NAV drawdown and purchase counts moved, MWR by up to 0.35 points.
+In the cells with shocks and no emergency fund up to 85% of paths have a possibly non-unique IRR;
+those are now excluded from the MWR means and counted instead.
+
+## 3. TWR, MWR and accounting (P1)
+
+**Findings.**
+
+1. $1,000 invested, $500 withdrawn at the open, the rest gains 10% that day: the engine
+   reported a TWR of 5% instead of 10%.
+2. A cash-only account at 5% a year with a partly paid withdrawal reported an MWR of 3.80%.
+3. IRRs flagged as possibly non-unique entered the reported means, though the accounting
+   specification excludes them.
+
+**Root causes.** (1) The withdrawal was paid at the open, but the TWR subperiod was split only
+at the close, so the day's return was measured on the value before the payment. (2) The MWR
+reconstructed payments by scaling each request by the share paid overall, and dated them at
+the request, not at the payment. (3) The summary averaged every finite IRR whatever its status.
+
+**Fix.**
+
+- TWR links three factors per session: overnight (open ÷ previous close), the forced sale's
+  cost at the open (value after the sale ÷ value before), and the day after the payment
+  ((close − deposits) ÷ (value after the sale − payment)). A day whose base is effectively zero
+  contributes a factor of 1. Deposits still arrive at the close and never count as return.
+- MWR uses the actual payments and the sessions they were paid in (`pay_j`); the
+  proportional-scaling proxy was removed.
+- `CF.mwr_mean` averages status 0 only; status 1 (non-unique) and status 2 (undefined) are
+  counted and reported but excluded. If no path is status 0 the mean is NaN, not a number.
+- `ACCOUNTING_SPEC.md` (revision v2) states the formulas, the payment record and the
+  difference between mark-to-market wealth (cash plus holdings at the close) and terminal
+  liquidation wealth (cash plus holdings sold at the bid with commission, the primary measure).
+
+**Regression coverage:** `test_twr_withdrawal_at_open_is_a_subperiod_break` (10% exactly),
+`test_twr_unchanged_without_withdrawals_and_drain_loses_only_costs`,
+`test_mwr_uses_actual_payments_and_their_dates` (5% exactly; a late payment still status 0),
+`test_nonunique_irr_is_excluded_from_means`,
+`test_mark_to_market_and_liquidation_differ_by_exit_costs_only`.
+
+**Impact.** No confirmation path had a withdrawal or an undefined or non-unique IRR (status
+counts 0 in all 18 cells, v1 and v2), so TWR, MWR and every verdict are unchanged there.
+
+## 4. Income-risk attribution (P1)
+
+**Finding.** The report said that job loss arriving in downturns makes a tactical reserve less
+attractive, from an unpaired comparison of different income processes.
+
+**Analysis.** Same market paths, same $1,000 additive floor inside the log, three income
+arms (`results_v2/corrections_income.json`; SE across 1,000-path chunks, 16 chunks):
+
+| 10% reserve vs invest on arrival (A1, 10 y) | Δ log % | SE |
+|---|---|---|
+| Steady income | −0.784 | 0.025 |
+| Job loss correlated with drawdowns (H7) | −0.762 | 0.026 |
+| Same job-loss histories shuffled across paths | −0.780 | 0.024 |
+| Correlated − steady | +0.022 | 0.002 |
+| Interaction: correlated − shuffled | +0.019 | 0.004 |
+| Shuffled − steady (lower total income alone) | +0.004 | 0.003 |
+
+Without the floor the interaction is +0.019 as well. The shuffled arm keeps the same
+unemployment months and total contributions (mean $111,846 against $121,000 for steady pay)
+but breaks the link to the market path.
+
+**Conclusion.** The interaction is real in this model and its sign is the opposite of the
+claim: correlated job loss makes the reserve's loss slightly smaller. A likely reason is that
+the policy that invests on arrival loses its contributions at the bottom, while the reserve
+still has cash to deploy there. It is 0.02 log points against a 0.5 margin, so economically negligible. The
+supported statement is that a reserve loses about the same with or without correlated job
+loss. The earlier "−0.98 against −0.84" exploration contrast compared different random income
+draws and is withdrawn.
+
+## 5. Rebalancing attribution (P1)
+
+**Finding.** The report credited contribution-led rebalancing's savings to the way new cash is
+allocated. The comparison changed the selling rule and the allocation rule at once.
+
+**Analysis.** Five arms on the same path seeds (`results_v2/corrections_rebal.json`):
+monthly calendar rebalancing with proportional purchases (the H6 benchmark); never sell with
+proportional or water-fill purchases (water-fill sends cash to the most underweight assets
+first); a 5-point band, contributions first, with proportional or water-fill purchases.
+
+Denominators: "capital" is the starting holdings plus all later deposits (H6a $120,000 +
+$120,000; H6b $1,200,000 + $120,000). Sold, realised gain and trading cost are 10-year totals
+divided by capital. Tracking error is the time-series SD of the active return against the
+target mix. Max drift is the largest absolute weight gap in points. The starting holdings are
+at target; drift comes from returns.
+
+H6a ($120k start, $1k a month, 10 years):
+
+| Arm | Mean liquidation $ | Cost, bp of capital | Sold / capital | Realised gain / capital | TE | Max drift |
+|---|---|---|---|---|---|---|
+| Monthly, proportional | 359,971 | 14.5 | 1.067 | 0.193 | 0.13% | 2.9 |
+| Never sell, proportional | 364,403 | 2.7 | 0 | 0 | 1.20% | 12.9 |
+| Never sell, water-fill (H6a policy) | 361,089 | 2.7 | 0 | 0 | 0.54% | 7.6 |
+| Band, proportional | 360,497 | 5.6 | 0.261 | 0.087 | 0.47% | 6.4 |
+| Band, water-fill | 360,354 | 3.9 | 0.113 | 0.047 | 0.38% | 5.8 |
+
+H6b ($1.2M start, $1k a month):
+
+| Arm | Mean liquidation $ | Cost, bp of capital | Sold / capital | Realised gain / capital | TE | Max drift |
+|---|---|---|---|---|---|---|
+| Monthly, proportional | 2,172,079 | 18.8 | 1.654 | 0.287 | 0.13% | 2.9 |
+| Never sell, proportional | 2,202,411 | 0.5 | 0 | 0 | 1.35% | 14.3 |
+| Never sell, water-fill | 2,197,387 | 0.5 | 0 | 0 | 1.18% | 12.8 |
+| Band, proportional | 2,176,693 | 4.6 | 0.376 | 0.125 | 0.46% | 6.3 |
+| Band, water-fill (H6b policy) | 2,176,487 | 4.2 | 0.335 | 0.117 | 0.45% | 6.2 |
+
+Paired differences (log %, SE): H6a never-sell water-fill vs never-sell proportional −0.40
+(0.05); never-sell proportional vs monthly +0.54 (0.03). H6b band water-fill vs band
+proportional −0.01 (0.02); band proportional vs monthly +0.14 (0.02).
+
+**Conclusion.**
+
+- The cost, sale and realised-gain savings come from the selling rule. In H6b the band alone
+  removes 14.2 of the 14.6 bp of cost saved and almost all of the reduction in selling;
+  water-fill adds 0.4 bp and 0.04 of capital less sold. In H6a every dollar of saving comes
+  from not selling; water-fill does not change cost.
+- Water-fill's job is tracking. With no selling it halves tracking error at $120k (1.20% to
+  0.54%) and cuts maximum drift from 12.9 to 7.6 points. At $1.2M, where $1k a month is 1% of
+  wealth a year, it barely helps (1.35% to 1.18%).
+- The terminal-wealth differences are drift, not skill: letting winners grow without selling
+  holds more of the assets that rose. Water-fill gives up that drift (−0.40 at $120k) because
+  it keeps the mix nearer target. Cost savings are worth about 0.08 log points of wealth.
+
+## 6. Signal quality and H8d causality (P1)
+
+**Signal accuracy** (`results_v2/corrections_signals.json`). The regime signal's stated
+accuracy is per session and its errors are independent. The policy smooths it over 21
+sessions. Regimes are very persistent: bull mean 500 sessions, bear 190, about 7 switches in
+10 years, bull 72% of the time.
+
+| | Raw daily accuracy | 21-session smoothed accuracy | Always-bull accuracy |
+|---|---|---|---|
+| H8b | 60.0% | 85.6% | 72.3% |
+| H8c | 55.0% | 70.5% | 72.8% |
+
+So H8b's signal identifies the current regime correctly 86% of the time after smoothing, well
+above the 72% of always guessing "bull"; H8c's is below that base rate. "60% accuracy" is the
+input to this synthetic design, not a threshold for real trading forecasts: with less
+persistent regimes or correlated errors the same raw accuracy is worth much less (exploration
+section 6: about half as much with error persistence 0.9).
+
+**H8d noise scale.** The valuation signal's noise was scaled by the realised SD of the value
+deviation over each whole simulated path, so a change to future prices changed past signals.
+The reviewer found 1,062 of 10,100 past gate decisions changed by a future-only perturbation.
+v2 scales the noise by the stationary SD implied by the generating model (0.10 for MR1,
+`exp4.value_noise_scale`), which is known before the path starts; an environment without a
+positive, finite stationary SD raises an error.
+
+**Regression coverage:** `test_valuation_signal_noise_scale_is_ex_ante_and_causal` (future
+perturbation leaves every earlier signal identical),
+`test_regime_signal_raw_accuracy_is_the_stated_accuracy`.
+
+**Before and after:** H8d +0.16635 → +0.16622 log %, interval [+0.157, +0.176], Equivalent
+both times. 0.08% of decisions changed sign between v1 and v2. Exploration `info` value cells
+moved by at most 0.004 log %.
+
+## 7. Impact on conclusions
+
+- **Unchanged**: every frozen verdict; invest available capital when it arrives; waiting for
+  dips, tactical reserves and accelerated buying lose without validated information;
+  contribution-led rebalancing costs nothing in terminal wealth.
+- **Corrected**: schedules and reserves have no timing part in IID markets, not a small
+  positive one. The "momentum tilt" explanation is retracted.
+- **Corrected**: correlated job loss does not make a reserve worse; the effect is negligible
+  and of the opposite sign.
+- **Corrected**: contribution-led rebalancing saves costs and taxable sales through its selling
+  rule (sell only outside a band, contributions first); routing new cash to underweight assets
+  is what keeps tracking error down.
+- **Clarified**: the regime-signal threshold is about 86% smoothed regime accuracy in a very
+  persistent synthetic regime model, not a general 60% rule.
+- At a 0.25% margin H1b and H3b are now Equivalent rather than Inconclusive
+  (`results_v2/mech_margin.json`).
+
+## 8. Remaining limitations
+
+- The glide matches the policy's mean exposure at month starts. H3b keeps a 0.14-point
+  within-month gap, and the glide cannot match the cross-path spread of exposure.
+- Forced sales for withdrawals are pro rata with no tax-lot choice; settlement is same-day.
+- Exploration scenario D is the only place withdrawals occur. The corrected engine has been
+  tested on them but no frozen hypothesis covers them.
+- The regime and valuation signals are stylised; their accuracy numbers do not transfer to
+  real forecasts.
+- The decomposition in `MECHANISM_SENSITIVITY.md` still depends on the order of its steps for
+  the exposure and interest parts; the timing part no longer does.
+
+## Reproduction
+
+From the repository root:
+
+```
+uv run python scripts/p4e4_confirm.py
+uv run python scripts/p4e4_explore.py all
+uv run python scripts/p4e4_mechanism.py all
+uv run python scripts/p4e4_mechanism.py margin
+uv run python scripts/p4e4_corrections_v2.py
+uv run python scripts/p4e4_math_check.py
+uv run python scripts/p4e4_figures.py
+uv run pytest tests/test_p4e4_corrections_v2.py
+```
+
+The scripts write to `docs/phase4/exp4/results_v2/` (set `P4E4_RESULTS` to write elsewhere).

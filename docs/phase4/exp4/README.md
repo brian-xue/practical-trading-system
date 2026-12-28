@@ -9,9 +9,10 @@ Start with `RECOMMENDATION_MEMO.md`, then `FINAL_REPORT.md`.
 
 **Result in one line.** Without information that predicts returns, invest capital and
 contributions when they arrive and let contributions do the rebalancing; every delay, reserve or
-dip rule lowered expected wealth with no meaningful advantage over holding the same lower exposure,
-and conditional rules paid only with a
-signal of about 60% daily regime accuracy.
+dip rule lowered expected wealth with no advantage over holding the same lower exposure (revision
+v2: the difference is zero within its error), and conditional rules paid only with a synthetic
+regime signal that was right on 60% of days and 86% of the time after smoothing, in regimes that
+last hundreds of sessions.
 
 | File | Contents |
 |---|---|
@@ -29,7 +30,9 @@ signal of about 60% daily regime accuracy.
 | `FAILURE_MODES.md` | where the recommendations fail, limitations, defects found |
 | `CORRECTIONS_2026-12-28.md` | documentation corrections after review (units, memo bottom line, H6b wording) |
 | `figures/` | eight figures drawn from the stored results |
-| `results/` | every number in the reports, as JSON |
+| `results_v2/` | every number in the reports after the v2 corrections, as JSON |
+| `results/` | the original v1 results, kept for audit |
+| `CORRECTIONS_V2.md` | the v2 correction report: findings, fixes, tests, before and after |
 
 ## Figures
 
@@ -49,10 +52,12 @@ signal of about 60% daily regime accuracy.
 From the repository root, with the locked environment (`uv sync --frozen` once):
 
 ```
-uv run python scripts/p4e4_math_check.py          # analytic checks -> results/math_checks.json
-uv run python scripts/p4e4_explore.py all         # exploration -> results/explore_*.json
-uv run python scripts/p4e4_confirm.py             # confirmation -> results/confirm.json (checks the protocol hash)
-uv run python scripts/p4e4_mechanism.py all       # supplementary -> results/mech_*.json
+uv run python scripts/p4e4_math_check.py          # analytic checks -> results_v2/math_checks.json
+uv run python scripts/p4e4_explore.py all         # exploration -> results_v2/explore_*.json
+uv run python scripts/p4e4_confirm.py             # confirmation -> results_v2/confirm.json (checks the protocol hash)
+uv run python scripts/p4e4_mechanism.py all       # supplementary -> results_v2/mech_*.json
+uv run python scripts/p4e4_mechanism.py margin    # margin sensitivity -> results_v2/mech_margin.json
+uv run python scripts/p4e4_corrections_v2.py      # v2 diagnostics -> results_v2/corrections_*.json
 uv run python scripts/p4e4_figures.py             # figures from the stored JSON
 uv run pytest -q tests/test_p4e4_cashflow.py tests/test_p4e4_analytics.py
 ```

@@ -1,0 +1,164 @@
+{
+ "H1a": {
+  "prediction": "Worse",
+  "d_log": -0.012479,
+  "se": 0.000769,
+  "margin_0.0025": "Worse",
+  "margin_0.005": "Worse",
+  "margin_0.01": "Worse",
+  "margin_0.005_unadjusted_z1.96": "Worse"
+ },
+ "H1b": {
+  "prediction": "Equivalent",
+  "d_log": 2.8e-05,
+  "se": 1.7e-05,
+  "margin_0.0025": "Equivalent",
+  "margin_0.005": "Equivalent",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Equivalent"
+ },
+ "H1c": {
+  "prediction": "Equivalent",
+  "d_log": -0.00192,
+  "se": 0.000307,
+  "margin_0.0025": "Inconclusive",
+  "margin_0.005": "Equivalent",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Equivalent"
+ },
+ "H2a": {
+  "prediction": "Worse",
+  "d_log": -0.082725,
+  "se": 0.002619,
+  "margin_0.0025": "Worse",
+  "margin_0.005": "Worse",
+  "margin_0.01": "Worse",
+  "margin_0.005_unadjusted_z1.96": "Worse"
+ },
+ "H2b": {
+  "prediction": "Worse",
+  "d_log": -0.024152,
+  "se": 0.001276,
+  "margin_0.0025": "Worse",
+  "margin_0.005": "Worse",
+  "margin_0.01": "Worse",
+  "margin_0.005_unadjusted_z1.96": "Worse"
+ },
+ "H3a": {
+  "prediction": "Worse",
+  "d_log": -0.008742,
+  "se": 0.000264,
+  "margin_0.0025": "Worse",
+  "margin_0.005": "Worse",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Worse"
+ },
+ "H3b": {
+  "prediction": "Equivalent",
+  "d_log": 0.000112,
+  "se": 0.000113,
+  "margin_0.0025": "Equivalent",
+  "margin_0.005": "Equivalent",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Equivalent"
+ },
+ "H3c": {
+  "prediction": "Equivalent",
+  "d_log": 0.002946,
+  "se": 0.000183,
+  "margin_0.0025": "Inconclusive",
+  "margin_0.005": "Equivalent",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Equivalent"
+ },
+ "H4": {
+  "prediction": "Worse",
+  "d_log": -0.021963,
+  "se": 0.000662,
+  "margin_0.0025": "Worse",
+  "margin_0.005": "Worse",
+  "margin_0.01": "Worse",
+  "margin_0.005_unadjusted_z1.96": "Worse"
+ },
+ "H5": {
+  "prediction": "Worse",
+  "d_log": -0.00903,
+  "se": 0.000285,
+  "margin_0.0025": "Worse",
+  "margin_0.005": "Worse",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Worse"
+ },
+ "H6a": {
+  "prediction": "Equivalent",
+  "d_log": 0.00136,
+  "se": 0.00032,
+  "margin_0.0025": "Equivalent",
+  "margin_0.005": "Equivalent",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Equivalent"
+ },
+ "H6b": {
+  "prediction": "Equivalent",
+  "d_log": 0.00131,
+  "se": 0.000239,
+  "margin_0.0025": "Equivalent",
+  "margin_0.005": "Equivalent",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Equivalent"
+ },
+ "H7": {
+  "prediction": "Worse",
+  "d_log": -0.007616,
+  "se": 0.00026,
+  "margin_0.0025": "Worse",
+  "margin_0.005": "Worse",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Worse"
+ },
+ "H8a": {
+  "prediction": "Equivalent",
+  "d_log": -0.000225,
+  "se": 5e-05,
+  "margin_0.0025": "Equivalent",
+  "margin_0.005": "Equivalent",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Equivalent"
+ },
+ "H8b": {
+  "prediction": "Better",
+  "d_log": 0.00681,
+  "se": 0.000137,
+  "margin_0.0025": "Better",
+  "margin_0.005": "Better",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Better"
+ },
+ "H8c": {
+  "prediction": "Equivalent",
+  "d_log": 0.002837,
+  "se": 7.2e-05,
+  "margin_0.0025": "Better",
+  "margin_0.005": "Equivalent",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Equivalent"
+ },
+ "H8d": {
+  "prediction": "Equivalent",
+  "d_log": 0.001662,
+  "se": 3.1e-05,
+  "margin_0.0025": "Equivalent",
+  "margin_0.005": "Equivalent",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Equivalent"
+ },
+ "H9": {
+  "prediction": "Better or Inconclusive",
+  "d_log": 0.00455,
+  "se": 6.6e-05,
+  "margin_0.0025": "Better",
+  "margin_0.005": "Equivalent",
+  "margin_0.01": "Equivalent",
+  "margin_0.005_unadjusted_z1.96": "Equivalent"
+ }
+}

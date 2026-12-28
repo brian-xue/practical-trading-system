@@ -2,7 +2,12 @@
 
 Implementation: `src/pts/portfolio/position/cashflow.py` (engine), `env4.py` (markets and
 flows), `policies4.py` (policies), `exp4.py` (experiment harness and paired statistics).
-Tests: `tests/test_p4e4_cashflow.py`.
+Tests: `tests/test_p4e4_cashflow.py`, `tests/test_p4e4_corrections_v2.py`.
+
+Revision v2 (2026-12-28, correction round on 897ea36): withdrawal execution, TWR at a
+withdrawal, MWR dating of payments, exclusion of possibly non-unique IRRs and the EMG exposure
+basis were corrected. Sections 2, 4, 5, 7 and 9 describe the corrected engine; the v1 behaviour
+is recorded in `CORRECTIONS_V2.md`.
 
 ## 1. Boundary
 
@@ -19,9 +24,18 @@ A one-year warm-up gives every rolling statistic a history; "time zero" is the l
 close. On the flow grid `j = 0..n`, `j = 0` is time zero, so a lump sum is the contribution at
 `j = 0`. Each later session t:
 
-1. **Open.** A withdrawal requested at the previous close is paid from cash; if cash is short,
-   every risky asset is sold pro rata to cover it (with costs) and the sale is recorded as forced
-   selling; a request that still cannot be met is recorded as unpaid. Then the orders decided at
+1. **Open.** A withdrawal requested at the previous close (plus any part of an earlier request
+   still pending) is paid from cash. If cash is short, tradable risky assets are sold to raise
+   the shortfall **net of costs**: each sale is sized so that its proceeds after the half spread,
+   the proportional commission and the minimum commission cover its share of the shortfall, and
+   with whole shares the quantity is rounded **up** (v1 rounded down, so a $50 request against
+   $100 shares sold nothing). The shortfall is first spread pro rata over the tradable holdings;
+   any remainder (rounding, an asset too small to sell) is taken from the largest tradable
+   holding first. A sale whose proceeds would not exceed its own commission is never placed, so
+   a small remainder cannot trigger a fee-only sale every session (the v1 defect). Closed assets
+   are not sold; what cannot be paid stays pending and is retried at the next open, before that
+   open's orders, and later contributions pay it first. Actual payments and their sessions are
+   recorded; a request still pending at the end is reported as unpaid. Then the orders decided at
    the previous close fill at this open: sells first, then buys in asset order. Each asset's fill
    uses the Experiment 3 v3 order book (`inventory.Book`), so minimum commissions, whole shares,
    exact-budget orders and the float-robust affordability check apply unchanged. A closed asset
@@ -65,6 +79,13 @@ taxes; realized gains and selling are reported as diagnostics.
   up to t unchanged.
 * **Exact budgets:** whole-share orders that are exactly affordable fill (Experiment 3 v3 rule).
 * **Cash never negative:** at every session and path.
+* **Withdrawals:** requests = paid + still pending; a forced sale always raises more than its
+  fee; whole-share sales are rounded up; a paying session places one pro-rata round and at
+  most one remainder round (checked on random multi-asset paths with closures, whole shares and
+  minimum fees).
+* **Hand cases:** $500 withdrawn at the open then +10% gives TWR 10%; a cash-only account at 5%
+  with a partly paid request gives MWR 5%; a flat-price, zero-cost 12-installment schedule and
+  its glide hold the same exposure in every session.
 
 ## 5. Reported measures
 
@@ -73,13 +94,14 @@ money put in, including the time-zero lump and any initial holdings.
 
 | Measure | Definition |
 |---|---|
-| Terminal liquidation wealth | cash + holdings sold at the final close with costs |
+| Terminal liquidation wealth | cash + holdings sold at the final close with costs (half spread and the larger of the proportional and minimum commission per asset); every terminal-wealth comparison uses it, so it is below mark-to-market wealth by the exit costs |
 | Total contributions | sum of external contributions (time zero included) |
 | Net investment gain | liquidation + withdrawals paid - contributions |
 | Contribution-adjusted wealth | liquidation / contributions; also liquidation minus the never-invest shadow account with the same flows |
 | Real terminal wealth | liquidation / price index at the end (inflation 2.5% a year unless the environment sets another) |
-| TWR | geometric mean of flow-free daily returns `(W_t - C_t)/(W_{t-1} - D_t) - 1`, annualized; also the annualized mean log |
-| MWR | annual XIRR of investor flows (deposits negative) and terminal liquidation; status 0 unique, 1 more than one sign change (possibly non-unique, reported), 2 undefined (no root, e.g. no deposits); never filled in |
+| Mark-to-market wealth | cash + shares x close; used for every daily return and drawdown |
+| TWR | chain-linked subperiod returns; a session with a withdrawal paid at its open is split at the payment: `1 + r_t = (O_t / W_{t-1}) x (S_t / O_t) x ((W_t - C_t) / (S_t - D_t))`, with `O_t` the wealth marked at the open before payment, `S_t` after any forced sale (its costs fall in this factor), `D_t` the amount actually paid and `C_t` the contribution credited at the close; without a withdrawal it reduces to `(W_t - C_t)/W_{t-1}`. Annualized geometric mean, also the annualized mean log. (v1 divided by `W_{t-1} - D_t` and so counted the payment as a loss on the day: 5% instead of 10% in the hand case.) |
+| MWR | annual XIRR of the investor's flows: deposits negative on their dates, withdrawals positive **as actually paid, on the session paid** (v1 scaled requests in proportion to the total paid, which misdated partial payments: 3.80% instead of 5% in the hand case), terminal liquidation positive. Status 0 unique, 1 more than one sign change (possibly non-unique), 2 undefined (no root, e.g. no deposits). Means use status 0 only; status 1 and 2 are counted and reported separately, never filled in (v1 averaged status 1 in) |
 | Mean and median terminal wealth | across paths |
 | P(trail) | share of paths where the policy's liquidation is below the benchmark's |
 | Lower tail | 5% quantile of liquidation/contributions; expected shortfall = mean below that quantile |
@@ -108,7 +130,20 @@ expected-wealth difference, which can have the opposite sign (Q3 of the math not
 For a policy X, run it on `K = 4` independent batches of calibration paths (seeds disjoint from
 the evaluation seeds), average its risky share of wealth by month, and freeze that path. The
 EMG holds exactly that risky share at each month start (in target weights, rebalanced monthly,
-same costs). The calibration standard error is the spread of the four batch estimates of the
+same costs).
+
+**Which exposure is matched (v2).** The glide rebalances at the open of session `21m + 1`, so
+it must match the policy's risky share at that same instant: after the open's fills, including
+the orders the policy decided at the close of session `21m` when that month's contribution
+arrived (`CFResult.monthly_exp_post`). v1 used the share at the close of `21m`, before those
+orders filled, so each month's glide target was the policy's previous month: a 12-month
+schedule's glide sat at 0% in the first month and about 1.7 points below the schedule on
+average. With the post-fill basis the mean exposures agree to within 0.003 points (H1b) and
+0.14 points (H3b); the H3b remainder arises inside each month, because the tactical policy
+also trades at closes between month starts while the glide trades only at month starts. The
+calibration remains causal: it uses only the independent calibration paths, and on each path
+the post-fill share depends on information up to the decision close. `exp4.calibrate(...,
+basis="pre_trade")` reproduces v1 for audit only. The calibration standard error is the spread of the four batch estimates of the
 paired estimand divided by 2, added in quadrature to the path standard error.
 
 ## 8. Decomposition of a difference against the immediate-investment baseline
@@ -131,7 +166,12 @@ exposure with wealth (MATH_FOUNDATIONS section 6). Every report states which ord
 ## 9. Undefined and degenerate cases
 
 * XIRR undefined (status 2) or possibly non-unique (status 1): counted and excluded from MWR
-  means, never replaced.
+  means (`cashflow.mwr_mean`), never replaced. A mean with no status-0 path is reported as
+  missing.
+* Withdrawal larger than the account: everything tradable is sold once (one minimum fee per
+  asset), the proceeds are paid, the rest stays pending and is paid from later contributions.
+  An account with nothing left has a TWR factor of 1 for the session it is drained at no
+  further cost.
 * Tracking error with no target (single asset): not reported.
 * A comparison where both policies are identical on a path contributes zero, not a missing
   value.

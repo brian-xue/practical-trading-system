@@ -1,0 +1,162 @@
+{
+ "lump_100k": {
+  "immediate": {
+   "crash_early": {
+    "liq": 149999.036207,
+    "contrib": 100000.0,
+    "twr": 0.041431,
+    "mwr": 0.041379,
+    "nav_maxdd": 0.393166,
+    "wealth_maxdd": 0.393166
+   },
+   "steady": {
+    "liq": 149825.900121,
+    "contrib": 100000.0,
+    "twr": 0.041311,
+    "mwr": 0.041259,
+    "nav_maxdd": 0.000499,
+    "wealth_maxdd": 0.000499
+   },
+   "crash_late": {
+    "liq": 149782.697675,
+    "contrib": 100000.0,
+    "twr": 0.041281,
+    "mwr": 0.041229,
+    "nav_maxdd": 0.393469,
+    "wealth_maxdd": 0.393469
+   }
+  },
+  "sched12": {
+   "crash_early": {
+    "liq": 170259.722375,
+    "contrib": 100000.0,
+    "twr": 0.05471,
+    "mwr": 0.054657,
+    "nav_maxdd": 0.311118,
+    "wealth_maxdd": 0.311118
+   },
+   "steady": {
+    "liq": 148421.957661,
+    "contrib": 100000.0,
+    "twr": 0.040331,
+    "mwr": 0.040279,
+    "nav_maxdd": 0.0,
+    "wealth_maxdd": 0.0
+   },
+   "crash_late": {
+    "liq": 143573.953761,
+    "contrib": 100000.0,
+    "twr": 0.036882,
+    "mwr": 0.03683,
+    "nav_maxdd": 0.393451,
+    "wealth_maxdd": 0.393451
+   }
+  },
+  "tactical10": {
+   "crash_early": {
+    "liq": 152132.560784,
+    "contrib": 100000.0,
+    "twr": 0.042902,
+    "mwr": 0.042851,
+    "nav_maxdd": 0.373288,
+    "wealth_maxdd": 0.373288
+   },
+   "steady": {
+    "liq": 147073.772332,
+    "contrib": 100000.0,
+    "twr": 0.039378,
+    "mwr": 0.03933,
+    "nav_maxdd": 0.000442,
+    "wealth_maxdd": 0.000442
+   },
+   "crash_late": {
+    "liq": 145547.919372,
+    "contrib": 100000.0,
+    "twr": 0.038297,
+    "mwr": 0.038247,
+    "nav_maxdd": 0.378263,
+    "wealth_maxdd": 0.378263
+   }
+  }
+ },
+ "monthly_1k": {
+  "immediate": {
+   "crash_early": {
+    "liq": 203914.878545,
+    "contrib": 121000.0,
+    "twr": 0.041462,
+    "mwr": 0.101361,
+    "nav_maxdd": 0.392139,
+    "wealth_maxdd": 0.019618
+   },
+   "steady": {
+    "liq": 149056.031872,
+    "contrib": 121000.0,
+    "twr": 0.041022,
+    "mwr": 0.041155,
+    "nav_maxdd": 0.000499,
+    "wealth_maxdd": 0.000499
+   },
+   "crash_late": {
+    "liq": 114728.405425,
+    "contrib": 121000.0,
+    "twr": 0.040916,
+    "mwr": -0.010685,
+    "nav_maxdd": 0.39341,
+    "wealth_maxdd": 0.278065
+   }
+  },
+  "sched12": {
+   "crash_early": {
+    "liq": 204116.773205,
+    "contrib": 121000.0,
+    "twr": 0.046435,
+    "mwr": 0.101549,
+    "nav_maxdd": 0.362502,
+    "wealth_maxdd": 0.019618
+   },
+   "steady": {
+    "liq": 149042.110561,
+    "contrib": 121000.0,
+    "twr": 0.040699,
+    "mwr": 0.041136,
+    "nav_maxdd": 0.000231,
+    "wealth_maxdd": 0.000231
+   },
+   "crash_late": {
+    "liq": 114666.796185,
+    "contrib": 121000.0,
+    "twr": 0.039303,
+    "mwr": -0.010793,
+    "nav_maxdd": 0.39341,
+    "wealth_maxdd": 0.277991
+   }
+  },
+  "tactical10": {
+   "crash_early": {
+    "liq": 194810.85371,
+    "contrib": 121000.0,
+    "twr": 0.037386,
+    "mwr": 0.092682,
+    "nav_maxdd": 0.373718,
+    "wealth_maxdd": 0.018913
+   },
+   "steady": {
+    "liq": 147450.981745,
+    "contrib": 121000.0,
+    "twr": 0.038925,
+    "mwr": 0.039043,
+    "nav_maxdd": 0.000442,
+    "wealth_maxdd": 0.000442
+   },
+   "crash_late": {
+    "liq": 113753.206892,
+    "contrib": 121000.0,
+    "twr": 0.036394,
+    "mwr": -0.012406,
+    "nav_maxdd": 0.374812,
+    "wealth_maxdd": 0.253282
+   }
+  }
+ }
+}

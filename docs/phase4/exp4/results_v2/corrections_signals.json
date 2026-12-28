@@ -1,0 +1,32 @@
+{
+ "H8b": {
+  "stated_raw_accuracy": 0.6,
+  "bull_share_realised": 0.7226534,
+  "bull_share_stationary": 0.7246377,
+  "raw_daily_accuracy": 0.6000997,
+  "accuracy_21_session_mean": 0.8562517,
+  "accuracy_always_bull": 0.7226534,
+  "mean_bull_duration_sessions": 500.0,
+  "mean_bear_duration_sessions": 190.0,
+  "regime_switches_per_path": 7.33025,
+  "decision_sessions_per_path": 2520
+ },
+ "H8c": {
+  "stated_raw_accuracy": 0.55,
+  "bull_share_realised": 0.7280367,
+  "bull_share_stationary": 0.7246377,
+  "raw_daily_accuracy": 0.5499358,
+  "accuracy_21_session_mean": 0.7054051,
+  "accuracy_always_bull": 0.7280367,
+  "mean_bull_duration_sessions": 500.0,
+  "mean_bear_duration_sessions": 190.0,
+  "regime_switches_per_path": 7.2445,
+  "decision_sessions_per_path": 2520
+ },
+ "H8d": {
+  "v2_scale_stationary_sd": 0.1,
+  "v1_scale_realised_sd_mean": 0.1000078,
+  "half_life_sessions": 160,
+  "share_decision_signs_changed": 0.0007926
+ }
+}

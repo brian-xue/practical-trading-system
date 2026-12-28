@@ -40,10 +40,14 @@ defects found along the way. It is written for someone deciding how far to trust
   accuracy, optionally persistent) and the noisy valuation estimate are constructed. Real signals
   have unknown accuracy, decay and correlated errors. The thresholds in section 6 of
   `EXPLORATION_RESULTS.md` and H8 are thresholds for these designs only.
-- **The exposure-matched glide is an approximation.** It matches the mean share of wealth at risk
-  on each day, not the dollar exposure path, and it rebalances monthly while schedules never sell
-  (`MATH_FOUNDATIONS.md` section 6). Part of the measured "timing" in H1b and H3b (+0.25 to
-  +0.28) is these second-order effects. In the multi-asset case it matches only total risky
+- **The exposure-matched glide is an approximation.** It matches the cross-path mean share of
+  wealth at risk after each month's fills, not each path's dollar exposure, and it rebalances
+  monthly while schedules never sell (`MATH_FOUNDATIONS.md` section 6). Revision v2 removed a
+  one-month lag in the glide that had produced v1's apparent timing gains of +0.25 to +0.28 in
+  H1b and H3b; with it removed they are +0.003 and +0.011, both intervals containing zero. A
+  within-month exposure gap of up to 0.14 points remains for the reserve (H3b), because the
+  reserve deploys on drawdown days that a month-level glide cannot follow
+  (`CORRECTIONS_V2.md` section 1). In the multi-asset case the glide matches only total risky
   exposure, so X − EMG there is an allocation difference, not timing.
 - **Decomposition depends on order.** Removing cash interest before or after splitting exposure
   from timing changes the two parts by up to 1 point (`MECHANISM_SENSITIVITY.md` section 1). Signs
@@ -55,7 +59,7 @@ defects found along the way. It is written for someone deciding how far to trust
 ## 3. Statistical limits
 
 - The margin δ = 0.5% of terminal wealth was chosen before confirmation (`PROTOCOL.md` section
-  3). At δ = 0.25% four Equivalent verdicts become Inconclusive and two become Better; at δ = 1%
+  3). At δ = 0.25% two Equivalent verdicts become Inconclusive (four in v1, before the glide fix) and two become Better; at δ = 1%
   four Worse verdicts become Equivalent (`CONFIRMATION_RESULTS.md` section 6). The conclusions on
   dip waiting, long schedules and large reserves hold at every margin tried; those on a 10%
   reserve hold up to about 0.75%.
@@ -79,12 +83,27 @@ None of these touched the confirmation: the engine fix was made during explorati
 protocol was frozen, and confirmation H7 used the stated floor from the start. No defect was
 found in the confirmation code.
 
+## 4b. Defects found by the independent review of 897ea36 (revision v2)
+
+| Defect | Where | Effect | Fix and regression test |
+|---|---|---|---|
+| Exposure-matched glide calibrated on exposure before the month's fills and applied a month later | `exp4.calibrate` | H1b +0.275 and H3b +0.254 were lag artefacts; now +0.003 and +0.011 | Calibrate on post-fill exposure (`basis="post_fill"`); `test_glide_matches_flat_price_twelve_installment_schedule_every_session` and two more |
+| Withdrawals with whole shares sold nothing; with a minimum fee, $1 sales repeated every session and paid $252 of fees | `cashflow` withdrawal step | Scenario D accounts: unpaid withdrawals, fee leakage | Sales sized to cover their own fees, whole shares rounded up, no sale with zero net proceeds, pending balance carried; eight withdrawal tests including a randomized property test |
+| TWR counted a withdrawal at the open as a loss of the day; MWR reconstructed payments by scaling requests; non-unique IRRs in means | `cashflow` metrics | TWR 5% instead of 10%; cash-only MWR 3.80% instead of 5% | Subperiod break at the open, actual payments and dates, status-0 IRRs only; three tests |
+| Income-risk claim from an unpaired comparison | analysis | Claim's sign was wrong; effect 0.02 points | Paired three-arm check; claim withdrawn |
+| Rebalancing savings credited to contribution allocation | analysis | Savings come from the selling rule | Matched five-arm controls |
+| H8d noise scaled by each path's whole-horizon SD | `exp4` valuation signal | Future prices changed past signals (1,062 of 10,100 decisions) | Stationary SD known ex ante; future-perturbation causality test |
+
+Old and new numbers are side by side in `CORRECTIONS_V2.md`. No frozen verdict changed.
+
 ## 5. Open questions this experiment leaves
 
 - How large is the premium an individual should plan with? The cost of every delay rule scales
   with it. This is a financial assumption for Brian, not a research result.
-- Does any real, observable signal reach about 60% daily regime accuracy with independent errors,
-  or a valuation estimate with error well below the deviation's own SD? Experiment 3 and the
+- Does any real, observable signal identify the regime about as well as the synthetic 60% daily
+  signal does after smoothing (86% against a 72% base rate, in regimes lasting hundreds of
+  sessions), or give a valuation estimate with error well below the deviation's own SD? The 60%
+  figure is an input of this design, not a threshold for real forecasts. Experiment 3 and the
   Experiment 3 power analysis suggest that detecting such predictability from ten years of data
   is hard.
 - How much is contribution-led rebalancing worth after taxes? That needs the deferred tax engine.

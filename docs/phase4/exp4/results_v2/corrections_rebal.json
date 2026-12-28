@@ -1,0 +1,217 @@
+{
+ "denominators": {
+  "capital": "starting holdings + all deposits (CFResult.contrib)",
+  "start": "starting holdings only (holdings0)",
+  "cost": "spread + commission, all trades over the ten years",
+  "te_pct": "mean ex-ante tracking error vs target, annualised, percent",
+  "drift_max_pp": "largest absolute weight deviation over the horizon, percentage points"
+ },
+ "H6a": {
+  "starting_holdings": 120000.0,
+  "monthly_deposit": 1000.0,
+  "deposits_total": 120000.0,
+  "frozen_x": "contrib_waterfill",
+  "arms": {
+   "monthly_prop": {
+    "mode": "monthly",
+    "alloc": "prop",
+    "liquidation": 359971.2386159,
+    "cost_dollars": 348.5396553,
+    "cost_bp_of_capital": 14.5224856,
+    "cost_bp_of_start": 29.0449713,
+    "sold_over_capital": 1.0668196,
+    "sold_over_start": 2.1336391,
+    "realized_over_capital": 0.1927742,
+    "te_pct": 0.1316741,
+    "drift_max_pp": 2.9131672,
+    "n_sells": 201.29425
+   },
+   "no_sale_prop": {
+    "mode": "contrib",
+    "alloc": "prop",
+    "liquidation": 364403.0212545,
+    "cost_dollars": 64.8187791,
+    "cost_bp_of_capital": 2.7007825,
+    "cost_bp_of_start": 5.4015649,
+    "sold_over_capital": 0.0,
+    "sold_over_start": 0.0,
+    "realized_over_capital": 0.0,
+    "te_pct": 1.1965894,
+    "drift_max_pp": 12.8643885,
+    "n_sells": 0.0
+   },
+   "no_sale_waterfill": {
+    "mode": "contrib",
+    "alloc": "waterfill",
+    "liquidation": 361088.7719182,
+    "cost_dollars": 64.9285836,
+    "cost_bp_of_capital": 2.7053577,
+    "cost_bp_of_start": 5.4107153,
+    "sold_over_capital": 0.0,
+    "sold_over_start": 0.0,
+    "realized_over_capital": 0.0,
+    "te_pct": 0.5443859,
+    "drift_max_pp": 7.6422478,
+    "n_sells": 0.0
+   },
+   "band5_prop": {
+    "mode": "contrib_first",
+    "alloc": "prop",
+    "liquidation": 360497.292149,
+    "cost_dollars": 133.1530114,
+    "cost_bp_of_capital": 5.5480421,
+    "cost_bp_of_start": 11.0960843,
+    "sold_over_capital": 0.2608711,
+    "sold_over_start": 0.5217422,
+    "realized_over_capital": 0.0870214,
+    "te_pct": 0.4693788,
+    "drift_max_pp": 6.4319916,
+    "n_sells": 7.37875
+   },
+   "band5_waterfill": {
+    "mode": "contrib_first",
+    "alloc": "waterfill",
+    "liquidation": 360353.7914477,
+    "cost_dollars": 94.6223755,
+    "cost_bp_of_capital": 3.942599,
+    "cost_bp_of_start": 7.885198,
+    "sold_over_capital": 0.1131486,
+    "sold_over_start": 0.2262971,
+    "realized_over_capital": 0.0471055,
+    "te_pct": 0.3781966,
+    "drift_max_pp": 5.8126039,
+    "n_sells": 2.73
+   }
+  },
+  "paired_d_log_x100": {
+   "no_sale_prop_vs_monthly (selling rule)": {
+    "d_log": 0.5406666,
+    "se": 0.033437
+   },
+   "no_sale_waterfill_vs_no_sale_prop (allocation, no sales)": {
+    "d_log": -0.4047191,
+    "se": 0.0134154
+   },
+   "band5_prop_vs_monthly (selling rule)": {
+    "d_log": 0.0856169,
+    "se": 0.0016986
+   },
+   "band5_waterfill_vs_band5_prop (allocation, same band)": {
+    "d_log": -0.022345,
+    "se": 0.0140473
+   },
+   "no_sale_waterfill_vs_monthly (H6a)": {
+    "d_log": 0.1359474,
+    "se": 0.0235536
+   },
+   "band5_waterfill_vs_monthly (H6b)": {
+    "d_log": 0.0632719,
+    "se": 0.0131192
+   }
+  }
+ },
+ "H6b": {
+  "starting_holdings": 1200000.0,
+  "monthly_deposit": 1000.0,
+  "deposits_total": 120000.0,
+  "frozen_x": "contrib_first_band5",
+  "arms": {
+   "monthly_prop": {
+    "mode": "monthly",
+    "alloc": "prop",
+    "liquidation": 2172078.6163221,
+    "cost_dollars": 2477.5254422,
+    "cost_bp_of_capital": 18.7691321,
+    "cost_bp_of_start": 20.6460454,
+    "sold_over_capital": 1.6541142,
+    "sold_over_start": 1.8195256,
+    "realized_over_capital": 0.287195,
+    "te_pct": 0.1316016,
+    "drift_max_pp": 2.8797741,
+    "n_sells": 231.61875
+   },
+   "no_sale_prop": {
+    "mode": "contrib",
+    "alloc": "prop",
+    "liquidation": 2202411.2529265,
+    "cost_dollars": 64.8188018,
+    "cost_bp_of_capital": 0.4910515,
+    "cost_bp_of_start": 0.5401567,
+    "sold_over_capital": 0.0,
+    "sold_over_start": 0.0,
+    "realized_over_capital": 0.0,
+    "te_pct": 1.3480894,
+    "drift_max_pp": 14.2878306,
+    "n_sells": 0.0
+   },
+   "no_sale_waterfill": {
+    "mode": "contrib",
+    "alloc": "waterfill",
+    "liquidation": 2197386.696661,
+    "cost_dollars": 64.9671938,
+    "cost_bp_of_capital": 0.4921757,
+    "cost_bp_of_start": 0.5413933,
+    "sold_over_capital": 0.0,
+    "sold_over_start": 0.0,
+    "realized_over_capital": 0.0,
+    "te_pct": 1.1756322,
+    "drift_max_pp": 12.8151284,
+    "n_sells": 0.0
+   },
+   "band5_prop": {
+    "mode": "contrib_first",
+    "alloc": "prop",
+    "liquidation": 2176692.9141291,
+    "cost_dollars": 607.1054537,
+    "cost_bp_of_capital": 4.5992837,
+    "cost_bp_of_start": 5.0592121,
+    "sold_over_capital": 0.3757293,
+    "sold_over_start": 0.4133023,
+    "realized_over_capital": 0.1253316,
+    "te_pct": 0.4581241,
+    "drift_max_pp": 6.2692291,
+    "n_sells": 8.55325
+   },
+   "band5_waterfill": {
+    "mode": "contrib_first",
+    "alloc": "waterfill",
+    "liquidation": 2176486.9830352,
+    "cost_dollars": 548.8144308,
+    "cost_bp_of_capital": 4.1576851,
+    "cost_bp_of_start": 4.5734536,
+    "sold_over_capital": 0.3349909,
+    "sold_over_start": 0.36849,
+    "realized_over_capital": 0.116697,
+    "te_pct": 0.4469655,
+    "drift_max_pp": 6.2090719,
+    "n_sells": 7.43475
+   }
+  },
+  "paired_d_log_x100": {
+   "no_sale_prop_vs_monthly (selling rule)": {
+    "d_log": 0.5381876,
+    "se": 0.0956644
+   },
+   "no_sale_waterfill_vs_no_sale_prop (allocation, no sales)": {
+    "d_log": -0.0960198,
+    "se": 0.0123094
+   },
+   "band5_prop_vs_monthly (selling rule)": {
+    "d_log": 0.142863,
+    "se": 0.0226966
+   },
+   "band5_waterfill_vs_band5_prop (allocation, same band)": {
+    "d_log": -0.0118744,
+    "se": 0.0121838
+   },
+   "no_sale_waterfill_vs_monthly (H6a)": {
+    "d_log": 0.4421678,
+    "se": 0.0842287
+   },
+   "band5_waterfill_vs_monthly (H6b)": {
+    "d_log": 0.1309886,
+    "se": 0.0237312
+   }
+  }
+ }
+}

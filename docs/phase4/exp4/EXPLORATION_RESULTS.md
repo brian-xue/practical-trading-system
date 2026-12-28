@@ -2,8 +2,10 @@
 
 Status: exploratory. Seeds 411000 to 418999 (disjoint from the confirmation seeds in
 `PROTOCOL.md`). These numbers chose the confirmation hypotheses; they are not the confirmed
-results. Machine-readable output: `results/explore_<section>.json`, produced by
-`uv run python scripts/p4e4_explore.py all` from the repository root.
+results. Machine-readable output: `results_v2/explore_<section>.json` (revision v2; the v1 files stay in
+`results/`), produced by `uv run python scripts/p4e4_explore.py all` from the repository root.
+Revision v2 changed only the cells that use the exposure-matched glide or the valuation signal;
+every other cell is identical (`CORRECTIONS_V2.md`).
 
 Conventions used throughout (definitions in `ACCOUNTING_SPEC.md`):
 
@@ -43,29 +45,33 @@ against 2.26% analytic for 12 months at one year).
 path that holds, every month, the schedule's average risky fraction (calibrated on independent
 paths) and is rebalanced monthly. Splitting 12-month DCA against lump sum at 5 years:
 
-| Market | DCA12 vs lump | exposure part (EMG vs lump) | rest (DCA12 vs EMG) |
-|---|---|---|---|
-| A1 IID +5% | −0.96 | −1.22 | +0.25 (0.03) |
-| A2 IID 0% | +1.00 | +1.12 | −0.11 (0.03) |
-| A3 IID −3% | +2.75 | +3.16 | −0.41 (0.03) |
-| A5 high vol | −0.96 | −1.27 | +0.31 (0.06) |
-| A6 fat tails, GARCH | −1.68 | −2.00 | +0.32 (0.03) |
-| A7 hidden regimes | +0.46 | +0.46 | −0.00 (0.04) |
-| T1 up-trend | −1.46 | −1.84 | +0.38 (0.04) |
-| T2 down-trend | +5.99 | +6.97 | −0.99 (0.04) |
-| MR1 slow reversion | −1.96 | −2.32 | +0.36 (0.03) |
-| MR2 fast reversion | −1.14 | −1.28 | +0.13 (0.03) |
-| C1 early fast crash | +11.98 | +12.56 | −0.58 (0.04) |
-| C2 early slow crash | +14.21 | +17.24 | −3.03 (0.04) |
-| C3 late crash | −1.17 | −1.43 | +0.26 (0.03) |
-| C4 sideways | +1.34 | +1.69 | −0.35 (0.03) |
-| C5 impairment | +0.10 | +0.02 | +0.07 (0.04) |
-| I2 cash 5%, premium 3% | −0.35 | −0.45 | +0.10 (0.03) |
+| Market | DCA12 vs lump | exposure part (EMG vs lump) | rest (DCA12 vs EMG) | v1 rest |
+|---|---|---|---|---|
+| A1 IID +5% | −0.96 | −0.96 | +0.00 (0.005) | +0.25 |
+| A2 IID 0% | +1.00 | +1.00 | +0.00 (0.005) | −0.11 |
+| A3 IID −3% | +2.75 | +2.74 | +0.01 (0.005) | −0.41 |
+| A5 high vol | −0.96 | −0.97 | +0.01 (0.01) | +0.31 |
+| A6 fat tails, GARCH | −1.68 | −1.66 | −0.01 (0.01) | +0.32 |
+| A7 hidden regimes | +0.46 | +0.43 | +0.04 (0.01) | −0.00 |
+| T1 up-trend | −1.46 | −1.51 | +0.05 (0.01) | +0.38 |
+| T2 down-trend | +5.99 | +5.94 | +0.05 (0.01) | −0.99 |
+| MR1 slow reversion | −1.96 | −1.93 | −0.03 (0.005) | +0.36 |
+| MR2 fast reversion | −1.14 | −0.98 | −0.16 (0.005) | +0.13 |
+| C1 early fast crash | +11.98 | +12.09 | −0.11 (0.01) | −0.58 |
+| C2 early slow crash | +14.21 | +14.17 | +0.04 (0.02) | −3.03 |
+| C3 late crash | −1.17 | −1.17 | +0.00 (0.005) | +0.26 |
+| C4 sideways | +1.34 | +1.50 | −0.16 (0.01) | −0.35 |
+| C5 impairment | +0.10 | +0.09 | +0.01 (0.01) | +0.07 |
+| I2 cash 5%, premium 3% | −0.35 | −0.34 | −0.01 (0.005) | +0.10 |
 
-Almost all of DCA's result, good or bad, is the exposure it does not hold. The remainder is
-small and has the sign of the drift: a dollar schedule's risky share rises after gains and falls
-after losses, so it behaves like a little momentum. That remainder is not timing skill and is
-below the 0.5% margin everywhere except the deliberately constructed crash and trend paths.
+Revised in v2 (`CORRECTIONS_V2.md` section 1; `results_v2/explore_delay.json`). The v1 glide
+was one month behind the schedule, and the "v1 rest" column was that lag: a glide that holds
+less stock a month later than the policy gains when prices fall and loses when they rise, which
+is why v1's remainder had the sign of the drift. With the glide matched to the exposure after
+each month's fills, DCA's whole result, good or bad, is the exposure it does not hold. The
+remainder is zero within its SE in IID markets and at most 0.16 in either direction elsewhere;
+it is slightly negative where prices revert (MR2, C4, C1). The v1 explanation, a small momentum
+effect of dollar schedules, is retracted.
 
 Findings:
 
@@ -140,15 +146,16 @@ and never deploys it. Values are d_log against investing every contribution on a
 Scenario C ($50,000 plus $1,000 a month) gives mostly the same signs: tactical10 −0.99 in A1,
 +0.67 in A2, −0.52 in C1, −1.66 in C2, +2.54 in C4. The exceptions are the value gate in C1
 (+0.61, against −0.73 in B) and the larger reserves in C5 (tactical30 +0.24 against −0.02).
-All values are in `results/explore_reserve.json`.
+All values are in `results_v2/explore_reserve.json`.
 
 - The cost grows almost linearly with the reserve: about −0.45 points per 5% of contributions
   held back in A1 over 10 years, and it grows with the horizon (T10 in A1: −0.47 at 5 years,
   −0.81 at 10, −1.49 at 20, −2.07 at 30).
 - In A1 the T10 reserve deployed 11.5 times in 10 years and sat empty for about 285 sessions; it
-  still cost 0.88. Against its exposure-matched glide the timing part was +0.23 (A1), +0.75 (MR1),
-  −0.68 (A7), +0.15 (C2): buying after drawdowns has positive timing value only where prices
-  revert, and even in MR1 the exposure cost (−1.26) is larger.
+  still cost 0.88. Against its exposure-matched glide the timing part was −0.01 (A1), +0.51
+  (MR1), −0.76 (A7), +0.02 (C2) after the v2 correction (v1: +0.23, +0.75, −0.68, +0.15; SE 0.02
+  to 0.03): buying after drawdowns has timing value only where prices revert, and even in MR1
+  the exposure cost is larger.
 - An early crash (C1, C2) does not rescue the reserve: monthly contributions already buy the
   crash, and the reserve is small next to them.
 - The reserve wins only where the premium is zero (A2), in a range-bound market (C4) or with fast
@@ -179,15 +186,23 @@ Standard errors are 0.04 to 0.06 for T10, 0.10 to 0.15 for T30, 0.06 to 0.10 for
 0.02 to 0.06 for the trend gate. Accounts drained to below 1% of contributions: at most 2 of
 2,000 paths in any cell (A7 with shocks).
 
-- Correlated job loss makes a tactical reserve slightly worse in A1 (−0.98 against −0.84 with
-  steady pay): the months when the reserve would deploy are the months when no contributions
-  arrive to refill it. Correlated loss averaged 8.8 unemployed months in 10 years in A1, 11.8 in
-  A7, against 6.9 for independent loss.
-- When expense shocks force sales from the account, cash already in the account reduces forced
-  selling at low prices, so a reserve's cost shrinks (A1 T10: −0.68 against −0.98). In A7 a plain
-  10% buffer that is never deployed came out at +0.23 (SE 0.09), below the 0.5 margin. That is a
-  liquidity effect, and it belongs to the emergency-fund decision, not to dip buying. The
-  protocol keeps the emergency fund outside the account and never lets it buy dips.
+- Revised in v2 (`CORRECTIONS_V2.md` section 4). Each income case in this table was run on its
+  own market seeds, so rows are not paired and their differences mix the income process with
+  different market paths. v1 read "−0.98 against −0.84" as correlated job loss making a reserve
+  worse. A paired check on the confirmation's H7 design (same market paths, same floor, plus a
+  control that shuffles the same job-loss histories across paths) found the opposite sign and a
+  negligible size: correlated job loss makes the reserve's loss 0.02 log points smaller (SE
+  0.004). The claim is withdrawn. Correlated loss averaged 8.8 unemployed months in 10 years in
+  A1, 11.8 in A7, against 6.9 for independent loss.
+- When expense shocks force sales from the account, cash already in the account can reduce
+  forced selling at low prices. The rows with shocks show smaller reserve costs (A1 T10 −0.68),
+  but they are not paired with the rows without shocks, so the size of that effect is not
+  measured here. In A7 a plain 10% buffer that is never deployed came out at +0.23 (SE 0.09),
+  below the 0.5 margin. That is a liquidity effect, and it belongs to the emergency-fund
+  decision, not to dip buying. The protocol keeps the emergency fund outside the account and
+  never lets it buy dips.
+- The withdrawal fixes of v2 (`CORRECTIONS_V2.md` section 2) left every value in this table
+  unchanged to two decimals; only TWR, MWR and drawdown figures moved.
 - The trend gate's small gain in A7 and C2 (+0.3 to +0.6) is the same regime persistence that
   section 6 measures with an explicit signal; it reverses in MR1 (−0.85).
 - An earlier version of this table reported +1.57 for the A7 buffer and +1.91 for the trend gate
@@ -227,9 +242,13 @@ error of the held weights against the target weights.
   buy-and-hold and, for large portfolios, contributions-only (+0.79 at $1.2M), whose higher
   terminal wealth is the extra equity weight they drift into, not a better method. In M4 (one asset trends away) buy-and-hold gained 4.1 for the same reason, with
   1.3% TE.
-- Cost savings are small at 5 bp costs (monthly rebalancing paid 14 bp of contributions over 10
-  years at $120k, contributions-only 3 bp) and larger at 20 bp (57 bp against 11 bp). The main benefit is fewer taxable sales, which this experiment reports but
+- Cost savings are small at 5 bp costs (monthly rebalancing paid 14 bp of capital, meaning
+  starting holdings plus deposits, over 10 years at $120k, contributions-only 3 bp) and larger at 20 bp (57 bp against 11 bp). The main benefit is fewer taxable sales, which this experiment reports but
   does not price.
+- Revised in v2 (`CORRECTIONS_V2.md` section 5): matched controls that hold the selling rule
+  fixed show that the cost, sale and realised-gain savings come from the selling rule (never sell,
+  or sell only outside a band); routing new cash to the most underweight asset mainly lowers
+  tracking error (1.20% to 0.54% with no selling at $120k) and adds little to the savings.
 
 ## 6. Q8: what information would make conditional deployment pay?
 
@@ -256,7 +275,12 @@ Valuation gate, monthly contributions (d_log vs immediate):
 | 2 | +0.02 | +0.14 | |
 
 - A daily regime signal needs about 55 to 60% accuracy with independent errors to clear 0.5% of
-  terminal wealth for monthly savers; persistent errors cut the value roughly in half.
+  terminal wealth for monthly savers; persistent errors cut the value roughly in half. These
+  accuracies are per session in a model with very persistent regimes (bull mean 500 sessions,
+  bear 190, bull 72% of the time). The policy smooths the signal over 21 sessions, which turns
+  60% daily accuracy into 86% accuracy on the current regime and 55% into 71%, below the 72% of
+  always guessing "bull" (`CORRECTIONS_V2.md` section 6). The numbers describe this synthetic
+  design and are not a threshold for real forecasts.
 - A valuation estimate must have error smaller than about half of the true deviation's SD. A
   price-only proxy works only in the fast-reverting market and costs money otherwise.
 - "Scale in after favourable moves" (pyramiding) and "after adverse moves" (averaging down)
@@ -310,7 +334,7 @@ years, −4.62 at 30), while 3-month batching stays at about −0.29 because its
 
 | Expectation (LITERATURE_REVIEW.md) | Exploration |
 |---|---|
-| E1: schedules lower mean wealth by about premium × delay and lower risk by the exposure they forgo; timing about zero | Holds for wealth and risk. The non-exposure part is not zero: about +0.25 in IID markets with a positive premium (a drift effect of dollar schedules), below the margin. |
+| E1: schedules lower mean wealth by about premium × delay and lower risk by the exposure they forgo; timing about zero | Holds for wealth and risk. Timing is zero within its SE in IID markets after the v2 correction (v1 reported +0.25, an artefact of a lagged glide). |
 | E2: waiting for a 10% dip costs more than 2% over 5 years | Holds by a wide margin: −8.7 log, −15.9% EW when never forced. |
 | E3: accelerating from a parked reserve does not beat investing on arrival without predictability | Holds in IID with a positive premium; reverses in zero-premium, sideways and fast-reversion markets, which are cases of predictability or no premium. |
 | E4: contributions alone remove selling while contributions are 10-20% of wealth and lose TE control at a few percent | Holds. Contribution-first with a band keeps control at all sizes with under one sale a year. |

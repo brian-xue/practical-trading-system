@@ -12,8 +12,10 @@ to grow wealth. Each step cites the evidence behind it. All numbers are from syn
 | Money needed within a few years | A known spending date | Not part of the risky allocation; match it to the date. |
 | Investment capital | Long-term growth | Everything below applies to this money only. |
 
-Scenario D showed why the split matters: job loss arrives when markets fall, so cash that has to
-cover both roles is not there for either (`EXPLORATION_RESULTS.md` section 4).
+Scenario D showed why the split matters: job loss can arrive when markets fall, and cash that
+has to cover both roles is not there for either (`EXPLORATION_RESULTS.md` section 4). The split
+is about liquidity; it does not change the tactical result, since a reserve loses about the same
+with or without job loss tied to downturns (`CORRECTIONS_V2.md` section 4).
 
 ## Step 1. Set the strategic allocation, not a deployment schedule
 
@@ -42,16 +44,19 @@ installments).
 ## Step 3. Invest each contribution when it arrives
 
 - Do not hold back part of each contribution as a tactical reserve (H3a, H4, H5, H7 Worse). A 10%
-  reserve cost about 0.9 log points over 10 years in A1, more over longer horizons and slightly
-  more when job loss coincides with downturns.
+  reserve cost about 0.8 to 0.9 log points over 10 years in A1 and more over longer horizons,
+  with or without job loss that coincides with downturns.
 - Batching contributions every 2 or 3 months pays only when a fixed fee is about 1% or more of each
   purchase (a $1 fee on a $100 purchase). With fractional shares and no minimum fee, each month of
   delay costs about 0.3 log points per decade of saving.
 
 ## Step 4. Use contributions to rebalance
 
+- Sell only when an asset is outside a band (5 points was tested), or not at all while
+  contributions are large. This selling rule is what saves trading cost, sales and realised gains.
 - Send each contribution to the assets furthest below target (water-filling) before any sale.
-- Sell only when an asset is outside a band (5 points was tested). This kept tracking error at
+  This is what keeps the mix close to target: with no selling it halved tracking error at $120k
+  (`CORRECTIONS_V2.md` section 5). This kept tracking error at
   0.25 to 0.45% for portfolios from $12k to $1.2M with less than one sale a year, against 13 to 23
   sales a year for monthly calendar rebalancing, with no loss of terminal wealth (H6a, H6b
   Equivalent).
@@ -67,7 +72,9 @@ A conditional rule (dip buying, reserves, signal gates) needs evidence that its 
 returns, tested outside the data used to build it. The synthetic thresholds were:
 
 - a daily regime signal with at least about 60% accuracy and independent errors (H8b Better, H8c
-  at 55% Equivalent); persistent errors halve the value;
+  at 55% Equivalent) in regimes lasting hundreds of sessions, which after 21-session smoothing
+  identifies the regime 86% of the time against a 72% base rate; persistent errors halve the
+  value. These are properties of the synthetic design, not a threshold for real forecasts;
 - a valuation estimate whose error is well below half of the true deviation's spread (H8d at one
   spread Equivalent).
 

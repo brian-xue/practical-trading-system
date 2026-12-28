@@ -159,6 +159,19 @@ predictability and must not be read as skill:
 Both terms are small (section 12 reports them) and both raise risk with return; they are reported
 as part of the timing component with that caveat.
 
+**Which exposure to match (revision v2).** A schedule buys at the next open after each monthly
+decision, so its share at risk jumps at the fill and is roughly flat until the next one. The glide
+must therefore hold, from each month's first post-fill session, the mean share measured *after*
+that month's fills on independent calibration paths. v1 measured the share after the deposit but
+before the fill, which is the previous month's exposure; applied over the following month, the
+glide sat one installment behind the schedule (8.33 points in a flat-price, 12-installment test).
+A glide that holds less stock than the policy gains when prices fall and loses when they rise, so
+v1's residual took the sign of the drift (+0.25 with a positive premium, −0.99 in a down-trend).
+With post-fill matching the residual is zero within its error in IID markets (H1b +0.003), which
+also shows that the two second-order terms above are negligible at these sizes. A month-level glide
+cannot follow a rule that deploys on drawdown days, which leaves a within-month gap of up to 0.14
+points for the 10% reserve (`CORRECTIONS_V2.md` section 1).
+
 ## 7. Question 5: when delaying increases expected terminal wealth
 
 From (2.2), delay raises expected wealth only if the expected excess return over the delay is

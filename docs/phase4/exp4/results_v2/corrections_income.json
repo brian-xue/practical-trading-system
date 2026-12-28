@@ -1,0 +1,52 @@
+{
+ "hypothesis": "H7",
+ "paths": 8000,
+ "floor": 1000.0,
+ "units": "log points x100",
+ "correlated": {
+  "d_log_floor": -0.7616036,
+  "se_floor": 0.0258064,
+  "d_log_nofloor": -0.7622989,
+  "se_nofloor": 0.0259547,
+  "mean_contrib": 111845.625
+ },
+ "steady": {
+  "d_log_floor": -0.7840781,
+  "se_floor": 0.0248145,
+  "d_log_nofloor": -0.7850857,
+  "se_nofloor": 0.0249407,
+  "mean_contrib": 121000.0
+ },
+ "shuffled": {
+  "d_log_floor": -0.7804266,
+  "se_floor": 0.0235094,
+  "d_log_nofloor": -0.7815263,
+  "se_nofloor": 0.0236395,
+  "mean_contrib": 111845.625
+ },
+ "correlated_minus_steady_floor": {
+  "d": 0.0224745,
+  "se": 0.0018023
+ },
+ "interaction_correlated_minus_shuffled_floor": {
+  "d": 0.018823,
+  "se": 0.0036962
+ },
+ "shuffled_minus_steady_floor": {
+  "d": 0.0036515,
+  "se": 0.0031887
+ },
+ "correlated_minus_steady_nofloor": {
+  "d": 0.0227868,
+  "se": 0.0018311
+ },
+ "interaction_correlated_minus_shuffled_nofloor": {
+  "d": 0.0192275,
+  "se": 0.0037205
+ },
+ "shuffled_minus_steady_nofloor": {
+  "d": 0.0035594,
+  "se": 0.003207
+ },
+ "margin_log_points": 0.5
+}
