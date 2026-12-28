@@ -20,8 +20,9 @@ market data was used or fitted. Branch `research/phase4-dynamic-trading`.
    Better (+0.68, H8b); 55% is not enough (H8c); a valuation estimate with error equal to the
    deviation's spread is not enough (H8d).
 5. **Contributions should do the rebalancing.** Contribution-led rebalancing matched monthly
-   calendar rebalancing in terminal wealth (H6a, H6b Equivalent) with no sales or a fifth of them,
-   no realised gain or 60% less, and about 80% lower trading cost, at a tracking error of 0.45 to
+   calendar rebalancing in terminal wealth (H6a, H6b Equivalent). With contributions large enough it
+   needed no sales and realised no gain (H6a); where some selling remained it sold about 80% less and
+   realised about 60% less gain (H6b). Trading cost was about 80% lower in both, at a tracking error of 0.45 to
    0.54% instead of 0.13%.
 6. **Small accounts gain from execution, not timing.** With whole shares and a $1 minimum fee,
    putting each $250 contribution into the most underweight of four assets gained +0.46 (H9),
@@ -62,11 +63,15 @@ costs, sales and realised gains are reported as secondary measures.
 
 Yes, when nothing predicts returns. In A1 (5% premium, 18% volatility) over 5 years:
 
-| Deployment | d_log vs now | Expected wealth vs now | P(trails now) | 5% quantile change | Mean NAV drawdown |
+| Deployment | d_log vs now | Mean wealth vs now (% of invest-now mean) | P(trails now) | 5% quantile change | Mean NAV drawdown |
 |---|---|---|---|---|---|
-| 3 months | −0.2 | −0.6% | 0.52 | +1.0 | −0.2 pt |
-| 12 months | −1.2 (H1a) | −3.1% | 0.56 | +2.0 | −1.5 pt |
-| 24 months | −2.6 | −6.1% | 0.58 | +4.1 | −3.2 pt |
+| 3 months | −0.2 | −0.4% | 0.52 | +1.0 | −0.2 pt |
+| 12 months | −1.2 (H1a) | −2.2% | 0.56 | +2.0 | −1.5 pt |
+| 24 months | −2.6 | −4.6% | 0.58 | +4.1 | −3.2 pt |
+
+Mean wealth change is in percent of the invest-now mean (`mech_dist.json`, 8,000 paths). An earlier
+version of this table showed −0.6%, −3.1% and −6.1%; those were differences in points of contributed
+capital, not percent of mean wealth (`CORRECTIONS_2026-12-28.md`).
 
 The cost matches theory: about the premium times the average delay (`MATH_FOUNDATIONS.md`
 section 3; 2.24% simulated against 2.26% analytic for 12 months at one year). The risk reduction is

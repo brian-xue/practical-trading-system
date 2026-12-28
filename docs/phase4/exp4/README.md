@@ -9,7 +9,8 @@ Start with `RECOMMENDATION_MEMO.md`, then `FINAL_REPORT.md`.
 
 **Result in one line.** Without information that predicts returns, invest capital and
 contributions when they arrive and let contributions do the rebalancing; every delay, reserve or
-dip rule cost more expected wealth than the risk it removed, and conditional rules paid only with a
+dip rule lowered expected wealth with no meaningful advantage over holding the same lower exposure,
+and conditional rules paid only with a
 signal of about 60% daily regime accuracy.
 
 | File | Contents |
@@ -26,6 +27,7 @@ signal of about 60% daily regime accuracy.
 | `CONFIRMATION_RESULTS.md` | the 18 verdicts and secondary measures (seeds 44xxxx) |
 | `MECHANISM_SENSITIVITY.md` | supplementary decomposition, distributions, contribution ratio, margins (seeds 45xxxx) |
 | `FAILURE_MODES.md` | where the recommendations fail, limitations, defects found |
+| `CORRECTIONS_2026-12-28.md` | documentation corrections after review (units, memo bottom line, H6b wording) |
 | `figures/` | eight figures drawn from the stored results |
 | `results/` | every number in the reports, as JSON |
 
@@ -35,7 +37,7 @@ signal of about 60% daily regime accuracy.
 |---|---|
 | `lump_vs_dca.png` | lump sum against 3 to 24-month schedules: terminal wealth and the paired gap |
 | `dip_waiting.png` | the cost of waiting for 5 to 20% dips, arrival probability and price paid |
-| `deployment_duration.png` | schedule length against expected wealth, downside and drawdown |
+| `deployment_duration.png` | schedule length against the mean log gap to investing at once, downside and drawdown |
 | `tactical_cash.png` | tactical reserve size against cost and downside, $1,000 a month for 10 years |
 | `contribution_ratio.png` | four-asset portfolio: how far contributions alone hold the mix as the contribution-to-wealth ratio falls |
 | `information.png` | signal accuracy and valuation noise needed for conditional deployment |

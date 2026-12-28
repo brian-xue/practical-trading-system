@@ -98,7 +98,7 @@ four $62.50 purchases a month) against 1.7% for the most-underweight rule; its m
 - **Default deployment.** H1a and H2a are Worse, so the no-information default is to invest
   available capital on arrival. H1c is Equivalent, so a schedule of up to 3 months is an
   acceptable comfort choice at negligible cost (−0.19%, within the margin). A 12-month schedule is
-  a risk preference that costs about 1.2% of terminal wealth after 5 years in A1. H2b is Worse:
+  a risk preference that costs about 1.2 log points of terminal wealth after 5 years in A1 (about 2.2% of mean wealth). H2b is Worse:
   waiting for a dip with a deadline is not recommended either.
 - **What a schedule is.** H1b and H3b are Equivalent: schedules and reserves are temporary
   de-risking. The intervals exclude zero on the positive side (+0.25 to +0.28), so the
@@ -116,7 +116,7 @@ four $62.50 purchases a month) against 1.7% for the most-underweight rule; its m
 - **Rebalancing with contributions.** H6a and H6b are Equivalent: contribution-led rebalancing
   costs nothing in terminal wealth against monthly calendar rebalancing (both intervals are
   slightly positive). The recommendation rests on the secondary measures: no sales (H6a) or a
-  fifth of the sales (H6b), no realised gain (H6a) or 60% less (H6b), and 80% lower trading cost, against a
+  fifth of the sales, about 80% less (H6b), no realised gain (H6a) or about 60% less (H6b), and about 80% lower trading cost, against a
   tracking error of 0.45 to 0.54% instead of 0.13%.
 - **H9.** The frozen rules covered Better and Inconclusive but not Equivalent. Applying their
   intent: the gain is confirmed positive (+0.46%, interval [+0.44, +0.48]) and confirmed smaller

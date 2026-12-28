@@ -5,13 +5,15 @@ For: Brian. From: Experiment 4 (synthetic simulation and literature review only)
 
 **Bottom line.** With no information that predicts returns, invest investment capital when it
 arrives, invest every contribution when it arrives, and use contributions to rebalance before
-selling. Every "wait", "reserve" or "dip" rule tested lowered expected wealth by more than it
-lowered risk compared with simply holding a lower allocation. Conditional rules paid only with a
+selling. Every "wait", "reserve" or "dip" rule tested lowered expected wealth, and none showed a
+meaningful advantage over simply holding the same lower exposure (the 12-month schedule and the 10%
+reserve were within the margin of their exposure-matched glides, H1b and H3b). Conditional rules paid only with a
 signal of a quality that no real signal in this project has shown.
 
 ## 1. The default when no predictive information is available
 
-- Invest a lump sum now. A 12-month schedule cost 1.2% of terminal wealth after 5 years (H1a);
+- Invest a lump sum now. A 12-month schedule cost 1.2 log points of terminal wealth after 5 years, about 2.2% of
+  mean wealth (H1a);
   waiting for a 10% dip cost 8.3% (H2a), with a deadline 2.4% (H2b).
 - Invest each contribution on arrival. A 10% tactical reserve cost 0.8 to 0.9% over 10 years for a
   saver, with mixed capital and with job loss in downturns (H3a, H5, H7); a 30% reserve 2.2% (H4).
@@ -43,8 +45,9 @@ signal of a quality that no real signal in this project has shown.
 
 ## 4. Improvements that come purely from better execution and cash management
 
-- Contribution-first rebalancing with a band: about 80% lower trading cost and no realised gain or
-  60% less, at no cost in terminal wealth (H6a, H6b).
+- Contribution-first rebalancing with a band: about 80% lower trading cost, no sales and no realised
+  gain (H6a) or about 80% less selling and about 60% less realised gain (H6b), at no cost in
+  terminal wealth.
 - Small accounts with whole shares and a minimum fee: put each contribution into the single most
   underweight asset (H9, +0.46%, confirmed positive, below the margin); batch $100 contributions
   every 2 to 3 months only when a fixed fee is about 1% or more of each purchase.

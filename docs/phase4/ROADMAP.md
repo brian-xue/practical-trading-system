@@ -215,11 +215,13 @@ P4.4 is done (`exp4/FINAL_REPORT.md`, `exp4/RECOMMENDATION_MEMO.md`). 17 of 18 f
 out as predicted. Changes to the plan:
 
 - **Default deployment is settled.** Without predictive information, invest capital and contributions
-  when they arrive. A 12-month schedule cost 1.2% of terminal wealth over 5 years, waiting for a 10% dip
+  when they arrive. A 12-month schedule cost 1.2 log points of terminal wealth over 5 years (about 2.2% of
+  mean wealth), waiting for a 10% dip
   8.3%, a 10% tactical reserve 0.8 to 0.9% over 10 years. A 3-month schedule is within the 0.5% margin.
   Almost all of a schedule's effect is the exposure it does not hold.
 - **Contribution-led rebalancing is the practical result.** Same terminal wealth as monthly calendar
-  rebalancing, about 80% lower trading cost, no sales or a fifth of them, at a tracking error of about
+  rebalancing, about 80% lower trading cost, no sales or about 80% less selling, no realised gain or
+  about 60% less, at a tracking error of about
   0.5% instead of 0.13%. It is the one Experiment 4 rule worth a historical check on the
   SPY/EFA/IEF/GLD portfolio and, later and only with Brian's approval, a shadow arm. The shadow
   configuration is not changed.
