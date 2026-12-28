@@ -6,6 +6,17 @@ designed after the confirmation and is supplementary evidence. The policy was no
 Tables: V2_TABLES.md section 3. Raw results: `results_v2/v2_core70.json`. Code:
 `scripts/p4e3_v2_study.py core70` (seeds 33101 evaluation, 33102 calibration; 2,000 and 1,000 paths).
 
+> **v3 note (2026-12-28, final correction round).** Two readings below are revised. First, the "timing"
+> term here (CORE70_dip minus the matched passive hold) includes the rebalancing gain that reversion pays
+> to any policy that trades at all, so it overstates what dip timing adds. Against the exposure-matched
+> monthly mix, which also rebalances, CORE70_dip clears the 0.25 pp margin in 13 of 31 reverting cells,
+> against 20 of 31 for the passive hold (V3_TABLES.md section 1). Second, the last bullet's choice of the
+> passive hold as the test benchmark is withdrawn. The primary benchmark for every policy, in screening
+> and in the final test, is now the exposure-matched monthly mix, the frozen protocol's benchmark; the
+> passive holds and buy-and-hold are secondary comparisons for attribution
+> (HISTORICAL_VALIDATION_PROPOSAL.md revision 3, CORRECTIONS_V3_2026-12-28.md section 2). The numbers in
+> this document are unchanged.
+
 ## The policy and the benchmarks
 
 CORE70_dip holds a 70% core that it never sells and buys dip tranches from the remaining 30% cash after
@@ -126,5 +137,8 @@ likely and severe.
 - Its results against buy-and-hold are mostly an exposure choice. A passive hold of about 75 to 90% (or
   70% plus cash) gets the cash effect without any trading, and it beat CORE70_dip in the slow declines, in
   E1 and when an impairment came early.
-- For a historical test, the benchmark that isolates the claim is the passive hold at the same exposure,
-  not only the monthly mix or buy-and-hold. HISTORICAL_VALIDATION_PROPOSAL.md now uses all four.
+- ~~For a historical test, the benchmark that isolates the claim is the passive hold at the same exposure,
+  not only the monthly mix or buy-and-hold. HISTORICAL_VALIDATION_PROPOSAL.md now uses all four.~~
+  [v3: withdrawn. The passive hold credits CORE70_dip with the rebalancing gain, so the screening map and
+  the final test would test different claims. Revision 3 of the proposal uses the exposure-matched
+  monthly mix as the primary benchmark, with the passive holds and buy-and-hold reported alongside.]

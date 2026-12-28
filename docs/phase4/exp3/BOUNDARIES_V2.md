@@ -56,6 +56,13 @@ come out of the corrected map:
   the weakest (−0.09) is one standard error, which such a test cannot reliably detect. (v2 first said
   four of the six; that count was wrong.)
 
+> **v3 correction, 2026-12-28.** Two standard errors is not reliable detection: a cell two standard errors
+> from zero is detected about half the time. A Monte Carlo power analysis (V3_TABLES.md section 2) of the
+> ten-year two-sided monthly test at 5% gives 80% power only at about −0.29 or stronger (h = 10, σ_X of 5%
+> or more). At −0.23 to −0.25 power is 72 to 79%, at −0.17 to −0.18 it is 44 to 46%, at −0.09 it is 15%,
+> and for slow reversion it stays near the 5% false-positive rate. A one-sided test or twenty years of data
+> brings the −0.23 to −0.25 cells above 80%.
+
 So v1's statement that the reversion that pays "cannot be told apart from a random walk" holds near the
 slow boundaries it was computed at, not in general. It is also a statement about one simple test. Variance
 ratios across horizons, a valuation anchor, a spread with an economic link or a longer or cross-sectional
@@ -71,7 +78,8 @@ cannot be identified.
   40 bp} at the same two half-lives; and a rerun of v1's own grid in x_vol units (h ∈ {80, 160, 320} by
   x_vol ∈ {10, 20, 30%}) on new seeds.
 - **Paths:** 2,000 evaluation paths per cell (seed 33001; rerun 33003) and 1,000 independent calibration
-  paths (33002; rerun 33004). v1 used 400.
+  paths (33002; rerun 33004). The v1 boundary scan used 300 paths per cell, with the matched weight
+  calibrated on 200 (corrected in v3; an earlier version said 400, which is the exploration study's count).
 - **Measure:** d = mean log growth minus that of a monthly constant mix at the policy's mean exposure, pp
   a year. The weight is calibrated on the independent paths.
 - **Uncertainty:** the standard error adds the paired-path error and the calibration error (the slope of
@@ -158,8 +166,8 @@ h ≤ 80.
   zero or below it). With reversion the gain is real and grows with deviation size and speed, until the
   dip ladders break down at extreme volatility.
 - **Changed:** the paying region is described by half-life and stationary SD together, per policy. It
-  includes fast, small deviations, of which a ten-year monthly test detects only the stronger ones, as
-  well as slow, large ones that it cannot detect.
+  includes fast, small deviations, of which a ten-year monthly test reliably detects only the fastest
+  (h = 10; v3 power analysis), as well as slow, large ones that it cannot detect.
 - **Weakened:** the specific v1 thresholds. The dip-buying and deviation-rule boundaries at h = 320 and
   h = 160 are inconclusive. The fair-value stability limit depends on the half-life and is much tighter at
   h = 160.

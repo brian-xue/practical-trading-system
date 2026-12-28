@@ -1,6 +1,6 @@
 # Phase 4 — Prioritised roadmap
 
-Status: proposal 2026-12-24; updated 2026-12-25 after Experiment 1 (section 5) 2026-12-27 after Experiment 2 (section 6) and 2026-12-28 after Experiment 3 (section 7). Effort in working sessions of the kind used in Phase 3. Every
+Status: proposal 2026-12-24; updated 2026-12-25 after Experiment 1 (section 5) 2026-12-27 after Experiment 2 (section 6) and 2026-12-28 after Experiment 3 (section 7, with correction rounds 7.1 and 7.2). Effort in working sessions of the kind used in Phase 3. Every
 experiment gets a frozen protocol before confirmation. No step involves real-money or paper
 trading, real-market threshold fitting or paid data.
 
@@ -174,11 +174,37 @@ A review of Experiment 3 found three execution-engine defects and a parameteriza
   paths.
 - **Detectability is narrower than v1 said.** Slow reversion near the boundary (monthly autocorrelation
   about −0.02) cannot be detected by one ten-year autocorrelation test; fast reversion that also pays
-  (−0.09 to −0.36) is detected only at the stronger end (about −0.18 or more), not at −0.09. The point that reversion must be established independently of the returns to be
+  (−0.09 to −0.36) is detected with 80% power only at about −0.29 or stronger, half-life 10 sessions
+  (v3 power analysis; v2 said about −0.18). The point that reversion must be established independently of the returns to be
   traded still stands.
 - **CORE70_dip is weaker than v1 reported** (`exp3/CORE70_DIP_ROBUSTNESS.md`, post hoc): its dip timing
   is about zero without reversion, and its results against buy-and-hold come from the cash it holds.
   The frozen verdict is kept; it is still not proposed for forward observation.
 - **The historical falsification proposal is revised** (revision 2): stationary deviation size and
-  half-life with intervals, per-policy maps, the passive-hold benchmark, a power check, an explicit
+  half-life with intervals, per-policy maps, the passive-hold benchmark (replaced in revision 3, section
+  7.2), a power check, an explicit
   inconclusive outcome, and relative value as a separate design. It is not run and needs Brian's yes.
+
+### 7.2 Final correction round v3 (2026-12-28)
+
+A second review found one more engine defect, a benchmark mismatch in the proposal and an informal
+power argument (`exp3/CORRECTIONS_V3_2026-12-28.md`). After the fixes:
+
+- **The confirmation verdicts are identical again.** Floating-point rounding made some exactly funded
+  whole-share orders look a few ulps too expensive (2,651 of 19,001 in the review's sweep); the check now
+  accepts a cost within 8 ulps of the cash, debits at most the cash and keeps the full commission.
+  Integer starting capital no longer fails. The largest change in any rerun number was 3e-11.
+- **One benchmark from screening to final test.** The exposure-matched monthly mix is the primary
+  benchmark for every policy, with mean log growth difference as the estimand. The passive hold credits
+  any trading policy with the rebalancing gain under reversion (up to 8 pp a year in the fastest cells),
+  so it stays a secondary comparison only. Against the mix, CORE70_dip clears the margin in 13 of 31
+  reverting cells (20 of 31 against the passive hold).
+- **Power, measured.** A ten-year monthly autocorrelation test at 5% has the right size and reaches 80%
+  power only at monthly autocorrelation of about −0.29 or stronger. It can confirm 2 to 4 of each
+  policy's paying cells, all at half-life 10 sessions.
+- **The historical falsification proposal is revised again** (revision 3): selection without price
+  data, identification, benchmark calibration and one out-of-sample evaluation as separate frozen
+  stages; a no-interpolation rule for estimates between grid points; Holm correction; a power gate. It
+  is not run and needs Brian's yes.
+- **Experiment 3 is ready to close.** No conclusion changed; detectability weakened and the reading of
+  CORE70_dip's timing against the passive hold changed.

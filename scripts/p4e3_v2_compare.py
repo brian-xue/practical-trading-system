@@ -1,15 +1,22 @@
-"""Compare a results_v2 rerun (corrected execution engine) with the frozen v1 results.
+"""Compare a rerun on a corrected execution engine with an earlier set of results.
 
 Walks both JSON trees and reports the largest absolute difference over numeric leaves, the leaf
-where it occurs and any structural differences. Run:
-  uv run python scripts/p4e3_v2_compare.py confirm.json mech_capital.json explore.json:D6
+where it occurs and any structural differences. Run from the repository root:
+  uv run --frozen python scripts/p4e3_v2_compare.py confirm.json mech_capital.json \
+      explore.json:D6_suspension_illiquidity
+compares results_v2 with the frozen v1 results and writes results_v2/v2_compare.json. v3 (2026-12-28):
+  uv run --frozen python scripts/p4e3_v2_compare.py --base docs/phase4/exp3/results_v2 \
+      --new docs/phase4/exp3/results_v3 --out docs/phase4/exp3/results_v3/v3_compare.json \
+      confirm.json mech_capital.json explore.json:D6_suspension_illiquidity
+An explore key may be abbreviated to a unique prefix of the environment name (D6 for
+D6_suspension_illiquidity); the full name is the documented form.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
-import sys
 from pathlib import Path
 
 from pts.strict_json import dumps_strict
@@ -45,10 +52,19 @@ def walk(a, b, path, acc):
         acc["structural"].append(f"{path} ({a!r} vs {b!r})")
 
 
-def compare(name):
+def _resolve(sub, keys):
+    if sub in keys:
+        return sub
+    hits = [k for k in keys if k.startswith(sub)]
+    if len(hits) == 1:
+        return hits[0]
+    raise KeyError(f"{sub!r} matches {len(hits)} of {sorted(keys)}")
+
+
+def compare(name, base=V1, new=V2):
     fn, _, sub = name.partition(":")
-    a = json.loads((V1 / fn).read_text())
-    b = json.loads((V2 / fn).read_text())
+    a = json.loads((Path(base) / fn).read_text())
+    b = json.loads((Path(new) / fn).read_text())
     if fn.startswith(("confirm", "explore")):
         a, b = a["rows"], b["rows"]
     if fn == "mech_capital.json":  # cells come back in pool order: key them by setting
@@ -60,6 +76,7 @@ def compare(name):
 
         a, b = keyed(a), keyed(b)
     if sub:
+        sub = _resolve(sub, set(a) & set(b))
         a, b = a[sub], b[sub]
     elif fn.startswith("explore"):
         raise SystemExit("explore needs :ENV")
@@ -70,8 +87,14 @@ def compare(name):
 
 
 if __name__ == "__main__":
-    out = {n: compare(n) for n in sys.argv[1:]}
-    (V2 / "v2_compare.json").write_text(dumps_strict(out))
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("names", nargs="+", help="file[:ENV] under both result directories")
+    ap.add_argument("--base", default=str(V1), help="earlier results (default: frozen v1)")
+    ap.add_argument("--new", default=str(V2), help="rerun results (default: results_v2)")
+    ap.add_argument("--out", default=str(V2 / "v2_compare.json"))
+    args = ap.parse_args()
+    out = {n: compare(n, args.base, args.new) for n in args.names}
+    Path(args.out).write_text(dumps_strict(out))
     for n, r in out.items():
         print(
             n,

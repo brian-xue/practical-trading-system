@@ -11,6 +11,15 @@ shadow system and `configs/ops/shadow_v1.yaml` are untouched.
 > reassessed against passive benchmarks (CORE70_DIP_ROBUSTNESS.md, post hoc). Questions 4, 7 and 10, the
 > summary and the situations table are corrected below; CORRECTIONS_V2_2026-12-28.md lists every change.
 
+> **Corrections v3, 2026-12-28.** A floating-point affordability error (exactly funded whole-share orders
+> filled one share short) and an integer-capital crash were fixed; every affected run was repeated and the
+> confirmation verdicts are again identical. The monthly constant mix at matched exposure is now the
+> primary benchmark for every policy, at screening and at the final historical test; CORE70_dip's lead
+> over a matched passive hold also counts the rebalancing gain, so it overstates timing. A Monte Carlo
+> power analysis replaces the two-standard-error argument: a ten-year monthly test has 80% power only at
+> monthly autocorrelation of about −0.29 or stronger. HISTORICAL_VALIDATION_PROPOSAL.md is at revision 3.
+> CORRECTIONS_V3_2026-12-28.md lists every change; V3_TABLES.md has the numbers.
+
 ## Summary
 
 Price fluctuations can be monetized only where they contain price-level predictability, usually mean
@@ -99,8 +108,9 @@ that a break cannot remove more than the harvest. **Observable by a real investo
 costs, account size and inventory are observable. The reversion itself is harder. Slow reversion
 near the boundary (half-life 160 to 320 sessions) implies monthly return autocorrelation of about −0.01 to
 −0.04, which a ten-year autocorrelation test on one asset cannot separate from zero. Fast reversion that
-also pays (half-life 10 to 20) implies −0.09 to −0.36; such a test reliably detects only the stronger
-end (about −0.18 or more, two standard errors), not −0.09 (BOUNDARIES_V2.md section 1). Other tests and independent anchors have more power than one autocorrelation estimate.
+also pays (half-life 10 to 20) implies −0.09 to −0.36; a ten-year two-sided test at 5% has 80% power
+only at about −0.29 or stronger, 72 to 79% at −0.23 to −0.25, about 45% at −0.18 and 15% at −0.09 (v3
+power analysis, V3_TABLES.md section 2; v2 said "about −0.18 or more, two standard errors"). Other tests and independent anchors have more power than one autocorrelation estimate.
 
 ## Predictions from the theory, checked
 
@@ -158,8 +168,8 @@ enough reversion to sit inside the boundaries of question 4. For slow reversion 
 autocorrelation of about −0.017 and yearly of about −0.10 to −0.15 (v1 said −0.03 and −0.16 for the
 deviation rule, an error of units). One ten-year autocorrelation test on one asset cannot detect that
 (standard errors 0.09 monthly and 0.32 yearly). Fast reversion that also pays implies monthly
-autocorrelation of −0.09 to −0.36, which it detects only at the stronger end (about −0.18 or more),
-not at −0.09. So the claim that the reversion cannot be measured holds
+autocorrelation of −0.09 to −0.36, which it detects with 80% power only at about −0.29 or stronger
+(half-life 10 sessions; v3 power analysis). So the claim that the reversion cannot be measured holds
 only for slow reversion and only for that test. The most useful information is still structural: a valuation anchor, a contractual or economic link in
 a spread, or a known liquidity pattern, established independently of the returns to be traded.
 
@@ -186,7 +196,10 @@ CORE70_dip's dip timing was −0.07 to +0.01 pp, so its gap to buy-and-hold ther
 cash it holds. Under reversion its timing was +0.35 to +1.60 pp against a passive hold at the same
 exposure, but it still trailed buy-and-hold in B2 and B5. In slow declines and E1 a passive hold at the
 same exposure did better. Its terminal wealth was below buy-and-hold's in 13 of 16 markets. A historical
-test therefore has to compare it with that passive hold, not only with the monthly mix.
+~~test therefore has to compare it with that passive hold, not only with the monthly mix.~~ [v3: the
+passive hold credits it with the rebalancing gain under reversion, so it overstates timing. The historical
+test uses the exposure-matched monthly mix as the primary benchmark, as in screening, with the passive
+holds reported alongside; against the mix it clears the margin in 13 of 31 reverting cells.]
 
 **11. Which approaches should be abandoned?** Re-centring and moving-centre grids (they turn trends into
 realized losses), averaging down with growing tranches (expected gain gone at a 5 to 7% break probability),
@@ -213,6 +226,11 @@ hidden-regime catalog (E1 to E3, B5) is one reasonable set; the candidate result
 From the repository root (the confirmation reads its seeds and path count from `protocol.json` and refuses
 to start if PROTOCOL.md does not match the stored hash):
 
+The v1 and v2 blocks write into `results/` and `results_v2/`, which are kept as the audit record, and they
+now run on the corrected engine. To regenerate those records as they were, run them in a separate clone at
+f004235 (v1) or c365adb (v2). `p4e3_analyze.py` takes only `--out` and has no `--help`: run without `--out`,
+it rewrites `results/confirm_verdicts.json`.
+
 ```
 uv run --frozen pytest tests/test_p4e3_inventory.py -q
 uv run --frozen python scripts/p4e3_math_checks.py
@@ -234,7 +252,22 @@ uv run --frozen python scripts/p4e3_run.py confirm --out docs/phase4/exp3/result
 uv run --frozen python scripts/p4e3_analyze.py --out docs/phase4/exp3/results_v2
 uv run --frozen python scripts/p4e3_mech.py capital --out docs/phase4/exp3/results_v2
 uv run --frozen python scripts/p4e3_run.py explore --paths 400 --envs D6_suspension_illiquidity --out docs/phase4/exp3/results_v2
-uv run --frozen python scripts/p4e3_v2_compare.py confirm.json mech_capital.json explore.json:D6
+uv run --frozen python scripts/p4e3_v2_compare.py confirm.json mech_capital.json explore.json:D6_suspension_illiquidity
 uv run --frozen python scripts/p4e3_v2_study.py param bounds core70
 uv run --frozen python scripts/p4e3_v2_tables.py
 ```
+
+Corrections v3 (writes to `results_v3/`, leaves `results/` and `results_v2/` untouched):
+
+```
+uv run --frozen pytest tests/test_p4e3_execution_v3.py -q
+uv run --frozen python scripts/p4e3_run.py confirm --out docs/phase4/exp3/results_v3
+uv run --frozen python scripts/p4e3_analyze.py --out docs/phase4/exp3/results_v3
+uv run --frozen python scripts/p4e3_mech.py capital --out docs/phase4/exp3/results_v3
+uv run --frozen python scripts/p4e3_run.py explore --paths 400 --envs D6_suspension_illiquidity --out docs/phase4/exp3/results_v3
+uv run --frozen python scripts/p4e3_v2_compare.py --base docs/phase4/exp3/results_v2 --new docs/phase4/exp3/results_v3 --out docs/phase4/exp3/results_v3/v3_compare.json confirm.json mech_capital.json explore.json:D6_suspension_illiquidity
+uv run --frozen python scripts/p4e3_v3_study.py bench power
+uv run --frozen python scripts/p4e3_v3_tables.py
+```
+
+The full test suite is `uv run --frozen pytest -q`.

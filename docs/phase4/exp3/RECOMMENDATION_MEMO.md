@@ -23,8 +23,9 @@ claim about price-level reversion that must be established before it is tested.
    deviations (2.5 to 5% at a half-life of 10 to 40 sessions) pay as well as slow, large ones (15 to 20%
    at 160 to 320). v1's "deviations of about 20% or more" confused two volatilities and is withdrawn. Slow
    reversion near the boundary implies monthly autocorrelation of about −0.02, which a ten-year test on one
-   asset cannot detect. Fast reversion implies −0.09 to −0.36; a ten-year test reliably detects only
-   the stronger end (about −0.18 or more, two standard errors), not −0.09.
+   asset cannot detect. Fast reversion implies −0.09 to −0.36; a ten-year two-sided test has 80% power
+   only at about −0.29 or stronger (half-life 10 sessions), 72 to 79% at −0.23 to −0.25 and about 45% at
+   −0.18 (v3 power analysis, V3_TABLES.md; v2's "about −0.18, two standard errors" overstated it).
 3. **The gain shrinks under realistic information.** With an estimated fair value about 20 to 60% of the
    oracle gain survived; estimated Kelly sizing lost money where reversion was weak.
 4. **The failures are large and the successes small.** Trends cost the deviation rule up to 7.5 pp a year
@@ -37,6 +38,10 @@ claim about price-level reversion that must be established before it is tested.
    the same exposure (CORE70_DIP_ROBUSTNESS.md) found its dip timing worth −0.07 to +0.01 pp without
    reversion; where it beat buy-and-hold without reversion, the cash it keeps did the work. It does better
    relative to buy-and-hold when the asset is later impaired, because it holds less of it.
+   Against the passive hold its lead looks larger (up to +5.1 pp a year), but that lead includes the
+   rebalancing gain any trading policy earns under reversion; against the monthly mix at the same exposure,
+   the frozen benchmark and now the primary one for every policy, it clears the margin in 13 of 31
+   reverting cells (v3, V3_TABLES.md section 1).
 
 ## What to keep
 
@@ -48,8 +53,10 @@ claim about price-level reversion that must be established before it is tested.
 
 ## Decisions for Brian
 
-1. Whether to fund the historical falsification test in HISTORICAL_VALIDATION_PROPOSAL.md (no fitting; it
-   measures reversion with its uncertainty and runs the frozen candidate unchanged). It needs your yes and
+1. Whether to fund the historical falsification test in HISTORICAL_VALIDATION_PROPOSAL.md (revision 3; no
+   fitting; four separated stages, one benchmark from screening to the final test, a power gate, and the
+   frozen candidate run unchanged). Its own power analysis says most paying regions would end
+   inconclusive. It needs your yes and
    uses only free data on your Mac.
 2. Whether to close Phase 4's research track here. Experiments 1 to 3 all point the same way: cost control
    and exposure choice matter, and trading rules add value only with predictability established

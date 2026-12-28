@@ -35,6 +35,8 @@ import numpy as np
 
 from .env3 import YEAR, Market
 
+_ULP_TOL = 8 * np.finfo(float).eps  # v3 affordability tolerance, relative (about 1.8e-15)
+
 
 @dataclass(frozen=True)
 class ExecConfig:
@@ -168,7 +170,8 @@ def _bridge(mk: Market, t: int, K: int) -> np.ndarray:
 class Book:
     def __init__(self, P: int, ex: ExecConfig):
         self.ex = ex
-        self.cash = np.full(P, ex.capital)
+        # v3: always float, so integer capital (e.g. 1000) cannot make an int64 cash array
+        self.cash = np.full(P, float(ex.capital), dtype=float)
         self.sh = np.zeros(P)
         self.basis = np.zeros(P)
         self.realized = np.zeros(P)
@@ -197,24 +200,35 @@ class Book:
             n = qq * px
             return n, np.where(qq > 0, np.maximum(ex.comm * n, ex.fmin), 0.0)
 
-        # rounding (floor with a 1e-9 tolerance, or float error) can leave the order a hair
-        # above the cash: shrink the order, never the fee (v1 set the fee to zero and kept q)
+        def _fits(qq):
+            # v3 (2026-12-28): the mathematically exact cost of an exactly funded order can come
+            # out a few ulps above the cash in floating point (1000.30 at 99.93 gives
+            # 1000.3000000000001). Accept a total within 8 ulps of the larger of cash and cost:
+            # about 2e-12 on $1,000, far below a cent, so it cannot fund a real overspend.
+            n, fee = _fee(qq)
+            cost = n + fee
+            return cost <= self.cash + _ULP_TOL * np.maximum(np.abs(self.cash), np.abs(cost))
+
+        # rounding (floor with a 1e-9 tolerance, or float error) can leave the order above the
+        # cash: shrink the order, never the fee (v1 set the fee to zero and kept q)
         for _ in range(3):
-            notional, fee = _fee(q)
-            over = (q > 0) & (notional + fee > self.cash)
+            over = (q > 0) & ~_fits(q)
             if not over.any():
                 break
             if ex.integer_shares:
                 q = np.where(over, np.maximum(q - 1.0, 0.0), q)
             else:
                 q = np.where(over, q * (1.0 - 1e-12) - 1e-12, q)
-        notional, fee = _fee(q)
-        bad = (q > 0) & (notional + fee > self.cash)
-        q = np.where(bad, 0.0, q)
+        q = np.where((q > 0) & ~_fits(q), 0.0, q)
         q = np.where(q * px < max(ex.min_notional, 1e-9), 0.0, q)
         notional, fee = _fee(q)
-        self.cash -= notional + fee
-        self.basis += notional + fee
+        # the debit is the full cost, except that an accepted order whose float cost is a few ulps
+        # above the cash takes exactly the cash, so cash never goes negative; the fee is recorded
+        # in full either way
+        debit = np.minimum(notional + fee, self.cash)
+        debit = np.where(q > 0, debit, 0.0)
+        self.cash -= debit
+        self.basis += debit
         self.sh += q
         self.commission += fee
         self.spread += q * spread_px
@@ -261,7 +275,7 @@ def run(policy, mk: Market, ex: ExecConfig) -> Result:
     K = ex.intraday_steps
     years = (T - start) / YEAR
 
-    W_prev = np.full(P, ex.capital)
+    W_prev = np.full(P, float(ex.capital), dtype=float)
     peak = W_prev.copy()
     maxdd = np.zeros(P)
     uw5 = np.zeros(P)

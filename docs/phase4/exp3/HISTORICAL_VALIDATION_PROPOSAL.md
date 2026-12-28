@@ -1,100 +1,152 @@
 # Proposal: historical falsification tests for Experiment 3 (not run)
 
-Status: proposal only, revision 2, 2026-12-28. Nothing here has been run. It needs Brian's explicit yes,
-uses only free data on his Mac, and must not tune any parameter on historical returns. Revision 1 is kept
-in git history. This revision uses the corrected parameterization, per-policy boundaries, the additional
-benchmarks from the CORE70_dip reassessment, a power check and explicit inconclusive outcomes, and splits
-single-asset reversion from relative value.
+Status: proposal only, revision 3, 2026-12-28. Nothing here has been run. It needs Brian's explicit yes,
+uses only free data on his Mac, and must not tune any parameter on historical returns. Revisions 1 and 2
+are kept in git history. The 2022-2026 window stays locked under the Stage 2 rule and is not used unless
+Brian decides otherwise.
 
-## What changed from revision 1
+## What changed from revision 2
 
-- Reversion is measured as a half-life and a **stationary** deviation SD σ_X, not an innovation
-  volatility (BOUNDARIES_V2.md section 1).
-- Each policy is judged against **its own** boundary map in (h, σ_X), not a shared threshold.
-- CORE70_dip is compared with four benchmarks, not one.
-- Every test has three possible outcomes: supported, rejected, inconclusive. A required power check
-  decides beforehand which outcomes the data can deliver.
-- Single-asset mean reversion and relative value are two separate designs, A and B, with separate frozen
-  universes and separate decisions.
+- **One benchmark and one estimand per policy, used at screening and at the final test.** Revision 2
+  screened assets with maps drawn against the exposure-matched monthly constant mix but tested
+  CORE70_dip's timing against a matched passive hold. These are different hypotheses and can disagree
+  (section 2). Revision 3 uses the matched monthly mix for both steps, for every policy.
+- **Power is measured, not argued.** The informal "two standard errors" rule is replaced by a Monte Carlo
+  power analysis of the ten-year monthly autocorrelation test (section 3, POWER_ANALYSIS in
+  V3_TABLES.md).
+- **Four separated stages** with their own data and their own frozen outputs (section 4).
+- **Rules fixed in advance** for inconclusive results and for estimates that fall between grid points
+  (section 5).
 
-## Design A: single-asset reversion around an anchor
+## 1. Questions
 
-**Questions.**
+Design A, single-asset reversion around an anchor:
 
-1. Does any candidate asset show reversion inside a policy's paying region, measured with its uncertainty?
-2. On those assets, does the policy, run unchanged, beat its benchmarks by more than the 0.25 pp margin?
+1. Does any candidate asset show reversion inside a policy's paying region, with its uncertainty?
+2. On those assets, does the policy, run unchanged, beat its primary benchmark by more than the 0.25 pp
+   margin out of sample?
 
-**Universe, frozen before any data is read.** A small set with a stated economic reason to revert against
-a named anchor, for example broad index ETFs against a valuation measure published at the time. The list,
-the anchor and the reason for each go in a frozen file first.
+Design B, relative value between linked assets, is a separate proposal (section 7).
 
-**Measurement (question 1).**
+## 2. Primary benchmark and estimand, per policy
 
-- Fit the log price minus the anchor as an AR(1) and report the half-life h and σ_X, each with a
-  block-bootstrap interval. Report σ_X directly; do not report the innovation volatility as a deviation
-  size.
-- Variance ratios at 1, 3, 6, 12 and 24 months, with intervals, and the implied monthly and yearly
-  autocorrelation from the fitted model.
-- Place the joint interval of (h, σ_X) on each policy's map in V2_TABLES.md. The outcome per asset and
-  policy is: **inside** (the whole interval lies in that policy's region A), **outside** (the whole
-  interval lies in its regions 0 or L, or in the no-reversion cell), or **inconclusive** (anything else).
-- Also report the volatility of the anchor itself: the maps assume a fair value whose volatility is known,
-  and the paying region shrinks quickly as it rises at long half-lives.
+| Policy | Primary benchmark | Estimand (decision) | Secondary, reported only |
+|---|---|---|---|
+| DIP_peak_dollar | Monthly constant mix at the policy's mean exposure | Mean log growth difference, pp a year | Buy-and-hold |
+| GRID_geo_fixed | same | same | Buy-and-hold |
+| DEV_linear | same | same | Buy-and-hold |
+| CORE70_dip | same | same | Buy-and-hold; matched passive hold; 70% hold plus 30% cash |
+| CORE70_grid | same | same | Buy-and-hold; matched passive hold |
 
-**Policy test (question 2), only for assets marked inside.**
+The mix weight is calibrated on the calibration window only (stage 3). The boundary maps that screen assets
+in stage 2 (BOUNDARIES_V2.md and V2_TABLES.md) are drawn against this same benchmark with this same
+estimand, so a cell's region letter answers the question the final test asks.
 
-- Policies, with the parameters frozen in `protocol.json`: DIP_peak_dollar, GRID_geo_fixed, DEV_linear,
-  CORE70_dip and CORE70_grid.
-- Benchmarks: an exposure-matched constant mix rebalanced monthly; buy-and-hold; a passive hold whose
-  initial weight matches the policy's mean exposure; and, for CORE70_dip, a 70% hold with 30% cash. The
-  weights are calibrated on an earlier period than the test.
-- Decomposition for CORE70_dip, as in CORE70_DIP_ROBUSTNESS.md: timing (policy minus passive hold at the
-  same exposure) and cash retained (that passive hold minus buy-and-hold). The claim being tested is the
-  timing term.
-- Measures: mean log growth difference (primary), log of mean terminal wealth, drawdown and time
-  underwater. Realized profit is shown, not used.
-- Next-open execution, the same cost model, whole shares at the account size stated in the frozen file.
-- Statistics: paired block-bootstrap intervals of the yearly differences; Holm correction across assets
-  and policies.
-- Outcome per asset and policy: **supported** if the corrected interval for the timing term lies above
-  +0.25 pp; **rejected** if it lies below +0.25 pp; **inconclusive** otherwise.
+Why not the matched passive hold. A passive hold never rebalances, so in a reverting market it loses the
+rebalancing gain that a monthly mix collects. A policy that rebalances at all is then credited with that
+gain as if it were timing. In the v3 study (V3_TABLES.md section 1) CORE70_dip's lead over the passive
+hold exceeds its lead over the monthly mix in every reverting cell, and the gap grows with the deviation
+size: at h = 40 sessions and σ_X = 20% the lead is about +0.11 pp over the mix and about +2.6 pp over the
+passive hold. The passive-hold comparison stays in the report as attribution (how much comes from
+rebalancing at all, how much from cash), never as the pass rule. The frozen v1 confirmation verdict,
+which used the mix, is unchanged.
 
-**Power check, before any return is read.** With the planned history length, compute by simulation from
-the boundary model the width of the interval for (h, σ_X) and for the yearly difference. If a policy's
-interval would be wider than its whole paying region, or the difference interval wider than about 1 pp,
-the test can only end inconclusive for that policy; say so in the frozen file and drop it from question 2
-rather than run a test that cannot decide. As a guide, the spread of d across single ten-year paths is about 45 times (the square
-root of 2,000) the 2,000-path standard errors in V2_TABLES.md, a median of about 0.9 pp a year (0.25 to
-6 pp across cells). One asset's decade can therefore resolve the strong-reversion cells but not the cells near the
-margin.
+## 3. What the identification test can see
 
-## Design B: relative value between linked assets (separate proposal)
+The ten-year monthly lag-1 autocorrelation test at 5%, simulated under the Experiment 3 model (fair value
+volatility 12%, 50,000 paths per cell, exact null critical values from 100,000 paths; V3_TABLES.md
+section 2):
 
-The same structure applied to a spread rather than a price: two or three ETF pairs with an economic link
-(same exposure, different listing or share class), frozen before any data is read. The spread is measured
-the same way (h, σ_X of the log spread, variance ratios), and the policy is a deviation rule on the spread
-with its matched benchmark. Spread reversion is a different claim from single-asset reversion. Its result
-does not count for or against design A, and design A's does not count for B. It needs its own frozen file
-and its own yes.
+- **Size.** The simulated critical values give exactly 5%. The usual asymptotic test with the −1/n bias
+  correction has size 4.7% two-sided and one-sided; without the correction the one-sided test rejects
+  5.7% of the time.
+- **Power, two-sided, ten years.** At least 80% only at h = 10 with σ_X of 5% or more (0.91 to 0.99).
+  At h = 10, σ_X = 2.5% it is 0.44; at h = 20, σ_X = 5% (monthly autocorrelation about −0.18) it is 0.46;
+  at h = 40 it is 0.06 to 0.31; at h = 80 at most 0.11; at h of 160 or more it is the 5% size.
+- **One-sided or twenty years.** Either one adds h = 20 with σ_X of 10% or more to the cells with 80%
+  power. Twenty years of history are not available for most candidate anchors.
+- **Paying cells it can confirm.** Of each policy's region-A cells, the ten-year two-sided test reaches
+  80% power in 3 of 16 for DIP_peak_dollar, 4 of 20 for GRID_geo_fixed, 4 of 23 for DEV_linear, 3 of 13
+  for CORE70_dip and 2 of 2 for CORE70_grid, all at h = 10. Most of every other policy's paying region
+  lies at h of 40 or more, where power is below about 30%.
 
-## Periods and biases
+So for most of the paying region a failure to reject is the expected outcome even when the reversion is
+there. This test can rule a fast-reverting asset in, but it cannot rule a slow one in or out. Stage 2
+therefore treats "not detected" as inconclusive, not as "no reversion". This proposal does not add other
+identification methods (out of scope for this round); the AR(1) fit's joint interval needs its own
+simulated coverage check in the frozen file before data is read.
 
-- An earlier period is used only for benchmark calibration, a later period for the test; both are fixed
-  before returns are read. Subperiod stability is reported, not used to select.
-- Report: survivorship of the chosen ETFs, look-ahead in any valuation anchor, dividend and split handling,
-  and the small number of independent reversion episodes, which limits power more than the number of days.
+## 4. Stages and the data each one may see
 
-## Decisions the results lead to
+All windows end before 2022. Each stage writes its output to a frozen, hashed file before the next stage
+reads any data.
+
+1. **Asset and hypothesis selection.** Uses no price data. A short list of assets, each with a named
+   anchor that was published at the time (for example a valuation measure) and a stated economic reason
+   to revert against it. Every asset considered is recorded, including those dropped and why, so the
+   number of hypotheses is known for the multiple-testing count.
+2. **Reversion identification and parameter estimation**, on the estimation window E only. Fit the log
+   price minus the anchor as an AR(1); report h and σ_X with a joint block bootstrap (both from the same
+   resamples, so their correlation is kept), the anchor's own volatility, variance ratios at 1 to 24
+   months, and the autocorrelation test of section 3. Place the joint region on each policy's map with the
+   rule in section 5. Output per asset and policy: inside, outside or inconclusive.
+3. **Benchmark calibration**, on window C, which may be E itself but never overlaps the evaluation window.
+   Calibrate the matched mix weight for each (asset, policy) marked inside, using the policy's mean
+   exposure on C. The weight and its standard error are frozen.
+4. **Out-of-sample evaluation**, on window V, after E and C, read once. Run each inside policy unchanged
+   with the frozen parameters and weight: next-open execution, the same cost model, whole shares at the
+   account size in the frozen file. Measure the mean log growth difference against the primary benchmark,
+   with a paired block bootstrap interval that adds the frozen weight uncertainty in quadrature.
+
+Leakage and selection controls:
+
+- Policy parameters are those already frozen in `protocol.json`; nothing is fitted on any window.
+- No window is moved, extended or shortened after a result is seen.
+- Stage 1 cannot use returns, so it cannot select assets that happened to revert.
+- Survivorship of the chosen ETFs, look-ahead in the anchor, and dividend and split handling are reported.
+
+## 5. Rules fixed before any data is read
+
+**Estimates between grid points.** The maps are simulated only at h of 10, 20, 40, 80, 160, 320 and σ_X of
+2.5, 5, 10, 15, 20%. No interpolation. For a policy, an asset is **inside** only if every grid cell that
+brackets the stage 2 joint 95% region is region A for that policy; **outside** only if every bracketing
+cell is region 0, L or b (or the no-reversion cell); otherwise **inconclusive**. A region that reaches
+past the grid's edge is inconclusive.
+
+**Multiple testing.** Stage 4 uses a Holm correction over every (asset, policy) pair marked inside, at 5%.
+The stage 1 record gives the full count of hypotheses considered, which is reported beside the result.
+
+**Outcomes of stage 4**, per (asset, policy):
+
+- **Supported:** the corrected interval lies above +0.25 pp.
+- **Below margin:** the corrected interval lies above 0 but includes or lies below +0.25 pp.
+- **Rejected:** the corrected interval lies below +0.25 pp and includes or lies below 0.
+- **Inconclusive:** anything else.
+
+**Power gate.** Before stage 2, simulate from the boundary model, at the planned window lengths, the width
+of the stage 2 joint region and of the stage 4 interval. If for a policy the stage 2 region would bracket
+cells of more than one kind for every plausible true cell, or the stage 4 interval would be wider than
+about 1 pp, that policy can only end inconclusive and is dropped from stage 4 in the frozen file, not run.
+On section 3's numbers this is likely for all policies except possibly at h = 10.
+
+## 6. What each result leads to
 
 - **Every asset outside for a policy:** close that policy's line.
-- **Inconclusive:** record it as inconclusive and close the line unless a longer or independent sample is
-  available; do not rerun with a different window.
-- **Inside and supported:** write a forward-only observation proposal for that asset with the same frozen
-  rules. Not trading.
-- **Inside but rejected:** the reversion exists but the policy does not capture it after costs; close the
-  policy, keep the measurement.
+- **Inconclusive at stage 2 or 4:** record it and close the line unless a longer or independent sample
+  exists; do not rerun with another window.
+- **Inside and supported:** write a forward-only observation proposal with the same frozen rules. No
+  trading.
+- **Inside and below margin or rejected:** reversion may exist but the policy does not capture enough of it
+  after costs; close the policy, keep the measurement.
+
+## 7. Design B: relative value (separate proposal)
+
+The same four stages applied to the log spread of two or three ETF pairs with an economic link (same
+exposure, different listing or share class), with a deviation rule on the spread and its own matched
+benchmark. Spread reversion is a different claim from single-asset reversion: its result does not count
+for or against design A, and design A's does not count for B. It needs its own frozen file and its own yes.
 
 ## Cost
 
-About one session per design to write the frozen file, the power check and the code, and one run on
+About one session per design to write the frozen files, the power gate and the code, then one run on
 Brian's Mac. No paid data.

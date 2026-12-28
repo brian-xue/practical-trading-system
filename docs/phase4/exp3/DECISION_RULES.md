@@ -7,6 +7,10 @@ trading. Each rule names the evidence it rests on.
 Correction v2 (2026-12-28): rule 4 is rewritten from the corrected boundary study (BOUNDARIES_V2.md), and
 rule 13 adds the passive-hold benchmark. CORRECTIONS_V2_2026-12-28.md lists every change.
 
+Correction v3 (2026-12-28): rule 4 adds the measured power of the usual test, and rule 13 names the
+exposure-matched monthly mix as the primary benchmark, with the passive hold secondary.
+CORRECTIONS_V3_2026-12-28.md lists every change.
+
 ## A. Whether to trade around fluctuations at all
 
 1. **Do not trade around fluctuations without evidence of price-level predictability.** With IID returns,
@@ -32,7 +36,9 @@ rule 13 adds the passive-hold benchmark. CORRECTIONS_V2_2026-12-28.md lists ever
    deviations; CORE70_dip needs about 10% at 40 to 80 and 15% at 160. The fair value must also be stable:
    dip buying and the grid stop paying at a fair-value volatility of about 25 to 35% a year at h = 40 and
    about 8% at h = 160. (v1 said "deviations of about 20% or more"; that figure was an innovation
-   volatility and is withdrawn.)
+   volatility and is withdrawn.) A ten-year monthly lag-1 autocorrelation test at 5% reaches 80% power
+   only at monthly autocorrelation of about −0.29 or stronger (half-life 10 sessions); most paying cells
+   cannot be confirmed by it, so "not detected" is not "absent" (V3_TABLES.md section 2).
 5. **Expect to keep a fraction of the theoretical gain.** With an estimated fair value the deviation rule
    kept about 20 to 60% of its oracle version; an estimated Kelly rule lost money where reversion was weak
    (MECHANISM_RESULTS.md 6.6). Do not size from estimated reversion parameters.
@@ -65,10 +71,11 @@ rule 13 adds the passive-hold benchmark. CORRECTIONS_V2_2026-12-28.md lists ever
     still trailed buy-and-hold in A2 (−0.57) and E2 (−0.34) because of its cash reserve.
 13. **Say whether a core is held or rebalanced, and benchmark it the same way.** A held core beats a
     rebalanced mix under momentum and loses to it under reversion; that effect can be mistaken for dip
-    timing (CONFIRMATION_RESULTS.md section 5). Compare a core-plus-sleeve policy also with a passive
-    hold at the same average exposure, which isolates the timing: for CORE70_dip the timing term was
-    −0.07 to +0.01 pp without reversion and its results against buy-and-hold came mostly from the cash it
-    holds (CORE70_DIP_ROBUSTNESS.md, post hoc).
+    timing (CONFIRMATION_RESULTS.md section 5). The primary benchmark is the monthly mix at the same
+    average exposure (v3). A passive hold at that exposure is a useful second comparison, but under
+    reversion it also credits the policy with the rebalancing gain, so it overstates timing. For CORE70_dip
+    the passive-hold timing term was −0.07 to +0.01 pp without reversion, and its results against
+    buy-and-hold came mostly from the cash it holds (CORE70_DIP_ROBUSTNESS.md, post hoc).
 
 ## E. Execution and account size
 

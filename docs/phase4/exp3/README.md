@@ -14,6 +14,12 @@ trends, breaks and estimation. One weak candidate (CORE70_dip); no strategy reco
 "20% deviations" boundary withdrawn and replaced by per-policy maps; CORE70_dip reassessed against passive
 benchmarks. Start with `CORRECTIONS_V2_2026-12-28.md` for what changed.
 
+**Final correction round v3 (2026-12-28).** Floating-point affordability and integer-capital defects
+fixed (confirmation verdicts identical); one primary benchmark (the exposure-matched monthly mix) from
+screening to final test; a Monte Carlo power analysis of the ten-year monthly autocorrelation test; the
+historical validation proposal revised to four separated stages. Start with
+`CORRECTIONS_V3_2026-12-28.md`.
+
 Experiment 2 was closed before this experiment started (`../exp2/CLOSEOUT_2026-12-28.md`).
 
 | File | Contents |
@@ -32,18 +38,21 @@ Experiment 2 was closed before this experiment started (`../exp2/CLOSEOUT_2026-1
 | `FAILURE_MODES.md` | failure modes, tail risk, hidden risks of grid reports, trajectories |
 | `ACCOUNTING_AND_EXECUTION_TESTS.md` | the 59 tests and hand-calculated examples |
 | `DECISION_RULES.md` | practical rules |
-| `HISTORICAL_VALIDATION_PROPOSAL.md` | future falsification tests, revision 2 (not run; needs approval) |
+| `HISTORICAL_VALIDATION_PROPOSAL.md` | future falsification tests, revision 3 (not run; needs approval) |
 | `CORRECTIONS_V2_2026-12-28.md` | v2 correction log: what survived, weakened or changed |
 | `BOUNDARIES_V2.md` | corrected parameterization and per-policy profitability maps (supplementary) |
 | `CORE70_DIP_ROBUSTNESS.md` | CORE70_dip against four benchmarks, impairment analysis (post hoc) |
 | `V2_TABLES.md` | generated tables for the two v2 studies |
+| `CORRECTIONS_V3_2026-12-28.md` | v3 correction log: engine, benchmark alignment, power, proposal |
+| `V3_TABLES.md` | generated tables: CORE70_dip against two benchmarks, power analysis, v3 reruns against v2 |
 | `results/` | frozen v1 JSON for exploration, confirmation, verdicts, mechanism studies and math checks |
 | `results_v2/` | engine-fix reruns and the v2 studies (see its README) |
-| `figures/` | reversion boundary, cost by spacing, trajectories, confirmation, impairment, v2 region maps |
+| `results_v3/` | v3 engine-fix reruns, benchmark maps and power analysis (see its README) |
+| `figures/` | reversion boundary, cost by spacing, trajectories, confirmation, impairment, v2 region maps, v3 benchmark maps |
 
 Code: `src/pts/portfolio/position/inventory.py` (engine), `policies3.py`, `env3.py`, `exp3.py`;
 scripts `scripts/p4e3_*.py`; tests `tests/test_p4e3_inventory.py` and
-`tests/test_p4e3_execution_v2.py`. Reproduction commands are at the end of
+`tests/test_p4e3_execution_v2.py` and `tests/test_p4e3_execution_v3.py`. Reproduction commands are at the end of
 `FINAL_REPORT.md`.
 
 ## Corrections
@@ -57,3 +66,6 @@ scripts `scripts/p4e3_*.py`; tests `tests/test_p4e3_inventory.py` and
   the old sentence in its summary of exploration (line 12); no result and no conclusion changes.
 - 2026-12-28, correction round v2. Execution engine, parameterization, boundaries, CORE70_dip and
   interpretation; see `CORRECTIONS_V2_2026-12-28.md`. PROTOCOL.md and `results/` are unchanged.
+- 2026-12-28, final correction round v3. Execution engine (exact-budget orders, integer capital),
+  benchmark alignment, power analysis, proposal revision 3, documentation; see
+  `CORRECTIONS_V3_2026-12-28.md`. PROTOCOL.md, `results/` and `results_v2/` are unchanged.

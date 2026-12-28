@@ -11,7 +11,8 @@ figures/impairment.png (questions 5 and 6).
 > **Correction v2, 2026-12-28.** In this document `s` is the annualized **innovation** volatility
 > `x_vol` of the AR(1) deviation, not the stationary deviation volatility as v1 said. The stationary SD
 > is σ_X = x_vol / sqrt(252 (1 − φ²)), so s = 20% means σ_X of 3.5% at h = 10, 13.6% at h = 160 and
-> 19.2% at h = 320. The v1 boundaries in questions 1 and 2 also rested on point estimates from 400 paths.
+> 19.2% at h = 320. The v1 boundaries in questions 1 and 2 also rested on point estimates from 300 paths per cell
+> (matched weight calibrated on 200; the 400-path figure is the separate exploration study, corrected in v3).
 > BOUNDARIES_V2.md replaces them with per-policy maps in (h, σ_X) at 2,000 paths, with uncertainty and
 > three regions; the claim that "about 20% deviations" are required is withdrawn. The text below is v1,
 > with the parameter relabelled and the corrected numbers marked.
