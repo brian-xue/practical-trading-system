@@ -7,8 +7,9 @@ trading. Each rule names the evidence it rests on.
 ## A. Whether to trade around fluctuations at all
 
 1. **Do not trade around fluctuations without evidence of price-level predictability.** With IID returns,
-   martingales, fat tails, volatility clustering or regime-switching volatility, every policy here was at or
-   below its exposure-matched constant mix (confirmation F1, 33 of 33 cells; exploration group A). Volatility
+   martingales, fat tails, volatility clustering or regime-switching volatility, no policy here beat its
+   exposure-matched constant mix by the 0.25 pp margin (confirmation F1, 33 of 33 cells; exploration
+   group A); the few small positive differences, at most +0.06 pp in confirmation, were within noise. Volatility
    alone is not a source of return.
 2. **Judge any dynamic rule against a constant mix at the same average exposure, not against buy-and-hold
    or cash.** Most of the difference to buy-and-hold is exposure (ATTRIBUTION.md). A rule that holds less

@@ -91,8 +91,8 @@ several assets and relative reversion, sleeve rebalancing captures about 13 to 2
 rule earns.
 
 **10. When is doing nothing preferable?** When there is no price-level predictability that can be
-estimated from past prices, every implementable rule here is at or below its matched mix (confirmation
-F1, 33 of 33 cells), and the extra trading only adds costs and tail risk. Doing nothing (a constant mix or
+estimated from past prices, no implementable rule here beats its matched mix by the 0.25 pp margin
+(confirmation F1, 33 of 33 cells; at most +0.06 pp), and the extra trading only adds costs and tail risk. Doing nothing (a constant mix or
 buy-and-hold at the chosen exposure) is also preferable when a trend regime is plausible (F3, F4 E1).
 
 ## Robust, fragile, inconclusive, negative

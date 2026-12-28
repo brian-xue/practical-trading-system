@@ -135,8 +135,8 @@ A review of 407b957 found four problems (`exp2/CORRECTIONS_V2_2026-12-27.md`). A
 P4.3 is done (`exp3/FINAL_REPORT.md`). Experiment 2 was closed first (`exp2/CLOSEOUT_2026-12-28.md`).
 Changes to the plan:
 
-- **No dip-buying or grid strategy goes forward.** Without price-level predictability every policy was
-  at or below a constant mix at the same exposure (33 of 33 confirmation cells). With reversion the gains
+- **No dip-buying or grid strategy goes forward.** Without price-level predictability no policy beat a
+  constant mix at the same exposure by the 0.25 pp margin (33 of 33 confirmation cells; at most +0.06 pp). With reversion the gains
   are real but are lost to trends, structural breaks and estimation error, and the reversion they need
   implies return autocorrelation (about −0.02 monthly) that one asset's history cannot measure.
 - **One weak candidate, CORE70_dip**, passed the frozen candidate rule with small gains (−0.15 to +0.31 pp

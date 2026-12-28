@@ -9,8 +9,8 @@ shadow system and `configs/ops/shadow_v1.yaml` are untouched.
 Price fluctuations can be monetized only where they contain price-level predictability, usually mean
 reversion around a value that is stable enough to estimate. Volatility alone adds nothing: in every
 market without predictability (IID returns, martingales, fat tails, volatility clustering, regime
-volatility) every dip-buying, grid, deviation and Kelly policy was at or below a constant mix at the same
-average exposure (33 of 33 confirmation cells). Where reversion exists the gain is real and grows with
+volatility) no dip-buying, grid, deviation or Kelly policy beat a constant mix at the same average exposure
+by the 0.25 pp margin (33 of 33 confirmation cells; the largest positive difference was +0.06 pp). Where reversion exists the gain is real and grows with
 volatility, but it carries short-convexity tail risk, is lost in trends and to structural breaks, and
 mostly disappears once the fair value and reversion speed must be estimated. One policy passed the frozen
 candidate rule: a 70% held core with dip-buying tranches (CORE70_dip). Its gains over its matched mix are

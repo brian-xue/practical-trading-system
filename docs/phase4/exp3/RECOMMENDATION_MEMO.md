@@ -10,8 +10,9 @@ claim about price-level reversion that must be established before it is tested.
 
 ## Why
 
-1. **Volatility alone pays nothing.** In every market without predictability, every policy was at or below a
-   constant mix at the same average exposure (33 of 33 confirmation cells). This is also a theorem for
+1. **Volatility alone pays nothing.** In every market without predictability, no policy beat a constant mix at
+   the same average exposure by the 0.25 pp margin (33 of 33 confirmation cells; the largest positive
+   difference was +0.06 pp, within noise). This is also a theorem for
    expected excess wealth.
 2. **Reversion pays, but the reversion that pays cannot be seen in one asset's prices.** Dip buying and
    grids need deviations of about 20% or more reverting within about a year. That corresponds to monthly

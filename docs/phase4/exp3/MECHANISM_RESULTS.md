@@ -26,8 +26,9 @@ profitability, because the paths were chosen.
 Return volatility (10%, 25%, 40%), excess drift (0, 6%) and structure (none, weak or strong reversion
 around a random-walk fair value, momentum) varied independently.
 
-- With no structure, every trading policy is at or below EM at every volatility, and the shortfall grows
-  with volatility (fixed grid −0.05, −0.46, −1.11 pp at 10%, 25%, 40%).
+- With no structure, no trading policy beats EM by more than 0.01 pp at any volatility (the largest is
+  DIP_peak_dollar +0.007 at 10%), and the shortfall grows with volatility (fixed grid −0.05, −0.46,
+  −1.11 pp at 10%, 25%, 40%).
 - With reversion, the gain grows with volatility: DEV_linear under strong reversion +1.84, +5.08, +8.28.
   Volatility multiplies a predictable deviation; it does not create one.
 - Under momentum DEV_linear (−4.9 to −21.0) and the grid (−3.3 to −8.5) lose heavily. Dip buying and the

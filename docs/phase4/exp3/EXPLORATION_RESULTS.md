@@ -7,9 +7,10 @@ Raw: `results/explore.json`.
 
 ## What exploration showed
 
-1. **No predictability, no gain (group A).** Every implementable policy was at or below its exposure-matched
-   constant mix (EM) in all seven group A markets, including fat tails, GARCH volatility clustering and
-   regime-switching volatility. The fixed grid lost 0.12 to 0.32 pp a year, the re-centring grid 0.28 to
+1. **No predictability, no gain (group A).** No implementable policy beat its exposure-matched constant
+   mix (EM) by the 0.25 pp margin in any of the seven group A markets, including fat tails, GARCH volatility
+   clustering and regime-switching volatility. A few were slightly above EM, all within noise: the largest
+   were CORE90_grid +0.16 pp (standard error 0.18) and CM60_trend_gated +0.10 (0.09), both under GARCH. The fixed grid lost 0.12 to 0.32 pp a year, the re-centring grid 0.28 to
    0.67, DEV_linear 0.16 to 0.64, the estimated Kelly rule 0.53 to 0.97. Dip buying and the 70% core with
    dips were within ±0.07.
 2. **Reversion pays, in proportion to what moves (group B).** In B4 (strong reversion) DEV_linear gained

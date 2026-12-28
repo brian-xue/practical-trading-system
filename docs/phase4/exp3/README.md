@@ -7,7 +7,7 @@ parameters fitted to historical returns, no paper or live trading. The Phase 5 s
 Start with `RECOMMENDATION_MEMO.md`, then `FINAL_REPORT.md`.
 
 **Result in one line.** Fluctuations can be monetized only through price-level predictability; without it
-every policy was at or below a constant mix at the same exposure, and with it the gain is fragile to
+no policy beat a constant mix at the same exposure by the 0.25 pp margin, and with it the gain is fragile to
 trends, breaks and estimation. One weak candidate (CORE70_dip); no strategy recommended for building.
 
 Experiment 2 was closed before this experiment started (`../exp2/CLOSEOUT_2026-12-28.md`).
@@ -35,3 +35,13 @@ Experiment 2 was closed before this experiment started (`../exp2/CLOSEOUT_2026-1
 Code: `src/pts/portfolio/position/inventory.py` (engine), `policies3.py`, `env3.py`, `exp3.py`;
 scripts `scripts/p4e3_*.py`; tests `tests/test_p4e3_inventory.py`. Reproduction commands are at the end of
 `FINAL_REPORT.md`.
+
+## Corrections
+
+- 2026-12-28, wording only. Several documents said that without predictability every policy was "at or
+  below" its matched constant mix. A few cells were slightly above it (confirmation: CM60_trend_gated
+  +0.06 pp and CORE90_grid +0.05 in A6, CORE70_dip +0.03 and DIP_peak_dollar +0.02 in A3; exploration:
+  up to +0.16 pp, within noise). What F1 supports is that no policy beat its matched mix by the 0.25 pp
+  margin. FINAL_REPORT, RECOMMENDATION_MEMO, DECISION_RULES, SENSITIVITY_BOUNDARIES, EXPLORATION_RESULTS,
+  MECHANISM_RESULTS, this README and the Phase 4 ROADMAP are corrected. PROTOCOL.md is frozen and keeps
+  the old sentence in its summary of exploration (line 12); no result and no conclusion changes.
