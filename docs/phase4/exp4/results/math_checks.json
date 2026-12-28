@@ -1,0 +1,206 @@
+{
+ "A1_iid_pos_1y": {
+  "sched12": {
+   "engine_EW_ratio_minus_1": -0.02236414495113237,
+   "se": 0.0008758231305959921,
+   "analytic": -0.02255497151658481,
+   "z": 0.21788253676582353
+  },
+  "sched3": {
+   "engine_EW_ratio_minus_1": -0.003761907869483938,
+   "se": 0.00035674886577324367,
+   "analytic": -0.004152235172004581,
+   "z": 1.0941234576166605
+  },
+  "dip5": {
+   "engine_EW_ratio_minus_1": -0.022892979706017114,
+   "se": 0.00131114707537438,
+   "analytic": -0.02125500854935547,
+   "z": -1.2492657669193548,
+   "p_arrive_engine": 0.6715,
+   "p_arrive_continuous": 0.7060326286697585,
+   "mean_price_paid_rel_today_when_arrived": 0.9437528421287186
+  },
+  "dip10": {
+   "engine_EW_ratio_minus_1": -0.0348502867192404,
+   "se": 0.001517680220138593,
+   "analytic": -0.0344559101418781,
+   "z": -0.25985485751819615,
+   "p_arrive_engine": 0.43983333333333335,
+   "p_arrive_continuous": 0.46121737228480786,
+   "mean_price_paid_rel_today_when_arrived": 0.8941168134264328
+  },
+  "dip15": {
+   "engine_EW_ratio_minus_1": -0.041984003365239775,
+   "se": 0.001576607434300129,
+   "analytic": -0.04201591065602539,
+   "z": 0.0202379426174528,
+   "p_arrive_engine": 0.2575,
+   "p_arrive_continuous": 0.2738158422813375,
+   "mean_price_paid_rel_today_when_arrived": 0.8445041587201655
+  },
+  "dip20": {
+   "engine_EW_ratio_minus_1": -0.04523805350987686,
+   "se": 0.0015869719283435424,
+   "analytic": -0.04593759438901168,
+   "z": 0.4408023019443005,
+   "p_arrive_engine": 0.13275,
+   "p_arrive_continuous": 0.14460022026800132,
+   "mean_price_paid_rel_today_when_arrived": 0.7949183203874242
+  }
+ },
+ "A1_iid_pos_5y": {
+  "sched12": {
+   "engine_EW_ratio_minus_1": -0.02458241238794079,
+   "se": 0.0009205894617605415,
+   "analytic": -0.02255497151658481,
+   "z": -2.2023290028528972
+  },
+  "sched3": {
+   "engine_EW_ratio_minus_1": -0.0047098084677532626,
+   "se": 0.000373829335443273,
+   "analytic": -0.004152235172004581,
+   "z": -1.4915183022957024
+  },
+  "dip5": {
+   "engine_EW_ratio_minus_1": -0.06445457389137088,
+   "se": 0.0027167538497684953,
+   "analytic": -0.059834175580823046,
+   "z": -1.7007055353732383,
+   "p_arrive_engine": 0.782,
+   "p_arrive_continuous": 0.8082595719158806,
+   "mean_price_paid_rel_today_when_arrived": 0.9437984203715436
+  },
+  "dip10": {
+   "engine_EW_ratio_minus_1": -0.11512933217344123,
+   "se": 0.003227654076209216,
+   "analytic": -0.1064369291759244,
+   "z": -2.6931024181271015,
+   "p_arrive_engine": 0.6100833333333333,
+   "p_arrive_continuous": 0.6397734791794124,
+   "mean_price_paid_rel_today_when_arrived": 0.8941513836934483
+  },
+  "dip15": {
+   "engine_EW_ratio_minus_1": -0.15144226981351383,
+   "se": 0.0033703612452438687,
+   "analytic": -0.1419361065482725,
+   "z": -2.8205176162217307,
+   "p_arrive_engine": 0.46925,
+   "p_arrive_continuous": 0.4940996138636275,
+   "mean_price_paid_rel_today_when_arrived": 0.8444707724899413
+  },
+  "dip20": {
+   "engine_EW_ratio_minus_1": -0.17286700501501073,
+   "se": 0.003364576013977951,
+   "analytic": -0.1682844503371479,
+   "z": -1.3620006380669838,
+   "p_arrive_engine": 0.35641666666666666,
+   "p_arrive_continuous": 0.37063490399535204,
+   "mean_price_paid_rel_today_when_arrived": 0.7948836045436675
+  }
+ },
+ "A2_iid_zero_1y": {
+  "sched12": {
+   "engine_EW_ratio_minus_1": 0.0001586515631657459,
+   "se": 0.0009023452842448016,
+   "analytic": -0.0,
+   "z": 0.17582134681240777
+  },
+  "sched3": {
+   "engine_EW_ratio_minus_1": 0.0003838057240870274,
+   "se": 0.00035914445082607806,
+   "analytic": -0.0,
+   "z": 1.0686667250579127
+  },
+  "dip5": {
+   "engine_EW_ratio_minus_1": 0.0003793139570855697,
+   "se": 0.0011502636927100958,
+   "analytic": -0.0,
+   "z": 0.32976260964290843,
+   "p_arrive_engine": 0.7415,
+   "p_arrive_continuous": 0.7709859320144233,
+   "mean_price_paid_rel_today_when_arrived": 0.9437743159216871
+  },
+  "dip10": {
+   "engine_EW_ratio_minus_1": -0.0003206671139829309,
+   "se": 0.0014208967122799681,
+   "analytic": -0.0,
+   "z": -0.22567939753227317,
+   "p_arrive_engine": 0.5230833333333333,
+   "p_arrive_continuous": 0.5514203921629047,
+   "mean_price_paid_rel_today_when_arrived": 0.8940777653134977
+  },
+  "dip15": {
+   "engine_EW_ratio_minus_1": 0.000774470705358743,
+   "se": 0.0015567748084025304,
+   "analytic": -0.0,
+   "z": 0.49748409415325695,
+   "p_arrive_engine": 0.3436666666666667,
+   "p_arrive_continuous": 0.35962727548892587,
+   "mean_price_paid_rel_today_when_arrived": 0.8444008639048765
+  },
+  "dip20": {
+   "engine_EW_ratio_minus_1": 0.0009068248596646455,
+   "se": 0.0016164572759642876,
+   "analytic": -0.0,
+   "z": 0.5609952537246521,
+   "p_arrive_engine": 0.19675,
+   "p_arrive_continuous": 0.20950742545547063,
+   "mean_price_paid_rel_today_when_arrived": 0.7947549136785748
+  }
+ },
+ "A2_iid_zero_5y": {
+  "sched12": {
+   "engine_EW_ratio_minus_1": -0.0021187852035424726,
+   "se": 0.0009485836450556018,
+   "analytic": -0.0,
+   "z": -2.2336303335888514
+  },
+  "sched3": {
+   "engine_EW_ratio_minus_1": -0.0005707239455428059,
+   "se": 0.00037633058117502805,
+   "analytic": -0.0,
+   "z": -1.51654947562544
+  },
+  "dip5": {
+   "engine_EW_ratio_minus_1": 0.0027037934241898043,
+   "se": 0.0020666078507329054,
+   "analytic": -0.0,
+   "z": 1.3083243747626945,
+   "p_arrive_engine": 0.8773333333333333,
+   "p_arrive_continuous": 0.8931076619131487,
+   "mean_price_paid_rel_today_when_arrived": 0.9437537281896169
+  },
+  "dip10": {
+   "engine_EW_ratio_minus_1": -0.0008253136054924282,
+   "se": 0.0027517081780411017,
+   "analytic": -0.0,
+   "z": -0.29992773655233895,
+   "p_arrive_engine": 0.7629166666666667,
+   "p_arrive_continuous": 0.783591292543328,
+   "mean_price_paid_rel_today_when_arrived": 0.8940349693812819
+  },
+  "dip15": {
+   "engine_EW_ratio_minus_1": -0.004240435157402356,
+   "se": 0.003148037727597918,
+   "analytic": -0.0,
+   "z": -1.3470090019022682,
+   "p_arrive_engine": 0.6499166666666667,
+   "p_arrive_continuous": 0.6732121822201123,
+   "mean_price_paid_rel_today_when_arrived": 0.8444454022341079
+  },
+  "dip20": {
+   "engine_EW_ratio_minus_1": -0.0030936247836577113,
+   "se": 0.0034005358590179285,
+   "analytic": -0.0,
+   "z": -0.909746261152837,
+   "p_arrive_engine": 0.5426666666666666,
+   "p_arrive_continuous": 0.5641192323844215,
+   "mean_price_paid_rel_today_when_arrived": 0.7946869773128815
+  }
+ },
+ "H7_feasibility_mismatches": {
+  "cases": 20000,
+  "mismatches": 0
+ }
+}
