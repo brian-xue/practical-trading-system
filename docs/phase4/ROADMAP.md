@@ -114,8 +114,12 @@ P4.2 is done (`exp2/FINAL_REPORT.md`). Changes to the plan:
 A review of 407b957 found four problems (`exp2/CORRECTIONS_V2_2026-12-27.md`). After the fixes:
 
 - **The drawdown cap is a limit with a breach rate, not a floor.** Enforced on executed wealth it
-  breached 20% on 1 of 24,000 paths (by 0.3 pp) and 10% on 7 (by up to 5 pp), through overnight
-  gaps between the close that triggers a cut and the open that fills it.
+  breached 20% on 1 of 24,000 paths (by 0.3 pp) and 10% on 7 (by up to 5 pp), through
+  single-session moves that a close-decided rule cannot react to. Corrected 2026-12-28 (Experiment
+  2 closeout and Experiment 3 correction round): the one 20% breach was a fat-tailed session with
+  an intraday fall of about 33.6% and an overnight move of −0.14%; at 10%, six of the seven
+  breaches crossed on a large intraday move and one on an overnight gap. v2's "overnight gaps"
+  attribution was wrong (`exp2/CLOSEOUT_2026-12-28.md` section 1).
 - **No default cooldown.** The 21-session cooldown pays only when a fall lasts about as long as
   the cooldown; across 16 fall and recovery lengths it was worse than the matched constant in 6.
   Any cooldown in a forward test needs a stated reason for its length.
@@ -136,9 +140,10 @@ P4.3 is done (`exp3/FINAL_REPORT.md`). Experiment 2 was closed first (`exp2/CLOS
 Changes to the plan:
 
 - **No dip-buying or grid strategy goes forward.** Without price-level predictability no policy beat a
-  constant mix at the same exposure by the 0.25 pp margin (33 of 33 confirmation cells; at most +0.06 pp). With reversion the gains
-  are real but are lost to trends, structural breaks and estimation error, and the reversion they need
-  implies return autocorrelation (about −0.02 monthly) that one asset's history cannot measure.
+  constant mix at the same exposure by the 0.25 pp margin (11 policies in 3 markets; at most +0.06 pp).
+  With reversion the gains are real but are lost to trends, structural breaks and estimation error, and
+  slow reversion implies return autocorrelation (about −0.02 monthly) that one ten-year test on one asset
+  cannot detect (corrected in 7.1).
 - **One weak candidate, CORE70_dip**, passed the frozen candidate rule with small gains (−0.15 to +0.31 pp
   a year in the hidden-regime markets) and trails buy-and-hold without reversion. It is not proposed for
   forward observation. A historical falsification test (`exp3/HISTORICAL_VALIDATION_PROPOSAL.md`, not run)
@@ -153,3 +158,27 @@ Changes to the plan:
 - **Relative value between assets with an economic link** is the only reversion source this experiment
   found worth a separate proposal; it is not on the roadmap until such a spread is identified.
 
+
+### 7.1 Correction round v2 (2026-12-28)
+
+A review of Experiment 3 found three execution-engine defects and a parameterization error
+(`exp3/CORRECTIONS_V2_2026-12-28.md`). After the fixes:
+
+- **The confirmation verdicts are identical.** The three engine defects (minimum-commission
+  affordability, a commission that could disappear at the cash boundary, and a liquidity spread at the
+  open that used that session's close) were fixed with regression and property tests, and every affected
+  run was repeated; the largest change in a tested statistic was about 1e-14 pp.
+- **"Deviations of about 20% or more" is withdrawn.** It was an innovation volatility, not a deviation
+  size. What pays is a combination of reversion speed and deviation size, and the region differs by policy
+  (`exp3/BOUNDARIES_V2.md`). The two cells v1 drew its slow boundaries from are inconclusive at 2,000
+  paths.
+- **Detectability is narrower than v1 said.** Slow reversion near the boundary (monthly autocorrelation
+  about −0.02) cannot be detected by one ten-year autocorrelation test; fast reversion that also pays
+  (−0.09 or more) can. The point that reversion must be established independently of the returns to be
+  traded still stands.
+- **CORE70_dip is weaker than v1 reported** (`exp3/CORE70_DIP_ROBUSTNESS.md`, post hoc): its dip timing
+  is about zero without reversion, and its results against buy-and-hold come from the cash it holds.
+  The frozen verdict is kept; it is still not proposed for forward observation.
+- **The historical falsification proposal is revised** (revision 2): stationary deviation size and
+  half-life with intervals, per-policy maps, the passive-hold benchmark, a power check, an explicit
+  inconclusive outcome, and relative value as a separate design. It is not run and needs Brian's yes.

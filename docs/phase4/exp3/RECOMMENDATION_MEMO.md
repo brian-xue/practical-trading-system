@@ -2,6 +2,9 @@
 
 2026-12-28. Synthetic evidence only; nothing here is ready for paper or live trading.
 
+Corrected in v2 (2026-12-28): points 1, 2 and 5 below. The recommendation is unchanged.
+CORRECTIONS_V2_2026-12-28.md lists every change.
+
 ## Recommendation
 
 **Do not build a dip-buying, grid or volatility-harvesting strategy for any asset now.** Keep the constant
@@ -10,13 +13,17 @@ claim about price-level reversion that must be established before it is tested.
 
 ## Why
 
-1. **Volatility alone pays nothing.** In every market without predictability, no policy beat a constant mix at
-   the same average exposure by the 0.25 pp margin (33 of 33 confirmation cells; the largest positive
-   difference was +0.06 pp, within noise). This is also a theorem for
+1. **Volatility alone pays nothing.** In the three confirmation markets without predictability, none of
+   the 11 policies beat a constant mix at the same average exposure by the 0.25 pp margin (33
+   policy-market comparisons, not 33 independent markets; the largest positive difference was +0.06 pp,
+   within noise). This is also a theorem for
    expected excess wealth.
-2. **Reversion pays, but the reversion that pays cannot be seen in one asset's prices.** Dip buying and
-   grids need deviations of about 20% or more reverting within about a year. That corresponds to monthly
-   return autocorrelation of about −0.02, far inside the noise of a ten-year history.
+2. **Reversion pays, but it has to be established before it is traded.** What pays is a combination of
+   reversion speed and deviation size, and the region differs by policy (BOUNDARIES_V2.md): fast, small
+   deviations (2.5 to 5% at a half-life of 10 to 40 sessions) pay as well as slow, large ones (15 to 20%
+   at 160 to 320). v1's "deviations of about 20% or more" confused two volatilities and is withdrawn. Slow
+   reversion near the boundary implies monthly autocorrelation of about −0.02, which a ten-year test on one
+   asset cannot detect; fast reversion implies −0.09 or more, which it can.
 3. **The gain shrinks under realistic information.** With an estimated fair value about 20 to 60% of the
    oracle gain survived; estimated Kelly sizing lost money where reversion was weak.
 4. **The failures are large and the successes small.** Trends cost the deviation rule up to 7.5 pp a year
@@ -25,7 +32,10 @@ claim about price-level reversion that must be established before it is tested.
 5. **The one candidate is weak.** CORE70_dip (70% held core, dip tranches from a 30% cash reserve) passed
    the frozen candidate rule with gains of −0.15 to +0.31 pp a year against its matched mix in the
    hidden-regime markets, and it trails buy-and-hold by 0.57 pp a year in the market with a premium and no
-   reversion and by 0.34 where reversion switches on and off.
+   reversion and by 0.34 where reversion switches on and off. A post hoc check against a passive hold at
+   the same exposure (CORE70_DIP_ROBUSTNESS.md) found its dip timing worth −0.07 to +0.01 pp without
+   reversion; where it beat buy-and-hold without reversion, the cash it keeps did the work. It does better
+   relative to buy-and-hold when the asset is later impaired, because it holds less of it.
 
 ## What to keep
 

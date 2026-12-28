@@ -284,7 +284,7 @@ Maximum price drawdown over the 10-year horizon (quantiles across paths) and the
 
 ## 6.5 Inventory impairment
 
-Seed 32001. Mean-reverting market around a growing fair value (fair value a random walk with 12% volatility, 6% excess drift, deviation half-life 60 sessions, deviation volatility 20%) with one permanent repricing of size L at 70% of the path, about 6.7 years into the 10-year horizon, falling over 5 sessions and never recovering. The benchmark is the mix matched to the policy's exposure in the market without a break. `pre-break / yr` is the mean log excess over that mix accumulated per year before the break (pp); `at break` is the change in log excess from the month before the break to three months after (pp); `years lost` is that change divided by the pre-break rate (positive: years of accumulated excess removed, negative: the break added to the excess); `final` is the 10-year mean log-growth difference in pp a year.
+Seed 32001. Mean-reverting market around a growing fair value (fair value a random walk with 12% volatility, 6% excess drift, deviation half-life 60 sessions, innovation volatility x_vol 20%, stationary SD 8.3%) with one permanent repricing of size L at 70% of the path, about 6.7 years into the 10-year horizon, falling over 5 sessions and never recovering. The benchmark is the mix matched to the policy's exposure in the market without a break. `pre-break / yr` is the mean log excess over that mix accumulated per year before the break (pp); `at break` is the change in log excess from the month before the break to three months after (pp); `years lost` is that change divided by the pre-break rate (positive: years of accumulated excess removed, negative: the break added to the excess); `final` is the 10-year mean log-growth difference in pp a year. A `years lost` above 6.7 means the break removed more than all the excess accumulated before it; it is a ratio of two means, not a count of calendar years.
 
 | L | policy | pre-break / yr | at break | years lost | final pp/yr |
 |---|---|---|---|---|---|
@@ -362,9 +362,9 @@ Seed 32001. Dip buying (base 50%, tranches of 15% at 10, 20 and 30% under the pe
 
 Seed 32001. All cells: difference to the exposure-matched mix, pp a year, unless marked otherwise.
 
-### Mean-reversion strength: half-life (sessions) by stationary deviation volatility
+### Mean-reversion strength: half-life (sessions) by innovation volatility x_vol
 
-Fair value a random walk with 12% volatility and 6% excess drift; `none` is no mean reversion.
+Fair value a random walk with 12% volatility and 6% excess drift; `none` is no mean reversion. `dev vol` is the annualized innovation volatility x_vol of the AR(1) deviation, not its stationary SD, which is x_vol / sqrt(252 (1 - phi^2)) (for x_vol 20%: 3.5% at half-life 10, 19.2% at 320; corrected 2026-12-28, see BOUNDARIES_V2.md).
 
 | half-life | dev vol | DIP_peak_dollar | DIP_fair_value | GRID_geo_fixed | CORE70_grid | DEV_linear | ORACLE_kelly |
 |---|---|---|---|---|---|---|---|
@@ -390,7 +390,7 @@ Fair value a random walk with 12% volatility and 6% excess drift; `none` is no m
 | none | 20% | -0.01 | -0.09 | -0.49 | -0.09 | -0.29 | +0.01 |
 | none | 30% | -0.07 | -0.18 | -0.99 | -0.20 | -0.43 | +0.02 |
 
-### Stability of fair value: volatility of the fundamental random walk (half-life 60, deviation vol 20%)
+### Stability of fair value: volatility of the fundamental random walk (half-life 60, innovation vol 20%, stationary SD 8.3%)
 
 | fundamental vol | DIP_peak_dollar | GRID_geo_fixed | CORE70_grid | DEV_linear |
 |---|---|---|---|---|

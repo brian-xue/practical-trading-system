@@ -4,18 +4,29 @@ Final report, 2026-12-28. Branch `research/phase4-dynamic-trading`. Synthetic ma
 data was used, no parameter was fitted to historical returns, no paper or live trading. The Phase 5
 shadow system and `configs/ops/shadow_v1.yaml` are untouched.
 
+> **Corrections v2, 2026-12-28.** Three execution-engine defects were fixed and every affected run
+> repeated; the confirmation verdicts are identical. The v1 boundaries described the mean-reversion
+> parameter `x_vol` (an innovation volatility) as a stationary deviation size; the claim that "about 20%
+> deviations" are needed is withdrawn and replaced by per-policy maps (BOUNDARIES_V2.md). CORE70_dip was
+> reassessed against passive benchmarks (CORE70_DIP_ROBUSTNESS.md, post hoc). Questions 4, 7 and 10, the
+> summary and the situations table are corrected below; CORRECTIONS_V2_2026-12-28.md lists every change.
+
 ## Summary
 
 Price fluctuations can be monetized only where they contain price-level predictability, usually mean
-reversion around a value that is stable enough to estimate. Volatility alone adds nothing: in every
-market without predictability (IID returns, martingales, fat tails, volatility clustering, regime
-volatility) no dip-buying, grid, deviation or Kelly policy beat a constant mix at the same average exposure
-by the 0.25 pp margin (33 of 33 confirmation cells; the largest positive difference was +0.06 pp). Where reversion exists the gain is real and grows with
+reversion around a value that is stable enough to estimate. Volatility alone adds nothing: in the
+confirmation's three no-predictability markets (IID returns with a premium, a price martingale and GARCH
+volatility clustering) none of the 11 dip-buying, grid, deviation or Kelly policies beat a constant mix at
+the same average exposure by the 0.25 pp margin. These are 33 policy-market comparisons in three markets,
+not 33 independent markets; the largest positive difference was +0.06 pp. Fat tails and regime volatility
+gave the same result in exploration only. Where reversion exists the gain is real and grows with
 volatility, but it carries short-convexity tail risk, is lost in trends and to structural breaks, and
 mostly disappears once the fair value and reversion speed must be estimated. One policy passed the frozen
 candidate rule: a 70% held core with dip-buying tranches (CORE70_dip). Its gains over its matched mix are
 small (−0.15 to +0.31 pp a year in the hidden-regime markets), and it trails buy-and-hold where the asset
-has a premium and no reversion. No implementable opportunity worth building was found for an asset
+has a premium and no reversion. A post hoc reassessment found that its dip timing adds nothing without
+reversion, and that its results against buy-and-hold come mostly from the cash it keeps, which a passive
+hold at the same exposure also gets. No implementable opportunity worth building was found for an asset
 without independently established reversion.
 
 ## Evidence levels used in this report
@@ -27,6 +38,30 @@ without independently established reversion.
 | Simulation, exploratory | exploration (seeds 31001/31002) and mechanism studies (32001/32002) |
 | Empirical | published studies and practitioner evidence in LITERATURE_REVIEW.md; no new empirical work here |
 | Practical readiness | none: nothing in this experiment is ready for paper or live trading |
+
+## Which measure each claim is about (added in v2)
+
+- **Geometric growth** (mean log growth, pp a year) is the primary measure: every "beat", "pays" and
+  "margin" in this report is a difference in it, unless stated.
+- **Expected terminal wealth** (log of mean wealth) can rank policies differently, because a policy with
+  less exposure gives up the right tail. It is reported as `mean W` and `d_lnEW`.
+- **Realized trading profit** is not performance. It was positive on 83 to 99% of paths in markets where
+  the same policies lost against both benchmarks.
+- **Risk-adjusted** results (drawdown, expected shortfall, time underwater) are reported beside the growth
+  figures and were not used to pass any test.
+- **Two benchmarks.** The exposure-matched mix asks whether the trading adds anything; buy-and-hold asks
+  whether the whole policy beats holding the asset. They often disagree:
+
+| market | policy | vs matched mix | vs buy-and-hold | realized profit > 0 |
+|---|---|---|---|---|
+| A2, premium, no reversion | GRID_geo_fixed | −0.32 | −3.74 | 99% of paths |
+| A2 | CORE70_dip | −0.03 | −0.57 | 98% |
+| B2, reversion | DEV_linear | +2.18 | +0.11 | 100% |
+| B2 | GRID_geo_fixed | +0.70 | −3.66 | 100% |
+| B2 | CORE70_dip | +0.43 | −0.21 | 100% |
+| E2, reversion on and off | CORE70_dip | +0.26 | −0.34 | 99% |
+
+Confirmation, pp a year of mean log growth (CONFIRMATION_TABLES.md section 3).
 
 ## Documents
 
@@ -54,22 +89,24 @@ without independently established reversion.
 | 1. Long-term direction unpredictable, short-term structure predictable | Profitable only if the structure is price-level reversion large and fast enough (SENSITIVITY_BOUNDARIES.md question 1); short-term momentum makes the same policies lose | theory, confirmation (F2, F3) |
 | 2. Returns unpredictable given all information | No policy beats its matched constant mix; extra trading costs and adds tail risk | theory (Q1), confirmation (F1) |
 | 3. Prices fluctuate around a stable value | The favourable case: dip buying, grids and deviation rules all gain (B1, B4) | exploration, confirmation (F2) |
-| 4. The value itself moves | Gains shrink as the value's volatility rises and vanish for dip buying and grids at about 25% a year; permanent breaks remove years of gains | mechanism (questions 2, 6; 6.5) |
+| 4. The value itself moves | Gains shrink as the value's volatility rises. For dip buying and grids the limit depends on the half-life: about 25 to 35% a year at h = 40, about 8% at h = 160 (v2; v1's "about 25%" was one cell). Permanent breaks remove years of gains | mechanism (questions 2, 6; 6.5) |
 | 5. Persistent volatility, no level reversion | Same as 2: volatility clustering and regime volatility gave nothing to harvest | confirmation (F1 A6), exploration (A5, A7) |
 
 **Necessary:** price-level predictability (reversion of the price or of a spread), and an information
 set that lets the investor estimate it. **Sufficient in these models:** reversion of the size in question 1,
 around a value stable enough to estimate, with costs well under the break-even and inventory bounded so
 that a break cannot remove more than the harvest. **Observable by a real investor:** realized volatility,
-costs, account size and inventory are observable. The reversion itself is not, from price history alone:
-at the boundary it implies monthly return autocorrelation of about −0.02 (SENSITIVITY_BOUNDARIES.md
-question 1), far inside the noise of any one asset's history.
+costs, account size and inventory are observable. The reversion itself is harder. Slow reversion
+near the boundary (half-life 160 to 320 sessions) implies monthly return autocorrelation of about −0.01 to
+−0.04, which a ten-year autocorrelation test on one asset cannot separate from zero. Fast reversion that
+also pays (half-life 10 to 20) implies −0.09 to −0.36, which such a test can detect (BOUNDARIES_V2.md
+section 1). Other tests and independent anchors have more power than one autocorrelation estimate.
 
 ## Predictions from the theory, checked
 
 | prediction (MATH_FOUNDATIONS.md section 4) | result |
 |---|---|
-| No predictability: no policy beats its matched mix by more than costs | Held (F1, 33 of 33) |
+| No predictability: no policy beats its matched mix by more than costs | Held (F1: 11 policies in 3 markets, none above the margin) |
 | Reversion: timing gains scale with deviation size and speed and fall with estimation error; continuous rules capture more than grids at the same turnover | Partly held. Gains scale as predicted and fall with estimation error. DEV_linear captured more in total, but at about five times the grid's turnover; per unit of turnover the fixed grid captured more |
 | Trends and breaks: inventory strategies lose; losses scale with inventory at the break | Held (F3; 6.5) |
 | Hidden regimes: gains depend on time in reversion and on how fast buying stops | Held; the trend regime is decisive (F4 E1 against E2, E3) |
@@ -94,9 +131,13 @@ these models the continuous deviation rule had the largest gain where reversion 
 losses where it did not. Being paid for providing liquidity is a separate, legitimate source (LITERATURE_REVIEW.md
 section 2) that this experiment did not model and a daily-bar retail account cannot capture.
 
-**4. Under what assumptions do grids and averaging down become profitable?** Deviations of about 20% or more
-reverting with a half-life of about 320 sessions or less, around a value moving less than about 25% a year,
-with spacing wide enough for costs, inventory bounded against breaks and a structural-break probability
+**4. Under what assumptions do grids and averaging down become profitable?** (Corrected in v2.) Price
+deviations that revert fast enough for their size, around a value stable enough for the half-life. There
+is no single size threshold: measured as the stationary SD of the deviation, dip buying and the fixed grid
+paid above the margin from 2.5 to 5% at half-lives of 10 to 40 sessions, from 10% at 80 and 10 to 15% at
+160; at 320 only the grid did (20%), and dip buying was inconclusive. The fair value had to move less than
+about 25% a year at h = 40 and about 8% at h = 160. Each policy has its own map (BOUNDARIES_V2.md); they
+should not be transferred. The other conditions are unchanged: spacing wide enough for costs, inventory bounded against breaks and a structural-break probability
 below the thresholds in SENSITIVITY_BOUNDARIES.md question 6 (for DIP_peak_dollar about 0.5 to 0.7 over ten
 years for a 60 to 80% break; for averaging down only about 0.05 to 0.07).
 
@@ -112,11 +153,13 @@ either no inventory or full inventory), cash exhaustion in slow declines, estima
 position size, false invalidations, and whole-share sizing in small accounts. FAILURE_MODES.md has the
 numbers.
 
-**7. The smallest predictive information that makes them useful.** In these models, enough reversion to sit
-inside the boundaries of question 4, which corresponds to monthly return autocorrelation of about −0.02 to
-−0.03 and yearly of about −0.15. That is small as a statistic but cannot be measured from one asset's price
-history in any realistic sample (standard errors 0.09 monthly and 0.3 yearly over ten years). The useful
-information is therefore structural, not statistical: a valuation anchor, a contractual or economic link in
+**7. The smallest predictive information that makes them useful.** (Corrected in v2.) In these models,
+enough reversion to sit inside the boundaries of question 4. For slow reversion this is monthly return
+autocorrelation of about −0.017 and yearly of about −0.10 to −0.15 (v1 said −0.03 and −0.16 for the
+deviation rule, an error of units). One ten-year autocorrelation test on one asset cannot detect that
+(standard errors 0.09 monthly and 0.32 yearly). Fast reversion that also pays implies monthly
+autocorrelation of −0.09 to −0.36, which it can. So the claim that the reversion cannot be measured holds
+only for slow reversion and only for that test. The most useful information is still structural: a valuation anchor, a contractual or economic link in
 a spread, or a known liquidity pattern, established independently of the returns to be traded.
 
 **8. Risks hidden by conventional grid-trading reports.** Realized profit reported as performance (positive
@@ -136,6 +179,13 @@ falsification test on assets with an independently argued reason to revert, and 
 reversion is measured in the way HISTORICAL_VALIDATION_PROPOSAL.md describes. A deviation rule around a
 spread with an economic link (relative value) is the second line worth a separate proposal. No policy is
 recommended for forward observation now.
+
+Post hoc, against benchmarks calibrated on independent paths (CORE70_DIP_ROBUSTNESS.md): without reversion
+CORE70_dip's dip timing was −0.07 to +0.01 pp, so its gap to buy-and-hold there (−0.60 to +0.56) is the
+cash it holds. Under reversion its timing was +0.35 to +1.60 pp against a passive hold at the same
+exposure, but it still trailed buy-and-hold in B2 and B5. In slow declines and E1 a passive hold at the
+same exposure did better. Its terminal wealth was below buy-and-hold's in 13 of 16 markets. A historical
+test therefore has to compare it with that passive hold, not only with the monthly mix.
 
 **11. Which approaches should be abandoned?** Re-centring and moving-centre grids (they turn trends into
 realized losses), averaging down with growing tranches (expected gain gone at a 5 to 7% break probability),
@@ -173,4 +223,17 @@ uv run --frozen python scripts/p4e3_tables.py
 uv run --frozen python scripts/p4e3_confirm_tables.py
 uv run --frozen python scripts/p4e3_explore_tables.py
 uv run --frozen python scripts/p4e3_figures.py
+```
+
+Corrections v2 (writes to `results_v2/`, leaves `results/` untouched):
+
+```
+uv run --frozen pytest tests/test_p4e3_execution_v2.py -q
+uv run --frozen python scripts/p4e3_run.py confirm --out docs/phase4/exp3/results_v2
+uv run --frozen python scripts/p4e3_analyze.py --out docs/phase4/exp3/results_v2
+uv run --frozen python scripts/p4e3_mech.py capital --out docs/phase4/exp3/results_v2
+uv run --frozen python scripts/p4e3_run.py explore --paths 400 --envs D6_suspension_illiquidity --out docs/phase4/exp3/results_v2
+uv run --frozen python scripts/p4e3_v2_compare.py confirm.json mech_capital.json explore.json:D6
+uv run --frozen python scripts/p4e3_v2_study.py param bounds core70
+uv run --frozen python scripts/p4e3_v2_tables.py
 ```

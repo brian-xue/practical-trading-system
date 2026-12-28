@@ -75,7 +75,14 @@ $1,000, $10,000 and $100,000; fractional or whole shares; minimum fee $0 or $1.
 
 ## 6.5 Inventory impairment
 
-A reverting market around a growing fair value with one permanent repricing of size L about 6.7 years in.
+A reverting market around a growing fair value with one permanent repricing of size L about 6.7 years in
+(half-life 60, innovation volatility 20%, which is a stationary deviation SD of 8.3%).
+
+How to read "years": the mean change in accumulated log excess over the matched mix from the month before
+the break to three months after, divided by the mean pre-break excess log growth per year. It is a ratio
+of two means on 400 paths, not a count of calendar years. A value above 6.7 means the break removed more
+than all the excess accumulated before it, as for DEV_linear at a 60% break (17.8). L is a simple loss; the
+log depth is −log(1 − L). (Clarified in v2, 2026-12-28.)
 
 - DEV_linear gains +2.30 pp a year before the break. A 40% break removes 7.3 years of that, a 60% break
   17.8 years and an 80% break 38.7 years. DIP_peak_dollar loses 4.9, 11.9 and 24.0 years.

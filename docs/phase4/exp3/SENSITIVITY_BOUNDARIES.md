@@ -8,10 +8,19 @@ models; a real asset's parameters are unknown and would have to be estimated (se
 Figures: figures/mr_boundary.png (question 1), figures/cost_spacing.png (question 4),
 figures/impairment.png (questions 5 and 6).
 
+> **Correction v2, 2026-12-28.** In this document `s` is the annualized **innovation** volatility
+> `x_vol` of the AR(1) deviation, not the stationary deviation volatility as v1 said. The stationary SD
+> is σ_X = x_vol / sqrt(252 (1 − φ²)), so s = 20% means σ_X of 3.5% at h = 10, 13.6% at h = 160 and
+> 19.2% at h = 320. The v1 boundaries in questions 1 and 2 also rested on point estimates from 400 paths.
+> BOUNDARIES_V2.md replaces them with per-policy maps in (h, σ_X) at 2,000 paths, with uncertainty and
+> three regions; the claim that "about 20% deviations" are required is withdrawn. The text below is v1,
+> with the parameter relabelled and the corrected numbers marked.
+
 ## The ten questions
 
 **1. How much mean reversion is needed for dip buying to pay?** Reversion of the log price around a
-fair value, with half-life h sessions and stationary deviation volatility s:
+fair value, with half-life h sessions and innovation volatility s (v1 said "stationary deviation
+volatility"; see the correction above):
 
 | rule | pays when |
 |---|---|
@@ -21,22 +30,31 @@ fair value, with half-life h sessions and stationary deviation volatility s:
 | CORE70_grid | only at s = 30% and h ≤ 10 (+0.31) |
 | DIP_fair_value (buys under an estimated fair value) | only at s = 30% and h ≤ 80 |
 
-The deviations must be both large and fast. A typical equity index, if it reverts at all, reverts over
+v2 rerun at 2,000 paths: the cells DIP_peak_dollar at s = 20%, h = 320 and DEV_linear at s = 10%,
+h = 160 are inconclusive (BOUNDARIES_V2.md section 3), so those two boundaries move inward to h ≤ 160 and
+h ≤ 80.
+
+The deviations must be both large and fast (v2: speed can stand in for size; at h = 10 a 2.5% stationary
+deviation pays for dip buying, the grid and the deviation rule). A typical equity index, if it reverts at all, reverts over
 years with a few percent of deviation, which sits in the "does not pay" corner.
 
 What these boundaries mean in return autocorrelation (a calculation from the model, not a simulation:
 log price = fair value + an AR(1) deviation, fair value volatility 12% a year as in these runs). At the
 dip-buying boundary (s = 20%, h = 320) the autocorrelation of monthly returns is about −0.02 and of yearly
 returns about −0.15, with total volatility about 22 to 24% a year. At the deviation-rule boundary (s = 10%,
-h = 160) it is −0.03 monthly and −0.16 yearly. With ten years of data the standard error of a monthly
-autocorrelation is about 0.09 and of a yearly one about 0.3, so an asset at the boundary cannot be told
-apart from a random walk by its own return history. The reversion has to be established another way (a
+h = 160) it is −0.017 monthly and −0.099 yearly (v1 said −0.03 and −0.16, computed as if s were the
+stationary SD; corrected in v2). With ten years of data the standard error of a monthly
+autocorrelation is about 0.09 and of a yearly one about 0.3, so an asset at these slow boundaries cannot be told
+apart from a random walk by a ten-year autocorrelation test on its own returns. This does not hold for
+fast reversion: v2 finds paying cells with monthly autocorrelation of −0.09 to −0.36, which such a test can
+detect, and other tests (variance ratios, a valuation anchor) have more power than this one. The reversion has to be established another way (a
 valuation anchor, a spread with an economic link, a market structure reason), which is the same conclusion
 Experiment 2 reached for persistence.
 
-**2. How stable must the equilibrium be?** With h = 60 and s = 20%, as the volatility of the fair value
+**2. How stable must the equilibrium be?** With h = 60 and s = 20% (σ_X 8.3%), as the volatility of the fair value
 itself rises from 3% to 35% a year: dip buying +0.84, +0.86, +0.61, +0.17, −0.13; the grid +0.75 to −0.38;
-DEV_linear +2.68 to +0.80. Dip buying and the grid stop paying once the fair value moves about 25% a year;
+DEV_linear +2.68 to +0.80. Dip buying and the grid stop paying once the fair value moves about 25% a year in this one cell (v2:
+the limit depends on the half-life, about 25 to 35% at h = 40 and about 8% at h = 160);
 the deviation rule, which re-estimates the level, keeps a gain longer.
 
 **3. How much volatility is needed to overcome costs?** The wrong question: without reversion more
@@ -101,7 +119,7 @@ buy-and-hold at the chosen exposure) is also preferable when a trend regime is p
 |---|---|---|
 | no predictability (IID, martingale, fat tails, GARCH, regime volatility) | consistently negative or zero | confirmation F1, all policies |
 | strong, fast, stable reversion | robust positive for DEV, grid, dip | F2; break-even costs far above realistic costs |
-| weak or slow reversion (h ≥ 160, s ≤ 10%) | fragile: small positive, erased by estimation error | 6.6: estimated rules keep 20 to 60% of the oracle; Kelly estimated negative |
+| weak or slow reversion (h ≥ 160, s ≤ 10%, σ_X ≤ 6.8%) | fragile: small positive, erased by estimation error | 6.6: estimated rules keep 20 to 60% of the oracle; Kelly estimated negative |
 | hidden regime with a trend state | negative for DEV and grids, about zero for core plus dip | F4 E1 |
 | hidden regime with on/off reversion or rare impairment | positive for DEV, small positive for core plus dip | F4 E3, B5; F2 E2 |
 | permanent breaks with large inventory | negative beyond the break probabilities in question 6 | 6.5 |

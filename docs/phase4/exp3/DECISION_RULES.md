@@ -4,6 +4,9 @@ These rules follow from synthetic evidence (confirmation and mechanism runs). Th
 research and what not to build. None is validated on a real asset, and none authorises paper or live
 trading. Each rule names the evidence it rests on.
 
+Correction v2 (2026-12-28): rule 4 is rewritten from the corrected boundary study (BOUNDARIES_V2.md), and
+rule 13 adds the passive-hold benchmark. CORRECTIONS_V2_2026-12-28.md lists every change.
+
 ## A. Whether to trade around fluctuations at all
 
 1. **Do not trade around fluctuations without evidence of price-level predictability.** With IID returns,
@@ -21,10 +24,15 @@ trading. Each rule names the evidence it rests on.
 
 ## B. If reversion is believed to exist
 
-4. **State the reversion that the rule needs and test whether the asset has it.** Dip buying and grids pay
-   more than 0.25 pp a year only with deviations of about 20% or more that revert with a half-life of about
-   320 sessions (a little over a year) or less, around a fair value that itself moves less than about 25% a year
-   (SENSITIVITY_BOUNDARIES.md questions 1 and 2). A deviation rule pays at somewhat weaker reversion.
+4. **State the reversion that the rule needs and test whether the asset has it.** What pays is a
+   combination of reversion speed and deviation size, and it differs by policy (BOUNDARIES_V2.md, which
+   replaces the v1 thresholds). Measured as the stationary SD of the deviation: dip buying and the fixed
+   grid pay above the 0.25 pp margin from about 2.5 to 5% at a half-life of 10 to 40 sessions, from 10%
+   at 80, 10 to 15% at 160, and at 320 only the grid (20%); the deviation rule pays from somewhat smaller
+   deviations; CORE70_dip needs about 10% at 40 to 80 and 15% at 160. The fair value must also be stable:
+   dip buying and the grid stop paying at a fair-value volatility of about 25 to 35% a year at h = 40 and
+   about 8% at h = 160. (v1 said "deviations of about 20% or more"; that figure was an innovation
+   volatility and is withdrawn.)
 5. **Expect to keep a fraction of the theoretical gain.** With an estimated fair value the deviation rule
    kept about 20 to 60% of its oracle version; an estimated Kelly rule lost money where reversion was weak
    (MECHANISM_RESULTS.md 6.6). Do not size from estimated reversion parameters.
@@ -57,7 +65,10 @@ trading. Each rule names the evidence it rests on.
     still trailed buy-and-hold in A2 (−0.57) and E2 (−0.34) because of its cash reserve.
 13. **Say whether a core is held or rebalanced, and benchmark it the same way.** A held core beats a
     rebalanced mix under momentum and loses to it under reversion; that effect can be mistaken for dip
-    timing (CONFIRMATION_RESULTS.md section 5).
+    timing (CONFIRMATION_RESULTS.md section 5). Compare a core-plus-sleeve policy also with a passive
+    hold at the same average exposure, which isolates the timing: for CORE70_dip the timing term was
+    −0.07 to +0.01 pp without reversion and its results against buy-and-hold came mostly from the cash it
+    holds (CORE70_DIP_ROBUSTNESS.md, post hoc).
 
 ## E. Execution and account size
 

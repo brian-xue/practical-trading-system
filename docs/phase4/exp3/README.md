@@ -10,6 +10,10 @@ Start with `RECOMMENDATION_MEMO.md`, then `FINAL_REPORT.md`.
 no policy beat a constant mix at the same exposure by the 0.25 pp margin, and with it the gain is fragile to
 trends, breaks and estimation. One weak candidate (CORE70_dip); no strategy recommended for building.
 
+**Correction round v2 (2026-12-28).** Three engine defects fixed (confirmation verdicts identical); the
+"20% deviations" boundary withdrawn and replaced by per-policy maps; CORE70_dip reassessed against passive
+benchmarks. Start with `CORRECTIONS_V2_2026-12-28.md` for what changed.
+
 Experiment 2 was closed before this experiment started (`../exp2/CLOSEOUT_2026-12-28.md`).
 
 | File | Contents |
@@ -28,12 +32,18 @@ Experiment 2 was closed before this experiment started (`../exp2/CLOSEOUT_2026-1
 | `FAILURE_MODES.md` | failure modes, tail risk, hidden risks of grid reports, trajectories |
 | `ACCOUNTING_AND_EXECUTION_TESTS.md` | the 59 tests and hand-calculated examples |
 | `DECISION_RULES.md` | practical rules |
-| `HISTORICAL_VALIDATION_PROPOSAL.md` | future falsification test (not run; needs approval) |
-| `results/` | JSON for exploration, confirmation, verdicts, mechanism studies and math checks |
-| `figures/` | reversion boundary, cost by spacing, trajectories, confirmation, impairment |
+| `HISTORICAL_VALIDATION_PROPOSAL.md` | future falsification tests, revision 2 (not run; needs approval) |
+| `CORRECTIONS_V2_2026-12-28.md` | v2 correction log: what survived, weakened or changed |
+| `BOUNDARIES_V2.md` | corrected parameterization and per-policy profitability maps (supplementary) |
+| `CORE70_DIP_ROBUSTNESS.md` | CORE70_dip against four benchmarks, impairment analysis (post hoc) |
+| `V2_TABLES.md` | generated tables for the two v2 studies |
+| `results/` | frozen v1 JSON for exploration, confirmation, verdicts, mechanism studies and math checks |
+| `results_v2/` | engine-fix reruns and the v2 studies (see its README) |
+| `figures/` | reversion boundary, cost by spacing, trajectories, confirmation, impairment, v2 region maps |
 
 Code: `src/pts/portfolio/position/inventory.py` (engine), `policies3.py`, `env3.py`, `exp3.py`;
-scripts `scripts/p4e3_*.py`; tests `tests/test_p4e3_inventory.py`. Reproduction commands are at the end of
+scripts `scripts/p4e3_*.py`; tests `tests/test_p4e3_inventory.py` and
+`tests/test_p4e3_execution_v2.py`. Reproduction commands are at the end of
 `FINAL_REPORT.md`.
 
 ## Corrections
@@ -45,3 +55,5 @@ scripts `scripts/p4e3_*.py`; tests `tests/test_p4e3_inventory.py`. Reproduction 
   margin. FINAL_REPORT, RECOMMENDATION_MEMO, DECISION_RULES, SENSITIVITY_BOUNDARIES, EXPLORATION_RESULTS,
   MECHANISM_RESULTS, this README and the Phase 4 ROADMAP are corrected. PROTOCOL.md is frozen and keeps
   the old sentence in its summary of exploration (line 12); no result and no conclusion changes.
+- 2026-12-28, correction round v2. Execution engine, parameterization, boundaries, CORE70_dip and
+  interpretation; see `CORRECTIONS_V2_2026-12-28.md`. PROTOCOL.md and `results/` are unchanged.
