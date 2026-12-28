@@ -21,7 +21,8 @@ drift, volatility multiplier, deviation half-life and innovation, momentum, and 
 permanent log jump when the state is entered. Group E environments use the hidden chain.
 
 Observable: ``open``, ``close`` (stale and untradable during a suspension), ``tradable``,
-``spread_mult`` (wider spreads in deep drawdowns when ``liquidity`` > 0) and the delisting session.
+``spread_mult`` (wider spreads in deep drawdowns when ``liquidity`` > 0; for an opening fill it
+uses only the open and earlier closes) and the delisting session.
 Hidden (diagnostics only, never read by an implementable policy): state, fundamental, deviation,
 the expected next-session excess return and the deviation parameters (``Truth``).
 
@@ -100,12 +101,13 @@ class Market:
     close: np.ndarray  # (P, T) observed
     sig_id: np.ndarray  # (P, T) daily intraday log-vol (for the intraday bridge)
     tradable: np.ndarray  # (P, T) bool
-    spread_mult: np.ndarray  # (P, T)
+    spread_mult: np.ndarray  # (P, T) for orders filled at the open of t (causal at that open)
     delist_t: np.ndarray  # (P,) session of delisting, -1 if none
     rf_d: float
     seed: int
     spec_name: str
     truth: Truth | None = None
+    spread_close: np.ndarray | None = None  # (P, T) known at the close of t (liquidation value)
 
     @property
     def shape(self) -> tuple[int, int]:
@@ -132,6 +134,35 @@ def _shocks(rng, shape, dof):
 
 def _phi(hl):
     return 1.0 if hl is None else 0.5 ** (1.0 / hl)
+
+
+def stationary_sd(hl, x_vol):
+    """Stationary standard deviation of the AR(1) deviation X for half-life ``hl`` (sessions) and
+    annualised innovation volatility ``x_vol``: sigma_X = x_vol / sqrt(252 (1 - phi^2)).
+
+    ``State.x_vol`` is the innovation volatility, not sigma_X (added 2026-12-28, correction round:
+    several v1 reports read x_vol as sigma_X). With no reversion (hl None) X is a random walk and
+    has no stationary deviation: returns inf for x_vol > 0."""
+    phi = _phi(hl)
+    if phi >= 1.0:
+        return math.inf if x_vol > 0 else 0.0
+    return x_vol / math.sqrt(YEAR * (1.0 - phi * phi))
+
+
+def innovation_vol(hl, sigma_x):
+    """Inverse of ``stationary_sd``: the innovation volatility that gives stationary SD ``sigma_x``."""
+    phi = _phi(hl)
+    if phi >= 1.0:
+        raise ValueError("no stationary deviation without mean reversion")
+    return sigma_x * math.sqrt(YEAR * (1.0 - phi * phi))
+
+
+def implied_autocorr(hl, sigma_x, f_vol, k):
+    """First-order autocorrelation of non-overlapping k-session log returns when log price =
+    random-walk fundamental (annual vol ``f_vol``) + AR(1) deviation with stationary SD ``sigma_x``:
+    -sigma_x^2 (1 - phi^k)^2 / (k f_vol^2 / 252 + 2 sigma_x^2 (1 - phi^k)). Drift ignored."""
+    a = 1.0 - _phi(hl) ** k
+    return -(sigma_x**2) * a * a / (k * f_vol**2 / YEAR + 2.0 * sigma_x**2 * a)
 
 
 def _states_path(spec: Env3Spec, rng, P, T) -> np.ndarray:
@@ -355,11 +386,7 @@ def generate(spec: Env3Spec, seed: int, paths: int, with_truth: bool = True) -> 
                 oo[p, t] = oc[p, t - 1]
         close, open_ = oc, oo
 
-    spread = np.ones((P, T))
-    if spec.liquidity > 0:
-        peak = np.maximum.accumulate(close, axis=1)
-        dd = 1 - close / peak
-        spread = 1.0 + spec.liquidity * np.clip((dd - 0.1) / 0.4, 0.0, 1.0)
+    spread, spread_close = liquidity_spread(open_, close, spec.liquidity)
 
     truth = None
     if with_truth:
@@ -388,12 +415,38 @@ def generate(spec: Env3Spec, seed: int, paths: int, with_truth: bool = True) -> 
         sig_id=sig_id,
         tradable=tradable,
         spread_mult=spread,
+        spread_close=spread_close,
         delist_t=delist_t,
         rf_d=rf_d,
         seed=int(seed),
         spec_name=spec.name,
         truth=truth,
     )
+
+
+def liquidity_spread(open_: np.ndarray, close: np.ndarray, liquidity: float):
+    """Spread multipliers (opening fill, closing valuation) that widen in deep drawdowns.
+
+    v2 (2026-12-28): the multiplier for an order filled at the open of t uses only what is known
+    at that open: the opening price against the peak of the closes through t - 1 (and the open
+    itself). v1 used the drawdown at the close of t, so the opening cost depended on the
+    session's later closing price (look-ahead). The closing multiplier (drawdown at the close of
+    t) is used only to value a liquidation at the final close.
+    """
+    P, T = close.shape
+    if liquidity <= 0:
+        return np.ones((P, T)), np.ones((P, T))
+    peak_c = np.maximum.accumulate(close, axis=1)
+    prev_peak = np.empty_like(peak_c)
+    prev_peak[:, 0] = open_[:, 0]
+    prev_peak[:, 1:] = peak_c[:, :-1]
+    dd_open = 1 - open_ / np.maximum(prev_peak, open_)
+    dd_close = 1 - close / peak_c
+
+    def f(dd):
+        return 1.0 + liquidity * np.clip((dd - 0.1) / 0.4, 0.0, 1.0)
+
+    return f(dd_open), f(dd_close)
 
 
 def with_hl(spec: Env3Spec, hl: float | None, name: str | None = None) -> Env3Spec:

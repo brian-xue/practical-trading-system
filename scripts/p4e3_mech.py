@@ -794,7 +794,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("sections", nargs="*", default=list(SECTIONS))
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--out", default=None, help="results directory (default: the frozen v1 results)")
     a = ap.parse_args()
+    if a.out:
+        OUT = Path(a.out)
     OUT.mkdir(parents=True, exist_ok=True)
     for s in a.sections:
         t0 = time.time()

@@ -71,7 +71,10 @@ if __name__ == "__main__":
     ap.add_argument("--paths", type=int, default=600)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--envs", nargs="*")
+    ap.add_argument("--out", default=None, help="results directory (default: the frozen v1 results)")
     a = ap.parse_args()
+    if a.out:
+        OUT = Path(a.out)
     OUT.mkdir(parents=True, exist_ok=True)
     if a.mode == "explore":
         explore(a.paths, a.workers, a.envs)

@@ -113,6 +113,11 @@ def rules(res, spec):
 
 
 def main():
+    import sys
+
+    global OUT
+    if len(sys.argv) > 2 and sys.argv[1] == "--out":
+        OUT = Path(sys.argv[2])
     spec = json.loads(Path("docs/phase4/exp3/protocol.json").read_text())
     rows = json.loads((OUT / "confirm.json").read_text())["rows"]
     delta = spec["margin"]

@@ -185,17 +185,34 @@ class Book:
         """Buy q (>0) at price px (already including any spread); spread_px = cost per share."""
         ex = self.ex
         q = np.where(mask, np.maximum(q, 0.0), 0.0)
-        unit = px * (1 + ex.comm)
-        qmax = np.maximum(0.0, (self.cash - ex.fmin) / np.maximum(unit, 1e-12))
-        q = self._qty(np.minimum(q, qmax))
-        notional = q * px
-        q = np.where(notional < max(ex.min_notional, 1e-9), 0.0, q)
-        notional = q * px
-        fee = np.where(q > 0, np.maximum(ex.comm * notional, ex.fmin), 0.0)
-        ok = q > 0
-        fee = np.where(ok & (notional + fee > self.cash + 1e-9), 0.0, fee)
-        q = np.where(ok & (notional + fee > self.cash + 1e-9), 0.0, q)
-        notional = q * px
+        # v2 (2026-12-28): total cost q*px + max(c*q*px, fmin) is increasing in q and is the
+        # maximum of q*px*(1+c) and q*px + fmin, so the largest affordable q is the minimum of
+        # the two inverses. v1 used (cash - fmin) / (px (1+c)), which charged both the minimum and
+        # the proportional fee and could fill one share too few.
+        safe_px = np.maximum(px, 1e-12)
+        qmax = np.minimum(self.cash / (safe_px * (1 + ex.comm)), (self.cash - ex.fmin) / safe_px)
+        q = self._qty(np.minimum(q, np.maximum(qmax, 0.0)))
+
+        def _fee(qq):
+            n = qq * px
+            return n, np.where(qq > 0, np.maximum(ex.comm * n, ex.fmin), 0.0)
+
+        # rounding (floor with a 1e-9 tolerance, or float error) can leave the order a hair
+        # above the cash: shrink the order, never the fee (v1 set the fee to zero and kept q)
+        for _ in range(3):
+            notional, fee = _fee(q)
+            over = (q > 0) & (notional + fee > self.cash)
+            if not over.any():
+                break
+            if ex.integer_shares:
+                q = np.where(over, np.maximum(q - 1.0, 0.0), q)
+            else:
+                q = np.where(over, q * (1.0 - 1e-12) - 1e-12, q)
+        notional, fee = _fee(q)
+        bad = (q > 0) & (notional + fee > self.cash)
+        q = np.where(bad, 0.0, q)
+        q = np.where(q * px < max(ex.min_notional, 1e-9), 0.0, q)
+        notional, fee = _fee(q)
         self.cash -= notional + fee
         self.basis += notional + fee
         self.sh += q
@@ -388,7 +405,8 @@ def run(policy, mk: Market, ex: ExecConfig) -> Result:
 
     n = T - start
     c = mk.close[:, -1]
-    hsT = ex.hs * mk.spread_mult[:, -1]
+    sc = mk.spread_close if mk.spread_close is not None else mk.spread_mult
+    hsT = ex.hs * sc[:, -1]
     notional = book.sh * c * (1 - hsT)
     fee = np.where(book.sh > 0, np.maximum(ex.comm * notional, ex.fmin), 0.0)
     liq = book.cash + np.where(delisted, 0.0, notional - np.minimum(fee, notional))
