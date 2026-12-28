@@ -637,19 +637,33 @@ def sec_multi(workers):
             cfgs.append(dict(n=n, rho=rho))
     cfgs += [dict(n=2, rho=0.3, crisis=True), dict(n=5, rho=0.3, crisis=True)]
     cfgs += [dict(n=2, rho=0.5, rel_hl=60), dict(n=5, rho=0.5, rel_hl=60), dict(n=2, rho=0.5, rel_hl=20)]
+    # fully invested (no cash): the gap to buy-and-hold is pure cross-asset rebalancing
+    cfgs += [dict(n=n, rho=rho, total=1.0) for n in (2, 5) for rho in (0.0, 0.5, 0.9)]
+    cfgs += [dict(n=5, rho=0.5, rel_hl=60, total=1.0)]
     with Pool(workers) as pool:
         return list(pool.imap_unordered(_multi_cell, cfgs))
 
 
 def _multi_cell(cfg):
+    cfg = dict(cfg)
+    total = cfg.pop("total", 0.6)
     lr = multi_gen(seed=SEED, **cfg)
-    total = 0.6
+    cfg["total"] = total
 
     def bh(t, w, lp, n_):
         return np.full((w.shape[0], n_), total / n_) if t == 252 else None
 
     def cm(t, w, lp, n_):
         return np.full((w.shape[0], n_), total / n_) if (t - 252) % 21 == 0 else None
+
+    def sleeve(t, w, lp, n_):
+        # equalize weights inside the risky sleeve monthly but leave the risky total to drift as
+        # buy-and-hold does: isolates cross-asset rebalancing at the buy-and-hold exposure path
+        if t == 252:
+            return np.full((w.shape[0], n_), total / n_)
+        if (t - 252) % 21 != 0:
+            return None
+        return np.repeat(w.sum(1, keepdims=True) / n_, n_, axis=1)
 
     def band(t, w, lp, n_):
         tgt = np.full((w.shape[0], n_), total / n_)
@@ -672,6 +686,7 @@ def _multi_cell(cfg):
     for k, f in (
         ("buy_and_hold", bh),
         ("const_monthly", cm),
+        ("sleeve_rebalance_monthly", sleeve),
         ("threshold5", band),
         ("relative_value", relval),
     ):
@@ -686,6 +701,7 @@ def _multi_cell(cfg):
         }
     if cfg.get("rel_hl") is not None:  # same shocks without relative mean reversion
         cfg0 = dict(cfg)
+        cfg0.pop("total")
         cfg0["rel_hl"] = None
         lr0 = multi_gen(seed=SEED, **cfg0)
         r0b = multi_run(lr0, bh)
