@@ -99,6 +99,12 @@ glide is 0 in month 1 and 8.33 points low),
 `test_calibrate_post_fill_matches_mean_exposure_on_random_paths` (post-fill gap < 0.3 points,
 pre-trade gap > 1 point, bad basis raises).
 
+**Note on the review script.** After the fix, the script's flat-price hand case still prints a
+year-mean gap of 8.33 points. That line builds the glide from `monthly_exp`, the pre-trade
+record, which is kept unchanged so that v1 can be reproduced. Built from `monthly_exp_post`,
+the field that `calibrate` now uses, the same flat-price case gives a gap of 0.0 points. All of
+the script's other checks agree with the corrected engine.
+
 **Before and after** (log %, confirmation, same seeds; interval includes calibration SE):
 
 | | v1 Δ | v1 interval | v2 Δ | v2 interval | Verdict v1 / v2 |
