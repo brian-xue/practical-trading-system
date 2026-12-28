@@ -1,0 +1,131 @@
+{
+ "version": "exp3-confirm-v1",
+ "protocol_md_sha256": "ea8822d24b5fdc1026c35e11222a6631ceacf559968f631a7c5abf0dc3d928e4",
+ "seed": 31003,
+ "seed_cal": 31004,
+ "paths": 2000,
+ "paths_cal": 1000,
+ "margin": 0.0025,
+ "policies": [
+  "CM60_monthly",
+  "DEV_linear",
+  "DEV_gated",
+  "DEV_core80",
+  "DIP_peak_dollar",
+  "DIP_trend_gate",
+  "CORE70_dip",
+  "GRID_geo_fixed",
+  "CORE70_grid",
+  "CORE90_grid",
+  "KELLY_estimated",
+  "CM60_trend_gated",
+  "ORACLE_kelly"
+ ],
+ "environments": [
+  "A2_iid_premium",
+  "A3_price_martingale",
+  "A6_garch",
+  "B2_growing_value",
+  "B4_strong_mr",
+  "B5_time_varying_mr",
+  "C1_up_momentum",
+  "C3_momentum_then_reversal",
+  "C4_temporary_bear",
+  "C9_mr_to_momentum",
+  "D1_overnight_crash",
+  "D3_slow_decline",
+  "D4_false_recoveries",
+  "E1_hidden_mr_trend_distress",
+  "E2_hidden_mr_on_off",
+  "E3_mr_with_rare_impairment"
+ ],
+ "families": {
+  "F1": {
+   "kind": "non_superiority",
+   "vs": "em",
+   "environments": [
+    "A2_iid_premium",
+    "A3_price_martingale",
+    "A6_garch"
+   ],
+   "policies": [
+    "DEV_linear",
+    "DEV_gated",
+    "DEV_core80",
+    "DIP_peak_dollar",
+    "DIP_trend_gate",
+    "CORE70_dip",
+    "GRID_geo_fixed",
+    "CORE70_grid",
+    "CORE90_grid",
+    "KELLY_estimated",
+    "CM60_trend_gated"
+   ]
+  },
+  "F2": {
+   "kind": "superiority",
+   "vs": "em",
+   "environments": [
+    "B2_growing_value",
+    "B4_strong_mr",
+    "E2_hidden_mr_on_off"
+   ],
+   "policies": [
+    "DEV_linear",
+    "DIP_peak_dollar",
+    "GRID_geo_fixed",
+    "CORE70_grid",
+    "CORE70_dip"
+   ]
+  },
+  "F3": {
+   "kind": "inferiority",
+   "vs": "em",
+   "environments": [
+    "C1_up_momentum",
+    "C3_momentum_then_reversal",
+    "C9_mr_to_momentum",
+    "D3_slow_decline",
+    "D4_false_recoveries"
+   ],
+   "policies": [
+    "DEV_linear",
+    "DIP_peak_dollar",
+    "GRID_geo_fixed"
+   ]
+  },
+  "F4": {
+   "kind": "classify",
+   "vs": "em",
+   "environments": [
+    "E1_hidden_mr_trend_distress",
+    "E3_mr_with_rare_impairment",
+    "B5_time_varying_mr"
+   ],
+   "policies": [
+    "DEV_linear",
+    "DEV_gated",
+    "DEV_core80",
+    "CORE70_dip",
+    "CORE70_grid",
+    "CM60_trend_gated"
+   ]
+  },
+  "F5": {
+   "kind": "classify",
+   "vs": "bh",
+   "environments": [
+    "A2_iid_premium",
+    "B2_growing_value",
+    "E2_hidden_mr_on_off",
+    "E1_hidden_mr_trend_distress"
+   ],
+   "policies": [
+    "CORE70_grid",
+    "CORE90_grid",
+    "CORE70_dip",
+    "DEV_core80"
+   ]
+  }
+ }
+}

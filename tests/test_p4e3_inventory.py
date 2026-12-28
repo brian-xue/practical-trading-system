@@ -386,3 +386,45 @@ def test_overnight_overlay_is_in_the_gap():
     mk2 = E.generate(spec2, 1, 2, with_truth=False)
     intra2 = np.log(mk2.close[:, t0] / mk2.open[:, t0])
     assert np.allclose(intra2, -0.4, atol=1e-3)
+
+
+def test_every_wrapper_sends_orders_only_every_k_sessions():
+    # inner policy would buy 1 share every session; wrapped with k=3 only decisions 0, 3, 6 send
+    T = 2 + 9
+    mk = market([100] * T, [100] * T)
+    inner = Script({t: (1.0, None) for t in range(T)})
+    inner.name = "buy1"
+    r = I.run(Q.Every(inner, 3), mk, I.ExecConfig(**EX0))
+    assert len(inner.seen) >= 9  # the inner policy still sees every session
+    assert r.fills[0] * r.years == pytest.approx(3)
+
+
+def test_cash_out_years_by_hand():
+    T = 2 + 252
+    mk = market([100] * T, [100] * T)
+    full = I.run(Q.Hold(1.0), mk, I.ExecConfig(**EX0))
+    cash = I.run(Q.Hold(0.0), mk, I.ExecConfig(**EX0))
+    assert full.cash_out_years[0] == pytest.approx(1 / 252, abs=2 / 252)
+    assert np.isnan(cash.cash_out_years[0])
+
+
+def test_oracle_dev_reads_truth_and_ignores_no_reversion():
+    spec = E.Env3Spec("iid", n_days=600)
+    mk = E.generate(spec, 5, 4, with_truth=True)
+    r = I.run(Q.OracleDev(), mk, I.ExecConfig(capital=10_000.0, warmup=252))
+    # with no reversion (phi = 1) z = 0, so the target stays at w0 = 0.6 within the band
+    assert np.all(np.abs(r.exp_mean - 0.6) < 0.08)
+
+
+def test_catalog_states_are_all_visited():
+    # every hidden state of every catalog market is in force for part of the evaluated sessions;
+    # guards against a start in an absorbing state (an E3 spec bug found during exploration)
+    from pts.portfolio.position import exp3 as X
+
+    for name, spec in X.environments().items():
+        if len(spec.states) < 2:
+            continue
+        mk = E.generate(spec, 7, 40, with_truth=True)
+        st = mk.truth.state[:, 252:]
+        for k in range(len(spec.states)):
+            assert (st == k).mean() > 0.005, (name, k)

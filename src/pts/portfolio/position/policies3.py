@@ -159,6 +159,7 @@ class DipBuy:
         self.ma_sum = None
         self.p0 = None
         self.blocked = np.zeros(P, dtype=bool)
+        self.n_inval = np.zeros(P)
         self.pending = None
 
     def _decline(self, ctx):
@@ -203,6 +204,7 @@ class DipBuy:
         want = np.zeros(P)
         if self.invalidate is not None:
             newly = (d >= self.invalidate) & ~self.blocked
+            self.n_inval += newly
             self.blocked |= newly
             self.blocked &= ~(d <= 0.0)
         tot = self.held.sum(1)
@@ -549,3 +551,51 @@ class EstKelly:
         cur = ctx.sh * c / np.maximum(ctx.wealth, 1e-9)
         go = np.abs(w - cur) > self.band
         return Orders(market=np.where(go, _target_shares(ctx, w), 0.0))
+
+
+@dataclass
+class OracleDev:
+    """DevTarget with the TRUE deviation: w = clip(w0 - k z), z = X / sd(X) with sd taken over the
+    whole true deviation path (the oracle also knows the deviation's scale). Isolates the cost of
+    estimating fair value (oracle benchmark)."""
+
+    w0: float = 0.6
+    k: float = 0.2
+    band: float = 0.05
+    name: str = "oracle_dev"
+    oracle = True
+
+    def reset(self, mk, ex, P):
+        self.sd = None
+
+    def decide(self, t, ctx):
+        tr = ctx.truth
+        if self.sd is None:  # the oracle knows the deviation's scale: its sd over the path
+            self.sd = np.maximum(np.std(tr.X, axis=1), 1e-6)
+        X = tr.X[:, t]
+        z = np.where(tr.phi[:, t] < 1, X / self.sd, 0.0)
+        w = np.clip(self.w0 - self.k * z, 0.0, 1.0)
+        c = ctx.close[:, -1]
+        cur = ctx.sh * c / np.maximum(ctx.wealth, 1e-9)
+        go = np.abs(w - cur) > self.band
+        return Orders(market=np.where(go, _target_shares(ctx, w), 0.0))
+
+
+class Every:
+    """Wraps a market-order policy: the inner policy sees every session (its state stays causal
+    and up to date), but its orders are sent only every ``k`` sessions."""
+
+    def __init__(self, inner, k, name=None):
+        self.inner, self.k = inner, k
+        self.name = name or f"{inner.name}_every{k}"
+        self.oracle = getattr(inner, "oracle", False)
+
+    def reset(self, mk, ex, P):
+        self.i = 0
+        self.inner.reset(mk, ex, P)
+
+    def decide(self, t, ctx):
+        o = self.inner.decide(t, ctx)
+        i = self.i
+        self.i += 1
+        return o if i % self.k == 0 else None

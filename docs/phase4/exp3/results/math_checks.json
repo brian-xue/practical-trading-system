@@ -1,0 +1,103 @@
+{
+ "E1_mean_BH": 9.313225746154785,
+ "E1_mean_CM50": 3.247321025468409,
+ "E1_median_BH": 1.0,
+ "E1_median_CM50": 1.802032470703125,
+ "E1_P_CM_beats_BH": 0.623046875,
+ "E1_growth_per_period_CM50": 0.05889151782819173,
+ "E2_mu_zero_log_drift": -0.0038000000000000013,
+ "E2_g_cash": 0.02,
+ "E2_g_w50_zero_log": 0.014049999999999998,
+ "E2_g_w100_zero_log": 0.0,
+ "E2_best_w_zero_log": 0.0,
+ "E2_sigma_needed_to_beat_cash_at_zero_log_drift": 0.2,
+ "E2_g_w100_price_martingale": -0.0162,
+ "E2_g_w50_price_martingale": 0.00595,
+ "E2_demon_gain_vs_cash_sigma30": [
+  0.0034722222222222216,
+  0.2777777777777778
+ ],
+ "E2_demon_gain_vs_cash_sigma60": [
+  0.035555555555555556,
+  0.4444444444444445
+ ],
+ "E2_demon_gain_vs_cash_sigma80": [
+  0.07031250000000001,
+  0.46875
+ ],
+ "E3_martingale_mean_W_deviation_rule": [
+  1.000551839816878,
+  0.001230421331320093
+ ],
+ "E3_martingale_mean_W_dip_rule": [
+  1.0010136289204403,
+  0.0009975133986492187
+ ],
+ "E3_martingale_P_dip_rule_gain": 0.49798,
+ "E3_martingale_median_dip_rule": 1.0,
+ "E4_grid_oscillate_back_to_100": {
+  "wealth_change": 30.0,
+  "realized_lifo": 30.0,
+  "units": 2
+ },
+ "E4_grid_end_at_80": {
+  "wealth_change": -40.0,
+  "realized_lifo": 10.0,
+  "units": 4
+ },
+ "E4_grid_end_at_120": {
+  "wealth_change": 40.0,
+  "realized_lifo": 40.0,
+  "units": 0
+ },
+ "E4_grid_straight_down_to_80": {
+  "wealth_change": -50.0,
+  "realized_lifo": 0.0,
+  "units": 4
+ },
+ "E5_P_below_minus25pct_within_10y": 0.6132737870927596,
+ "E5_P_below_minus25pct_within_1y": 0.10999096836756653,
+ "E5_P_below_minus50pct_within_10y": 0.22332451378378804,
+ "E6_spacing_maximising_gross_minus_cost_harvest": 0.002,
+ "E6_round_trips_per_year_at_d": {
+  "0.002": 8099.999999999999,
+  "0.01": 323.99999999999994,
+  "0.05": 12.959999999999997
+ },
+ "E6_break_even_spacing_one_way_cost": 0.001,
+ "E7_gain_per_year_kappa0.2_hl20_xvol15": {
+  "sigma_X": 0.03651409484817495,
+  "gain": 0.06268772747236716
+ },
+ "E7_gain_per_year_kappa0.2_hl60_xvol15": {
+  "sigma_X": 0.06252340748698301,
+  "gain": 0.03619438632749859
+ },
+ "E7_gain_per_year_kappa0.2_hl250_xvol15": {
+  "sigma_X": 0.12706766413474746,
+  "gain": 0.01773164853274615
+ },
+ "E7_gain_per_year_kappa0.2_hl60_xvol5": {
+  "sigma_X": 0.02084113582899434,
+  "gain": 0.012064795442499533
+ },
+ "E8_net_h0.02_I0.3_lam0.05_L0.5": 0.0125,
+ "E8_net_h0.02_I0.3_lam0.1_L0.7": -0.0009999999999999974,
+ "E8_net_h0.01_I0.5_lam0.05_L0.5": -0.0025000000000000005,
+ "E8_years_of_harvest_lost_to_one_break_h2pct_I30_L50": 7.5,
+ "E9_chan_p0.1": {
+  "averaging_in": 1.4,
+  "all_in_now": 2.0,
+  "all_on_dip": 0.8
+ },
+ "E9_chan_p0.25": {
+  "averaging_in": 2.0,
+  "all_in_now": 2.0,
+  "all_on_dip": 2.0
+ },
+ "E9_chan_p0.5": {
+  "averaging_in": 3.0,
+  "all_in_now": 2.0,
+  "all_on_dip": 4.0
+ }
+}

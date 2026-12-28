@@ -116,6 +116,7 @@ class Result:
     exp_max: np.ndarray
     cash_low: np.ndarray  # share of sessions with cash < 1% of wealth
     worst_12m: np.ndarray  # worst rolling 12-month return (monthly samples)
+    cash_out_years: np.ndarray  # years from the start until cash first fell below 1% of wealth
     monthly: np.ndarray  # (P, M) wealth every 21 sessions
     years: float
     traj: dict = field(default_factory=dict)
@@ -255,6 +256,7 @@ def run(policy, mk: Market, ex: ExecConfig) -> Result:
     exp_sum = np.zeros(P)
     exp_max = np.zeros(P)
     cash_low = np.zeros(P)
+    cash_out = np.full(P, np.nan)
     months = []
     delisted = np.zeros(P, dtype=bool)
     rec = list(ex.record_paths)
@@ -354,7 +356,9 @@ def run(policy, mk: Market, ex: ExecConfig) -> Result:
         ex_now = book.sh * c / np.maximum(W, 1e-12)
         exp_sum += ex_now
         exp_max = np.maximum(exp_max, ex_now)
-        cash_low += book.cash < 0.01 * W
+        low = book.cash < 0.01 * W
+        cash_low += low
+        cash_out = np.where(np.isnan(cash_out) & low, (t - start + 1) / YEAR, cash_out)
         if (t - start) % 21 == 0:
             months.append(W.copy())
         if rec:
@@ -418,6 +422,7 @@ def run(policy, mk: Market, ex: ExecConfig) -> Result:
         exp_mean=exp_sum / n,
         exp_max=exp_max,
         cash_low=cash_low / n,
+        cash_out_years=cash_out,
         worst_12m=worst,
         monthly=mon,
         years=years,
