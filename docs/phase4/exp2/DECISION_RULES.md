@@ -14,19 +14,19 @@ live trading; rule 2.6 names the one candidate worth a forward test.
    lowered the drawdown against its fair comparison is the portfolio drawdown cap, at a cost of
    0.4 to 3.6 pp a year against buy-and-hold. Compute it on executed wealth after fees
    (`ExecutedDrawdownCap`, v2) and treat it as a soft limit: at 20% it was breached on 1 of
-   24,000 paths by 0.3 pp, at 10% on 7 paths by up to 5 pp, through next-open fills and gaps.
+   24,000 paths by 0.3 pp, at 10% on 7 paths by up to 5 pp, ~~through next-open fills and gaps~~. [Closeout 2026-12-28] Those breaches came from single-session moves that a close-decided rule cannot react to: the 20% breach was a 33.6% intraday fall, and six of the seven 10% paths crossed on an intraday move; one was an overnight gap (`CLOSEOUT_2026-12-28.md` §1).
    Adopt it only if Brian sets a drawdown limit he will not cross, and state the cost and the
    breach rate next to the limit.
-3. **Never re-enter immediately after a stop.** Immediate re-entry was the worst re-entry rule
+3. ~~**Never re-enter immediately after a stop.**~~ [Closeout 2026-12-28] **Do not expect immediate re-entry to help where exits pay.** Immediate re-entry was the worst re-entry rule
    in 5 of 7 grid environments and never better than the matched constant outside the V-shaped
    recovery. (Inside V-shaped episodes of other lengths it was not worse in 13 of 16 cells, so
-   this rule rests on the twelve confirmation environments, not on the episode grid.)
+   this rule rests on the twelve confirmation environments, not on the episode grid.) [Closeout 2026-12-28] Read it as: where returns persist, immediate re-entry wastes the exit; after short V-shaped falls it is not shown to be harmful. Neither makes any stop worth using.
 4. **No default cooldown.** [v2 correction; the frozen rule "pair a stop with a 21-session
    cooldown" is withdrawn.] Across 16 fall and recovery lengths the 21-session cooldown was worse
    than its matched constant in 6 cells, by up to 6.7 pp a year; a cooldown helps only when its
    length is close to the fall's, which cannot be known in advance. Every stop lost when the fall
-   was a one-session gap. If a stop is ever used, choose the cooldown from the episode lengths of
-   the asset itself, measured out of sample, and report its loss when the fall is a gap.
+   was a ~~one-session gap~~ one-session fall. [Closeout 2026-12-28] The episode falls in env2 are intraday, not overnight gaps; the economics for a close-decided stop are the same. If a stop is ever used, choose the cooldown from the episode lengths of
+   the asset itself, measured out of sample, and report its loss when the fall takes one session.
 5. **Do not use the 200-day trend filter as an overlay on a single position** unless there is
    outside evidence of a monthly return autocorrelation above about 0.08, the top of its
    break-even against buy-and-hold. It is the largest winner
@@ -56,20 +56,20 @@ live trading; rule 2.6 names the one candidate worth a forward test.
    mean alarm on 62 to 95% of intact paths and lose up to 1.7 pp a year (post-hoc check).
 5. **Keep recording the forecast while out.** The fallback holds the benchmark weight but keeps
    scoring the forecast on paper; resumption depends on that record (active-drawdown rule:
-   back in once the hypothetical drawdown has recovered by half; median 97 sessions after a
+   ~~back in once the hypothetical drawdown has recovered by half~~ [Closeout 2026-12-28] back in once the hypothetical drawdown is below half the threshold; median 97 sessions after a
    temporary inversion at IC 0.10). [Correction v2: 237 sessions, counting only paths in alarm
    when skill returned; 160 to 555 across the temporary cells. Expect one to two years out
    after a failure that has already passed.]
 6. **The one candidate for forward validation:** the active-drawdown fallback. It tracks the
-   drawdown of the forecast's own hypothetical active P&L, z(t−1)·r(t)/σ(t−1), falls back to
+   drawdown of the forecast's own hypothetical active P&L, ~~z(t−1)·r(t)/σ(t−1)~~ [Closeout 2026-12-28] a(t) = (w_act(t−1) − w0)·r(t), the return of the forecast's tilt away from the benchmark weight (w_act = clip(w0 + κ·z̄, 0, 1), w0 0.5, κ 0.25, z̄ the 5-session EWMA of the standardised forecast, r the close-to-close log return), measured as (max A − A)/√(252·v) with A the cumulative active P&L and v a 252-session-half-life EWMA of a². It falls back to
    the benchmark weight when that drawdown passes a threshold set for a 20% ten-year false-alarm
-   rate, and resumes at half the threshold. It captured 60% (IC 0.05) and 85% (IC 0.10) of the
+   rate, and resumes when the drawdown is back below half the threshold. It captured 60% (IC 0.05) and 85% (IC 0.10) of the
    oracle's inversion gain, was never worse than continuing by more than the margin in any P2 or
-   S7 cell (worst −0.22 pp a year), and lost only 0.20 to 0.34 pp a year in the post-hoc check
-   with an overstated skill. Its statistic does not use the assumed skill. Only its threshold
+   S7 cell (worst −0.22 pp a year), and lost ~~only~~ 0.20 to 0.34 pp a year in the post-hoc check
+   with an overstated skill. [Closeout 2026-12-28] Three of those post-hoc cells exceed the 0.25 pp margin (−0.25, −0.26, −0.34; `CLOSEOUT_2026-12-28.md` §4): it is the least fragile detector tried, not one that stays inside the margin under misspecification. Its statistic does not use the assumed skill. Only its threshold
    does, through the intact paths it is calibrated on, and a wrong threshold costs it little.
-7. **Do not trade a forecast whose measured IC is near 0.02.** No detector protects it in time,
-   and after an inversion it ended worse than never trading it.
+7. **Do not trade a forecast whose measured IC is near 0.02** in this setting. No detector protects it in time,
+   and after an inversion it ended worse than never trading it. [Closeout 2026-12-28] This holds for one asset, this tilt (κ 0.25 around 0.5), ten-year synthetic paths and 5 bp; it is not a general floor for forecasts spread over many assets or traded more cheaply.
 8. **Do not build a regime-switching model for this purpose.** It could not be calibrated to a
    false-alarm target here, and at these signal-to-noise levels it fits noise.
 

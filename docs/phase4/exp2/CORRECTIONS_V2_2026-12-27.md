@@ -82,8 +82,8 @@ wealth and records the 56 breaches.
 
 Costs explain little of the v1 breaches (46 remain at zero cost); the band and the paper basis
 explain most (3 remain without the band). The executed cap removes nearly all of them. What is
-left comes from the one-session delay and overnight gaps: the order to cut is placed at a close
-and fills at the next open, so a gap between them carries the account through the limit. At the
+left comes from ~~the one-session delay and overnight gaps: the order to cut is placed at a close
+and fills at the next open, so a gap between them carries the account through the limit~~ [Closeout 2026-12-28] single-session moves that a close-decided rule cannot react to: the 20% breach was a 33.6% intraday fall (overnight −0.14%); at 10%, six of seven paths crossed on an intraday move and one (crash_gaps) on a 16.4% overnight gap (`CLOSEOUT_2026-12-28.md` §1). At the
 20% limit that happened once in 24,000 paths (fat tails), by 0.3 pp. At the tighter 10% limit it
 happened on 7 paths (4 fat tails, 2 volatility clustering, 1 crash gaps), by up to 5 pp, where a
 single large daily move used up the little room left.
@@ -207,7 +207,7 @@ all four share a class.)
 
 What this shows:
 
-- **No cooldown helps when the fall is a single session**, the overnight gap. Every stop in the
+- **No cooldown helps when the fall is a single session**, ~~the overnight gap~~ [Closeout 2026-12-28] a one-session intraday fall (env2 episodes are intraday; the economics are the same). Every stop in the
   grid loses there: the exit comes after the loss, and any wait misses the rebound.
 - **The best cooldown is about the length of the fall.** 21 sessions is near the best when the
   fall lasts 15 to 30 sessions and the recovery is at least 30, and among the worst when the

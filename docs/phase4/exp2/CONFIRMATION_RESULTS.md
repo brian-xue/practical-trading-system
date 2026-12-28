@@ -407,3 +407,8 @@ This is one post-hoc check of two IC levels and three kinds, so it is evidence f
 not a confirmed result. It changes the ranking that matters for forward use: the robustness of
 the active-drawdown rule does not depend on knowing the true skill; the robustness of CUSUM and
 the rolling mean does.
+
+**[Closeout 2026-12-28]** In three of these cells the active-drawdown loss is beyond the 0.25 pp
+economic margin: 2× intact IC 0.10 (−0.26 here, −0.254 in the v2 rerun), 2× temporary inversion
+IC 0.05 (−0.26) and IC 0.10 (−0.34). The rule is the least fragile of the four, not inside the
+margin under misspecification (`CLOSEOUT_2026-12-28.md` §4).

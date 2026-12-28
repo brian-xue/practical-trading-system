@@ -13,6 +13,13 @@ statistics that counted late alarms, and a cooldown recommendation drawn from on
 and every changed conclusion. The frozen v1 protocol and results are kept as they were; the
 reports carry marked corrections.
 
+**Closeout v3 (2026-12-28), Experiment 2 closed.** `CLOSEOUT_2026-12-28.md` corrects the
+attribution of the residual cap breaches (mostly intraday falls, not overnight gaps), the V-shape
+wording (env2 episodes are intraday), the ActiveDrawdown formula in `DECISION_RULES.md`, three
+over-broad recommendations, and the post-hoc misspecification claim (three cells beyond the
+0.25 pp margin). No rerun, no threshold change; `results/v3/breach_attribution.json` holds the
+breach split.
+
 | File | Contents |
 |---|---|
 | `RECOMMENDATION_MEMO.md` | one-page recommendation for the next stage |
@@ -26,6 +33,8 @@ reports carry marked corrections.
 | `results/` | exploration and confirmation JSON, `confirm_tables.md`, `confirm_tests.json`, `posthoc_misspec.json` (frozen v1) |
 | `PROTOCOL_V2_AMENDMENT.md` | correction protocol `exp2-correction-v2`, written before the v2 runs |
 | `CORRECTIONS_V2_2026-12-27.md` | the four findings, fixes, before/after results, changed conclusions |
+| `CLOSEOUT_2026-12-28.md` | closeout v3: wording and attribution corrections; Experiment 2 closed |
+| `results/v3/` | `breach_attribution.json` (`scripts/p4e2_closeout.py`) |
 | `results/v2/` | v2 JSON (`signal_v2`, `posthoc_misspec_v2`, `cap_v2`, `vshape_v2`, `tests_v2`) and `tables_v2.md` |
 | `figures/` | figures 1 to 7 (figures 6 and 7 are illustrations, not evidence) |
 

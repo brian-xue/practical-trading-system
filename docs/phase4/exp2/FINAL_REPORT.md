@@ -1,6 +1,7 @@
 # Phase 4 Experiment 2: dynamic exit, re-entry and signal breakdown detection
 
-Final report, 2026-12-27. Branch `research/phase4-dynamic-trading`. Everything here rests on
+Final report, 2026-12-27; closeout corrections 2026-12-28 marked **[Closeout 2026-12-28]**
+(`CLOSEOUT_2026-12-28.md`). Branch `research/phase4-dynamic-trading`. Everything here rests on
 synthetic paths from the Phase 4 closed-loop simulator: decisions at the close, fills at the next
 open with overnight gaps, 5 bp a side unless stated, no fill at a stop price. No threshold was fit
 to historical market returns. The deployed Phase 5 shadow system and `shadow_v1` were not touched.
@@ -16,15 +17,16 @@ to historical market returns. The deployed Phase 5 shadow system and `shadow_v1`
   error of about 0.09.
 - **Partial cuts are half doses.** They change the size of the result, never its sign. A smaller
   constant position beats both when the aim is lower risk.
-- **Re-entry matters as much as exit, and immediate re-entry wastes the exit.** No cooldown
+- **Re-entry matters as much as exit, and immediate re-entry wastes the exit** where exits pay
+  ([Closeout 2026-12-28] not after short V-shaped falls, where it held up in 13 of 16 cells). No cooldown
   length is a safe default. The 21-session cooldown that looked best came from one episode shape
   (15-session fall, 30-session recovery); across 16 fall and recovery lengths it was worse than
   its matched constant in 6 cells, by up to 6.7 pp a year, and every stop lost when the fall was
-  a one-session gap (v2 correction).
+  a one-session ~~gap~~ fall (v2 correction; [Closeout 2026-12-28] the episode falls are intraday, not overnight).
 - **The drawdown cap lowers drawdowns against its fair comparison, but it is a soft limit,** at
   0.4 to 3.6 pp a year against buy-and-hold. As first built (on paper wealth) it let 56 of 24,000
   paths fall past 20%, worst 21.6%. Rebuilt on executed wealth (v2) it let 1 path through, by
-  0.3 pp; next-open fills and overnight gaps mean no daily rule can promise a floor. It is worth
+  0.3 pp; ~~next-open fills and overnight gaps~~ [Closeout 2026-12-28] that breach was a 33.6% intraday fall, and a close-decided rule cannot act within a session, so no daily rule can promise a floor. It is worth
   paying only for a drawdown limit that is real.
 - **Signal breakdown can be detected, slowly.** At IC 0.10 an inversion is found about nine months
   after it happens and a switch to the benchmark weight recovers 84 to 85% of what an oracle
@@ -35,9 +37,9 @@ to historical market returns. The deployed Phase 5 shadow system and `shadow_v1`
 - **Detection only pays under inversion.** A forecast that fades or vanishes costs little to keep
   trading, and a detector cannot save much there.
 - **Never suspend to cash; never use a gradual dial.** Both lose more than they protect.
-- **One candidate survives misspecification:** the active-drawdown fallback to benchmark weight.
-  It was never worse than continuing by more than the margin, and stayed near the margin when
-  the trader overstated its own skill twofold. CUSUM and the rolling mean did not.
+- **One candidate is the least fragile under misspecification:** the active-drawdown fallback to benchmark weight.
+  It was never worse than continuing by more than the margin in the frozen cells, and stayed near the margin when
+  the trader overstated its own skill twofold. CUSUM and the rolling mean did not. [Closeout 2026-12-28] Near, not inside: three post-hoc cells lose 0.25 to 0.34 pp a year, beyond the 0.25 pp margin (`CLOSEOUT_2026-12-28.md` §4).
 - **Recommendation:** no exit or stop rule goes forward as a return source. The active-drawdown
   fallback is the one rule worth forward validation, as a monitor beside a real forecast once one
   exists. The drawdown cap is available if Brian sets a hard drawdown limit.
@@ -184,8 +186,8 @@ lost less, but only because the frozen S7 calibrated their thresholds at the tru
 check (`CONFIRMATION_RESULTS.md` §6, fresh seeds, outside the frozen protocol) calibrated them at
 the assumed IC, as a real trader would. CUSUM and the rolling mean then alarmed on 62 to 95% of
 intact paths and lost 0.55 to 1.72 pp a year. The active-drawdown rule alarmed more often too but
-lost only 0.20 to 0.34, and kept its inversion gain. It is the one response that remained close to
-the margin under every misspecification tried. For exits, the relevant misspecification is the
+lost ~~only~~ 0.20 to 0.34, and kept its inversion gain. It is the one response that remained close to
+the margin under every misspecification tried. [Closeout 2026-12-28] Close to it, but beyond it in three cells (IC 0.10 intact −0.25, IC 0.10 temporary inversion −0.34, IC 0.05 temporary inversion −0.26); this is one post-hoc check at two IC levels, so "robust" means least fragile here. For exits, the relevant misspecification is the
 persistence assumption itself (Q5): no exit rule is robust to it, because its sign depends on it.
 Fat tails, volatility clustering and crash gaps did not change any exit conclusion.
 
@@ -208,14 +210,14 @@ out-of-sample IC first.
 ### Q10. Which approaches should be abandoned?
 
 - Stops and trend filters on a single position as a source of return.
-- Immediate re-entry after any stop.
+- Immediate re-entry after any stop where exits are meant to pay. [Closeout 2026-12-28] After short V-shaped falls it was not worse than its matched constant in 13 of 16 cells, so this is not a general ban.
 - Partial liquidation as a "safer" stop.
 - Volatility-normalised or trend-confirmed re-entry as a general rule (fails in fast recoveries).
 - Fitting stop, cooldown or re-entry parameters to historical returns.
 - Suspending a strategy to cash on a breakdown alarm.
 - Gradual Bayesian or change-point exposure scaling as a breakdown response.
 - Regime-switching (HMM) breakdown detection, which could not be calibrated.
-- Any breakdown detector on a forecast with IC near 0.02: the forecast itself should not be traded.
+- Any breakdown detector on a forecast with IC near 0.02: the forecast itself should not be traded [Closeout 2026-12-28] in this one-asset setting at 5 bp; not a general floor.
 
 ## Representative trajectories
 

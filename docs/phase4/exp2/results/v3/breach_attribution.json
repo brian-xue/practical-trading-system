@@ -1,0 +1,114 @@
+{
+ "protocol": "exp2-closeout-v3",
+ "note": "residual breaches of the executed drawdown cap, k5 base cell, v1 confirmation paths",
+ "env2_components": {
+  "overnight": "share `overnight` (0.25) of the diffusion variance and drift, plus jumps J",
+  "intraday": "the rest of the diffusion, the mean-reversion increments and the episode path E"
+ },
+ "breaches": [
+  {
+   "rule": "ddcap20%_m3",
+   "env": "iid_fat_tails",
+   "path": 900,
+   "session": 546,
+   "max_dd": 0.20327841884860898,
+   "dd_before": 0.026487150229805412,
+   "dd_after": 0.20207813493020343,
+   "overnight_return": -0.0013996775562412633,
+   "intraday_return": -0.3360035421660229,
+   "account_return": -0.18036843041347383,
+   "source": "intraday"
+  },
+  {
+   "rule": "ddcap10%_m5",
+   "env": "iid_fat_tails",
+   "path": 74,
+   "session": 1075,
+   "max_dd": 0.1316000771588426,
+   "dd_before": 0.04388477416736469,
+   "dd_after": 0.1316000771588426,
+   "overnight_return": 0.0002957900388949053,
+   "intraday_return": -0.31301510739718985,
+   "account_return": -0.09174135148312357,
+   "source": "intraday"
+  },
+  {
+   "rule": "ddcap10%_m5",
+   "env": "iid_fat_tails",
+   "path": 675,
+   "session": 2732,
+   "max_dd": 0.1071311765881876,
+   "dd_before": 0.03536372062459281,
+   "dd_after": 0.10701940034469481,
+   "overnight_return": 0.003786436964624107,
+   "intraday_return": -0.22438703084291467,
+   "account_return": -0.0742825884244146,
+   "source": "intraday"
+  },
+  {
+   "rule": "ddcap10%_m5",
+   "env": "iid_fat_tails",
+   "path": 715,
+   "session": 746,
+   "max_dd": 0.11082822869060072,
+   "dd_before": 0.040211962430465986,
+   "dd_after": 0.10836633848160948,
+   "overnight_return": -0.0005274427400654425,
+   "intraday_return": -0.23289553119498574,
+   "account_return": -0.07100982027628766,
+   "source": "intraday"
+  },
+  {
+   "rule": "ddcap10%_m5",
+   "env": "iid_fat_tails",
+   "path": 900,
+   "session": 546,
+   "max_dd": 0.14947969006768635,
+   "dd_before": 0.022607888204166593,
+   "dd_after": 0.14864012936726967,
+   "overnight_return": -0.0013996775562412633,
+   "intraday_return": -0.3360035421660229,
+   "account_return": -0.1289474711756522,
+   "source": "intraday"
+  },
+  {
+   "rule": "ddcap10%_m5",
+   "env": "vol_clustering",
+   "path": 1058,
+   "session": 1535,
+   "max_dd": 0.10000660029623543,
+   "dd_before": 0.09979936067664319,
+   "dd_after": 0.10000660029623543,
+   "overnight_return": -0.0023580540270307093,
+   "intraday_return": -0.049265201403882464,
+   "account_return": -0.0002302149215847038,
+   "source": "intraday"
+  },
+  {
+   "rule": "ddcap10%_m5",
+   "env": "vol_clustering",
+   "path": 1387,
+   "session": 1382,
+   "max_dd": 0.10808927755752418,
+   "dd_before": 0.07469829450303134,
+   "dd_after": 0.10808927755752418,
+   "overnight_return": -0.05460786242977189,
+   "intraday_return": -0.16253293388968248,
+   "account_return": -0.03608658976431789,
+   "source": "intraday"
+  },
+  {
+   "rule": "ddcap10%_m5",
+   "env": "crash_gaps",
+   "path": 529,
+   "session": 1374,
+   "max_dd": 0.10414240316619638,
+   "dd_before": 0.07243608717849326,
+   "dd_after": 0.1033867020504865,
+   "overnight_return": -0.1641252924399068,
+   "intraday_return": 0.0002665126105505511,
+   "account_return": -0.03336763585147051,
+   "source": "overnight"
+  }
+ ]
+}
