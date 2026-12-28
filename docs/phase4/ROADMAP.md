@@ -1,6 +1,6 @@
 # Phase 4 — Prioritised roadmap
 
-Status: proposal 2026-12-24; updated 2026-12-25 after Experiment 1 (section 5) and 2026-12-27 after Experiment 2 (section 6). Effort in working sessions of the kind used in Phase 3. Every
+Status: proposal 2026-12-24; updated 2026-12-25 after Experiment 1 (section 5) 2026-12-27 after Experiment 2 (section 6) and 2026-12-28 after Experiment 3 (section 7). Effort in working sessions of the kind used in Phase 3. Every
 experiment gets a frozen protocol before confirmation. No step involves real-money or paper
 trading, real-market threshold fitting or paid data.
 
@@ -15,7 +15,7 @@ asset. The roadmap measures those channels in order of expected decision value p
 | P4.0 ✓ | Closed-loop runner and position state; regression test that immediate adjustment reproduces Phase 3 path by path | — | every later step needs it; small | 1–2 |
 | P4.1 ✓ | **Experiment 1**: cost-aware tracking (partial adjustment, cost-scaled bands, eligibility hysteresis) on Phase 3 environments | costs | strongest theory; D5 already positive; may change Phase 3 rankings | 2–3 |
 | P4.2 ✓ | **Experiment 2** (done 2026-12-27, `exp2/`): stops and exits against exposure-matched benchmarks under i.i.d., momentum, regimes and gaps; whipsaw, missed-recovery and loss-avoided accounting; filter-based benchmark | persistence | the brief's high-priority question; settles when stops are worth their cost | 3–4 |
-| P4.3 | **Experiment 3**: dip buying and grids with inventory caps and invalidation under uncertain mean reversion, moving levels and impairment | reversion | the motivating question of the phase; decides whether any concave rule deserves forward research | 2–3 |
+| P4.3 ✓ | **Experiment 3** (done 2026-12-28, `exp3/`): dip buying and grids with inventory caps and invalidation under uncertain mean reversion, moving levels and impairment | reversion | the motivating question of the phase; decides whether any concave rule deserves forward research | 2–3 |
 | P4.4 | Entry and deployment with cash flows (lump sum, DCA, evidence-based scaling); TWR, MWR, contribution-adjusted wealth | premium, information | needed before any real deployment plan; mostly confirms known results | 1–2 |
 | P4.5 | Thesis-based management design with the Forward Research process: thesis records, invalidation, review dates (no trades, no sealed forecasts) | information | links Phase 4 to the industry-research track; mostly process | 1–2 |
 | P4.6 | Synthetic intraday paths (only if P4.2 or P4.3 results depend on intraday fills) | — | avoid building it unless a decision needs it | 1–2 |
@@ -129,3 +129,27 @@ A review of 407b957 found four problems (`exp2/CORRECTIONS_V2_2026-12-27.md`). A
   actually held, with its uncertainty, without fitting any threshold) would tell whether any
   asset is anywhere near the break-even. It needs Brian's yes, like the forecast-error check
   from Experiment 1.
+
+## 7. Update after Experiment 3 (2026-12-28)
+
+P4.3 is done (`exp3/FINAL_REPORT.md`). Experiment 2 was closed first (`exp2/CLOSEOUT_2026-12-28.md`).
+Changes to the plan:
+
+- **No dip-buying or grid strategy goes forward.** Without price-level predictability every policy was
+  at or below a constant mix at the same exposure (33 of 33 confirmation cells). With reversion the gains
+  are real but are lost to trends, structural breaks and estimation error, and the reversion they need
+  implies return autocorrelation (about −0.02 monthly) that one asset's history cannot measure.
+- **One weak candidate, CORE70_dip**, passed the frozen candidate rule with small gains (−0.15 to +0.31 pp
+  a year in the hidden-regime markets) and trails buy-and-hold without reversion. It is not proposed for
+  forward observation. A historical falsification test (`exp3/HISTORICAL_VALIDATION_PROPOSAL.md`, not run)
+  would measure reversion on assets chosen for an economic reason and run the frozen policies unchanged;
+  it needs Brian's yes.
+- **P4.6 (intraday paths) stays unneeded.** A conservative and a path-based limit-fill model differed by at
+  most 0.3 pp a year and never changed a sign; the grids tested trade rarely.
+- **The three experiments agree.** Costs and exposure choice matter; exits (Experiment 2) and dip buying
+  (Experiment 3) are mirror images that each pay only with predictability established outside the price
+  series. P4.4 (deployment with cash flows) and P4.5 (thesis-based management) remain; P4.7 (synthesis)
+  can follow at any time. Experiment 4 is not started.
+- **Relative value between assets with an economic link** is the only reversion source this experiment
+  found worth a separate proposal; it is not on the roadmap until such a spread is identified.
+

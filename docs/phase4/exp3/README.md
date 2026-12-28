@@ -1,0 +1,37 @@
+# Phase 4 Experiment 3 — Volatility monetization, dip buying, grid trading and dynamic inventory
+
+Branch `research/phase4-dynamic-trading`, 2026-12-28. Synthetic markets only: no market data, no
+parameters fitted to historical returns, no paper or live trading. The Phase 5 shadow system and
+`configs/ops/shadow_v1.yaml` are untouched.
+
+Start with `RECOMMENDATION_MEMO.md`, then `FINAL_REPORT.md`.
+
+**Result in one line.** Fluctuations can be monetized only through price-level predictability; without it
+every policy was at or below a constant mix at the same exposure, and with it the gain is fragile to
+trends, breaks and estimation. One weak candidate (CORE70_dip); no strategy recommended for building.
+
+Experiment 2 was closed before this experiment started (`../exp2/CLOSEOUT_2026-12-28.md`).
+
+| File | Contents |
+|---|---|
+| `RECOMMENDATION_MEMO.md` | one-page recommendation and the decisions left to Brian |
+| `FINAL_REPORT.md` | the five situations, the theory predictions checked, the twelve questions |
+| `LITERATURE_REVIEW.md` | academic and practitioner sources with links and evidence labels |
+| `MATH_FOUNDATIONS.md` | wealth algebra, zero log drift against a price martingale, ten questions, hand examples |
+| `TAXONOMY.md` | 39 policies and 31 markets |
+| `PROTOCOL.md`, `protocol.json` | frozen confirmation protocol `exp3-confirm-v1` |
+| `EXPLORATION_RESULTS.md`, `EXPLORATION_TABLES.md` | exploration (seeds 31001/31002) |
+| `CONFIRMATION_RESULTS.md`, `CONFIRMATION_TABLES.md` | confirmation (seed 31003) and every secondary metric |
+| `ATTRIBUTION.md` | exposure, rebalancing, timing, mean-reversion and cost decomposition |
+| `MECHANISM_RESULTS.md`, `MECHANISM_TABLES.md` | experiments 6.1 to 6.6, invalidation, execution bounds, multiple assets |
+| `SENSITIVITY_BOUNDARIES.md` | the ten decision-boundary questions and robust or fragile regions |
+| `FAILURE_MODES.md` | failure modes, tail risk, hidden risks of grid reports, trajectories |
+| `ACCOUNTING_AND_EXECUTION_TESTS.md` | the 59 tests and hand-calculated examples |
+| `DECISION_RULES.md` | practical rules |
+| `HISTORICAL_VALIDATION_PROPOSAL.md` | future falsification test (not run; needs approval) |
+| `results/` | JSON for exploration, confirmation, verdicts, mechanism studies and math checks |
+| `figures/` | reversion boundary, cost by spacing, trajectories, confirmation, impairment |
+
+Code: `src/pts/portfolio/position/inventory.py` (engine), `policies3.py`, `env3.py`, `exp3.py`;
+scripts `scripts/p4e3_*.py`; tests `tests/test_p4e3_inventory.py`. Reproduction commands are at the end of
+`FINAL_REPORT.md`.
