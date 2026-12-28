@@ -8,8 +8,11 @@ Time grid. ``t0 = warmup - 1`` is "time zero": the close at which the first deci
 Flow index ``j = 0 .. n`` (``n = T - 1 - t0``) is the close of session ``t0 + j``; ``j = 0`` is
 time zero, so an initial lump sum is ``contrib[:, 0]``. Each session ``t > t0``:
 
-1. **open**: a withdrawal requested at the close of ``t - 1`` is paid out of cash; if cash is
-   short, every risky asset is sold pro rata (with costs) to cover it. Then the orders decided at
+1. **open**: a withdrawal requested at the close of ``t - 1`` (or still pending from earlier) is
+   paid out of cash; if cash is short, tradable risky assets are sold to raise the shortfall net of
+   every cost (v2: whole shares rounded up, the minimum commission included, no sale whose net
+   proceeds would be zero; see :func:`_raise_cash`). What cannot be paid stays pending and is
+   retried at later opens. Then the orders decided at
    the close of ``t - 1`` fill at the open (sells first, then buys in asset order), through one
    :class:`inventory.Book` per asset sharing a single cash array, so the Experiment 3 v3
    affordability rules (minimum commission, whole shares, exact-budget orders) apply unchanged.
@@ -19,11 +22,19 @@ time zero, so an initial lump sum is ``contrib[:, 0]``. Each session ``t > t0``:
 3. the policy sees everything up to this close and returns signed dollar orders per asset for
    the next open (converted to shares at this close).
 
-Returns. The time-weighted return chains daily returns with flows removed:
-``r_t = (W_t - C_t) / (W_{t-1} - D_t) - 1`` where ``C_t`` is the contribution credited at the
-close and ``D_t`` the withdrawal paid at the open. Deposits therefore never appear as returns
-and cannot repair a drawdown of the unitised value (``nav``). The money-weighted return is the
-XIRR of the investor's flows and the terminal liquidation value.
+Returns. The time-weighted return chains subperiod returns, broken at every external flow
+(v2, 2026-12-28 correction round; v1 put a withdrawal paid at the open back into the close value
+and divided by the whole of yesterday's wealth, which halved the return of the half that stayed):
+
+``1 + r_t = (O_t / W_{t-1}) * (S_t / O_t) * ((W_t - C_t) / (S_t - D_t))``
+
+where ``O_t`` is wealth marked at the open before anything happens, ``S_t`` the wealth after any
+sale made to pay a withdrawal (its costs are a loss of the account), ``D_t`` the withdrawal paid
+at the open and ``C_t`` the contribution credited at the close. With no withdrawal this is
+``(W_t - C_t) / W_{t-1}``, exactly as before. Deposits never appear as returns and cannot repair a
+drawdown of the unitised value (``nav``); a factor whose base is (essentially) zero, as after a
+full drain, is 1. The money-weighted return is the XIRR of the contributions, the withdrawals
+actually paid (amount and session recorded when paid, v2) and the terminal liquidation value.
 
 A shadow cash account receives the same flows and earns the cash rate: ``cash_only`` is the
 wealth of an investor who never invests, used for contribution-adjusted wealth.
@@ -199,10 +210,14 @@ class CFResult:
     drift_max: np.ndarray  # max absolute weight deviation
     monthly_W: np.ndarray  # (P, M+1) wealth at j = 0, 21, 42, ...
     monthly_nav: np.ndarray
-    monthly_exp: np.ndarray  # (P, M+1) exposure
+    monthly_exp: np.ndarray  # (P, M+1) exposure at the close of j = 0, 21, ... (before that close's orders)
     years: float
     diag: dict = field(default_factory=dict)
     traj: dict = field(default_factory=dict)
+    # v2: (P, M) exposure at the open of j = 21m + 1 right after that open's fills, i.e. the risky
+    # share the month-m decision actually sets; the exposure-matched benchmark matches this
+    monthly_exp_post: np.ndarray | None = None
+    n_withdraw_sales: np.ndarray | None = None  # forced sale orders executed
 
     def summary(self) -> dict:
         def m(x):
@@ -223,7 +238,7 @@ class CFResult:
             "mean_real_liq": m(self.real_liq),
             "twr": m(self.twr),
             "twr_log": m(self.twr_log),
-            "mwr": m(self.mwr),
+            "mwr": mwr_mean(self.mwr, self.mwr_status),
             "mwr_undefined": float(np.mean(self.mwr_status == 2)),
             "mwr_nonunique": float(np.mean(self.mwr_status == 1)),
             "nav_maxdd": m(self.nav_maxdd),
@@ -319,6 +334,9 @@ def run(
     mN = [nav.copy()]
     risky0 = (sh_mat() * mk.close[:, :, t0]).sum(1)
     mE = [risky0 / np.maximum(W_prev, 1e-12)]
+    mEp: list[np.ndarray] = []
+    pay_j = np.zeros((P, n + 1))  # withdrawal paid, dated at the close before the paying open
+    n_wsales = _zeros(P)
     rec = list(ex.record_paths)
     traj = {k: [] for k in ("W", "cash", "exp", "nav", "contrib")} if rec else {}
     orders_used = np.zeros(P)
@@ -358,37 +376,29 @@ def run(
         c = mk.close[:, :, t]
         trd = mk.tradable[:, :, t]
         hs = bc.hs * sfac[None, :] * np.ones((P, N))
-        W_open = wealth_at(o)
+        W_open = wealth_at(o)  # O_t: marked at the open, before withdrawals and fills
+        W_sold = W_open
         paid = _zeros(P)
-        # 1a. withdrawal requested at the previous close
+        # 1a. withdrawal requested at an earlier close (pending until paid)
         if np.any(pending > 0):
             need = pending.copy()
             short = np.maximum(need - cash, 0.0)
-            if np.any(short > 0):
-                risky_o = sh_mat() * o
-                tot = risky_o.sum(1)
-                for i in range(N):
-                    can = trd[:, i] & (short > 0) & (tot > 0)
-                    gross = short * risky_o[:, i] / np.maximum(tot, 1e-12)
-                    gross = gross / max(1e-9, 1.0 - hs[0, i] - bc.comm)  # cover costs approx.
-                    qs = np.where(can, gross / np.maximum(o[:, i], 1e-12), 0.0)
-                    qs = np.where(can & (qs * o[:, i] >= risky_o[:, i] * 0.999), books[i].sh, qs)
-                    s = books[i].sell(
-                        can & (qs > 0),
-                        qs,
-                        o[:, i] * (1 - hs[:, i]),
-                        o[:, i] * hs[:, i],
-                        W_open,
-                        force_all=can,
-                    )
-                    forced += s * o[:, i]
-                    n_sells += s > 0
-                    orders_used += s > 0
+            if np.any(short > 1e-12):
+                s_not, s_n = _raise_cash(books, cash, short, o, trd, hs, bc, W_open)
+                forced += s_not
+                n_sells += s_n
+                n_wsales += s_n
+                orders_used += s_n
+                W_sold = wealth_at(o)  # S_t: after the forced sale, before the payment
             paid = np.minimum(need, cash)
+            paid = np.where(paid > 1e-12, paid, 0.0)
             cash -= paid
             pending = need - paid
+            pending = np.where(pending > 1e-9, pending, 0.0)
             withdrawn += paid
             shadow -= np.minimum(paid, shadow)
+            # dated at the close of j - 1: no interest accrues between that close and this open
+            pay_j[:, j - 1] += paid
         # 1b. policy orders: sells first, then buys
         for i in range(N):
             q = q_ord[:, i]
@@ -413,6 +423,10 @@ def run(
             n_buys += b > 0
             orders_used += b > 0
             traded += b * o[:, i]
+        if (j - 1) % MONTH == 0:
+            # risky share right after the month's orders filled at this open (v2 EMG target)
+            r_o = (sh_mat() * o).sum(1)
+            mEp.append(r_o / np.maximum(cash + r_o, 1e-12))
         # 2. close: interest, contribution, withdrawal request
         it = cash * mk.rf_d[t]
         interest += it
@@ -428,11 +442,15 @@ def run(
         S = sh_mat()
         risky = (S * c).sum(1)
         W = cash + risky
-        # Flows are treated as end-of-session for the unitised value: the deposit is removed from
-        # today's value and the withdrawal (paid at the open) added back. Subtracting the
-        # withdrawal from yesterday's value instead would turn a full drain into a -100% return
-        # (any cost of the forced sale divided by a near-zero base). An empty account has r = 0.
-        r = np.where(W_prev > 1e-9, (W - cin + paid) / np.maximum(W_prev, 1e-9) - 1.0, 0.0)
+        # Subperiod returns broken at the flows (module docstring): overnight O/W_prev, the forced
+        # sale S/O, then from the open after the payment to the close before the deposit. A base
+        # below a millionth of the open value (a drained account) contributes a factor of 1.
+        f_on = np.where(W_prev > 1e-9, W_open / np.maximum(W_prev, 1e-9), 1.0)
+        f_sale = np.where(W_open > 1e-9, W_sold / np.maximum(W_open, 1e-9), 1.0)
+        base = W_sold - paid
+        ok = base > 1e-6 * np.maximum(W_open, 1e-9)
+        f_day = np.where(ok, (W - cin) / np.maximum(base, 1e-12), 1.0)
+        r = f_on * f_sale * f_day - 1.0
         sum_lr += np.log(np.maximum(1.0 + r, 1e-12))
         nav = nav * (1.0 + r)
         nav_peak = np.maximum(nav_peak, nav)
@@ -481,15 +499,15 @@ def run(
         fee = np.where(S[:, i] > 0, np.maximum(bc.comm * notional, bc.fmin), 0.0)
         liq += notional - np.minimum(fee, notional)
     Wt = cash + (S * cT).sum(1)
-    # money-weighted return: deposits negative, receipts positive
-    jj = np.flatnonzero(np.any(flows.contrib > 0, axis=0) | np.any(wd > 0, axis=0))
+    # money-weighted return: deposits negative, receipts positive. v2: withdrawals enter as the
+    # amounts actually paid, at the session they were paid (v1 spread the total paid over the
+    # requests in proportion, which moved money between dates when a request was paid in part)
+    jj = np.flatnonzero(np.any(flows.contrib > 0, axis=0) | np.any(pay_j > 0, axis=0))
     jj = np.union1d(jj, [0, n])
     cf = -flows.contrib[:, jj].copy()
     cf[:, 0] -= flows.holdings0
-    # withdrawals are paid at the open after the request; dated at the request (one session early)
     times = jj / YEAR
-    paid_by_j = _withdraw_paid_proxy(wd, withdrawn)
-    cf += paid_by_j[:, jj]
+    cf += pay_j[:, jj]
     cf[:, -1] += liq
     mwr, mstat = xirr(times, cf)
     commission = sum(b.commission for b in books)
@@ -533,18 +551,82 @@ def run(
         monthly_exp=np.array(mE).T,
         years=years,
         diag=dict(getattr(policy, "diag", {}) or {}),
+        monthly_exp_post=np.array(mEp).T if mEp else np.zeros((P, 0)),
+        n_withdraw_sales=n_wsales,
     )
     if rec:
         out.traj = {k: np.array(v).T for k, v in traj.items()}
     return out
 
 
-def _withdraw_paid_proxy(wd: np.ndarray, withdrawn: np.ndarray) -> np.ndarray:
-    """Withdrawals as receipts on the request grid, scaled so each path's total equals what was
-    actually paid (an unpaid request at the end is not a receipt)."""
-    req = wd.sum(1)
-    scale = np.where(req > 0, withdrawn / np.maximum(req, 1e-12), 0.0)
-    return wd * scale[:, None]
+def mwr_mean(mwr: np.ndarray, status: np.ndarray) -> float:
+    """Mean annual MWR over the paths whose IRR is unique (status 0), as ACCOUNTING_SPEC.md
+    requires; NaN when there are none. Paths with status 1 (more than one sign change, the root
+    may not be unique) or 2 (undefined) are counted separately, never averaged (v2; v1 averaged
+    status 1 with the rest)."""
+    ok = (np.asarray(status) == 0) & np.isfinite(mwr)
+    return float(np.mean(np.asarray(mwr)[ok])) if ok.any() else float("nan")
+
+
+def _sale_qty(g, px, comm, fmin, integer):
+    """Shares to sell at net price ``px`` so that proceeds after commission are at least ``g``.
+    Proceeds of notional N are N - max(comm N, fmin), so N >= max(g / (1 - comm), g + fmin)."""
+    nreq = np.maximum(g / max(1.0 - comm, 1e-9), g + fmin)
+    q = nreq / np.maximum(px, 1e-12)
+    return np.ceil(q - 1e-9) if integer else q
+
+
+def _raise_cash(books, cash, short, o, trd, hs, bc, W_open):
+    """Sell tradable holdings at the open to raise ``short`` (P,) of cash net of costs (v2).
+
+    Pass 1 sells each tradable holding in proportion to its value; pass 2 covers what is still
+    missing (a closed asset, rounding, a holding too small) from the largest remaining tradable
+    holdings first. Whole shares are rounded up, so a $50 need on $100 shares sells one share and
+    the rest stays as cash. The minimum commission is part of the size. A sale whose proceeds after
+    commission would be zero or less is never placed, so an unpayable remainder cannot trigger a
+    sale every session (v1 sold $1 a session for a $1 fee). Returns (notional sold, sale count)."""
+    N = len(books)
+    P = short.shape[0]
+    notional = np.zeros(P)
+    count = np.zeros(P)
+    integer = bc.integer_shares
+
+    def sell(i, mask, g):
+        px = o[:, i] * (1 - hs[:, i])
+        q = _sale_qty(g, px, bc.comm, bc.fmin, integer)
+        sh = books[i].sh
+        q = np.where(mask, np.minimum(q, sh), 0.0)
+        # fractional dust: take the whole holding rather than leave a sliver
+        if not integer:
+            q = np.where(mask & (q >= sh * 0.999), sh, q)
+        gross = q * px
+        fee = np.maximum(bc.comm * gross, bc.fmin)
+        q = np.where(gross - fee > 1e-12, q, 0.0)  # no sale that raises nothing
+        m2 = mask & (q > 0)
+        if not m2.any():
+            return
+        s = books[i].sell(m2, q, px, o[:, i] * hs[:, i], W_open, force_all=m2)
+        notional[:] += s * o[:, i]
+        count[:] += s > 0
+
+    cash0 = cash.copy()
+    val = np.stack([books[i].sh * o[:, i] * trd[:, i] for i in range(N)], axis=1)
+    tot = val.sum(1)
+    for i in range(N):
+        m = trd[:, i] & (short > 1e-12) & (val[:, i] > 0)
+        sell(i, m, short * val[:, i] / np.maximum(tot, 1e-12))
+    # pass 2: whatever is still missing, from the largest remaining tradable holding down
+    val = np.stack([books[i].sh * o[:, i] * trd[:, i] for i in range(N)], axis=1)
+    order = np.argsort(-val, axis=1, kind="stable")
+    for r in range(N):
+        left = short - (cash - cash0)
+        if not (left > 1e-9).any():
+            break
+        for i in range(N):
+            m = (order[:, r] == i) & (left > 1e-9) & (val[:, i] > 0) & (books[i].sh > 0)
+            if m.any():
+                sell(i, m, left)
+    return notional, count
 
 
 def month_grid(n: int) -> np.ndarray:

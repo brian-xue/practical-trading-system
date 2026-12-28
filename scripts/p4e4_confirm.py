@@ -1,6 +1,8 @@
 """Phase 4 Experiment 4 confirmation: runs exactly the hypotheses frozen in
 docs/phase4/exp4/protocol.json (which records the SHA-256 of PROTOCOL.md) and writes
-docs/phase4/exp4/results/confirm.json. Run from the repository root:
+docs/phase4/exp4/results_v2/confirm.json (the corrected engine; the original v1 results stay
+in docs/phase4/exp4/results/ for audit; set P4E4_RESULTS to write elsewhere). Run from the
+repository root:
 
     uv run python scripts/p4e4_confirm.py            # all hypotheses
     uv run python scripts/p4e4_confirm.py H1a H3b    # selected ones
@@ -13,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -23,7 +26,7 @@ from pts.portfolio.position import exp4 as X
 from pts.portfolio.position import policies4 as PL
 
 DOC = Path("docs/phase4/exp4")
-OUT = DOC / "results" / "confirm.json"
+OUT = Path(os.environ.get("P4E4_RESULTS", DOC / "results_v2")) / "confirm.json"
 
 
 def load_protocol() -> dict:
@@ -112,7 +115,7 @@ def run_hypothesis(h: dict, proto: dict) -> dict:
 
 
 def main(argv: list[str]) -> None:
-    """Each hypothesis is written to results/confirm_parts/<id>.json as soon as it finishes, so
+    """Each hypothesis is written to results_v2/confirm_parts/<id>.json as soon as it finishes, so
     several processes can run disjoint hypotheses; confirm.json is then rebuilt from all parts."""
     proto = load_protocol()
     hyps = proto["hypotheses"]

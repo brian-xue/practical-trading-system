@@ -10,10 +10,12 @@ Design rules (see docs/phase4/exp4/PROTOCOL.md):
   flows, so differences come only from deployment decisions.
 * Chunked generation. Markets are drawn in chunks of ``CHUNK`` paths with seeds derived from the
   cell seed, so results do not depend on memory limits and any chunk can be reproduced.
-* Exposure-matched benchmark (EMG). For a policy X, the mean monthly exposure path of X is
-  measured on independent calibration paths, and the benchmark holds that exposure as a fixed
-  monthly-rebalanced glide on the evaluation paths. X - EMG is the timing component; EMG -
-  Immediate is the exposure (time in the market) component.
+* Exposure-matched benchmark (EMG). For a policy X, the mean risky share of X right after each
+  month's opening fills (session 21m + 1) is measured on independent calibration paths, and the
+  benchmark rebalances to that share at the same open of every month on the evaluation paths
+  (a fixed monthly-rebalanced glide). X - EMG is the timing component; EMG - Immediate is the
+  exposure (time in the market) component. v1 matched the share at the close before the month's
+  orders, which lagged the policy by one month (2026-12-28 correction round).
 * Calibration uncertainty. The calibration paths are split into ``K_CAL`` batches; each batch
   gives its own glide, and the spread of their paired differences gives the calibration
   standard error, added in quadrature to the path standard error.
@@ -213,13 +215,27 @@ def market(
             )
         elif signal["kind"] == "value":
             X = mk.truth["X"]
-            mk.signal = -E4.valuation_signal(X, float(np.std(X[:, WARM:])), signal["noise"], seed)
+            mk.signal = -E4.valuation_signal(X, value_noise_scale(env, years), signal["noise"], seed)
         else:
             raise KeyError(signal["kind"])
     if px_scale != 1.0:
         mk.open = mk.open * px_scale
         mk.close = mk.close * px_scale
     return mk
+
+
+def value_noise_scale(env: str, years: float) -> float:
+    """Scale of the observation noise of the synthetic valuation signal: the stationary standard
+    deviation of the hidden deviation X implied by the generating model, known before any path is
+    drawn (v2, 2026-12-28 correction round). v1 used the standard deviation of X over the whole
+    simulated horizon of the chunk, so the noise on a past signal depended on future deviations."""
+    sp, _ = single_env(env, years)
+    sds = {E3.stationary_sd(st.x_hl, st.x_vol) for st in sp.states}
+    if len(sds) != 1 or not (0.0 < next(iter(sds)) < math.inf):
+        raise ValueError(
+            f"{env}: valuation signal needs one positive, finite stationary deviation SD, got {sds}"
+        )
+    return float(next(iter(sds)))
 
 
 def target_of(env: str, years: float = 1.0) -> np.ndarray | None:
@@ -305,6 +321,7 @@ class Rec:
     years: float
     a: dict = field(default_factory=dict)  # field -> (P,) concatenated over chunks
     mexp_sum: np.ndarray | None = None  # sum over paths of monthly exposure (M+1,)
+    mexp_post_sum: np.ndarray | None = None  # sum over paths of post-fill month-start exposure (M,)
     mW: list = field(default_factory=list)  # optional (P, M+1) monthly wealth, kept for figures
     diag: dict = field(default_factory=dict)
 
@@ -318,6 +335,9 @@ class Rec:
             self.a[f] = v if f not in self.a else np.concatenate([self.a[f], v])
         s = r.monthly_exp.sum(0)
         self.mexp_sum = s if self.mexp_sum is None else self.mexp_sum + s
+        if r.monthly_exp_post is not None:
+            sp = r.monthly_exp_post.sum(0)
+            self.mexp_post_sum = sp if self.mexp_post_sum is None else self.mexp_post_sum + sp
         if keep_monthly:
             self.mW.append(r.monthly_W)
         for k, v in (r.diag or {}).items():
@@ -327,6 +347,9 @@ class Rec:
 
     def mexp(self) -> np.ndarray:
         return self.mexp_sum / self.n
+
+    def mexp_post(self) -> np.ndarray:
+        return self.mexp_post_sum / self.n
 
 
 def run_cell(
@@ -379,14 +402,24 @@ def calibrate(
     ex: CF.CFExec | None = None,
     signal: dict | None = None,
     k_cal: int = K_CAL,
+    basis: str = "post_fill",
 ) -> tuple[np.ndarray, list[np.ndarray]]:
     """Mean monthly exposure path of a policy on independent calibration paths: the full path and
-    one path per batch (``k_cal`` batches)."""
+    one path per batch (``k_cal`` batches).
+
+    ``basis`` says which exposure the glide's month m matches. "post_fill" (v2, default): the
+    policy's risky share at the open of session 21m + 1 right after that open's fills, the moment
+    the glide itself rebalances, so both hold the same exposure from the same instant. "pre_trade"
+    (v1, kept only to reproduce the original results): the share at the close of 21m before that
+    close's orders execute, which is the previous month's decision and put the glide one month
+    behind the policy (2026-12-28 correction round)."""
+    if basis not in ("post_fill", "pre_trade"):
+        raise ValueError(basis)
     per = max(1, paths // k_cal)
     parts = []
     for b in range(k_cal):
         r = run_cell(env, years, flow_fn, {"x": fac}, seed * 31 + 1000 + b, per, ex, signal)["x"]
-        parts.append(r.mexp())
+        parts.append(r.mexp_post() if basis == "post_fill" else r.mexp())
     return np.mean(parts, axis=0), parts
 
 
@@ -499,7 +532,8 @@ def summary(r: Rec, floor: float = 0.0) -> dict:
         "real_mean_over_contrib": float(np.mean(a["real_liq"] / c)),
         "net_gain_over_contrib": float(np.mean((a["liquidation"] + a["withdrawn"] - c) / c)),
         "twr": float(np.nanmean(a["twr"])),
-        "mwr": float(np.nanmean(np.where(st == 2, np.nan, a["mwr"]))),
+        # v2: only unique IRRs (status 0) are averaged, as ACCOUNTING_SPEC.md says; v1 kept status 1
+        "mwr": CF.mwr_mean(a["mwr"], st),
         "mwr_undefined": float(np.mean(st == 2)),
         "mwr_nonunique": float(np.mean(st == 1)),
         "nav_maxdd": float(np.mean(a["nav_maxdd"])),

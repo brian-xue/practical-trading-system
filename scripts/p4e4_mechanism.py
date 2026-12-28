@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -31,7 +32,7 @@ from pts.portfolio.position import cashflow as CF
 from pts.portfolio.position import exp4 as X
 from pts.portfolio.position import policies4 as PL
 
-OUT = Path("docs/phase4/exp4/results")
+OUT = Path(os.environ.get("P4E4_RESULTS", "docs/phase4/exp4/results_v2"))  # v1 results stay in results/
 CAL = 4000
 _spec = importlib.util.spec_from_file_location("p4e4_confirm", Path(__file__).with_name("p4e4_confirm.py"))
 C = importlib.util.module_from_spec(_spec)

@@ -26,7 +26,7 @@ from pts.portfolio.position import env4 as E4
 from pts.portfolio.position import exp4 as X
 from pts.portfolio.position import policies4 as PL
 
-OUT = Path("docs/phase4/exp4/results")
+OUT = Path(os.environ.get("P4E4_RESULTS", "docs/phase4/exp4/results_v2"))  # v1 results stay in results/
 P1 = 2000  # single-asset paths per cell
 PM = 1000  # multi-asset paths per cell
 CAL = 2000  # calibration paths (4 batches)

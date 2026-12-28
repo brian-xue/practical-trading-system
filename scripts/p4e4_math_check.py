@@ -1,6 +1,7 @@
 """Phase 4 Experiment 4: check the analytic results of MATH_FOUNDATIONS against the engine.
 
-Writes docs/phase4/exp4/results/math_checks.json. Run from the repository root:
+Writes docs/phase4/exp4/results_v2/math_checks.json (revision v2; v1 in results/).
+Run from the repository root:
 
     uv run python scripts/p4e4_math_check.py
 """
@@ -9,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +18,7 @@ import numpy as np
 from pts.portfolio.position import exp4 as X
 from pts.portfolio.position import policies4 as PL
 
-OUT = Path("docs/phase4/exp4/results/math_checks.json")
+OUT = Path(os.environ.get("P4E4_RESULTS", "docs/phase4/exp4/results_v2")) / "math_checks.json"
 PATHS = 12_000
 SEED = 440001
 

@@ -16,6 +16,7 @@ Writes PNG files to docs/phase4/exp4/figures/:
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import matplotlib
@@ -25,7 +26,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-RES = ROOT / "docs/phase4/exp4/results"
+RES = ROOT / os.environ.get("P4E4_RESULTS", "docs/phase4/exp4/results_v2")
 FIG = ROOT / "docs/phase4/exp4/figures"
 S = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]  # validated default slots
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
