@@ -17,7 +17,7 @@ Each Experiment 3 finding in the request was therefore reproduced independently 
 | Dip buying and grids need "deviations of about 20% or more" | **Withdrawn** | The 20% was an innovation volatility. Paying regions combine speed and size; fast 2.5 to 5% deviations pay too |
 | Boundaries: dip buying at h ≤ 320 (x_vol 20%), deviation rule at h ≤ 160 (x_vol 10%) | **Weakened** | Both cells are inconclusive at 2,000 paths with simultaneous intervals; the boundaries move to h ≤ 160 and h ≤ 80 |
 | Fair value must move less than about 25% a year | **Changed** | Depends on the half-life: about 25 to 35% at h = 40, about 8% at h = 160 for dip buying and the grid |
-| Reversion at the boundary cannot be detected (monthly autocorrelation about −0.02) | **Weakened** | Holds for slow reversion and for one autocorrelation test; fast paying reversion (−0.09 to −0.36 monthly) is detectable. The deviation-rule figure (−0.03) was a units error; correct −0.017 |
+| Reversion at the boundary cannot be detected (monthly autocorrelation about −0.02) | **Weakened** | Holds for slow reversion and for one autocorrelation test; fast paying reversion (−0.09 to −0.36 monthly) is detectable by one ten-year test only at the stronger end (about −0.18 or more, two standard errors); at −0.09 it is not. The deviation-rule figure (−0.03) was a units error; correct −0.017 |
 | CORE70_dip passed the frozen candidate rule | **Survived** (frozen verdict) | Not re-decided |
 | CORE70_dip is a weak candidate | **Weakened further** | Dip timing −0.07 to +0.01 pp without reversion; results against buy-and-hold come from cash; a passive hold at the same exposure beat it in slow declines, E1 and early impairments |
 | One permanent break removes years of pre-break gains | **Survived, clarified** | "Years" is a ratio of two means; above 6.7 means more than all the pre-break excess was lost |
@@ -103,7 +103,7 @@ The frozen verdict is preserved and the policy was not changed.
 | Measures | mostly mean log growth, not always said | FINAL_REPORT now states which measure each claim uses: geometric growth, expected terminal wealth, realized profit, risk |
 | Benchmarks | exposure-matched in the headline; buy-and-hold in tables | both reported side by side in FINAL_REPORT; CORE70_dip also against passive holds |
 | "Years of pre-break gains lost" | not defined in text | defined in MECHANISM_RESULTS 6.5 and the generated table caption: mean change at the break divided by mean pre-break excess per year; a ratio, not calendar years |
-| Detectability | "cannot be told apart from a random walk" | one ten-year autocorrelation test cannot detect slow reversion; fast reversion is detectable, and other tests have more power. Not a general impossibility |
+| Detectability | "cannot be told apart from a random walk" | one ten-year autocorrelation test cannot detect slow reversion, and detects fast reversion only at its stronger end (about −0.18 monthly or more, not −0.09); other tests have more power. Not a general impossibility |
 | Experiment 2 breach attribution in the roadmap | checked | ROADMAP 6.1 now gives the 20% breach as about 33.6% intraday and 0.14% overnight, and at 10% six intraday breaches and one overnight gap |
 
 The historical validation proposal is rewritten (revision 2): stationary σ_X and half-life with

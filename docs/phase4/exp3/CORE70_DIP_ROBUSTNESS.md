@@ -9,7 +9,7 @@ Tables: V2_TABLES.md section 3. Raw results: `results_v2/v2_core70.json`. Code:
 ## The policy and the benchmarks
 
 CORE70_dip holds a 70% core that it never sells and buys dip tranches from the remaining 30% cash after
-declines from the peak, selling them after recoveries (TAXONOMY.md). Five benchmarks, each calibrated on
+declines from the peak, selling them after recoveries (TAXONOMY.md). Four benchmarks, each calibrated on
 independent paths where a weight is needed:
 
 | benchmark | what it is |

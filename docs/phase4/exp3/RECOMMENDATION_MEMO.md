@@ -23,7 +23,8 @@ claim about price-level reversion that must be established before it is tested.
    deviations (2.5 to 5% at a half-life of 10 to 40 sessions) pay as well as slow, large ones (15 to 20%
    at 160 to 320). v1's "deviations of about 20% or more" confused two volatilities and is withdrawn. Slow
    reversion near the boundary implies monthly autocorrelation of about −0.02, which a ten-year test on one
-   asset cannot detect; fast reversion implies −0.09 or more, which it can.
+   asset cannot detect. Fast reversion implies −0.09 to −0.36; a ten-year test reliably detects only
+   the stronger end (about −0.18 or more, two standard errors), not −0.09.
 3. **The gain shrinks under realistic information.** With an estimated fair value about 20 to 60% of the
    oracle gain survived; estimated Kelly sizing lost money where reversion was weak.
 4. **The failures are large and the successes small.** Trends cost the deviation rule up to 7.5 pp a year

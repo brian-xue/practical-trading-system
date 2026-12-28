@@ -174,7 +174,7 @@ A review of Experiment 3 found three execution-engine defects and a parameteriza
   paths.
 - **Detectability is narrower than v1 said.** Slow reversion near the boundary (monthly autocorrelation
   about −0.02) cannot be detected by one ten-year autocorrelation test; fast reversion that also pays
-  (−0.09 or more) can. The point that reversion must be established independently of the returns to be
+  (−0.09 to −0.36) is detected only at the stronger end (about −0.18 or more), not at −0.09. The point that reversion must be established independently of the returns to be
   traded still stands.
 - **CORE70_dip is weaker than v1 reported** (`exp3/CORE70_DIP_ROBUSTNESS.md`, post hoc): its dip timing
   is about zero without reversion, and its results against buy-and-hold come from the cash it holds.

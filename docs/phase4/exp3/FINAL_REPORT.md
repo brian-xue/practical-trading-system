@@ -99,8 +99,8 @@ that a break cannot remove more than the harvest. **Observable by a real investo
 costs, account size and inventory are observable. The reversion itself is harder. Slow reversion
 near the boundary (half-life 160 to 320 sessions) implies monthly return autocorrelation of about −0.01 to
 −0.04, which a ten-year autocorrelation test on one asset cannot separate from zero. Fast reversion that
-also pays (half-life 10 to 20) implies −0.09 to −0.36, which such a test can detect (BOUNDARIES_V2.md
-section 1). Other tests and independent anchors have more power than one autocorrelation estimate.
+also pays (half-life 10 to 20) implies −0.09 to −0.36; such a test reliably detects only the stronger
+end (about −0.18 or more, two standard errors), not −0.09 (BOUNDARIES_V2.md section 1). Other tests and independent anchors have more power than one autocorrelation estimate.
 
 ## Predictions from the theory, checked
 
@@ -158,7 +158,8 @@ enough reversion to sit inside the boundaries of question 4. For slow reversion 
 autocorrelation of about −0.017 and yearly of about −0.10 to −0.15 (v1 said −0.03 and −0.16 for the
 deviation rule, an error of units). One ten-year autocorrelation test on one asset cannot detect that
 (standard errors 0.09 monthly and 0.32 yearly). Fast reversion that also pays implies monthly
-autocorrelation of −0.09 to −0.36, which it can. So the claim that the reversion cannot be measured holds
+autocorrelation of −0.09 to −0.36, which it detects only at the stronger end (about −0.18 or more),
+not at −0.09. So the claim that the reversion cannot be measured holds
 only for slow reversion and only for that test. The most useful information is still structural: a valuation anchor, a contractual or economic link in
 a spread, or a known liquidity pattern, established independently of the returns to be traded.
 

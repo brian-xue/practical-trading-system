@@ -46,8 +46,8 @@ h = 160) it is −0.017 monthly and −0.099 yearly (v1 said −0.03 and −0.16
 stationary SD; corrected in v2). With ten years of data the standard error of a monthly
 autocorrelation is about 0.09 and of a yearly one about 0.3, so an asset at these slow boundaries cannot be told
 apart from a random walk by a ten-year autocorrelation test on its own returns. This does not hold for
-fast reversion: v2 finds paying cells with monthly autocorrelation of −0.09 to −0.36, which such a test can
-detect, and other tests (variance ratios, a valuation anchor) have more power than this one. The reversion has to be established another way (a
+fast reversion: v2 finds paying cells with monthly autocorrelation of −0.09 to −0.36, of which such a test
+reliably detects only the stronger end (about −0.18 or more, two standard errors), not −0.09, and other tests (variance ratios, a valuation anchor) have more power than this one. The reversion has to be established another way (a
 valuation anchor, a spread with an economic link, a market structure reason), which is the same conclusion
 Experiment 2 reached for persistence.
 

@@ -51,8 +51,10 @@ come out of the corrected map:
   yearly −0.08 to −0.26. A ten-year monthly or yearly autocorrelation test cannot separate these from a
   random walk.
 - **Fast, small deviations** (h = 10 to 20, σ_X 2.5 to 10%): monthly autocorrelation −0.09 to −0.36,
-  daily −0.007 to −0.03. Four of the six such cells are two standard errors or more from zero on a
-  ten-year monthly test, so they are detectable in principle.
+  daily −0.007 to −0.03. Only three of the six such cells (monthly −0.23 to −0.36) are two standard
+  errors or more from zero on a ten-year monthly test. Two (−0.17 and −0.18) are just under that, and
+  the weakest (−0.09) is one standard error, which such a test cannot reliably detect. (v2 first said
+  four of the six; that count was wrong.)
 
 So v1's statement that the reversion that pays "cannot be told apart from a random walk" holds near the
 slow boundaries it was computed at, not in general. It is also a statement about one simple test. Variance
@@ -156,8 +158,8 @@ h ≤ 80.
   zero or below it). With reversion the gain is real and grows with deviation size and speed, until the
   dip ladders break down at extreme volatility.
 - **Changed:** the paying region is described by half-life and stationary SD together, per policy. It
-  includes fast, small deviations that a ten-year monthly test can detect, as well as slow, large ones
-  that it cannot.
+  includes fast, small deviations, of which a ten-year monthly test detects only the stronger ones, as
+  well as slow, large ones that it cannot detect.
 - **Weakened:** the specific v1 thresholds. The dip-buying and deviation-rule boundaries at h = 320 and
   h = 160 are inconclusive. The fair-value stability limit depends on the half-life and is much tighter at
   h = 160.
