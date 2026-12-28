@@ -38,5 +38,6 @@ uv run --frozen pytest tests/test_p4_demos.py -q
 | `exp1/` | Experiment 1: cost-aware position adjustment (start with `exp1/README.md`) | closed 2026-12-25; minimum-fee correction v1.4 on 2026-12-27 |
 | `exp2/` | Experiment 2: dynamic exit, re-entry and signal breakdown detection (start with `exp2/README.md`) | closed 2026-12-27; correction round v2 on 2026-12-27 (`exp2/CORRECTIONS_V2_2026-12-27.md`) |
 | `exp3/` | Experiment 3: volatility monetization, dip buying, grid trading and dynamic inventory (start with `exp3/README.md`) | closed 2026-12-28 |
+| `exp4/` | Experiment 4: capital deployment, dollar-cost averaging and cash-flow-aware portfolio management (start with `exp4/README.md`) | done 2026-12-28 |
 
 Experiment 2 closeout v3 (2026-12-28): `exp2/CLOSEOUT_2026-12-28.md`.

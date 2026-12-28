@@ -1,0 +1,90 @@
+# Experiment 4 failure modes and limitations
+
+This file lists where each recommendation can fail, what the experiment cannot show, and the
+defects found along the way. It is written for someone deciding how far to trust
+`RECOMMENDATION_MEMO.md`.
+
+## 1. Where the recommended defaults can fail
+
+| Recommendation | Fails when | Size of the failure in this experiment |
+|---|---|---|
+| Invest available capital on arrival | The expected excess return over the next months is zero or negative (A2, A3, C1, C4, T2), or a crash arrives early | A2: a 12-month schedule gains +1.2 log points over 5 years; C1 (35% crash early): waiting for a dip wins. On any single path the lump sum trails a 12-month schedule 44% of the time in A1 and in the worst 5% of paths it trails by 14 log points or more. |
+| Up to 3 months of scheduling is harmless | The schedule is stretched (6-24 months) or repeated for every contribution | 12 months costs 1.2, 24 months 2.6 log points; batching every contribution for 3 months costs about 0.3 a year of accumulation, every year. |
+| No tactical reserve | Returns are predictable (fast mean reversion, observable regimes) and the reserve is driven by a signal with tested skill | MR2: a 10% reserve gains +0.27 to +0.30 for a new saver; the value gate +1.06. Both fade as wealth grows. |
+| Rebalance with contributions first | Contributions become small relative to wealth (below about 5-10% a year) or the target changes abruptly | Tracking error rises from 0.13% (monthly) to 0.5% and the most overweight asset cannot be brought back without a sale. Contributions-first with a band fixes this at under one sale a year. |
+| Route small contributions to the most underweight asset | Fees are proportional only and whole shares are not a constraint | The gain is mostly whole-share residual cash and minimum fees: with fractional shares and no minimum fee it is close to zero. |
+
+## 2. What the experiment cannot show
+
+- **Synthetic markets only.** Every environment is a model. The premium (5% excess in A1), the
+  volatility (18%) and the crash shapes are chosen, not estimated. The direction of the main
+  results follows from the identity in `MATH_FOUNDATIONS.md` section 2 and does not depend on
+  these values, but the sizes do: the cost of delay scales with the premium, the win rate with
+  the Sharpe ratio.
+- **No historical validation.** Historical lump-sum versus DCA studies (Vanguard 2012 and 2023,
+  Morningstar) exist and agree on direction; this experiment did not re-run them and did not fit
+  anything to history.
+- **One investor, no taxes, no labour-supply response.** Realised gains are reported as a
+  diagnostic only. A taxable investor with large embedded gains would value contribution-led
+  rebalancing more than this experiment's cost measure shows. Income is exogenous; the investor
+  does not work more after losses.
+- **Utility is reported, not optimised.** Certainty equivalents at relative risk aversion 3 and 6
+  are shown as secondary measures. At risk aversion 6 every lower-exposure policy looks better,
+  because the 100% equity target is above the Merton share (`MATH_FOUNDATIONS.md` section 5).
+  That says the target is wrong for such an investor, not that the deployment rule is good.
+- **Behaviour is not modelled.** Regret, abandoning a plan after a loss and the comfort of a
+  schedule are discussed from the literature (`LITERATURE_REVIEW.md` section 7). The experiment
+  measures how often and by how much each rule trails the alternative, which is the raw material
+  of regret, but not whether a real person would stick with the plan.
+- **Signal designs are stylised.** The regime signal (independent daily errors with a stated
+  accuracy, optionally persistent) and the noisy valuation estimate are constructed. Real signals
+  have unknown accuracy, decay and correlated errors. The thresholds in section 6 of
+  `EXPLORATION_RESULTS.md` and H8 are thresholds for these designs only.
+- **The exposure-matched glide is an approximation.** It matches the mean share of wealth at risk
+  on each day, not the dollar exposure path, and it rebalances monthly while schedules never sell
+  (`MATH_FOUNDATIONS.md` section 6). Part of the measured "timing" in H1b and H3b (+0.25 to
+  +0.28) is these second-order effects. In the multi-asset case it matches only total risky
+  exposure, so X − EMG there is an allocation difference, not timing.
+- **Decomposition depends on order.** Removing cash interest before or after splitting exposure
+  from timing changes the two parts by up to 1 point (`MECHANISM_SENSITIVITY.md` section 1). Signs
+  and rankings do not change.
+- **Win rates are fragile.** The probability that the lump sum beats a schedule (55.6% in A1 over
+  5 years) depends on the assumed Sharpe ratio and says nothing about the size of the gap. The
+  expected-wealth and log-wealth differences are the robust numbers.
+
+## 3. Statistical limits
+
+- The margin δ = 0.5% of terminal wealth was chosen before confirmation (`PROTOCOL.md` section
+  3). At δ = 0.25% four Equivalent verdicts become Inconclusive and two become Better; at δ = 1%
+  four Worse verdicts become Equivalent (`CONFIRMATION_RESULTS.md` section 6). The conclusions on
+  dip waiting, long schedules and large reserves hold at every margin tried; those on a 10%
+  reserve hold up to about 0.75%.
+- Seven Equivalent verdicts have intervals that exclude zero. They are real, small effects in this
+  model, reported with their sign. "Equivalent" means "smaller than the margin", not "zero".
+- H9's result (Equivalent) was not one of the outcomes the frozen decision rule named. The reading
+  in `CONFIRMATION_RESULTS.md` section 4 was written after the result was seen and is labelled so.
+- Exploration and confirmation used disjoint seeds; mechanism studies used a third set. All
+  environments and policies were fixed before confirmation; no confirmation result was used to
+  choose a policy.
+
+## 4. Defects found and fixed
+
+| Defect | Where | Effect | Fix and test |
+|---|---|---|---|
+| TWR collapsed when a withdrawal drained the account | cash-flow engine | Scenario D cells showed a TWR of −2% to −9% a year in a +5% market | Flows treated as end-of-session for the unit value; `test_full_drain_by_withdrawal_is_not_a_total_loss` |
+| Log of zero wealth replaced by ln(1e-9) | analysis | One drained path dominated a 2,000-path mean (+1.57 instead of a trimmed +0.24) | Stated floor of one month's contribution in scenario D only; drained-path share reported; the pre-fix result is kept as `results/explore_income_before_floor_fix.json` |
+| Mechanism margin reader keyed on the wrong field | mechanism script | Would have reported no verdict change at any margin | Fixed before `mech_margin.json` was written |
+
+None of these touched the confirmation: the engine fix was made during exploration, before the
+protocol was frozen, and confirmation H7 used the stated floor from the start. No defect was
+found in the confirmation code.
+
+## 5. Open questions this experiment leaves
+
+- How large is the premium an individual should plan with? The cost of every delay rule scales
+  with it. This is a financial assumption for Brian, not a research result.
+- Does any real, observable signal reach about 60% daily regime accuracy with independent errors,
+  or a valuation estimate with error well below the deviation's own SD? Experiment 3 and the
+  Experiment 3 power analysis suggest that detecting such predictability from ten years of data
+  is hard.
+- How much is contribution-led rebalancing worth after taxes? That needs the deferred tax engine.

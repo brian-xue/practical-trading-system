@@ -1,6 +1,6 @@
 # Phase 4 — Prioritised roadmap
 
-Status: proposal 2026-12-24; updated 2026-12-25 after Experiment 1 (section 5) 2026-12-27 after Experiment 2 (section 6) and 2026-12-28 after Experiment 3 (section 7, with correction rounds 7.1 and 7.2). Effort in working sessions of the kind used in Phase 3. Every
+Status: proposal 2026-12-24; updated 2026-12-25 after Experiment 1 (section 5) 2026-12-27 after Experiment 2 (section 6) 2026-12-28 after Experiment 3 (section 7, with correction rounds 7.1 and 7.2) and 2026-12-28 after Experiment 4 (section 8). Effort in working sessions of the kind used in Phase 3. Every
 experiment gets a frozen protocol before confirmation. No step involves real-money or paper
 trading, real-market threshold fitting or paid data.
 
@@ -16,7 +16,7 @@ asset. The roadmap measures those channels in order of expected decision value p
 | P4.1 ✓ | **Experiment 1**: cost-aware tracking (partial adjustment, cost-scaled bands, eligibility hysteresis) on Phase 3 environments | costs | strongest theory; D5 already positive; may change Phase 3 rankings | 2–3 |
 | P4.2 ✓ | **Experiment 2** (done 2026-12-27, `exp2/`): stops and exits against exposure-matched benchmarks under i.i.d., momentum, regimes and gaps; whipsaw, missed-recovery and loss-avoided accounting; filter-based benchmark | persistence | the brief's high-priority question; settles when stops are worth their cost | 3–4 |
 | P4.3 ✓ | **Experiment 3** (done 2026-12-28, `exp3/`): dip buying and grids with inventory caps and invalidation under uncertain mean reversion, moving levels and impairment | reversion | the motivating question of the phase; decides whether any concave rule deserves forward research | 2–3 |
-| P4.4 | Entry and deployment with cash flows (lump sum, DCA, evidence-based scaling); TWR, MWR, contribution-adjusted wealth | premium, information | needed before any real deployment plan; mostly confirms known results | 1–2 |
+| P4.4 ✓ | **Experiment 4** (done 2026-12-28, `exp4/`): entry and deployment with cash flows (lump sum, DCA, dip waiting, tactical cash, evidence-based scaling, contribution-led rebalancing); TWR, MWR, contribution-adjusted wealth | premium, information | needed before any real deployment plan; mostly confirms known results | 1–2 |
 | P4.5 | Thesis-based management design with the Forward Research process: thesis records, invalidation, review dates (no trades, no sealed forecasts) | information | links Phase 4 to the industry-research track; mostly process | 1–2 |
 | P4.6 | Synthetic intraday paths (only if P4.2 or P4.3 results depend on intraday fills) | — | avoid building it unless a decision needs it | 1–2 |
 | P4.7 | Phase 4 synthesis, method adoption table, blog article(s) | — | close the phase | 1–2 |
@@ -208,3 +208,25 @@ power argument (`exp3/CORRECTIONS_V3_2026-12-28.md`). After the fixes:
   is not run and needs Brian's yes.
 - **Experiment 3 is ready to close.** No conclusion changed; detectability weakened and the reading of
   CORE70_dip's timing against the passive hold changed.
+
+## 8. Update after Experiment 4 (2026-12-28)
+
+P4.4 is done (`exp4/FINAL_REPORT.md`, `exp4/RECOMMENDATION_MEMO.md`). 17 of 18 frozen hypotheses came
+out as predicted. Changes to the plan:
+
+- **Default deployment is settled.** Without predictive information, invest capital and contributions
+  when they arrive. A 12-month schedule cost 1.2% of terminal wealth over 5 years, waiting for a 10% dip
+  8.3%, a 10% tactical reserve 0.8 to 0.9% over 10 years. A 3-month schedule is within the 0.5% margin.
+  Almost all of a schedule's effect is the exposure it does not hold.
+- **Contribution-led rebalancing is the practical result.** Same terminal wealth as monthly calendar
+  rebalancing, about 80% lower trading cost, no sales or a fifth of them, at a tracking error of about
+  0.5% instead of 0.13%. It is the one Experiment 4 rule worth a historical check on the
+  SPY/EFA/IEF/GLD portfolio and, later and only with Brian's approval, a shadow arm. The shadow
+  configuration is not changed.
+- **Conditional deployment joins exits and dip buying** as a rule that pays only with validated
+  predictive information (about 60% daily regime accuracy with independent errors in the synthetic
+  design). All four experiments now agree: costs, exposure and cash management matter; timing pays only
+  with information established outside the price series.
+- **Remaining steps.** P4.5 (thesis-based management, process only) and P4.7 (synthesis) remain; P4.6 stays
+  unneeded. Decisions left to Brian from Experiment 4: the strategic allocation and emergency fund (not
+  research questions), and whether to run the historical check of contribution-led rebalancing.
