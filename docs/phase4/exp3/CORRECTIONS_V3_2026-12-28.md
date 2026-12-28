@@ -138,3 +138,29 @@ test can confirm only the fastest paying reversion, and CORE70_dip's lead over a
 timing. What remains open is a decision, not a defect: whether to run the historical falsification test in
 HISTORICAL_VALIDATION_PROPOSAL.md revision 3, whose own power gate expects most paying regions to end
 inconclusive.
+
+## 8. Amendment to the historical proposal (same day, docs only)
+
+A review of commit 58a3c9e found two gaps in HISTORICAL_VALIDATION_PROPOSAL.md revision 3. Both are fixed
+in the proposal's sections 5 and 6. Nothing was rerun and no result changed.
+
+- **Intervals that contain the margin.** Section 5 defined Below margin as an interval "above 0 but
+  includes or lies below +0.25 pp", so an interval such as [+0.05, +2.0] was labelled Below margin and
+  section 6 then closed the policy as not capturing enough. Such an interval does not show the effect is
+  below the margin; it is unresolved. Below margin now requires the whole interval to lie between 0 and
+  +0.25 pp, and any interval whose upper end is above +0.25 pp while its lower end is not is Inconclusive
+  (with a note on whether it excludes 0). The four outcomes are now exhaustive and non-overlapping, with a
+  stated side for each exact endpoint, and section 6 treats Inconclusive as unresolved, not as evidence
+  against the policy. The simulated maps were not affected: their classifier in `scripts/p4e3_v2_study.py`
+  and `scripts/p4e3_v3_study.py` already required the upper end to lie below the margin for region b.
+- **Exposure gap between C and V.** The matched mix weight is frozen from the policy's mean exposure on C.
+  If the policy's realized exposure on V differs, the comparison mixes timing with a market-exposure
+  difference, which the frozen weight's standard error does not cover. Stage 4 now reports the gap
+  g = e_V − w with an interval beside every result; a result can be Supported only if |g| ≤ 5 percentage
+  points, otherwise it is Inconclusive (exposure gap). A comparison against a mix re-matched to e_V is
+  reported as a diagnostic only. The power gate also simulates g at the planned window lengths and drops a
+  policy whose simulated 95th percentile of |g| exceeds 5 pp. The 5 pp threshold is a choice fixed before
+  any data, not a fitted value.
+
+Readiness (section 7) is unchanged: Experiment 3 is ready to close, and whether to run the historical test
+is Brian's decision.

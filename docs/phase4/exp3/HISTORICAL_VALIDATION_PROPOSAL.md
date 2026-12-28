@@ -1,6 +1,7 @@
 # Proposal: historical falsification tests for Experiment 3 (not run)
 
-Status: proposal only, revision 3, 2026-12-28. Nothing here has been run. It needs Brian's explicit yes,
+Status: proposal only, revision 3, 2026-12-28, amended the same day (stage 4 outcome definitions and an
+exposure-gap rule; CORRECTIONS_V3_2026-12-28.md section 8). Nothing here has been run. It needs Brian's explicit yes,
 uses only free data on his Mac, and must not tune any parameter on historical returns. Revisions 1 and 2
 are kept in git history. The 2022-2026 window stays locked under the Stage 2 rule and is not used unless
 Brian decides otherwise.
@@ -17,6 +18,9 @@ Brian decides otherwise.
 - **Four separated stages** with their own data and their own frozen outputs (section 4).
 - **Rules fixed in advance** for inconclusive results and for estimates that fall between grid points
   (section 5).
+- **Amendment (same day).** An interval that contains the +0.25 pp margin is now Inconclusive, not Below
+  margin; the four outcomes are exhaustive and non-overlapping, with endpoint rules. A rule for a gap between
+  the policy's exposure on V and the frozen mix weight is added (section 5).
 
 ## 1. Questions
 
@@ -116,12 +120,31 @@ past the grid's edge is inconclusive.
 **Multiple testing.** Stage 4 uses a Holm correction over every (asset, policy) pair marked inside, at 5%.
 The stage 1 record gives the full count of hypotheses considered, which is reported beside the result.
 
-**Outcomes of stage 4**, per (asset, policy):
+**Outcomes of stage 4**, per (asset, policy). Let [lo, hi] be the Holm-corrected interval for the mean
+log growth difference against the primary benchmark, in pp per year, and m = +0.25 pp. Exactly one applies:
 
-- **Supported:** the corrected interval lies above +0.25 pp.
-- **Below margin:** the corrected interval lies above 0 but includes or lies below +0.25 pp.
-- **Rejected:** the corrected interval lies below +0.25 pp and includes or lies below 0.
-- **Inconclusive:** anything else.
+- **Supported:** lo > m. An interval whose lower end equals m exactly is not Supported.
+- **Inconclusive:** lo ≤ m < hi, that is, the interval reaches above the margin but its lower end does
+  not. The effect is not shown to be above the margin or below it. The report adds whether lo > 0 (positive but
+  unresolved against the margin) or lo ≤ 0.
+- **Below margin:** 0 < lo and hi ≤ m. The whole interval lies between 0 and the margin; an upper end equal
+  to m exactly counts here.
+- **Rejected:** lo ≤ 0 and hi ≤ m. The effect is shown to be below the margin and is not shown to be
+  positive; a lower end equal to 0 exactly counts here.
+
+These four cover every interval with lo ≤ hi and do not overlap: lo > m gives Supported; otherwise hi > m
+gives Inconclusive; otherwise lo > 0 gives Below margin and lo ≤ 0 gives Rejected.
+
+**Exposure gap.** The matched mix weight w is frozen from the policy's mean exposure on C. On V the policy's
+realized mean exposure e_V can differ, and the difference then mixes market exposure into the timing
+comparison; the frozen weight's standard error does not cover this. Stage 4 therefore reports
+g = e_V − w with a paired block bootstrap interval beside every result. Rule fixed now: an outcome can be
+Supported only if |g| ≤ 5 percentage points; a result that would otherwise be Supported with |g| > 5 pp is
+reported as Inconclusive (exposure gap). The other labels stand with g reported, because each already
+closes the line in section 6. As a diagnostic only, never a label, the report also gives the comparison
+against a mix re-matched to e_V. The 5 pp threshold is a choice made before any data, not a fitted value;
+the power gate below also simulates the distribution of g between C and V at the planned window lengths,
+and a policy whose simulated 95th percentile of |g| exceeds 5 pp fails the gate.
 
 **Power gate.** Before stage 2, simulate from the boundary model, at the planned window lengths, the width
 of the stage 2 joint region and of the stage 4 interval. If for a policy the stage 2 region would bracket
@@ -132,12 +155,13 @@ On section 3's numbers this is likely for all policies except possibly at h = 10
 ## 6. What each result leads to
 
 - **Every asset outside for a policy:** close that policy's line.
-- **Inconclusive at stage 2 or 4:** record it and close the line unless a longer or independent sample
-  exists; do not rerun with another window.
+- **Inconclusive at stage 2 or 4 (including an exposure gap):** record it as unresolved, not as evidence
+  against the policy, and close the line for this sample unless a longer or independent sample exists; do
+  not rerun with another window. An interval that contains the margin belongs here.
 - **Inside and supported:** write a forward-only observation proposal with the same frozen rules. No
   trading.
-- **Inside and below margin or rejected:** reversion may exist but the policy does not capture enough of it
-  after costs; close the policy, keep the measurement.
+- **Inside and below margin or rejected:** the whole interval lies at or below the margin, so the policy is
+  shown not to capture enough after costs; close the policy, keep the measurement.
 
 ## 7. Design B: relative value (separate proposal)
 
