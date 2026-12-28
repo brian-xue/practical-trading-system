@@ -53,13 +53,13 @@ def save(name, obj):
     (OUT / f"explore_{name}.json").write_text(json.dumps(_r(obj), indent=1))
 
 
-def compare(res: dict, base: str, extra: dict | None = None) -> dict:
+def compare(res: dict, base: str, extra: dict | None = None, floor: float = 0.0) -> dict:
     """Summary of every policy plus its paired comparison with ``base``."""
     out = {}
     for k, r in res.items():
-        row = {"summary": X.summary(r)}
+        row = {"summary": X.summary(r, floor)}
         if k != base:
-            p = X.paired(r, res[base])
+            p = X.paired(r, res[base], floor=floor)
             p["verdict_nominal"] = X.verdict(p["d_log"], p["se"], MARGIN, 1.96)[0]
             row["vs_" + base] = p
         out[k] = row
@@ -289,7 +289,8 @@ def sec_income():
             seed = 414000 + 20 * i + j
             fl = X.flows_income(sp)
             res = X.run_cell(env, 10, fl, pol, seed, P1)
-            blk = compare(res, "immediate")
+            # withdrawals can drain the account: log measures use a floor of one month's income
+            blk = compare(res, "immediate", floor=sp.base)
             fd = {
                 kk[5:]: float(np.mean(v)) for kk, v in res["immediate"].diag.items() if kk.startswith("flow_")
             }

@@ -353,6 +353,24 @@ def test_withdrawal_paid_next_open_with_forced_sale():
     assert identity_ok(rc)
 
 
+def test_full_drain_by_withdrawal_is_not_a_total_loss():
+    # Regression (exploration of scenario D): a withdrawal larger than the account sells everything;
+    # the costs of that sale must not turn the unitised value into a -100% return.
+    close = np.full(40, 100.0)
+    mk = market(close)
+    n = mk.T - W
+    wd = np.zeros((1, n + 1))
+    wd[0, 10] = 50_000.0  # far more than the account holds
+    fl = CF.Flows(contrib=E4.lump(1, n, 10_000.0), withdraw=wd)
+    rc = CF.run(imm(), mk, fl, CF.CFExec(warmup=W))
+    assert rc.liquidation[0] == pytest.approx(0.0, abs=1e-6)
+    assert rc.unpaid[0] > 39_000.0
+    assert identity_ok(rc)
+    # the only loss is the cost of buying and the forced sale: a few basis points, not -100%
+    assert rc.twr[0] > -0.01
+    assert rc.nav_maxdd[0] < 0.01
+
+
 def test_xirr_hand_examples():
     irr, st = CF.xirr(np.array([0.0, 1.0]), np.array([[-100.0, 110.0]]))
     assert irr[0] == pytest.approx(0.10, abs=1e-9) and st[0] == 0

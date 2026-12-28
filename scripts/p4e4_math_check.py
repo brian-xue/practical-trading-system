@@ -56,7 +56,9 @@ def main():
                     rec["p_arrive_engine"] = float(r[k].diag["arrived"].mean())
                     rec["p_arrive_continuous"] = X.first_passage_prob(d, years, mu, 0.18)
                     rel = r[k].diag["buy_rel_p0"]
-                    rec["mean_price_paid_rel_today_when_arrived"] = float(np.nanmean(rel[r[k].diag["arrived"]]))
+                    rec["mean_price_paid_rel_today_when_arrived"] = float(
+                        np.nanmean(rel[r[k].diag["arrived"]])
+                    )
                 row[k] = rec
             out[f"{env}_{years}y"] = row
     # H7: contribution-only feasibility (11.1) against the water-filling allocator

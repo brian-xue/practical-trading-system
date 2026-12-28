@@ -428,8 +428,11 @@ def run(
         S = sh_mat()
         risky = (S * c).sum(1)
         W = cash + risky
-        denom = W_prev - paid
-        r = np.where(denom > 1e-9, (W - cin) / np.maximum(denom, 1e-9) - 1.0, 0.0)
+        # Flows are treated as end-of-session for the unitised value: the deposit is removed from
+        # today's value and the withdrawal (paid at the open) added back. Subtracting the
+        # withdrawal from yesterday's value instead would turn a full drain into a -100% return
+        # (any cost of the forced sale divided by a near-zero base). An empty account has r = 0.
+        r = np.where(W_prev > 1e-9, (W - cin + paid) / np.maximum(W_prev, 1e-9) - 1.0, 0.0)
         sum_lr += np.log(np.maximum(1.0 + r, 1e-12))
         nav = nav * (1.0 + r)
         nav_peak = np.maximum(nav_peak, nav)

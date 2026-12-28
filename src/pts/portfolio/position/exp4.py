@@ -393,8 +393,12 @@ def calibrate(
 # ----------------------------------------------------------------------------- statistics
 
 
-def _logw(x: np.ndarray) -> np.ndarray:
-    return np.log(np.maximum(x, 1e-9))
+def _logw(x: np.ndarray, floor: float = 0.0) -> np.ndarray:
+    """ln(x + floor). With no withdrawals terminal wealth is strictly positive (no borrowing, no
+    short sales) and floor is 0. With withdrawals an account can be drained to exactly zero, where
+    the log ratio is undefined and a single drained path would dominate a mean; those comparisons
+    use a stated floor (scenario D: one month of base contribution)."""
+    return np.log(np.maximum(x + floor, 1e-9))
 
 
 def ce(x: np.ndarray, gamma: float) -> float:
@@ -405,19 +409,20 @@ def ce(x: np.ndarray, gamma: float) -> float:
     return float(np.mean(x ** (1 - gamma)) ** (1 / (1 - gamma)))
 
 
-def paired(a: Rec, b: Rec, cal: list[Rec] | None = None) -> dict:
+def paired(a: Rec, b: Rec, cal: list[Rec] | None = None, floor: float = 0.0) -> dict:
     """Paired comparison of terminal liquidation wealth, a versus b (same paths and flows).
 
-    d_log: mean of ln(W_a / W_b) (primary); its path SE and, when ``cal`` (batch-calibrated
-    variants of b) is given, a calibration SE = sd over batches of the batch estimates / sqrt(K)."""
+    d_log: mean of ln((W_a + floor) / (W_b + floor)) (primary; floor 0 unless withdrawals can
+    drain the account); its path SE and, when ``cal`` (batch-calibrated variants of b) is given,
+    a calibration SE = sd over batches of the batch estimates / sqrt(K)."""
     wa, wb = a.a["liquidation"], b.a["liquidation"]
     c = np.maximum(a.a["contrib"], 1e-9)
-    d = _logw(wa) - _logw(wb)
+    d = _logw(wa, floor) - _logw(wb, floor)
     n = len(d)
     se = float(np.std(d, ddof=1) / math.sqrt(n))
     se_cal = 0.0
     if cal:
-        est = [float(np.mean(_logw(wa) - _logw(x.a["liquidation"]))) for x in cal]
+        est = [float(np.mean(_logw(wa, floor) - _logw(x.a["liquidation"], floor))) for x in cal]
         se_cal = float(np.std(est, ddof=1) / math.sqrt(len(est))) if len(est) > 1 else 0.0
     dW = (wa - wb) / c
     ra, rb = wa / c, wb / c
@@ -436,8 +441,11 @@ def paired(a: Rec, b: Rec, cal: list[Rec] | None = None) -> dict:
         "d_q05": float(np.quantile(ra, 0.05) - np.quantile(rb, 0.05)),
         "es05_a": float(np.mean(np.sort(ra)[: max(1, n // 20)])),
         "es05_b": float(np.mean(np.sort(rb)[: max(1, n // 20)])),
-        "d_ce3_log": math.log(ce(ra, 3.0) / ce(rb, 3.0)),
-        "d_ce6_log": math.log(ce(ra, 6.0) / ce(rb, 6.0)),
+        "d_ce3_log": math.log(ce(ra + floor / c, 3.0) / ce(rb + floor / c, 3.0)),
+        "d_ce6_log": math.log(ce(ra + floor / c, 6.0) / ce(rb + floor / c, 6.0)),
+        "floor": float(floor),
+        "p_drained_a": float(np.mean(wa < 0.01 * c)),
+        "p_drained_b": float(np.mean(wb < 0.01 * c)),
         "regret_q01": float(np.quantile(d, 0.01)),
         "regret_min": float(np.min(d)),
         "gain_q99": float(np.quantile(d, 0.99)),
@@ -470,10 +478,13 @@ def z_simultaneous(m: int, alpha: float = 0.05) -> float:
     return float(norm.ppf(1 - alpha / (2 * max(1, m))))
 
 
-def summary(r: Rec) -> dict:
+def summary(r: Rec, floor: float = 0.0) -> dict:
+    """Per-policy measures. ``floor`` (dollars) is added to terminal wealth only in the log and
+    certainty-equivalent measures, as in ``paired``."""
     a = r.a
     c = np.maximum(a["contrib"], 1e-9)
     rel = a["liquidation"] / c
+    relf = rel + floor / c
     q5 = np.quantile(rel, 0.05)
     st = a["mwr_status"]
     return {
@@ -482,8 +493,9 @@ def summary(r: Rec) -> dict:
         "median_liq_over_contrib": float(np.median(rel)),
         "q05": float(q5),
         "es05": float(np.mean(rel[rel <= q5])),
-        "mean_log": float(np.mean(np.log(np.maximum(rel, 1e-9)))),
-        "ce3": ce(rel, 3.0),
+        "mean_log": float(np.mean(np.log(np.maximum(relf, 1e-9)))),
+        "ce3": ce(relf, 3.0),
+        "p_drained": float(np.mean(a["liquidation"] < 0.01 * c)),
         "real_mean_over_contrib": float(np.mean(a["real_liq"] / c)),
         "net_gain_over_contrib": float(np.mean((a["liquidation"] + a["withdrawn"] - c) / c)),
         "twr": float(np.nanmean(a["twr"])),
