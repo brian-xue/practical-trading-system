@@ -46,7 +46,7 @@ OV = E3.Overlay
 
 
 def _days(years: float) -> int:
-    return WARM + int(round(years * YEAR))
+    return WARM + round(years * YEAR)
 
 
 def single_env(key: str, years: float) -> tuple[E3.Env3Spec, float]:
@@ -98,7 +98,12 @@ def single_env(key: str, years: float) -> tuple[E3.Env3Spec, float]:
         o = OV("v", depth=0.35, fall=40, recover=None, start=frac(0.85, 0.95))
         sp = S(key, n_days=T, states=(ST(mu=0.05),), overlays=(o,))
     elif key == "C4_sideways":  # zero log drift, range-bound around a flat value
-        sp = S(key, n_days=T, f_vol=0.06, states=(ST(mu=0.5 * 0.06**2 - RF, x_hl=60, x_vol=E3.innovation_vol(60, 0.10)),))
+        sp = S(
+            key,
+            n_days=T,
+            f_vol=0.06,
+            states=(ST(mu=0.5 * 0.06**2 - RF, x_hl=60, x_vol=E3.innovation_vol(60, 0.10)),),
+        )
     elif key == "C5_impairment":  # permanent jumps: 0.10 per year, mean -30%
         sp = S(key, n_days=T, states=(ST(mu=0.05),), breaks=(0.10, -0.30, 0.10))
     elif key == "C6_zero_log_drift":
@@ -149,7 +154,14 @@ def multi_env(key: str, years: float) -> tuple[E4.MultiSpec, np.ndarray]:
         return M(key, a, ((1.0, -0.2), (-0.2, 1.0)), n_days=T), TARGET2
     if key == "M3_corr_regimes":  # inflation regime: stock-bond correlation turns positive
         reg = E4.Regime(corr=E4.CORR4_INFL, vol_mult=(1.2, 1.2, 1.5, 1.2), mu_add=(-0.04, -0.04, -0.03, 0.03))
-        return M(key, A4, E4.CORR4, n_days=T, regimes=(reg,), trans=((1 - 1 / 750, 1 / 750), (1 / 500, 1 - 1 / 500))), TARGET4
+        return M(
+            key,
+            A4,
+            E4.CORR4,
+            n_days=T,
+            regimes=(reg,),
+            trans=((1 - 1 / 750, 1 / 750), (1 / 500, 1 - 1 / 500)),
+        ), TARGET4
     if key == "M4_dispersion":  # one asset trends away: high relative drift
         a = (
             E4.MAsset("EQ_US", 0.08, 0.16),
@@ -160,7 +172,15 @@ def multi_env(key: str, years: float) -> tuple[E4.MultiSpec, np.ndarray]:
         return M(key, a, E4.CORR4, n_days=T), TARGET4
     if key == "M5_crash_jumps":  # common equity jumps, bonds rally a little
         return (
-            M(key, A4, E4.CORR4, n_days=T, tails_dof=5.0, common_jump=(0.3, -0.12, 0.05), jump_beta=(1.0, 1.1, -0.15, 0.2)),
+            M(
+                key,
+                A4,
+                E4.CORR4,
+                n_days=T,
+                tails_dof=5.0,
+                common_jump=(0.3, -0.12, 0.05),
+                jump_beta=(1.0, 1.1, -0.15, 0.2),
+            ),
             TARGET4,
         )
     raise KeyError(key)
@@ -173,9 +193,12 @@ def chunk_seed(seed: int, k: int) -> int:
     return int(seed) * 1009 + 7919 * int(k) + 17
 
 
-def market(env: str, years: float, seed: int, paths: int, signal: dict | None = None) -> CF.MMarket:
+def market(
+    env: str, years: float, seed: int, paths: int, signal: dict | None = None, px_scale: float = 1.0
+) -> CF.MMarket:
     """One chunk of ``paths`` paths for ``env``. ``signal``: {'kind': 'regime', 'accuracy', 'lag',
-    'rho'} or {'kind': 'value', 'noise'} attaches an observable synthetic signal."""
+    'rho'} or {'kind': 'value', 'noise'} attaches an observable synthetic signal. ``px_scale``
+    multiplies every price (whole-share granularity for small accounts); returns are unchanged."""
     if env in MULTI_ENVS:
         sp, _ = multi_env(env, years)
         mk = E4.generate_multi(sp, seed=seed, paths=paths, warmup=WARM)
@@ -193,6 +216,9 @@ def market(env: str, years: float, seed: int, paths: int, signal: dict | None = 
             mk.signal = -E4.valuation_signal(X, float(np.std(X[:, WARM:])), signal["noise"], seed)
         else:
             raise KeyError(signal["kind"])
+    if px_scale != 1.0:
+        mk.open = mk.open * px_scale
+        mk.close = mk.close * px_scale
     return mk
 
 
@@ -314,6 +340,7 @@ def run_cell(
     signal: dict | None = None,
     keep_monthly: tuple[str, ...] = (),
     chunk: int = CHUNK,
+    px_scale: float = 1.0,
 ) -> dict[str, Rec]:
     """Run every policy on the same ``paths`` paths (chunked) and the same flows."""
     ex = ex or CF.CFExec()
@@ -324,7 +351,7 @@ def run_cell(
     while done < paths:
         m = min(chunk, paths - done)
         s = chunk_seed(seed, k)
-        mk = market(env, years, s, m, signal)
+        mk = market(env, years, s, m, signal, px_scale)
         fl = flow_fn(mk, s)
         for name, fac in policies.items():
             r = CF.run(fac(), mk, fl, ex, target=tg)
@@ -333,7 +360,9 @@ def run_cell(
             if fd:
                 for kk, v in fd.items():
                     key = "flow_" + kk
-                    out[name].diag[key] = v if key not in out[name].diag else np.concatenate([out[name].diag[key], v])
+                    out[name].diag[key] = (
+                        v if key not in out[name].diag else np.concatenate([out[name].diag[key], v])
+                    )
         done += m
         k += 1
         del mk
@@ -492,7 +521,7 @@ def delay_cost_lump(mu: float, months: float) -> float:
 def dca_expected_ratio(mu: float, months: int, step_months: float = 1.0) -> float:
     """E[W_DCA] / E[W_lump] for k equal installments at 0, step, 2 step, ... (continuous
     compounding, IID): mean of exp(-mu * tau_i) over the installment dates."""
-    k = max(1, int(round(months / step_months)))
+    k = max(1, round(months / step_months))
     taus = np.arange(k) * step_months / 12.0
     return float(np.mean(np.exp(-mu * taus)))
 
@@ -503,10 +532,14 @@ def first_passage_prob(d: float, years: float, mu: float, sigma: float, rf: floa
     a = -math.log(1.0 - d)
     nu = rf + mu - 0.5 * sigma**2
     s = sigma * math.sqrt(years)
-    return float(norm.cdf((-a - nu * years) / s) + math.exp(-2 * nu * a / sigma**2) * norm.cdf((-a + nu * years) / s))
+    return float(
+        norm.cdf((-a - nu * years) / s) + math.exp(-2 * nu * a / sigma**2) * norm.cdf((-a + nu * years) / s)
+    )
 
 
-def wait_for_dip_ratio(d: float, years: float, mu: float, sigma: float, rf: float = RF, n: int = 4000) -> float:
+def wait_for_dip_ratio(
+    d: float, years: float, mu: float, sigma: float, rf: float = RF, n: int = 4000
+) -> float:
     """E[W_wait] / E[W_lump] = E[exp(-mu * min(tau, T))] for 'wait for a d drop below today's price,
     never forced' (continuous GBM). Computed from the first-passage density on a grid."""
     a = -math.log(1.0 - d)
