@@ -1,0 +1,312 @@
+{
+ "version": "exp4-confirm-v1",
+ "protocol_md_sha256": "7261e9623655a248c1b3a9774f8719abedfe1bece9bd1eefb082a015b3b5a416",
+ "margin": 0.005,
+ "m": 18,
+ "z": 2.991,
+ "paths_cal": 8000,
+ "k_cal": 4,
+ "hypotheses": [
+  {
+   "id": "H1a",
+   "env": "A1_iid_pos",
+   "years": 5,
+   "flows": {
+    "kind": "lump",
+    "amount": 100000.0
+   },
+   "x": "sched12",
+   "b": "immediate",
+   "benchmark": "base",
+   "paths": 16000,
+   "seed": 440000,
+   "prediction": "Worse"
+  },
+  {
+   "id": "H1b",
+   "env": "A1_iid_pos",
+   "years": 5,
+   "flows": {
+    "kind": "lump",
+    "amount": 100000.0
+   },
+   "x": "sched12",
+   "b": "immediate",
+   "benchmark": "emg",
+   "paths": 16000,
+   "seed": 440100,
+   "prediction": "Equivalent"
+  },
+  {
+   "id": "H1c",
+   "env": "A1_iid_pos",
+   "years": 5,
+   "flows": {
+    "kind": "lump",
+    "amount": 100000.0
+   },
+   "x": "sched3",
+   "b": "immediate",
+   "benchmark": "base",
+   "paths": 16000,
+   "seed": 440200,
+   "prediction": "Equivalent"
+  },
+  {
+   "id": "H2a",
+   "env": "A1_iid_pos",
+   "years": 5,
+   "flows": {
+    "kind": "lump",
+    "amount": 100000.0
+   },
+   "x": "dip10_start",
+   "b": "immediate",
+   "benchmark": "base",
+   "paths": 16000,
+   "seed": 440300,
+   "prediction": "Worse"
+  },
+  {
+   "id": "H2b",
+   "env": "A1_iid_pos",
+   "years": 5,
+   "flows": {
+    "kind": "lump",
+    "amount": 100000.0
+   },
+   "x": "dip10_start_mw12",
+   "b": "immediate",
+   "benchmark": "base",
+   "paths": 16000,
+   "seed": 440400,
+   "prediction": "Worse"
+  },
+  {
+   "id": "H3a",
+   "env": "A1_iid_pos",
+   "years": 10,
+   "flows": {
+    "kind": "monthly",
+    "amount": 1000.0
+   },
+   "x": "tactical10",
+   "b": "immediate",
+   "benchmark": "base",
+   "paths": 8000,
+   "seed": 440500,
+   "prediction": "Worse"
+  },
+  {
+   "id": "H3b",
+   "env": "A1_iid_pos",
+   "years": 10,
+   "flows": {
+    "kind": "monthly",
+    "amount": 1000.0
+   },
+   "x": "tactical10",
+   "b": "immediate",
+   "benchmark": "emg",
+   "paths": 8000,
+   "seed": 440600,
+   "prediction": "Equivalent"
+  },
+  {
+   "id": "H3c",
+   "env": "MR2_fast",
+   "years": 10,
+   "flows": {
+    "kind": "monthly",
+    "amount": 1000.0
+   },
+   "x": "tactical10",
+   "b": "immediate",
+   "benchmark": "base",
+   "paths": 8000,
+   "seed": 440700,
+   "prediction": "Equivalent"
+  },
+  {
+   "id": "H4",
+   "env": "A1_iid_pos",
+   "years": 10,
+   "flows": {
+    "kind": "monthly",
+    "amount": 1000.0
+   },
+   "x": "tactical30",
+   "b": "immediate",
+   "benchmark": "base",
+   "paths": 8000,
+   "seed": 440800,
+   "prediction": "Worse"
+  },
+  {
+   "id": "H5",
+   "env": "A1_iid_pos",
+   "years": 10,
+   "flows": {
+    "kind": "monthly",
+    "amount": 1000.0,
+    "initial": 50000.0
+   },
+   "x": "tactical10",
+   "b": "immediate",
+   "benchmark": "base",
+   "paths": 8000,
+   "seed": 440900,
+   "prediction": "Worse"
+  },
+  {
+   "id": "H6a",
+   "env": "M1_four_asset",
+   "years": 10,
+   "flows": {
+    "kind": "holdings",
+    "holdings": 120000.0,
+    "amount": 1000.0
+   },
+   "x": "contrib_waterfill",
+   "b": "monthly",
+   "benchmark": "base",
+   "paths": 4000,
+   "seed": 441000,
+   "prediction": "Equivalent"
+  },
+  {
+   "id": "H6b",
+   "env": "M1_four_asset",
+   "years": 10,
+   "flows": {
+    "kind": "holdings",
+    "holdings": 1200000.0,
+    "amount": 1000.0
+   },
+   "x": "contrib_first_band5",
+   "b": "monthly",
+   "benchmark": "base",
+   "paths": 4000,
+   "seed": 441100,
+   "prediction": "Equivalent"
+  },
+  {
+   "id": "H7",
+   "env": "A1_iid_pos",
+   "years": 10,
+   "flows": {
+    "kind": "income",
+    "income": {
+     "base": 1000.0,
+     "loss_base": 0.005,
+     "loss_dd": 0.08
+    }
+   },
+   "x": "tactical10",
+   "b": "immediate",
+   "benchmark": "base",
+   "paths": 8000,
+   "seed": 441200,
+   "prediction": "Worse",
+   "floor": 1000.0
+  },
+  {
+   "id": "H8a",
+   "env": "A7_hidden_regimes",
+   "years": 10,
+   "flows": {
+    "kind": "monthly",
+    "amount": 1000.0
+   },
+   "x": "gate_signal",
+   "b": "immediate",
+   "benchmark": "base",
+   "paths": 8000,
+   "seed": 441300,
+   "prediction": "Equivalent",
+   "signal": {
+    "kind": "regime",
+    "accuracy": 0.5,
+    "rho": 0.0
+   }
+  },
+  {
+   "id": "H8b",
+   "env": "A7_hidden_regimes",
+   "years": 10,
+   "flows": {
+    "kind": "monthly",
+    "amount": 1000.0
+   },
+   "x": "gate_signal",
+   "b": "immediate",
+   "benchmark": "base",
+   "paths": 8000,
+   "seed": 441400,
+   "prediction": "Better",
+   "signal": {
+    "kind": "regime",
+    "accuracy": 0.6,
+    "rho": 0.0
+   }
+  },
+  {
+   "id": "H8c",
+   "env": "A7_hidden_regimes",
+   "years": 10,
+   "flows": {
+    "kind": "monthly",
+    "amount": 1000.0
+   },
+   "x": "gate_signal",
+   "b": "immediate",
+   "benchmark": "base",
+   "paths": 8000,
+   "seed": 441500,
+   "prediction": "Equivalent",
+   "signal": {
+    "kind": "regime",
+    "accuracy": 0.55,
+    "rho": 0.0
+   }
+  },
+  {
+   "id": "H8d",
+   "env": "MR1_slow",
+   "years": 10,
+   "flows": {
+    "kind": "monthly",
+    "amount": 1000.0
+   },
+   "x": "gate_value_signal",
+   "b": "immediate",
+   "benchmark": "base",
+   "paths": 8000,
+   "seed": 441600,
+   "prediction": "Equivalent",
+   "signal": {
+    "kind": "value",
+    "noise": 1.0
+   }
+  },
+  {
+   "id": "H9",
+   "env": "M1_four_asset",
+   "years": 5,
+   "flows": {
+    "kind": "monthly",
+    "amount": 250.0
+   },
+   "x": "contrib_most_under",
+   "b": "monthly",
+   "benchmark": "base",
+   "paths": 4000,
+   "seed": 441700,
+   "prediction": "Better or Inconclusive",
+   "exec": {
+    "integer_shares": true,
+    "fee_min": 1.0
+   }
+  }
+ ]
+}
