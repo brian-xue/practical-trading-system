@@ -1,6 +1,6 @@
 # 06 Options strategy and economic mechanism map
 
-Phase 6/7 research round, revision 1, 2026-12-29. Tags: [E] published measurement (checked =
+Phase 6/7 research round, revision 2, 2026-12-29 (revision 1 corrected after review; see CORRECTIONS_2026-12-29.md). Tags: [E] published measurement (checked =
 abstract or publisher page read in this round), [C] calculation (`scripts/p6p7_calcs.py`),
 [A] assumption, [I] interpretation, [S] speculative. Links and dates are in doc 10.
 
@@ -96,21 +96,43 @@ From the Merton jump model of monthly cash-secured put writing on an index [C, a
 diffusion volatility 15%, drift 7%, cash 4%, a 2% chance per month of a jump with mean −15% and
 sd 7%, 3% half spread]:
 
-| Case (IV) | Win rate | Mean per month | Worst month | Median 20-year CAGR | P(CAGR below cash) | Skew |
-|---|---|---|---|---|---|---|
-| Short ATM put, IV 18% | 74% | +0.61% | −36% | 7.1% | 12% | −3.3 |
-| Short ATM put, IV = diffusion vol 15% (jumps unpriced) | 72% | +0.28% | −37% | 2.9% | 69% | −3.3 |
-| Short ATM put, IV = total vol 17.05% (fair, ignoring skew) | 73% | +0.50% | −36% | 5.8% | 26% | −3.3 |
-| Short ATM put, IV 20% | 76% | +0.83% | −36% | 10.0% | 2% | −3.3 |
-| Short 95% OTM put, IV 18% | 92% | +0.38% | −34% | 4.5% | 38% | −7.8 |
-| Index held at the put's delta (0.46) | 59% | +0.45% | −18% | 5.2% | — | −0.6 |
+Each case is 4,000 paths of 240 months, 20 years each (960,000 simulated months). "Worst month" is the single
+worst of those 960,000, so it is an extreme draw, not a typical bad month; the 1% CVaR (mean of the
+worst 1% of months) is the stable tail figure.
 
-The out-of-the-money put wins 92% of months and has a worse tail (skew −7.8) than any other row.
-The short ATM put's worst month is about the index's worst month (−38%), while its upside is capped.
-Whether put writing beats holding the index depends entirely on how far implied volatility sits
-above *total* (jump-inclusive) volatility. At fair pricing it is roughly the delta-matched index
-with a crash-shaped tail. The model has no volatility clustering, which would make the real tail
-worse: crashes come with IV spikes that raise margin and force sellers out at the bottom [I].
+| Case (IV) | Win rate | Mean per month | Worst month | 1% CVaR (month) | Median CAGR | P(CAGR below cash) | Skew |
+|---|---|---|---|---|---|---|---|
+| Short ATM put, IV 18% | 74% | +0.61% | −36% | −16.6% | 7.1% | 12% | −3.3 |
+| Short ATM put, IV = diffusion vol 15% (jumps unpriced) | 72% | +0.28% | −37% | −16.9% | 2.9% | 69% | −3.3 |
+| Short ATM put, IV = model-fair 16.0% | 72% | +0.39% | −36% | −16.8% | 4.3% | 47% | −3.3 |
+| Short ATM put, IV = variance-matched 17.05% (overpriced, about 1 vol point above fair) | 73% | +0.50% | −36% | −16.7% | 5.7% | 26% | −3.3 |
+| Short ATM put, IV 20% | 76% | +0.83% | −36% | −16.3% | 10.0% | 2% | −3.3 |
+| Short 95% OTM put, IV 18% | 92% | +0.38% | −34% | −13.7% | 4.5% | 38% | −7.8 |
+| Index held in full | 56% | +0.58% | −38% | −18.7% | 5.7% | 35% | −0.6 |
+| Index held at the put's delta (0.46) | 59% | +0.45% | −18% | −8.5% | 5.2% | 28% | −0.6 |
+
+**What "fair" means here (revision 2).** Revision 1 called 17.05% the fair implied volatility. It is
+the volatility that matches the model's total variance, and Black-Scholes at that volatility
+*overprices* a one-month at-the-money put in this jump model. The model's own risk-neutral price
+(jump law unchanged, drift set to the cash rate, 4 million paths) is 1.677% of notional (Monte Carlo
+standard error 0.0015%), against 1.798% at 17.05%; that price corresponds to an implied volatility of
+about 16.0% [C, `options_econ.jump_index_put_price`]. Revision 1's statement that put writing at fair
+pricing "roughly matches the index" was wrong. At the model-fair price:
+
+- the put writer's median CAGR is 4.3%, below both the full index (5.7%) and the index held at the
+  put's delta (5.2%), and it trails cash in 47% of 20-year paths;
+- it needs implied volatility of about 16.7% (0.7 vol points above fair) to match the delta-matched
+  index, and about 17.0% to match the full index [C];
+- its 1% CVaR (−16.8%) is close to the full index's (−18.7%) but twice that of the index position
+  with the same exposure (−8.5%), so for the same equity exposure it carries about twice the tail.
+
+The single worst month (−36%) is about the index's own single worst month in the same run (−38%):
+the short put's worst case is roughly a full-index crash month with the upside capped.
+
+So put writing earns more than holding the same exposure only to the extent that implied volatility
+sits above fair: that gap is the volatility risk premium, which is payment for bearing crash risk,
+not a free return. The model has no volatility clustering, which would make the real tail worse:
+crashes come with IV spikes that raise margin and force sellers out at the bottom [I].
 
 ## 4. Which strategies deserve more work [I]
 

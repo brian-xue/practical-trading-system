@@ -1,6 +1,6 @@
 # 11 Failure modes and adversarial review
 
-Phase 6/7 research round, revision 1, 2026-12-29. Tags as in the other documents.
+Phase 6/7 research round, revision 2, 2026-12-29 (corrections in CORRECTIONS_2026-12-29.md). Tags as in the other documents.
 
 This document argues against the round's own conclusions. Section 1 lists how each direction can
 fail; section 2 answers the brief's critical questions directly; section 3 is the strongest case
@@ -16,14 +16,14 @@ that the whole programme is a mistake.
 | P6-A | Right on the business, wrong on value capture (Case 01: Spectrum-X and Celestica took share) | Card's named supplier loses share while the end market grows | Value-chain map with competitor shares is a required card field (doc 04 §2.1) |
 | P6-A | Right on the business and the company, wrong on valuation (Cisco) | Return decomposition: earnings up, multiple down | Reverse DCF and base-rate check are required fields; abstain when implied growth sits in the top few percent of base rates |
 | P6-A | Concentration in one theme: every card is a bet on AI capex | Cards share a driver; correlated losses | Shared-driver cap from Phase 3 applies across cards |
-| P6-B spin-offs | The effect has decayed or never survived costs; our sample is small | Forward cohort return versus sector ETF | Two annual cohorts before any money; abandonment rule in doc 02 |
+| P6-B spin-offs | The effect has decayed or never survived costs; our sample is small | A one-year forward cohort (15-40 spin-offs) cannot tell (doc 12: a 5% effect needs about 437) | Cohort tracked descriptively only (E6-3, demoted); any test needs a separately authorised historical study |
 | P6-C accounting screen | Flags too many firms, or never changes a decision | Count of decisions it changed | Abandonment rule in doc 02 |
 | P6-D agents | Fluent but wrong facts; Brian and the agent make the same mistake | Spot checks against filings | 10% error threshold; every fact used in a decision carries a source link |
 | Thesis lifecycle (doc 05) | Becomes a ritual: cards filled in after the decision, probabilities chosen to justify it | Probabilities cluster at 0.55-0.65; few kill criteria fire | Cards hashed before the decision; calibration score; kill criteria must be observable and dated |
 | P7 options as information (E7-1) | Free snapshots are stale, missing or wrong; the signal is already in the stock price | Data audit failures; no change in decisions | Abandonment rules in doc 07 §6 |
-| P7 event forecasts (E7-2) | Our forecast moves are no better than implied moves (the most likely outcome) | Log score versus implied distribution | Stop after 40 events if no gain |
+| P7 event forecasts (E7-2) | Our forecast moves are no better than implied moves (the most likely outcome) | Paired per-event log-score difference versus the implied distribution | Judged at 80 events (detects about 0.28 SD); stop if the 40-event interim estimate is negative |
 | P7 instrument choice (doc 08) | Options chosen because they feel like conviction, not because the numbers say so | Card shows option bought without breakeven and catalyst date | Rule: no option without the three numbers on the card |
-| P7 short volatility | Many small wins, then a loss that erases years (our model: worst month −36%, skew −3.3 at the base case) | — (by design, you notice too late) | Not pursued; only as an explicit, sized allocation with a crash budget |
+| P7 short volatility | Many small wins, then a loss that erases years (our model: 1% CVaR −16.6% a month, twice the −8.5% of an index position with the same exposure; skew −3.3; at the model-fair price it trails that index position, doc 06 §3.5) | — (by design, you notice too late) | Not pursued; only as an explicit, sized allocation with a crash budget |
 
 ## 2. The critical questions
 
@@ -68,8 +68,10 @@ realised move to be about 10.5% larger than implied just to break even, and even
 
 **When do options improve the economics of an investment?** When the thesis has a dated catalyst
 inside the expiry, our forecast move exceeds breakeven with margin, implied volatility is not high
-relative to our forecast, and spreads are small. In our model a call beat the stock only with the
-catalyst inside the expiry and implied volatility at or below fair (doc 08 §3).
+relative to our forecast, and spreads are small. In our model, at fair prices a call beat the stock
+only with a view and a catalyst that could land before expiry; at 20% or more above fair no call
+beat the stock; options priced below fair won even with no view, which is a volatility bet, not a
+stock view (doc 08 §3.2; revision 1's wording was too strong and is withdrawn).
 
 **When are options simply expensive leverage?** When there is no dated catalyst, implied
 volatility is high, the horizon is long or uncertain, or the position is sized like a stock. A
@@ -93,8 +95,9 @@ doc 05 §8, doc 06 §5, doc 07 §6 and doc 08 §9, and summarised in section 1 a
    individual starts below the professionals in this distribution.
 2. **Our own record.** Twenty-eight historical lines found nothing above evidence level 1. The
    failures were mostly low power, which means we cannot detect a small edge in time even if we
-   have one. A forward journal of 30 cards cannot prove skill either: it can only show its absence
-   or a large effect.
+   have one. A forward journal of 30 cards cannot prove skill either: at a strict 5% false-pass
+   gate it detects a 72% hit rate with 80% power, and a true 60% hit rate passes only 29% of the
+   time (doc 12). It can only show a large effect or fail to show one.
 3. **The time cost.** At an assumed $50 an hour and 10 hours per thesis, one card costs about $500.
    On a $25k account, a 3% annual edge on a 5% position is about $38 a year. Below roughly $100k,
    selection research must be justified as learning or enjoyment, not by expected dollars

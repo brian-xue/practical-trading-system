@@ -1,6 +1,7 @@
 # 08 Stock-versus-options instrument selection framework
 
-Phase 6/7 research round, revision 1, 2026-12-29. Tags: [E] published measurement, [C] calculation
+Phase 6/7 research round, revision 2, 2026-12-29 (section 3 recomputed with model pricing; see
+CORRECTIONS_2026-12-29.md). Tags: [E] published measurement, [C] calculation
 (`scripts/p6p7_calcs.py`, `src/pts/research/options_econ.py`, output `results/p6p7_calcs.json`),
 [A] assumption, [I] interpretation, [S] speculative. Everything in section 3 is a stylised model
 with stated assumptions. It shows mechanisms and sign changes; it is not an estimate of what any
@@ -46,11 +47,19 @@ market's own probability that the thesis is right is the probability that makes 
 in expectation: 41.7%. "p = market" is therefore *no differentiated view*. A sector ETF holds the
 stock at 6% weight with 22% volatility and 0.6 correlation.
 
-Options are priced with Black-Scholes at an implied volatility expressed as a ratio to "fair": the
-diffusion variance plus the jump variance at the market's own probability, scaled by the chance the
-catalyst lands before expiry. A ratio of 1.0 means the options are priced fairly for someone with no
-view. A ratio above 1 means the options embed a volatility risk premium. Costs [A]: option half
-spread 3% of premium, $0.65 per contract, stock 2 bp.
+Options are priced at an implied volatility expressed as a ratio to "fair". **Revision 2:** fair
+is now the model's own risk-neutral price for each strike and expiry (the jump kept at the market's
+probability, drift set to the cash rate, 1 million paths per strike), turned into a Black-Scholes
+implied volatility for that strike [C, `options_econ.model_fair_iv`]. Each strike is then priced at
+ratio × its own fair volatility. Revision 1 used one variance-matched volatility for every strike
+(the diffusion variance plus the jump variance, scaled by the chance the catalyst lands before
+expiry). That volatility misprices the options: in the 0.25-0.75-year catalyst window it
+*underprices* them. For a 1-year expiry the 120 call is 12.62 at the variance-matched 45.4% against
+a model price of 13.08 (fair volatility 46.6%), and the at-the-money call 19.65 against 20.11; in
+the 0.5-2-year window the two nearly match. A ratio of 1.0 means the options are priced fairly for
+someone with no view; above 1 they embed a volatility risk premium. Costs [A]: option half spread 3%
+of premium, $0.65 per contract, stock 2 bp; an option with value at expiry is closed at intrinsic
+value less the half spread and commission.
 
 Every instrument is sized to the same tail risk: the allocation at which the instrument's 5%
 conditional loss (CVaR) costs 1% of the account. The ranking metric is the mean log growth of the
@@ -58,34 +67,49 @@ account at that size. 100,000 paths per cell, 96 cells.
 
 ### 3.2 Results
 
-| Situation | Best at equal tail risk | Why |
+| Situation (96 cells: 4 views × 2 catalyst windows × 3 expiries × 4 price ratios) | Best at equal tail risk | Why |
 |---|---|---|
-| No view (p = market), options fairly priced (ratio 1.0) | Sector ETF (all 18 no-view cells at ratio ≥ 1.0) | Diversification. Options and stock carry the same expected jump as the ETF but much more variance |
-| No view, options cheap (ratio 0.9) | OTM call | Cheap volatility, not the forecast |
-| View p = 0.6, catalyst inside expiry, ratio ≤ 1.0 | OTM 120 call, then ATM call | The view is concentrated in a jump that the option captures with convexity |
-| View p = 0.6, ratio 1.2 | Protective put or stock | Expensive options eat the edge |
-| View p = 0.6, ratio 1.5 | Stock | Options are now expensive leverage |
-| Any view, catalyst window 0.5-2 years, 6-month expiry | Sector ETF | Probability the catalyst lands before expiry is 0: the view never reaches the option |
+| No view (p = market), options fair or rich (ratio 1.0, 1.2, 1.5) | Sector ETF in all 18 cells | Diversification. Options and stock carry the same expected jump as the ETF but much more variance |
+| No view, options 10% below fair (ratio 0.9) | OTM 120 call in all 6 cells | Cheap volatility, not a view on the stock: this is a volatility bet |
+| View (p = 0.5-0.7), fair options, catalyst can land before expiry | OTM 120 call in 15 of 15 cells | The view is concentrated in a jump that the option captures with convexity |
+| View, fair options, catalyst cannot land before expiry (0.5-2-year window, 6-month expiry) | Sector ETF in 3 of 3 cells | The view never reaches the option |
+| View, options 20% or 50% above fair | Stock in 24 of 36 cells, sector ETF in 8 (all where the catalyst cannot reach the option or the view is weak), protective put or collar in 4 | Expensive options eat the edge; no call beats the stock in any of these 36 cells |
 
-Selected numbers (p = 0.6, catalyst window 0.25-0.75 years, 1-year expiry, fair IV ratio 1.0):
+Changing from revision 1 pricing to model pricing changed the best instrument in 5 of the 96 cells,
+all between stock and a protective put or collar at ratio 1.2-1.5; no cell where a call won or lost
+changed [C, `best_with_flat_variance_matched_iv` in the results JSON].
+
+**Revision 1 claims withdrawn.** Revision 1 said that "with no view the ETF always won" and that "a
+call beat the stock only when the catalyst fell inside the expiry and implied volatility was at or
+below fair". Both were false in its own results: with options 10% below fair the OTM call won with
+no view in every cell, and calls beat the stock in some cells with no chance of the catalyst
+landing before expiry (ratio 0.9) and in one cell with options 20% above fair (p = 0.7, window
+0.25-0.75, 1-year expiry, ATM call). Under model pricing the accurate statement is: at fair or rich
+prices with no view, the ETF won every cell; at fair prices a call won only with a view and a
+catalyst that can land before expiry; options cheaper than fair won even with no view, as a
+volatility bet; at 20% or more above fair, the stock, the ETF or a hedged stock position won.
+
+Selected numbers (p = 0.6, catalyst window 0.25-0.75 years, 1-year expiry, model-fair prices, ratio 1.0):
 
 | Instrument | Mean return on capital | Probability of loss | 5% CVaR |
 |---|---|---|---|
 | Stock | +16.1% | 45% | −61% |
 | Sector ETF | +4.8% | 46% | −36% |
-| ATM call | +47% | 58% | −104% |
-| OTM 120 call | +56% | 66% | −104% |
-| Call spread 100/130 | +16% | 51% | −104% |
-| Stock + 90 put | +10.6% | 54% | −24% |
-| Collar 90/120 | +2.4% | 44% | −15% |
+| ATM call | +44% | 59% | −104% |
+| OTM 120 call | +51% | 66% | −104% |
+| Call spread 100/130 | +15% | 51% | −104% |
+| Stock + 90 put | +10.3% | 54% | −25% |
+| Collar 90/120 | +2.5% | 44% | −14% |
 
-(Returns are in excess of cash. A CVaR below −100% is the premium plus costs.)
+(Returns are in excess of cash. A CVaR below −100% for an option means the premium and costs are
+lost *and* the cash that would have earned the cash rate over the year is forgone, because returns
+are measured against cash.)
 
 Three further findings matter more than the ranking.
 
 - **A correct forecast does not mean a winning option.** In the cells above, given the thesis is
-  right *and the stock finishes higher*, the ATM call still loses money on 22-34% of paths and the
-  OTM call on 35-62%. The stock rose, but not by more than the premium paid.
+  right *and the stock finishes higher*, the ATM call still loses money on 23-34% of paths and the
+  OTM call on 35-62% (fair prices, p = 0.5-0.7, all windows and expiries). The stock rose, but not by more than the premium paid.
 - **The view is worth very little when options are fairly priced and the catalyst timing is wide.**
   With the catalyst somewhere in 0.5-2 years, a 1-year call sees it only 34% of the time. The 2-year
   call sees it always but pays for two years of time value.
@@ -97,7 +121,9 @@ Three further findings matter more than the ranking.
 A positive mean for options with no view at fair IV is not an edge: it is the equity premium
 (8% drift versus 4% cash) levered through the option. Empirically, single-stock and especially
 index options are priced above fair on average (doc 06, the volatility risk premium), so the
-realistic no-view case is ratio 1.0-1.2, where options lose.
+realistic no-view case is ratio 1.0-1.2, where options lose. We cannot tell in advance when a
+real option is below fair, because "fair" depends on a jump distribution we do not observe, so the
+ratio-0.9 result is not a usable rule.
 
 ### 3.3 The timing problem in numbers
 
@@ -141,12 +167,15 @@ way, which is why the question is framed as a band, not a point.
 
 These are working rules for the forward journal (doc 05), not tested trading rules.
 
-1. **No differentiated view → sector ETF, broad index, or no position.** Never options.
+1. **No differentiated view → sector ETF, broad index, or no position.** Never options. (The model
+   shows options winning with no view when they are priced below fair, but that is a bet that
+   implied volatility is too low, which we cannot identify in advance. The rule stands.)
 2. **Differentiated view on value, no dated catalyst, long horizon → stock.** Options lose to
    theta and timing.
 3. **Differentiated view tied to a dated, public catalyst inside a listed expiry, implied
    volatility at or below our forecast volatility → long call or a call one strike out of the
-   money, sized to a premium budget.** Choose the expiry after the catalyst, plus a margin.
+   money, sized to a premium budget.** Choose the expiry after the catalyst, plus a margin. In the
+   model this held at fair prices; at 20% or more above fair the stock won instead (rule 4).
 4. **Same as 3, but implied volatility clearly above our forecast → stock, or stock plus a put if
    the downside is the worry.**
 5. **The view is about the size of the move, not the direction (event magnitude) → only a

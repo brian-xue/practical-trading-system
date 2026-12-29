@@ -18,7 +18,8 @@ Contents
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from collections.abc import Callable
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -72,6 +73,20 @@ def bs_delta(S, K, T, r, sigma, q=0.0, kind="call"):
 def bs_vega(S, K, T, r, sigma, q=0.0):
     d1, _ = _d1d2(S, K, T, r, sigma, q)
     return np.asarray(S) * math.exp(-q * T) * norm_pdf(d1) * math.sqrt(T)
+
+
+def bs_implied_vol(price, S, K, T, r, q=0.0, kind="call", lo=1e-4, hi=5.0) -> float:
+    """Black-Scholes implied volatility of ``price`` by bisection (``nan`` if outside bounds)."""
+    f = lambda v: float(bs_price(S, K, T, r, v, q, kind)) - price  # noqa: E731
+    if f(lo) > 0 or f(hi) < 0:
+        return float("nan")
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        if f(mid) < 0:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
 
 
 def bs_theta_per_day(S, K, T, r, sigma, q=0.0, kind="call"):
@@ -144,14 +159,50 @@ class ThesisWorld:
 
 
 def fair_implied_vol(w: ThesisWorld, T: float) -> float:
-    """Total vol of log S_T when the jump is priced at the market's own probability
-    (``market_p``): diffusion variance plus jump variance times P(catalyst before T)."""
+    """Variance-matched vol: the total vol of log S_T when the jump is priced at the market's own
+    probability (``market_p``): diffusion variance plus jump variance times P(catalyst before T).
+
+    This is one number for all strikes. Because the jump is not lognormal, Black-Scholes at this
+    vol is not the model price: it is close at the money but misprices other strikes (it slightly
+    underprices the 120 call in the 0.25-0.75 window). ``model_fair_iv`` gives the model's own
+    price per strike and is what the revision-2 sweep uses as "fair"."""
     pm = w.market_p()
     m1 = pm * w.jump_right + (1 - pm) * w.jump_wrong
     m2 = pm * w.jump_right**2 + (1 - pm) * w.jump_wrong**2
     p_hit = min(max((T - w.tau_lo) / (w.tau_hi - w.tau_lo), 0.0), 1.0)
     var_j = p_hit * m2 - (p_hit * m1) ** 2
     return math.sqrt(w.sigma**2 + var_j / T)
+
+
+def model_option_price(
+    w: ThesisWorld,
+    T: float,
+    K: float,
+    kind: str = "call",
+    S0: float = 100.0,
+    n: int = 1_000_000,
+    seed: int = 11,
+) -> tuple[float, float]:
+    """Risk-neutral price of a European option in the thesis world, by Monte Carlo.
+
+    The pricing measure keeps the jump at the market's own probability (``market_p``, where the
+    jump has zero expected value) and sets the diffusion drift to ``r``, so S_t e^{-rt} is a
+    martingale. This is the model-consistent "fair" price; ``fair_implied_vol`` only matches the
+    variance of log S_T and misprices strikes away from the money (review finding, 2026-12-29).
+    Returns (price, Monte Carlo standard error).
+    """
+    q = replace(w, p_right=w.market_p(), mu=w.r)
+    s, _, _, _ = simulate_world(q, T, n, np.random.default_rng(seed))
+    ST = S0 * s
+    pay = np.maximum(ST - K, 0.0) if kind == "call" else np.maximum(K - ST, 0.0)
+    disc = math.exp(-w.r * T)
+    return float(disc * pay.mean()), float(disc * pay.std() / math.sqrt(n))
+
+
+def model_fair_iv(w: ThesisWorld, T: float, K: float, kind: str = "call", S0: float = 100.0, **kw) -> float:
+    """Black-Scholes implied vol of ``model_option_price`` at strike ``K`` (the model's smile)."""
+    price, _ = model_option_price(w, T, K, kind, S0, **kw)
+    return bs_implied_vol(price, S0, K, T, w.r, 0.0, kind)
 
 
 def simulate_world(w: ThesisWorld, T: float, n: int, rng: np.random.Generator):
@@ -230,7 +281,7 @@ def _summ(name, ret, alloc, cost_pct, extra=None):
 def evaluate_instruments(
     w: ThesisWorld,
     T: float,
-    implied_vol: float,
+    implied_vol: float | Callable[[float, str], float],
     costs: Costs = Costs(),
     alloc: float = 0.05,
     n: int = 200_000,
@@ -240,11 +291,15 @@ def evaluate_instruments(
     """Return per-instrument results for one world, all held to ``T`` (option expiry).
 
     Returns are per dollar committed, in excess of the cash rate over ``T`` (so cash = 0).
-    Option premium is the Black-Scholes price at ``implied_vol`` plus a half-spread on entry;
-    exit at expiry is intrinsic value (no exit spread when it expires; a sold option pays the
-    half-spread on exit if it has value). ``alloc`` = share of the account committed, used for
+    Option premium is the Black-Scholes price at ``implied_vol`` plus a half-spread and a
+    commission on entry. ``implied_vol`` is one number for every strike, or a function
+    ``(strike, kind) -> vol`` (for example the model's own smile from ``model_fair_iv``).
+    At expiry an option that is worthless costs nothing more; one with value is closed at
+    intrinsic value less the half-spread and the commission (so a long option does pay an exit
+    spread when it finishes in the money). ``alloc`` = share of the account committed, used for
     the account-level log growth.
     """
+    vol_at = implied_vol if callable(implied_vol) else (lambda K, kind: implied_vol)
     rng = np.random.default_rng(seed)
     s_ratio, e_ratio, right, hit = simulate_world(w, T, n, rng)
     ST = S0 * s_ratio
@@ -261,7 +316,7 @@ def evaluate_instruments(
     out["sector_etf"] = _summ("sector_etf", e_ratio * (1 - sb) / (1 + sb) - cash_growth, alloc, 2 * sb)
 
     def opt_buy(K, kind):
-        prem_mid = float(bs_price(S0, K, T, w.r, implied_vol, 0.0, kind))
+        prem_mid = float(bs_price(S0, K, T, w.r, vol_at(K, kind), 0.0, kind))
         paid = prem_mid * (1 + hs) + comm
         payoff = np.maximum(ST - K, 0.0) if kind == "call" else np.maximum(K - ST, 0.0)
         recv = np.where(payoff > 0, payoff * (1 - hs) - comm, 0.0)
@@ -269,7 +324,7 @@ def evaluate_instruments(
 
     for label, K in (("call_atm", S0), ("call_otm_120", 1.2 * S0)):
         ret, mid, paid = opt_buy(K, "call")
-        delta = float(bs_delta(S0, K, T, w.r, implied_vol))
+        delta = float(bs_delta(S0, K, T, w.r, vol_at(K, "call")))
         out[label] = _summ(
             label,
             ret,
@@ -280,8 +335,8 @@ def evaluate_instruments(
 
     # call spread S0 / 1.3 S0
     k1, k2 = S0, 1.3 * S0
-    c1 = float(bs_price(S0, k1, T, w.r, implied_vol))
-    c2 = float(bs_price(S0, k2, T, w.r, implied_vol))
+    c1 = float(bs_price(S0, k1, T, w.r, vol_at(k1, "call")))
+    c2 = float(bs_price(S0, k2, T, w.r, vol_at(k2, "call")))
     paid = c1 * (1 + hs) - c2 * (1 - hs) + 2 * comm
     pay = np.clip(ST - k1, 0, k2 - k1)
     recv = np.where(pay > 0, pay - hs * (np.maximum(ST - k1, 0) + np.maximum(ST - k2, 0)) - 2 * comm, 0.0)
@@ -296,7 +351,7 @@ def evaluate_instruments(
 
     # protective put: stock + 90 put
     kp = 0.9 * S0
-    p_mid = float(bs_price(S0, kp, T, w.r, implied_vol, 0.0, "put"))
+    p_mid = float(bs_price(S0, kp, T, w.r, vol_at(kp, "put"), 0.0, "put"))
     cost0 = S0 * (1 + sb) + p_mid * (1 + hs) + comm
     put_pay = np.maximum(kp - ST, 0.0)
     val = ST * (1 - sb) + np.where(put_pay > 0, put_pay * (1 - hs) - comm, 0.0)
@@ -310,7 +365,7 @@ def evaluate_instruments(
 
     # collar: stock + 90 put - 120 call
     kc = 1.2 * S0
-    c_mid = float(bs_price(S0, kc, T, w.r, implied_vol))
+    c_mid = float(bs_price(S0, kc, T, w.r, vol_at(kc, "call")))
     cost0 = S0 * (1 + sb) + p_mid * (1 + hs) - c_mid * (1 - hs) + 2 * comm
     call_owed = np.maximum(ST - kc, 0.0)
     val = ST * (1 - sb) + np.where(put_pay > 0, put_pay * (1 - hs), 0.0) - call_owed * (1 + hs)
@@ -394,6 +449,40 @@ def straddle_breakeven_ratio(half_spread_pct: float, **kw) -> float:
 
 
 # --------------------------------------------------------------------------- short premium tails
+
+
+def jump_index_put_price(
+    realized_vol: float = 0.15,
+    jump_prob_month: float = 0.02,
+    jump_mean: float = -0.15,
+    jump_sd: float = 0.07,
+    r: float = 0.04,
+    moneyness: float = 1.0,
+    n: int = 4_000_000,
+    seed: int = 13,
+) -> dict:
+    """Model-consistent one-month put price in the ``short_put_tail`` index model.
+
+    Same monthly return model with the drift set to ``r`` (risk-neutral under the model's own
+    jump law). Returns the price, its Monte Carlo standard error, the Black-Scholes implied vol of
+    that price and, for comparison, the variance-matched vol (which overprices an ATM put here).
+    """
+    rng = np.random.default_rng(seed)
+    dt = 1.0 / 12.0
+    lam_comp = jump_prob_month * (math.exp(jump_mean + 0.5 * jump_sd**2) - 1.0)
+    z = rng.standard_normal(n)
+    jumps = (rng.random(n) < jump_prob_month) * rng.normal(jump_mean, jump_sd, n)
+    S = np.exp((r - 0.5 * realized_vol**2) * dt - lam_comp + realized_vol * math.sqrt(dt) * z + jumps)
+    pay = np.maximum(moneyness - S, 0.0) * math.exp(-r * dt)
+    price = float(pay.mean())
+    var_matched = math.sqrt(realized_vol**2 + 12 * jump_prob_month * (jump_mean**2 + jump_sd**2))
+    return {
+        "price": price,
+        "mc_se": float(pay.std() / math.sqrt(n)),
+        "implied_vol": bs_implied_vol(price, 1.0, moneyness, dt, r, 0.0, "put"),
+        "variance_matched_vol": var_matched,
+        "price_at_variance_matched_vol": float(bs_price(1.0, moneyness, dt, r, var_matched, 0.0, "put")),
+    }
 
 
 def short_put_tail(

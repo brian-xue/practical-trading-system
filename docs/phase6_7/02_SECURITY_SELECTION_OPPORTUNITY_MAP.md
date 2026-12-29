@@ -1,6 +1,6 @@
 # 02 Security selection opportunity map
 
-Phase 6/7 research round, revision 1, 2026-12-29. Tags: [E] published measurement (checked = read
+Phase 6/7 research round, revision 2, 2026-12-29 (corrections in CORRECTIONS_2026-12-29.md). Tags: [E] published measurement (checked = read
 at the source in this round or in a recorded earlier round), [C] calculation, [A] assumption,
 [I] interpretation, [S] speculative. Evidence strength uses the Stage 2 scale: 0 = idea only,
 1 = published single study or our own exploratory result, 2 = replicated out of sample,
@@ -98,9 +98,9 @@ See doc 05 (P4.5 design).
 | Data availability | Free, except share estimates (often paywalled) | Free | Free (EDGAR; blocked from this cloud, works from the Mac) | Free |
 | Implementation difficulty | High (time) | Medium | Low | Medium |
 | Suitability for an individual | Good if time is available; best fit for Brian | Good: small capacity is an advantage | Good | Good |
-| Falsification | Forward cards: variant views no closer to outcomes than price-implied paths; calls already consensus | Forward spin-off cohort underperforms its sector ETF over 12 months | Flagged firms do not underperform peers over 12 months in a forward cohort | Agent-flagged evidence items are wrong more than 10% of the time on checking |
-| Smallest useful experiment | E6-1/E6-2 (doc 12) | E6-3: forward cohort of every US spin-off in 2027, cards written within 30 days, no trading | Run as part of E6-1 screening | Part of E6-1 |
-| Abandon when | See doc 03 §6 and doc 04 §5 | Cohort result negative after two cohorts, or cards take more than 2 hours each | Screen flags more than 20% of the universe or never changes a decision | Checking agent output takes longer than doing the reading |
+| Falsification | Forward cards: variant views no closer to outcomes than price-implied paths; calls already consensus | A one-year forward cohort cannot falsify it (revision 2: 15-40 spin-offs give a standard error of 5-13%, doc 12); a test needs a separately authorised historical study | Flagged firms do not underperform peers over 12 months in a forward cohort | Agent-flagged evidence items are wrong more than 10% of the time on checking |
+| Smallest useful experiment | E6-1/E6-2 (doc 12) | E6-3 (revision 2: descriptive, optional): track every US spin-off in 2027 and write short cards for practice; not a test | Run as part of E6-1 screening | Part of E6-1 |
+| Abandon when | See doc 03 §6 and doc 04 §5 | Cards take more than 2 hours each (a cohort result is descriptive only, revision 2) | Screen flags more than 20% of the universe or never changes a decision | Checking agent output takes longer than doing the reading |
 
 ## 4. Practical feasibility by account size [I, C]
 

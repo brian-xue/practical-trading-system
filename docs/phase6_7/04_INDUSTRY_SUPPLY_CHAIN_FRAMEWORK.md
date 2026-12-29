@@ -1,6 +1,7 @@
 # 04 Industry and supply-chain research framework
 
-Phase 6/7 research round, revision 1, 2026-12-29. Tags: [E] published measurement, [C]
+Phase 6/7 research round, revision 2, 2026-12-29 (timing wording only; see
+CORRECTIONS_2026-12-29.md). Tags: [E] published measurement, [C]
 calculation, [A] assumption, [I] interpretation, [S] speculative.
 
 ## 1. Why industry work, and where it fails
@@ -136,7 +137,8 @@ paths), more often than a generalist base rate. That is the purpose of experimen
 
 ## 5. Abandonment
 
-Stop industry-led stock selection in a domain if, over 12-18 months of forward journaling, the
+Stop industry-led stock selection in a domain if, over the E6-1 journal (first scored look about
+15 months after the start, final score about 24-26 months after; doc 12), the
 technical calls are right but the price-implied comparison shows they were already consensus in
 most cases (more than two thirds), or if value-capture calls (which company wins) are no better
 than assigning share in proportion to current share.
