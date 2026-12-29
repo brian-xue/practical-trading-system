@@ -1,0 +1,2070 @@
+{
+ "prices_checked": {
+  "anthropic": "https://platform.claude.com/docs/about-claude/pricing",
+  "openai": "https://developers.openai.com/api/docs/pricing",
+  "google": "https://ai.google.dev/gemini-api/docs/pricing",
+  "deepseek": "https://api-docs.deepseek.com/quick_start/pricing",
+  "brave": "https://api-dashboard.search.brave.com/documentation/pricing",
+  "gcp_free_tier": "https://docs.cloud.google.com/free/docs/free-cloud-features",
+  "anthropic_plans_vs_api": "https://support.claude.com/en/articles/9876003",
+  "checked": "2026-12-29"
+ },
+ "models": {
+  "claude-haiku-5-5": {
+   "name": "claude-haiku-5-5",
+   "provider": "anthropic",
+   "tier": "L2",
+   "p_in": 0.1,
+   "p_out": 0.5,
+   "p_cache": 0.01,
+   "batch": true
+  },
+  "claude-sonnet-5-6": {
+   "name": "claude-sonnet-5-6",
+   "provider": "anthropic",
+   "tier": "L3",
+   "p_in": 2.0,
+   "p_out": 10.0,
+   "p_cache": 0.1,
+   "batch": true
+  },
+  "claude-opus-5-6": {
+   "name": "claude-opus-5-6",
+   "provider": "anthropic",
+   "tier": "L4",
+   "p_in": 4.0,
+   "p_out": 20.0,
+   "p_cache": 0.2,
+   "batch": true
+  },
+  "claude-fable-5-2": {
+   "name": "claude-fable-5-2",
+   "provider": "anthropic",
+   "tier": "L4",
+   "p_in": 8.0,
+   "p_out": 40.0,
+   "p_cache": 0.2,
+   "batch": true
+  },
+  "gpt-6-luna": {
+   "name": "gpt-6-luna",
+   "provider": "openai",
+   "tier": "L2",
+   "p_in": 0.1,
+   "p_out": 0.5,
+   "p_cache": 0.01,
+   "batch": true
+  },
+  "gpt-6.1-terra": {
+   "name": "gpt-6.1-terra",
+   "provider": "openai",
+   "tier": "L3",
+   "p_in": 1.0,
+   "p_out": 5.0,
+   "p_cache": 0.05,
+   "batch": true
+  },
+  "gpt-6.3-astra": {
+   "name": "gpt-6.3-astra",
+   "provider": "openai",
+   "tier": "L4",
+   "p_in": 8.0,
+   "p_out": 40.0,
+   "p_cache": 0.4,
+   "batch": true
+  },
+  "gemini-3.1-flash-lite": {
+   "name": "gemini-3.1-flash-lite",
+   "provider": "google",
+   "tier": "L2",
+   "p_in": 0.25,
+   "p_out": 1.5,
+   "p_cache": 0.025,
+   "batch": true
+  },
+  "gemini-3.5-flash": {
+   "name": "gemini-3.5-flash",
+   "provider": "google",
+   "tier": "L3",
+   "p_in": 1.5,
+   "p_out": 9.0,
+   "p_cache": 0.15,
+   "batch": true
+  },
+  "gemini-3.1-pro": {
+   "name": "gemini-3.1-pro",
+   "provider": "google",
+   "tier": "L4",
+   "p_in": 2.0,
+   "p_out": 12.0,
+   "p_cache": 0.2,
+   "batch": true
+  },
+  "deepseek-flash-peak": {
+   "name": "deepseek-flash-peak",
+   "provider": "deepseek",
+   "tier": "L2",
+   "p_in": 0.3,
+   "p_out": 1.2,
+   "p_cache": 0.006,
+   "batch": false
+  },
+  "deepseek-flash-offpeak": {
+   "name": "deepseek-flash-offpeak",
+   "provider": "deepseek",
+   "tier": "L2",
+   "p_in": 0.15,
+   "p_out": 0.6,
+   "p_cache": 0.003,
+   "batch": false
+  }
+ },
+ "architectures": {
+  "anthropic": {
+   "A0_rules_and_human": {
+    "tokens_usd": 0.0,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 0.0,
+    "stages": []
+   },
+   "A1_flagship_everything": {
+    "tokens_usd": 90.44,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 90.44,
+    "stages": [
+     {
+      "stage": "news",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 1200.0,
+      "usd": 6.48
+     },
+     {
+      "stage": "filings",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 90.0,
+      "usd": 9.72
+     },
+     {
+      "stage": "transcripts",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 20.0,
+      "usd": 0.96
+     },
+     {
+      "stage": "discovery",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 4500.0,
+      "usd": 72.0
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 4.0,
+      "usd": 1.28
+     }
+    ]
+   },
+   "A2_one_mid_model_watchlist": {
+    "tokens_usd": 3.52,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 3.52,
+    "stages": [
+     {
+      "stage": "news",
+      "tier": "L3",
+      "model": "claude-sonnet-5-6",
+      "calls": 360.0,
+      "usd": 0.486
+     },
+     {
+      "stage": "filings",
+      "tier": "L3",
+      "model": "claude-sonnet-5-6",
+      "calls": 90.0,
+      "usd": 2.07
+     },
+     {
+      "stage": "transcripts",
+      "tier": "L3",
+      "model": "claude-sonnet-5-6",
+      "calls": 20.0,
+      "usd": 0.4
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L3",
+      "model": "claude-sonnet-5-6",
+      "calls": 4.0,
+      "usd": 0.56
+     }
+    ]
+   },
+   "A3_cascade": {
+    "tokens_usd": 2.24,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 2.24,
+    "stages": [
+     {
+      "stage": "news_triage",
+      "tier": "L2",
+      "model": "claude-haiku-5-5",
+      "calls": 360.0,
+      "usd": 0.013
+     },
+     {
+      "stage": "filing_extract",
+      "tier": "L2",
+      "model": "claude-haiku-5-5",
+      "calls": 90.0,
+      "usd": 0.069
+     },
+     {
+      "stage": "transcript_extract",
+      "tier": "L2",
+      "model": "claude-haiku-5-5",
+      "calls": 20.0,
+      "usd": 0.013
+     },
+     {
+      "stage": "discovery_triage",
+      "tier": "L2",
+      "model": "claude-haiku-5-5",
+      "calls": 450.0,
+      "usd": 0.051
+     },
+     {
+      "stage": "escalated_analysis",
+      "tier": "L3",
+      "model": "claude-sonnet-5-6",
+      "calls": 92.0,
+      "usd": 1.122
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 4.0,
+      "usd": 0.976
+     }
+    ]
+   },
+   "A4_cascade_local_filter": {
+    "tokens_usd": 1.42,
+    "search_usd": 0.0,
+    "local_power_usd": 0.41,
+    "total_usd": 1.83,
+    "stages": [
+     {
+      "stage": "news_triage",
+      "tier": "L2",
+      "model": "claude-haiku-5-5",
+      "calls": 90.0,
+      "usd": 0.003
+     },
+     {
+      "stage": "filing_extract",
+      "tier": "L2",
+      "model": "claude-haiku-5-5",
+      "calls": 90.0,
+      "usd": 0.069
+     },
+     {
+      "stage": "transcript_extract",
+      "tier": "L2",
+      "model": "claude-haiku-5-5",
+      "calls": 20.0,
+      "usd": 0.013
+     },
+     {
+      "stage": "discovery_triage",
+      "tier": "L2",
+      "model": "claude-haiku-5-5",
+      "calls": 90.0,
+      "usd": 0.01
+     },
+     {
+      "stage": "escalated_analysis",
+      "tier": "L3",
+      "model": "claude-sonnet-5-6",
+      "calls": 29.0,
+      "usd": 0.354
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 4.0,
+      "usd": 0.976
+     }
+    ]
+   },
+   "A5_multi_agent_daily": {
+    "tokens_usd": 301.04,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 301.04,
+    "stages": [
+     {
+      "stage": "agent_calls",
+      "tier": "L3",
+      "model": "claude-sonnet-5-6",
+      "calls": 13860,
+      "usd": 301.039
+     }
+    ]
+   }
+  },
+  "openai": {
+   "A0_rules_and_human": {
+    "tokens_usd": 0.0,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 0.0,
+    "stages": []
+   },
+   "A1_flagship_everything": {
+    "tokens_usd": 180.88,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 180.88,
+    "stages": [
+     {
+      "stage": "news",
+      "tier": "L4",
+      "model": "gpt-6.3-astra",
+      "calls": 1200.0,
+      "usd": 12.96
+     },
+     {
+      "stage": "filings",
+      "tier": "L4",
+      "model": "gpt-6.3-astra",
+      "calls": 90.0,
+      "usd": 19.44
+     },
+     {
+      "stage": "transcripts",
+      "tier": "L4",
+      "model": "gpt-6.3-astra",
+      "calls": 20.0,
+      "usd": 1.92
+     },
+     {
+      "stage": "discovery",
+      "tier": "L4",
+      "model": "gpt-6.3-astra",
+      "calls": 4500.0,
+      "usd": 144.0
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L4",
+      "model": "gpt-6.3-astra",
+      "calls": 4.0,
+      "usd": 2.56
+     }
+    ]
+   },
+   "A2_one_mid_model_watchlist": {
+    "tokens_usd": 1.76,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 1.76,
+    "stages": [
+     {
+      "stage": "news",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 360.0,
+      "usd": 0.243
+     },
+     {
+      "stage": "filings",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 90.0,
+      "usd": 1.035
+     },
+     {
+      "stage": "transcripts",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 20.0,
+      "usd": 0.2
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 4.0,
+      "usd": 0.28
+     }
+    ]
+   },
+   "A3_cascade": {
+    "tokens_usd": 2.66,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 2.66,
+    "stages": [
+     {
+      "stage": "news_triage",
+      "tier": "L2",
+      "model": "gpt-6-luna",
+      "calls": 360.0,
+      "usd": 0.013
+     },
+     {
+      "stage": "filing_extract",
+      "tier": "L2",
+      "model": "gpt-6-luna",
+      "calls": 90.0,
+      "usd": 0.069
+     },
+     {
+      "stage": "transcript_extract",
+      "tier": "L2",
+      "model": "gpt-6-luna",
+      "calls": 20.0,
+      "usd": 0.013
+     },
+     {
+      "stage": "discovery_triage",
+      "tier": "L2",
+      "model": "gpt-6-luna",
+      "calls": 450.0,
+      "usd": 0.051
+     },
+     {
+      "stage": "escalated_analysis",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 92.0,
+      "usd": 0.561
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L4",
+      "model": "gpt-6.3-astra",
+      "calls": 4.0,
+      "usd": 1.952
+     }
+    ]
+   },
+   "A4_cascade_local_filter": {
+    "tokens_usd": 2.22,
+    "search_usd": 0.0,
+    "local_power_usd": 0.41,
+    "total_usd": 2.63,
+    "stages": [
+     {
+      "stage": "news_triage",
+      "tier": "L2",
+      "model": "gpt-6-luna",
+      "calls": 90.0,
+      "usd": 0.003
+     },
+     {
+      "stage": "filing_extract",
+      "tier": "L2",
+      "model": "gpt-6-luna",
+      "calls": 90.0,
+      "usd": 0.069
+     },
+     {
+      "stage": "transcript_extract",
+      "tier": "L2",
+      "model": "gpt-6-luna",
+      "calls": 20.0,
+      "usd": 0.013
+     },
+     {
+      "stage": "discovery_triage",
+      "tier": "L2",
+      "model": "gpt-6-luna",
+      "calls": 90.0,
+      "usd": 0.01
+     },
+     {
+      "stage": "escalated_analysis",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 29.0,
+      "usd": 0.177
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L4",
+      "model": "gpt-6.3-astra",
+      "calls": 4.0,
+      "usd": 1.952
+     }
+    ]
+   },
+   "A5_multi_agent_daily": {
+    "tokens_usd": 150.52,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 150.52,
+    "stages": [
+     {
+      "stage": "agent_calls",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 13860,
+      "usd": 150.52
+     }
+    ]
+   }
+  },
+  "google": {
+   "A0_rules_and_human": {
+    "tokens_usd": 0.0,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 0.0,
+    "stages": []
+   },
+   "A1_flagship_everything": {
+    "tokens_usd": 47.92,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 47.92,
+    "stages": [
+     {
+      "stage": "news",
+      "tier": "L4",
+      "model": "gemini-3.1-pro",
+      "calls": 1200.0,
+      "usd": 3.6
+     },
+     {
+      "stage": "filings",
+      "tier": "L4",
+      "model": "gemini-3.1-pro",
+      "calls": 90.0,
+      "usd": 5.292
+     },
+     {
+      "stage": "transcripts",
+      "tier": "L4",
+      "model": "gemini-3.1-pro",
+      "calls": 20.0,
+      "usd": 0.528
+     },
+     {
+      "stage": "discovery",
+      "tier": "L4",
+      "model": "gemini-3.1-pro",
+      "calls": 4500.0,
+      "usd": 37.8
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L4",
+      "model": "gemini-3.1-pro",
+      "calls": 4.0,
+      "usd": 0.704
+     }
+    ]
+   },
+   "A2_one_mid_model_watchlist": {
+    "tokens_usd": 2.85,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 2.85,
+    "stages": [
+     {
+      "stage": "news",
+      "tier": "L3",
+      "model": "gemini-3.5-flash",
+      "calls": 360.0,
+      "usd": 0.405
+     },
+     {
+      "stage": "filings",
+      "tier": "L3",
+      "model": "gemini-3.5-flash",
+      "calls": 90.0,
+      "usd": 1.661
+     },
+     {
+      "stage": "transcripts",
+      "tier": "L3",
+      "model": "gemini-3.5-flash",
+      "calls": 20.0,
+      "usd": 0.324
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L3",
+      "model": "gemini-3.5-flash",
+      "calls": 4.0,
+      "usd": 0.456
+     }
+    ]
+   },
+   "A3_cascade": {
+    "tokens_usd": 1.91,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 1.91,
+    "stages": [
+     {
+      "stage": "news_triage",
+      "tier": "L2",
+      "model": "gemini-3.1-flash-lite",
+      "calls": 360.0,
+      "usd": 0.036
+     },
+     {
+      "stage": "filing_extract",
+      "tier": "L2",
+      "model": "gemini-3.1-flash-lite",
+      "calls": 90.0,
+      "usd": 0.179
+     },
+     {
+      "stage": "transcript_extract",
+      "tier": "L2",
+      "model": "gemini-3.1-flash-lite",
+      "calls": 20.0,
+      "usd": 0.034
+     },
+     {
+      "stage": "discovery_triage",
+      "tier": "L2",
+      "model": "gemini-3.1-flash-lite",
+      "calls": 450.0,
+      "usd": 0.133
+     },
+     {
+      "stage": "escalated_analysis",
+      "tier": "L3",
+      "model": "gemini-3.5-flash",
+      "calls": 92.0,
+      "usd": 0.966
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L4",
+      "model": "gemini-3.1-pro",
+      "calls": 4.0,
+      "usd": 0.56
+     }
+    ]
+   },
+   "A4_cascade_local_filter": {
+    "tokens_usd": 1.11,
+    "search_usd": 0.0,
+    "local_power_usd": 0.41,
+    "total_usd": 1.52,
+    "stages": [
+     {
+      "stage": "news_triage",
+      "tier": "L2",
+      "model": "gemini-3.1-flash-lite",
+      "calls": 90.0,
+      "usd": 0.009
+     },
+     {
+      "stage": "filing_extract",
+      "tier": "L2",
+      "model": "gemini-3.1-flash-lite",
+      "calls": 90.0,
+      "usd": 0.179
+     },
+     {
+      "stage": "transcript_extract",
+      "tier": "L2",
+      "model": "gemini-3.1-flash-lite",
+      "calls": 20.0,
+      "usd": 0.034
+     },
+     {
+      "stage": "discovery_triage",
+      "tier": "L2",
+      "model": "gemini-3.1-flash-lite",
+      "calls": 90.0,
+      "usd": 0.027
+     },
+     {
+      "stage": "escalated_analysis",
+      "tier": "L3",
+      "model": "gemini-3.5-flash",
+      "calls": 29.0,
+      "usd": 0.304
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L4",
+      "model": "gemini-3.1-pro",
+      "calls": 4.0,
+      "usd": 0.56
+     }
+    ]
+   },
+   "A5_multi_agent_daily": {
+    "tokens_usd": 260.29,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 260.29,
+    "stages": [
+     {
+      "stage": "agent_calls",
+      "tier": "L3",
+      "model": "gemini-3.5-flash",
+      "calls": 13860,
+      "usd": 260.291
+     }
+    ]
+   }
+  },
+  "mixed_cheapest": {
+   "A0_rules_and_human": {
+    "tokens_usd": 0.0,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 0.0,
+    "stages": []
+   },
+   "A1_flagship_everything": {
+    "tokens_usd": 90.44,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 90.44,
+    "stages": [
+     {
+      "stage": "news",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 1200.0,
+      "usd": 6.48
+     },
+     {
+      "stage": "filings",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 90.0,
+      "usd": 9.72
+     },
+     {
+      "stage": "transcripts",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 20.0,
+      "usd": 0.96
+     },
+     {
+      "stage": "discovery",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 4500.0,
+      "usd": 72.0
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 4.0,
+      "usd": 1.28
+     }
+    ]
+   },
+   "A2_one_mid_model_watchlist": {
+    "tokens_usd": 1.76,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 1.76,
+    "stages": [
+     {
+      "stage": "news",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 360.0,
+      "usd": 0.243
+     },
+     {
+      "stage": "filings",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 90.0,
+      "usd": 1.035
+     },
+     {
+      "stage": "transcripts",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 20.0,
+      "usd": 0.2
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 4.0,
+      "usd": 0.28
+     }
+    ]
+   },
+   "A3_cascade": {
+    "tokens_usd": 1.94,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 1.94,
+    "stages": [
+     {
+      "stage": "news_triage",
+      "tier": "L2",
+      "model": "deepseek-flash-offpeak",
+      "calls": 360.0,
+      "usd": 0.034
+     },
+     {
+      "stage": "filing_extract",
+      "tier": "L2",
+      "model": "deepseek-flash-offpeak",
+      "calls": 90.0,
+      "usd": 0.195
+     },
+     {
+      "stage": "transcript_extract",
+      "tier": "L2",
+      "model": "deepseek-flash-offpeak",
+      "calls": 20.0,
+      "usd": 0.036
+     },
+     {
+      "stage": "discovery_triage",
+      "tier": "L2",
+      "model": "deepseek-flash-offpeak",
+      "calls": 450.0,
+      "usd": 0.136
+     },
+     {
+      "stage": "escalated_analysis",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 92.0,
+      "usd": 0.561
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 4.0,
+      "usd": 0.976
+     }
+    ]
+   },
+   "A4_cascade_local_filter": {
+    "tokens_usd": 1.42,
+    "search_usd": 0.0,
+    "local_power_usd": 0.41,
+    "total_usd": 1.83,
+    "stages": [
+     {
+      "stage": "news_triage",
+      "tier": "L2",
+      "model": "deepseek-flash-offpeak",
+      "calls": 90.0,
+      "usd": 0.008
+     },
+     {
+      "stage": "filing_extract",
+      "tier": "L2",
+      "model": "deepseek-flash-offpeak",
+      "calls": 90.0,
+      "usd": 0.195
+     },
+     {
+      "stage": "transcript_extract",
+      "tier": "L2",
+      "model": "deepseek-flash-offpeak",
+      "calls": 20.0,
+      "usd": 0.036
+     },
+     {
+      "stage": "discovery_triage",
+      "tier": "L2",
+      "model": "deepseek-flash-offpeak",
+      "calls": 90.0,
+      "usd": 0.027
+     },
+     {
+      "stage": "escalated_analysis",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 29.0,
+      "usd": 0.177
+     },
+     {
+      "stage": "deep_dives",
+      "tier": "L4",
+      "model": "claude-opus-5-6",
+      "calls": 4.0,
+      "usd": 0.976
+     }
+    ]
+   },
+   "A5_multi_agent_daily": {
+    "tokens_usd": 150.52,
+    "search_usd": 0.0,
+    "local_power_usd": 0.0,
+    "total_usd": 150.52,
+    "stages": [
+     {
+      "stage": "agent_calls",
+      "tier": "L3",
+      "model": "gpt-6.1-terra",
+      "calls": 13860,
+      "usd": 150.52
+     }
+    ]
+   }
+  }
+ },
+ "no_batch_no_cache": {
+  "anthropic": {
+   "A0_rules_and_human": 0.0,
+   "A1_flagship_everything": 92.68,
+   "A2_one_mid_model_watchlist": 7.03,
+   "A3_cascade": 5.89,
+   "A4_cascade_local_filter": 4.13,
+   "A5_multi_agent_daily": 332.64
+  },
+  "openai": {
+   "A0_rules_and_human": 0.0,
+   "A1_flagship_everything": 185.36,
+   "A2_one_mid_model_watchlist": 3.52,
+   "A3_cascade": 6.98,
+   "A4_cascade_local_filter": 6.23,
+   "A5_multi_agent_daily": 166.32
+  },
+  "google": {
+   "A0_rules_and_human": 0.0,
+   "A1_flagship_everything": 49.16,
+   "A2_one_mid_model_watchlist": 5.69,
+   "A3_cascade": 4.85,
+   "A4_cascade_local_filter": 3.19,
+   "A5_multi_agent_daily": 282.74
+  }
+ },
+ "budget_fit": [
+  {
+   "stack": "anthropic",
+   "arch": "A0_rules_and_human",
+   "usd_month": 0.0,
+   "smallest_budget_that_fits": 0
+  },
+  {
+   "stack": "anthropic",
+   "arch": "A1_flagship_everything",
+   "usd_month": 90.44,
+   "smallest_budget_that_fits": 100
+  },
+  {
+   "stack": "anthropic",
+   "arch": "A2_one_mid_model_watchlist",
+   "usd_month": 3.52,
+   "smallest_budget_that_fits": 5
+  },
+  {
+   "stack": "anthropic",
+   "arch": "A3_cascade",
+   "usd_month": 2.24,
+   "smallest_budget_that_fits": 5
+  },
+  {
+   "stack": "anthropic",
+   "arch": "A4_cascade_local_filter",
+   "usd_month": 1.83,
+   "smallest_budget_that_fits": 5
+  },
+  {
+   "stack": "anthropic",
+   "arch": "A5_multi_agent_daily",
+   "usd_month": 301.04,
+   "smallest_budget_that_fits": null
+  },
+  {
+   "stack": "openai",
+   "arch": "A0_rules_and_human",
+   "usd_month": 0.0,
+   "smallest_budget_that_fits": 0
+  },
+  {
+   "stack": "openai",
+   "arch": "A1_flagship_everything",
+   "usd_month": 180.88,
+   "smallest_budget_that_fits": null
+  },
+  {
+   "stack": "openai",
+   "arch": "A2_one_mid_model_watchlist",
+   "usd_month": 1.76,
+   "smallest_budget_that_fits": 5
+  },
+  {
+   "stack": "openai",
+   "arch": "A3_cascade",
+   "usd_month": 2.66,
+   "smallest_budget_that_fits": 5
+  },
+  {
+   "stack": "openai",
+   "arch": "A4_cascade_local_filter",
+   "usd_month": 2.63,
+   "smallest_budget_that_fits": 5
+  },
+  {
+   "stack": "openai",
+   "arch": "A5_multi_agent_daily",
+   "usd_month": 150.52,
+   "smallest_budget_that_fits": null
+  },
+  {
+   "stack": "google",
+   "arch": "A0_rules_and_human",
+   "usd_month": 0.0,
+   "smallest_budget_that_fits": 0
+  },
+  {
+   "stack": "google",
+   "arch": "A1_flagship_everything",
+   "usd_month": 47.92,
+   "smallest_budget_that_fits": 50
+  },
+  {
+   "stack": "google",
+   "arch": "A2_one_mid_model_watchlist",
+   "usd_month": 2.85,
+   "smallest_budget_that_fits": 5
+  },
+  {
+   "stack": "google",
+   "arch": "A3_cascade",
+   "usd_month": 1.91,
+   "smallest_budget_that_fits": 5
+  },
+  {
+   "stack": "google",
+   "arch": "A4_cascade_local_filter",
+   "usd_month": 1.52,
+   "smallest_budget_that_fits": 5
+  },
+  {
+   "stack": "google",
+   "arch": "A5_multi_agent_daily",
+   "usd_month": 260.29,
+   "smallest_budget_that_fits": null
+  },
+  {
+   "stack": "mixed_cheapest",
+   "arch": "A0_rules_and_human",
+   "usd_month": 0.0,
+   "smallest_budget_that_fits": 0
+  },
+  {
+   "stack": "mixed_cheapest",
+   "arch": "A1_flagship_everything",
+   "usd_month": 90.44,
+   "smallest_budget_that_fits": 100
+  },
+  {
+   "stack": "mixed_cheapest",
+   "arch": "A2_one_mid_model_watchlist",
+   "usd_month": 1.76,
+   "smallest_budget_that_fits": 5
+  },
+  {
+   "stack": "mixed_cheapest",
+   "arch": "A3_cascade",
+   "usd_month": 1.94,
+   "smallest_budget_that_fits": 5
+  },
+  {
+   "stack": "mixed_cheapest",
+   "arch": "A4_cascade_local_filter",
+   "usd_month": 1.83,
+   "smallest_budget_that_fits": 5
+  },
+  {
+   "stack": "mixed_cheapest",
+   "arch": "A5_multi_agent_daily",
+   "usd_month": 150.52,
+   "smallest_budget_that_fits": null
+  }
+ ],
+ "hurdles": [
+  {
+   "account": 5000,
+   "sleeve_share": 1.0,
+   "budget_month": 0,
+   "required_pct_cash_only": 0.0,
+   "required_pct_with_human_0": 0.0,
+   "required_pct_with_human_25": 78.0,
+   "required_pct_with_human_50": 156.0
+  },
+  {
+   "account": 5000,
+   "sleeve_share": 1.0,
+   "budget_month": 5,
+   "required_pct_cash_only": 1.2,
+   "required_pct_with_human_0": 1.2,
+   "required_pct_with_human_25": 79.2,
+   "required_pct_with_human_50": 157.2
+  },
+  {
+   "account": 5000,
+   "sleeve_share": 1.0,
+   "budget_month": 10,
+   "required_pct_cash_only": 2.4,
+   "required_pct_with_human_0": 2.4,
+   "required_pct_with_human_25": 80.4,
+   "required_pct_with_human_50": 158.4
+  },
+  {
+   "account": 5000,
+   "sleeve_share": 1.0,
+   "budget_month": 25,
+   "required_pct_cash_only": 6.0,
+   "required_pct_with_human_0": 6.0,
+   "required_pct_with_human_25": 84.0,
+   "required_pct_with_human_50": 162.0
+  },
+  {
+   "account": 5000,
+   "sleeve_share": 1.0,
+   "budget_month": 50,
+   "required_pct_cash_only": 12.0,
+   "required_pct_with_human_0": 12.0,
+   "required_pct_with_human_25": 90.0,
+   "required_pct_with_human_50": 168.0
+  },
+  {
+   "account": 5000,
+   "sleeve_share": 1.0,
+   "budget_month": 100,
+   "required_pct_cash_only": 24.0,
+   "required_pct_with_human_0": 24.0,
+   "required_pct_with_human_25": 102.0,
+   "required_pct_with_human_50": 180.0
+  },
+  {
+   "account": 5000,
+   "sleeve_share": 0.25,
+   "budget_month": 0,
+   "required_pct_cash_only": 0.0,
+   "required_pct_with_human_0": 0.0,
+   "required_pct_with_human_25": 312.0,
+   "required_pct_with_human_50": 624.0
+  },
+  {
+   "account": 5000,
+   "sleeve_share": 0.25,
+   "budget_month": 5,
+   "required_pct_cash_only": 4.8,
+   "required_pct_with_human_0": 4.8,
+   "required_pct_with_human_25": 316.8,
+   "required_pct_with_human_50": 628.8
+  },
+  {
+   "account": 5000,
+   "sleeve_share": 0.25,
+   "budget_month": 10,
+   "required_pct_cash_only": 9.6,
+   "required_pct_with_human_0": 9.6,
+   "required_pct_with_human_25": 321.6,
+   "required_pct_with_human_50": 633.6
+  },
+  {
+   "account": 5000,
+   "sleeve_share": 0.25,
+   "budget_month": 25,
+   "required_pct_cash_only": 24.0,
+   "required_pct_with_human_0": 24.0,
+   "required_pct_with_human_25": 336.0,
+   "required_pct_with_human_50": 648.0
+  },
+  {
+   "account": 5000,
+   "sleeve_share": 0.25,
+   "budget_month": 50,
+   "required_pct_cash_only": 48.0,
+   "required_pct_with_human_0": 48.0,
+   "required_pct_with_human_25": 360.0,
+   "required_pct_with_human_50": 672.0
+  },
+  {
+   "account": 5000,
+   "sleeve_share": 0.25,
+   "budget_month": 100,
+   "required_pct_cash_only": 96.0,
+   "required_pct_with_human_0": 96.0,
+   "required_pct_with_human_25": 408.0,
+   "required_pct_with_human_50": 720.0
+  },
+  {
+   "account": 10000,
+   "sleeve_share": 1.0,
+   "budget_month": 0,
+   "required_pct_cash_only": 0.0,
+   "required_pct_with_human_0": 0.0,
+   "required_pct_with_human_25": 39.0,
+   "required_pct_with_human_50": 78.0
+  },
+  {
+   "account": 10000,
+   "sleeve_share": 1.0,
+   "budget_month": 5,
+   "required_pct_cash_only": 0.6,
+   "required_pct_with_human_0": 0.6,
+   "required_pct_with_human_25": 39.6,
+   "required_pct_with_human_50": 78.6
+  },
+  {
+   "account": 10000,
+   "sleeve_share": 1.0,
+   "budget_month": 10,
+   "required_pct_cash_only": 1.2,
+   "required_pct_with_human_0": 1.2,
+   "required_pct_with_human_25": 40.2,
+   "required_pct_with_human_50": 79.2
+  },
+  {
+   "account": 10000,
+   "sleeve_share": 1.0,
+   "budget_month": 25,
+   "required_pct_cash_only": 3.0,
+   "required_pct_with_human_0": 3.0,
+   "required_pct_with_human_25": 42.0,
+   "required_pct_with_human_50": 81.0
+  },
+  {
+   "account": 10000,
+   "sleeve_share": 1.0,
+   "budget_month": 50,
+   "required_pct_cash_only": 6.0,
+   "required_pct_with_human_0": 6.0,
+   "required_pct_with_human_25": 45.0,
+   "required_pct_with_human_50": 84.0
+  },
+  {
+   "account": 10000,
+   "sleeve_share": 1.0,
+   "budget_month": 100,
+   "required_pct_cash_only": 12.0,
+   "required_pct_with_human_0": 12.0,
+   "required_pct_with_human_25": 51.0,
+   "required_pct_with_human_50": 90.0
+  },
+  {
+   "account": 10000,
+   "sleeve_share": 0.25,
+   "budget_month": 0,
+   "required_pct_cash_only": 0.0,
+   "required_pct_with_human_0": 0.0,
+   "required_pct_with_human_25": 156.0,
+   "required_pct_with_human_50": 312.0
+  },
+  {
+   "account": 10000,
+   "sleeve_share": 0.25,
+   "budget_month": 5,
+   "required_pct_cash_only": 2.4,
+   "required_pct_with_human_0": 2.4,
+   "required_pct_with_human_25": 158.4,
+   "required_pct_with_human_50": 314.4
+  },
+  {
+   "account": 10000,
+   "sleeve_share": 0.25,
+   "budget_month": 10,
+   "required_pct_cash_only": 4.8,
+   "required_pct_with_human_0": 4.8,
+   "required_pct_with_human_25": 160.8,
+   "required_pct_with_human_50": 316.8
+  },
+  {
+   "account": 10000,
+   "sleeve_share": 0.25,
+   "budget_month": 25,
+   "required_pct_cash_only": 12.0,
+   "required_pct_with_human_0": 12.0,
+   "required_pct_with_human_25": 168.0,
+   "required_pct_with_human_50": 324.0
+  },
+  {
+   "account": 10000,
+   "sleeve_share": 0.25,
+   "budget_month": 50,
+   "required_pct_cash_only": 24.0,
+   "required_pct_with_human_0": 24.0,
+   "required_pct_with_human_25": 180.0,
+   "required_pct_with_human_50": 336.0
+  },
+  {
+   "account": 10000,
+   "sleeve_share": 0.25,
+   "budget_month": 100,
+   "required_pct_cash_only": 48.0,
+   "required_pct_with_human_0": 48.0,
+   "required_pct_with_human_25": 204.0,
+   "required_pct_with_human_50": 360.0
+  },
+  {
+   "account": 25000,
+   "sleeve_share": 1.0,
+   "budget_month": 0,
+   "required_pct_cash_only": 0.0,
+   "required_pct_with_human_0": 0.0,
+   "required_pct_with_human_25": 15.6,
+   "required_pct_with_human_50": 31.2
+  },
+  {
+   "account": 25000,
+   "sleeve_share": 1.0,
+   "budget_month": 5,
+   "required_pct_cash_only": 0.24,
+   "required_pct_with_human_0": 0.24,
+   "required_pct_with_human_25": 15.84,
+   "required_pct_with_human_50": 31.44
+  },
+  {
+   "account": 25000,
+   "sleeve_share": 1.0,
+   "budget_month": 10,
+   "required_pct_cash_only": 0.48,
+   "required_pct_with_human_0": 0.48,
+   "required_pct_with_human_25": 16.08,
+   "required_pct_with_human_50": 31.68
+  },
+  {
+   "account": 25000,
+   "sleeve_share": 1.0,
+   "budget_month": 25,
+   "required_pct_cash_only": 1.2,
+   "required_pct_with_human_0": 1.2,
+   "required_pct_with_human_25": 16.8,
+   "required_pct_with_human_50": 32.4
+  },
+  {
+   "account": 25000,
+   "sleeve_share": 1.0,
+   "budget_month": 50,
+   "required_pct_cash_only": 2.4,
+   "required_pct_with_human_0": 2.4,
+   "required_pct_with_human_25": 18.0,
+   "required_pct_with_human_50": 33.6
+  },
+  {
+   "account": 25000,
+   "sleeve_share": 1.0,
+   "budget_month": 100,
+   "required_pct_cash_only": 4.8,
+   "required_pct_with_human_0": 4.8,
+   "required_pct_with_human_25": 20.4,
+   "required_pct_with_human_50": 36.0
+  },
+  {
+   "account": 25000,
+   "sleeve_share": 0.25,
+   "budget_month": 0,
+   "required_pct_cash_only": 0.0,
+   "required_pct_with_human_0": 0.0,
+   "required_pct_with_human_25": 62.4,
+   "required_pct_with_human_50": 124.8
+  },
+  {
+   "account": 25000,
+   "sleeve_share": 0.25,
+   "budget_month": 5,
+   "required_pct_cash_only": 0.96,
+   "required_pct_with_human_0": 0.96,
+   "required_pct_with_human_25": 63.36,
+   "required_pct_with_human_50": 125.76
+  },
+  {
+   "account": 25000,
+   "sleeve_share": 0.25,
+   "budget_month": 10,
+   "required_pct_cash_only": 1.92,
+   "required_pct_with_human_0": 1.92,
+   "required_pct_with_human_25": 64.32,
+   "required_pct_with_human_50": 126.72
+  },
+  {
+   "account": 25000,
+   "sleeve_share": 0.25,
+   "budget_month": 25,
+   "required_pct_cash_only": 4.8,
+   "required_pct_with_human_0": 4.8,
+   "required_pct_with_human_25": 67.2,
+   "required_pct_with_human_50": 129.6
+  },
+  {
+   "account": 25000,
+   "sleeve_share": 0.25,
+   "budget_month": 50,
+   "required_pct_cash_only": 9.6,
+   "required_pct_with_human_0": 9.6,
+   "required_pct_with_human_25": 72.0,
+   "required_pct_with_human_50": 134.4
+  },
+  {
+   "account": 25000,
+   "sleeve_share": 0.25,
+   "budget_month": 100,
+   "required_pct_cash_only": 19.2,
+   "required_pct_with_human_0": 19.2,
+   "required_pct_with_human_25": 81.6,
+   "required_pct_with_human_50": 144.0
+  },
+  {
+   "account": 50000,
+   "sleeve_share": 1.0,
+   "budget_month": 0,
+   "required_pct_cash_only": 0.0,
+   "required_pct_with_human_0": 0.0,
+   "required_pct_with_human_25": 7.8,
+   "required_pct_with_human_50": 15.6
+  },
+  {
+   "account": 50000,
+   "sleeve_share": 1.0,
+   "budget_month": 5,
+   "required_pct_cash_only": 0.12,
+   "required_pct_with_human_0": 0.12,
+   "required_pct_with_human_25": 7.92,
+   "required_pct_with_human_50": 15.72
+  },
+  {
+   "account": 50000,
+   "sleeve_share": 1.0,
+   "budget_month": 10,
+   "required_pct_cash_only": 0.24,
+   "required_pct_with_human_0": 0.24,
+   "required_pct_with_human_25": 8.04,
+   "required_pct_with_human_50": 15.84
+  },
+  {
+   "account": 50000,
+   "sleeve_share": 1.0,
+   "budget_month": 25,
+   "required_pct_cash_only": 0.6,
+   "required_pct_with_human_0": 0.6,
+   "required_pct_with_human_25": 8.4,
+   "required_pct_with_human_50": 16.2
+  },
+  {
+   "account": 50000,
+   "sleeve_share": 1.0,
+   "budget_month": 50,
+   "required_pct_cash_only": 1.2,
+   "required_pct_with_human_0": 1.2,
+   "required_pct_with_human_25": 9.0,
+   "required_pct_with_human_50": 16.8
+  },
+  {
+   "account": 50000,
+   "sleeve_share": 1.0,
+   "budget_month": 100,
+   "required_pct_cash_only": 2.4,
+   "required_pct_with_human_0": 2.4,
+   "required_pct_with_human_25": 10.2,
+   "required_pct_with_human_50": 18.0
+  },
+  {
+   "account": 50000,
+   "sleeve_share": 0.25,
+   "budget_month": 0,
+   "required_pct_cash_only": 0.0,
+   "required_pct_with_human_0": 0.0,
+   "required_pct_with_human_25": 31.2,
+   "required_pct_with_human_50": 62.4
+  },
+  {
+   "account": 50000,
+   "sleeve_share": 0.25,
+   "budget_month": 5,
+   "required_pct_cash_only": 0.48,
+   "required_pct_with_human_0": 0.48,
+   "required_pct_with_human_25": 31.68,
+   "required_pct_with_human_50": 62.88
+  },
+  {
+   "account": 50000,
+   "sleeve_share": 0.25,
+   "budget_month": 10,
+   "required_pct_cash_only": 0.96,
+   "required_pct_with_human_0": 0.96,
+   "required_pct_with_human_25": 32.16,
+   "required_pct_with_human_50": 63.36
+  },
+  {
+   "account": 50000,
+   "sleeve_share": 0.25,
+   "budget_month": 25,
+   "required_pct_cash_only": 2.4,
+   "required_pct_with_human_0": 2.4,
+   "required_pct_with_human_25": 33.6,
+   "required_pct_with_human_50": 64.8
+  },
+  {
+   "account": 50000,
+   "sleeve_share": 0.25,
+   "budget_month": 50,
+   "required_pct_cash_only": 4.8,
+   "required_pct_with_human_0": 4.8,
+   "required_pct_with_human_25": 36.0,
+   "required_pct_with_human_50": 67.2
+  },
+  {
+   "account": 50000,
+   "sleeve_share": 0.25,
+   "budget_month": 100,
+   "required_pct_cash_only": 9.6,
+   "required_pct_with_human_0": 9.6,
+   "required_pct_with_human_25": 40.8,
+   "required_pct_with_human_50": 72.0
+  },
+  {
+   "account": 100000,
+   "sleeve_share": 1.0,
+   "budget_month": 0,
+   "required_pct_cash_only": 0.0,
+   "required_pct_with_human_0": 0.0,
+   "required_pct_with_human_25": 3.9,
+   "required_pct_with_human_50": 7.8
+  },
+  {
+   "account": 100000,
+   "sleeve_share": 1.0,
+   "budget_month": 5,
+   "required_pct_cash_only": 0.06,
+   "required_pct_with_human_0": 0.06,
+   "required_pct_with_human_25": 3.96,
+   "required_pct_with_human_50": 7.86
+  },
+  {
+   "account": 100000,
+   "sleeve_share": 1.0,
+   "budget_month": 10,
+   "required_pct_cash_only": 0.12,
+   "required_pct_with_human_0": 0.12,
+   "required_pct_with_human_25": 4.02,
+   "required_pct_with_human_50": 7.92
+  },
+  {
+   "account": 100000,
+   "sleeve_share": 1.0,
+   "budget_month": 25,
+   "required_pct_cash_only": 0.3,
+   "required_pct_with_human_0": 0.3,
+   "required_pct_with_human_25": 4.2,
+   "required_pct_with_human_50": 8.1
+  },
+  {
+   "account": 100000,
+   "sleeve_share": 1.0,
+   "budget_month": 50,
+   "required_pct_cash_only": 0.6,
+   "required_pct_with_human_0": 0.6,
+   "required_pct_with_human_25": 4.5,
+   "required_pct_with_human_50": 8.4
+  },
+  {
+   "account": 100000,
+   "sleeve_share": 1.0,
+   "budget_month": 100,
+   "required_pct_cash_only": 1.2,
+   "required_pct_with_human_0": 1.2,
+   "required_pct_with_human_25": 5.1,
+   "required_pct_with_human_50": 9.0
+  },
+  {
+   "account": 100000,
+   "sleeve_share": 0.25,
+   "budget_month": 0,
+   "required_pct_cash_only": 0.0,
+   "required_pct_with_human_0": 0.0,
+   "required_pct_with_human_25": 15.6,
+   "required_pct_with_human_50": 31.2
+  },
+  {
+   "account": 100000,
+   "sleeve_share": 0.25,
+   "budget_month": 5,
+   "required_pct_cash_only": 0.24,
+   "required_pct_with_human_0": 0.24,
+   "required_pct_with_human_25": 15.84,
+   "required_pct_with_human_50": 31.44
+  },
+  {
+   "account": 100000,
+   "sleeve_share": 0.25,
+   "budget_month": 10,
+   "required_pct_cash_only": 0.48,
+   "required_pct_with_human_0": 0.48,
+   "required_pct_with_human_25": 16.08,
+   "required_pct_with_human_50": 31.68
+  },
+  {
+   "account": 100000,
+   "sleeve_share": 0.25,
+   "budget_month": 25,
+   "required_pct_cash_only": 1.2,
+   "required_pct_with_human_0": 1.2,
+   "required_pct_with_human_25": 16.8,
+   "required_pct_with_human_50": 32.4
+  },
+  {
+   "account": 100000,
+   "sleeve_share": 0.25,
+   "budget_month": 50,
+   "required_pct_cash_only": 2.4,
+   "required_pct_with_human_0": 2.4,
+   "required_pct_with_human_25": 18.0,
+   "required_pct_with_human_50": 33.6
+  },
+  {
+   "account": 100000,
+   "sleeve_share": 0.25,
+   "budget_month": 100,
+   "required_pct_cash_only": 4.8,
+   "required_pct_with_human_0": 4.8,
+   "required_pct_with_human_25": 20.4,
+   "required_pct_with_human_50": 36.0
+  }
+ ],
+ "value_of_information": [
+  {
+   "model": "claude-haiku-5-5",
+   "call_usd": 0.012,
+   "position_usd": 500,
+   "break_even_change_prob_pct": 0.0248
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "call_usd": 0.012,
+   "position_usd": 2000,
+   "break_even_change_prob_pct": 0.0062
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "call_usd": 0.012,
+   "position_usd": 10000,
+   "break_even_change_prob_pct": 0.0012
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "call_usd": 0.244,
+   "position_usd": 500,
+   "break_even_change_prob_pct": 0.488
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "call_usd": 0.244,
+   "position_usd": 2000,
+   "break_even_change_prob_pct": 0.122
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "call_usd": 0.244,
+   "position_usd": 10000,
+   "break_even_change_prob_pct": 0.0244
+  },
+  {
+   "model": "claude-opus-5-6",
+   "call_usd": 0.488,
+   "position_usd": 500,
+   "break_even_change_prob_pct": 0.976
+  },
+  {
+   "model": "claude-opus-5-6",
+   "call_usd": 0.488,
+   "position_usd": 2000,
+   "break_even_change_prob_pct": 0.244
+  },
+  {
+   "model": "claude-opus-5-6",
+   "call_usd": 0.488,
+   "position_usd": 10000,
+   "break_even_change_prob_pct": 0.0488
+  },
+  {
+   "model": "claude-fable-5-2",
+   "call_usd": 0.968,
+   "position_usd": 500,
+   "break_even_change_prob_pct": 1.936
+  },
+  {
+   "model": "claude-fable-5-2",
+   "call_usd": 0.968,
+   "position_usd": 2000,
+   "break_even_change_prob_pct": 0.484
+  },
+  {
+   "model": "claude-fable-5-2",
+   "call_usd": 0.968,
+   "position_usd": 10000,
+   "break_even_change_prob_pct": 0.0968
+  }
+ ],
+ "audit": {
+  "audits": [
+   {
+    "critical_base_rate": 0.002,
+    "miss_rate": 0.05,
+    "reject_share": 0.9,
+    "audits_for_80pct_chance_of_one_hit": 14485
+   },
+   {
+    "critical_base_rate": 0.002,
+    "miss_rate": 0.1,
+    "reject_share": 0.9,
+    "audits_for_80pct_chance_of_one_hit": 7242
+   },
+   {
+    "critical_base_rate": 0.002,
+    "miss_rate": 0.25,
+    "reject_share": 0.9,
+    "audits_for_80pct_chance_of_one_hit": 2897
+   },
+   {
+    "critical_base_rate": 0.005,
+    "miss_rate": 0.05,
+    "reject_share": 0.9,
+    "audits_for_80pct_chance_of_one_hit": 5794
+   },
+   {
+    "critical_base_rate": 0.005,
+    "miss_rate": 0.1,
+    "reject_share": 0.9,
+    "audits_for_80pct_chance_of_one_hit": 2897
+   },
+   {
+    "critical_base_rate": 0.005,
+    "miss_rate": 0.25,
+    "reject_share": 0.9,
+    "audits_for_80pct_chance_of_one_hit": 1158
+   },
+   {
+    "critical_base_rate": 0.02,
+    "miss_rate": 0.05,
+    "reject_share": 0.9,
+    "audits_for_80pct_chance_of_one_hit": 1448
+   },
+   {
+    "critical_base_rate": 0.02,
+    "miss_rate": 0.1,
+    "reject_share": 0.9,
+    "audits_for_80pct_chance_of_one_hit": 724
+   },
+   {
+    "critical_base_rate": 0.02,
+    "miss_rate": 0.25,
+    "reject_share": 0.9,
+    "audits_for_80pct_chance_of_one_hit": 289
+   }
+  ],
+  "miss_rate_upper95_zero_misses": {
+   "20": 0.1391,
+   "50": 0.0582,
+   "100": 0.0295,
+   "300": 0.0099
+  }
+ },
+ "correlated_agents": [
+  {
+   "single_accuracy": 0.6,
+   "error_corr": 0.0,
+   "vote_of_3": 0.6467,
+   "vote_of_5": 0.6839,
+   "vote_of_9": 0.734
+  },
+  {
+   "single_accuracy": 0.6,
+   "error_corr": 0.3,
+   "vote_of_3": 0.6253,
+   "vote_of_5": 0.6407,
+   "vote_of_9": 0.6542
+  },
+  {
+   "single_accuracy": 0.6,
+   "error_corr": 0.6,
+   "vote_of_3": 0.6128,
+   "vote_of_5": 0.6181,
+   "vote_of_9": 0.6209
+  },
+  {
+   "single_accuracy": 0.6,
+   "error_corr": 0.9,
+   "vote_of_3": 0.6032,
+   "vote_of_5": 0.6034,
+   "vote_of_9": 0.6032
+  },
+  {
+   "single_accuracy": 0.7,
+   "error_corr": 0.0,
+   "vote_of_3": 0.783,
+   "vote_of_5": 0.8364,
+   "vote_of_9": 0.9017
+  },
+  {
+   "single_accuracy": 0.7,
+   "error_corr": 0.3,
+   "vote_of_3": 0.7489,
+   "vote_of_5": 0.77,
+   "vote_of_9": 0.7928
+  },
+  {
+   "single_accuracy": 0.7,
+   "error_corr": 0.6,
+   "vote_of_3": 0.723,
+   "vote_of_5": 0.7316,
+   "vote_of_9": 0.7397
+  },
+  {
+   "single_accuracy": 0.7,
+   "error_corr": 0.9,
+   "vote_of_3": 0.7063,
+   "vote_of_5": 0.7065,
+   "vote_of_9": 0.708
+  }
+ ],
+ "sample_sizes": {
+  "paired_brier": [
+   {
+    "brier_gain": 0.01,
+    "paired_sd": 0.08,
+    "design_effect": 1.0,
+    "questions": 396
+   },
+   {
+    "brier_gain": 0.01,
+    "paired_sd": 0.08,
+    "design_effect": 2.0,
+    "questions": 792
+   },
+   {
+    "brier_gain": 0.01,
+    "paired_sd": 0.12,
+    "design_effect": 1.0,
+    "questions": 891
+   },
+   {
+    "brier_gain": 0.01,
+    "paired_sd": 0.12,
+    "design_effect": 2.0,
+    "questions": 1781
+   },
+   {
+    "brier_gain": 0.02,
+    "paired_sd": 0.08,
+    "design_effect": 1.0,
+    "questions": 99
+   },
+   {
+    "brier_gain": 0.02,
+    "paired_sd": 0.08,
+    "design_effect": 2.0,
+    "questions": 198
+   },
+   {
+    "brier_gain": 0.02,
+    "paired_sd": 0.12,
+    "design_effect": 1.0,
+    "questions": 223
+   },
+   {
+    "brier_gain": 0.02,
+    "paired_sd": 0.12,
+    "design_effect": 2.0,
+    "questions": 446
+   },
+   {
+    "brier_gain": 0.03,
+    "paired_sd": 0.08,
+    "design_effect": 1.0,
+    "questions": 44
+   },
+   {
+    "brier_gain": 0.03,
+    "paired_sd": 0.08,
+    "design_effect": 2.0,
+    "questions": 88
+   },
+   {
+    "brier_gain": 0.03,
+    "paired_sd": 0.12,
+    "design_effect": 1.0,
+    "questions": 99
+   },
+   {
+    "brier_gain": 0.03,
+    "paired_sd": 0.12,
+    "design_effect": 2.0,
+    "questions": 198
+   }
+  ],
+  "accuracy_two_arms": [
+   {
+    "p_cheap": 0.9,
+    "p_expensive": 0.95,
+    "items_per_arm": 435
+   },
+   {
+    "p_cheap": 0.95,
+    "p_expensive": 0.98,
+    "items_per_arm": 588
+   },
+   {
+    "p_cheap": 0.8,
+    "p_expensive": 0.9,
+    "items_per_arm": 199
+   }
+  ],
+  "hit_rate_false_pass": [
+   {
+    "n": 20,
+    "pass_at": 12,
+    "false_pass_pct": 25.17
+   },
+   {
+    "n": 50,
+    "pass_at": 30,
+    "false_pass_pct": 10.13
+   },
+   {
+    "n": 100,
+    "pass_at": 60,
+    "false_pass_pct": 2.84
+   },
+   {
+    "n": 200,
+    "pass_at": 120,
+    "false_pass_pct": 0.28
+   }
+  ]
+ },
+ "scale_sensitivity": [
+  {
+   "scale": 1,
+   "arch": "A1_flagship_everything",
+   "anthropic_usd": 90.44,
+   "all_haiku_usd": 2.26
+  },
+  {
+   "scale": 1,
+   "arch": "A3_cascade",
+   "anthropic_usd": 2.24,
+   "all_haiku_usd": 0.23
+  },
+  {
+   "scale": 1,
+   "arch": "A5_multi_agent_daily",
+   "anthropic_usd": 301.04,
+   "all_haiku_usd": 15.14
+  },
+  {
+   "scale": 3,
+   "arch": "A1_flagship_everything",
+   "anthropic_usd": 271.32,
+   "all_haiku_usd": 6.78
+  },
+  {
+   "scale": 3,
+   "arch": "A3_cascade",
+   "anthropic_usd": 6.73,
+   "all_haiku_usd": 0.68
+  },
+  {
+   "scale": 3,
+   "arch": "A5_multi_agent_daily",
+   "anthropic_usd": 903.12,
+   "all_haiku_usd": 45.41
+  },
+  {
+   "scale": 10,
+   "arch": "A1_flagship_everything",
+   "anthropic_usd": 909.4,
+   "all_haiku_usd": 27.61
+  },
+  {
+   "scale": 10,
+   "arch": "A3_cascade",
+   "anthropic_usd": 27.44,
+   "all_haiku_usd": 7.27
+  },
+  {
+   "scale": 10,
+   "arch": "A5_multi_agent_daily",
+   "anthropic_usd": 3015.39,
+   "all_haiku_usd": 156.35
+  }
+ ],
+ "experiment_costs": [
+  {
+   "experiment": "X1_filing_extraction",
+   "items": 50,
+   "per_model_usd": {
+    "claude-haiku-5-5": 0.052,
+    "claude-sonnet-5-6": 1.05,
+    "claude-opus-5-6": 2.1,
+    "gpt-6-luna": 0.052,
+    "gemini-3.1-flash-lite": 0.139
+   },
+   "total_usd": 3.39
+  },
+  {
+   "experiment": "X2_news_triage_recall",
+   "items": 1000,
+   "per_model_usd": {
+    "claude-haiku-5-5": 0.05,
+    "claude-sonnet-5-6": 1.0,
+    "gpt-6-luna": 0.05,
+    "gemini-3.1-flash-lite": 0.135
+   },
+   "total_usd": 1.24
+  },
+  {
+   "experiment": "X4_agent_diversity",
+   "items": 300,
+   "per_model_usd": {
+    "claude-haiku-5-5": 0.18,
+    "gpt-6-luna": 0.06,
+    "gemini-3.1-flash-lite": 0.158
+   },
+   "total_usd": 0.4
+  },
+  {
+   "experiment": "X5_mid_vs_flagship_reasoning",
+   "items": 100,
+   "per_model_usd": {
+    "claude-sonnet-5-6": 2.4,
+    "claude-opus-5-6": 4.8
+   },
+   "total_usd": 7.2
+  },
+  {
+   "experiment": "X3_forward_cards_per_card",
+   "items": 1,
+   "per_model_usd": {
+    "claude-sonnet-5-6": 0.16,
+    "claude-opus-5-6": 0.32
+   },
+   "total_usd": 0.48
+  }
+ ]
+}

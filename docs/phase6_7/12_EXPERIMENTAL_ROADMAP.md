@@ -191,3 +191,25 @@ judged after 18 seasons. Assuming a start in January 2027:
 | About +54 months (mid 2031) | E7-2 gate after 16 scored seasons | Keep or stop the event-forecast line |
 
 No experiment here moves money. If one succeeds, the next step is a written proposal, not a trade.
+
+---
+
+## Addendum: AI-assisted research (Part 2, 2026-12-29)
+
+Proposed in `ai/09_ROADMAP_CHANGES.md`; none starts without Brian's yes, and the gates above do not
+change.
+
+- **E6-6 Cheap model benchmark (new, offline).** Experiments X1, X2, X4, X5, X6 of
+  `ai/07_BENCHMARK_EVALUATION_DESIGN.md` on past filings and news: about $12 of batch API calls and
+  about 6 hours of Brian's time, once. Decides which tasks need expensive models. Needs an API key
+  and a monthly cap (suggested $10). Excludes the Track A names until 2027-02-28.
+- **E6-1 AI arms (X3).** A1 and A2 forecasts sealed before Brian's H1; H2 after; 30% of cards drawn
+  at random for full review; cards tagged familiar, partly familiar or unfamiliar, with up to a third
+  from unfamiliar industry groups. Scored separately; E6-1's 25-of-36 gate is unchanged.
+- **E6-5 rewritten** as design D1 of `ai/04_AGENT_ARCHITECTURE.md`: L0 must-pass rules, L2 triage
+  and extraction, L3 escalation, L4 monthly deep dives, canaries for missed critical events, a cost
+  log and a monthly cap.
+- **Not pursued:** multi-agent debate and daily per-stock agent designs ($150-300 a month, no
+  evidence).
+- **Forward-only rule:** historical AI accuracy is labelled contaminated and is not evidence.
+

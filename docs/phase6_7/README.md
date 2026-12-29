@@ -17,6 +17,12 @@ sizing and correlated-forecast gates, and restricts option data to sources whose
 storage: see `CORRECTIONS_2026-12-29_REV4.md`. Revision 3 copies of the changed documents are in
 `superseded/`; revision 3's calculation output is unchanged in `results/p6p7_calcs.json`.
 
+**Part 2: AI-assisted research** (same day, separate commit). A new Phase 6 direction in `ai/`:
+whether AI agents widen the researchable universe, how human and AI judgement compare, an agent
+architecture, cost-aware routing, verified model prices, the return needed to pay for each design
+at $5k-$100k, a benchmark design and failure modes. Start with `ai/DECISION_MEMO_AI_2026-12-29.md`.
+Offline numbers: `scripts/p6_ai_costs.py` writes `results/p6_ai_costs.json` (no API calls).
+
 **Result in one line.** No strategy here earns money today. Cheap forward experiments (a thesis
 journal scored against consensus, guidance and simple baselines, and an options-information
 archive) can show whether our short-term business forecasts beat simple benchmarks, if the effect
@@ -44,6 +50,9 @@ information than as an income source, and as instruments only in accounts of rou
 | `13_FORECAST_BENCHMARKS_REV4.md` | revision 4: three ledgers (business forecast, valuation, investment), horizon-matched benchmarks, data and scoring rules, reverse DCF as a family, dependence between forecasts |
 | `CORRECTIONS_2026-12-29_REV4.md` | the third review's findings, their reproduction and a before-and-after table |
 | `results/p6p7_rev4.json` | output of `scripts/p6p7_rev4.py` (reproduction, benchmark simulation, E7-2 scenarios, whole-contract sizing, dependence study) |
+| `ai/DECISION_MEMO_AI_2026-12-29.md` | Part 2: AI-assisted research in one page: findings, results against the proposed design, next experiments |
+| `ai/01_LITERATURE_REVIEW.md` ... `ai/09_ROADMAP_CHANGES.md` | Part 2: literature, opportunity universe, human-AI framework, architecture, routing, costs and hurdles, benchmark design, failure modes, roadmap changes |
+| `results/p6_ai_costs.json` | output of `scripts/p6_ai_costs.py` (prices, architecture costs, hurdles, value of information, audits, correlated agents, sample sizes, experiment costs) |
 | `superseded/` | revision 3 copies of docs 07, 08, 12, the memo and this README |
 | `results/p6p7_calcs.json` | output of `scripts/p6p7_calcs.py` revision 3 (reverse DCF, model-priced instrument sweep, straddles, put writing at model-fair prices, experiment gates including the E7-2 season gate, instrument claim counts, contract and cost tables) |
 | `results/p6p7_calcs_rev2.json` | revision 2 output, kept for the record |
