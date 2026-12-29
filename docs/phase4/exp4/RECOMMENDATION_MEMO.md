@@ -7,7 +7,7 @@ explanations were corrected (marked below).
 
 **Bottom line.** With no information that predicts returns, invest investment capital when it
 arrives, invest every contribution when it arrives, and use contributions to rebalance before
-selling. Every "wait", "reserve" or "dip" rule tested lowered expected wealth, and none showed a
+selling. Every "wait", "reserve" or "dip" rule tested lowered expected wealth, and none showed an
 advantage over simply holding the same lower exposure (the 12-month schedule and the 10% reserve
 differ from their exposure-matched glides by +0.003 and +0.011, both intervals containing zero,
 H1b and H3b; v1's +0.25 to +0.28 came from a benchmark that lagged by one month). Conditional rules paid only with a

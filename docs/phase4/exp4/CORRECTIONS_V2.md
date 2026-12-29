@@ -28,6 +28,9 @@ Two kinds of output are kept apart in this note:
 | 5 | Rebalancing attribution: savings credited to contribution routing | P1 | Matched controls: the selling rule drives nearly all savings; routing drives tracking | Wording of the H6 conclusion |
 | 6 | Signal quality: raw 60% accuracy presented without its smoothed accuracy and base rate; H8d noise scale used the realised SD of the whole path | P1 | H8d +0.166 → +0.166 (log %); verdict Equivalent | The 60% figure is now stated as specific to this synthetic design |
 
+Addendum v2.1 (2026-12-29, end of this note): forced sales for a withdrawal from several assets
+were oversized (one rounded slice and one minimum fee per asset); fixed, no result changed.
+
 All 18 frozen verdicts are the same after the corrections. 15 hypotheses are bit-identical;
 H1b, H3b and H8d changed in value only.
 
@@ -174,7 +177,8 @@ stopped a sale whose net proceeds were zero.
 - `_sale_qty` sizes a sale so that its net proceeds cover the gap: gross ≥ max(gap ÷ (1 −
   rate), gap + minimum fee), rounded up to a whole share where shares are whole.
 - `_raise_cash` sells pro rata across the open assets first and then, for any remainder, from
-  the largest holding. It skips assets that are closed and any sale whose net proceeds would be
+  the largest holding (v2.1 changes the order and size for several assets: see the addendum).
+  It skips assets that are closed and any sale whose net proceeds would be
   zero or less.
 - Cash is never negative; an unpaid remainder stays pending and is paid from later
   contributions or sales; a request larger than the account sells everything once and waits
@@ -377,7 +381,9 @@ moved by at most 0.004 log %.
 
 - The glide matches the policy's mean exposure at month starts. H3b keeps a 0.14-point
   within-month gap, and the glide cannot match the cross-path spread of exposure.
-- Forced sales for withdrawals are pro rata with no tax-lot choice; settlement is same-day.
+- Forced sales for withdrawals follow a fixed rule (largest holding first, pro rata only when
+  one holding cannot cover the need or splitting is free); they do not use target weights or
+  tax lots, and settlement is same-day.
 - Exploration scenario D is the only place withdrawals occur. The corrected engine has been
   tested on them but no frozen hypothesis covers them.
 - The regime and valuation signals are stylised; their accuracy numbers do not transfer to
@@ -401,3 +407,59 @@ uv run pytest tests/test_p4e4_corrections_v2.py
 ```
 
 The scripts write to `docs/phase4/exp4/results_v2/` (set `P4E4_RESULTS` to write elsewhere).
+
+## Addendum v2.1 (2026-12-29): multi-asset withdrawal sale size
+
+**Finding (coordinator review of 38756f1).** The v2 fix still sized a pro rata slice in every
+asset from the original need, and rounded each slice up separately. Four holdings of $1,000
+($100 shares), no cash, $50 requested, constant prices, zero spread:
+
+| Case | v2 | v2.1 |
+|---|---|---|
+| Whole shares, no fee | 4 shares sold ($400), 4 sales | 1 share ($100), 1 sale |
+| Fractional, $1 minimum | $54 sold, 4 sales, $4 of fees | $51 sold, 1 sale, $1 |
+| Whole shares, $1 minimum | 4 shares, $4 of fees | 1 share, $1 |
+| Fractional, $1 minimum, twelve monthly $50 requests | 48 sales, $48 of fees | 12 sales, $12 |
+| Whole shares, no fee, $3,000 requested | $3,200 sold | $3,000 sold, pro rata |
+
+All five were reproduced before the change. Every v2 case paid in full and conserved wealth;
+the defect was excess selling and fees, not lost money.
+
+**Root cause.** Pass 1 of `_raise_cash` split the need over every tradable holding with no
+regard to the minimum fee or the share size, and did not recompute the shortfall between
+sales, so rounding up in each asset added up.
+
+**Fix** (`cashflow._raise_cash`). Holdings are taken largest first by market value at the open.
+The need is spread pro rata over the `k` largest, with `k` the larger of the fewest holdings
+that cover it and the number of slices of at least `G_min` it can be cut into (`G_min` = minimum
+fee ÷ commission rate, unbounded with a minimum fee and no rate, zero with no minimum fee, and
+with whole shares at least the largest share price held). The shortfall is recomputed before
+each sale and selling stops once it is covered. The remainder pass, the closed-asset handling,
+the no-zero-proceeds rule and the drain behaviour are unchanged. Trade-off: fees and rounding
+first, mix second. A need one holding can cover is one sale from the largest holding; a larger
+need, or one where splitting costs nothing, is spread pro rata. `ACCOUNTING_SPEC.md` section 2
+states the rule and the trade-off. With one asset the rule is the v2 rule.
+
+**Regression coverage** (`tests/test_p4e4_corrections_v2.py`, seven new tests, eleven cases):
+`test_small_withdrawal_from_four_assets_is_one_sale` (the three cost settings above),
+`test_small_withdrawal_sells_the_largest_holding`,
+`test_twelve_monthly_withdrawals_four_assets_pay_one_fee_each`,
+`test_fee_free_fractional_withdrawal_keeps_the_mix`,
+`test_large_withdrawal_is_pro_rata_and_stops_once_covered` (three cost settings),
+`test_withdrawal_sizing_unchanged_with_one_asset`, and a 300-case randomized check that the need
+is met, no holding is sold twice in one payment, and a need the largest holding covers alone is
+one sale when a minimum fee applies. The earlier withdrawal tests, the 30-case property test
+and the single-asset, closed-asset and full-drain cases pass unchanged.
+
+**Impact: none on results.** Withdrawals come only from the income model's expense shocks
+(`env4.uncertain_income`: a withdrawal arises only when a shock exceeds the emergency fund and
+that month's pay). Confirmation H7 has no shocks, so none of its paths has a withdrawal; no
+other hypothesis has withdrawals. The exploration income cells run on single-asset markets
+(A1, A7, C2, MR1). A check ran H7 and the four no-emergency-fund shock cells (the ones with the
+most withdrawals, about 5,700 to 5,800 paying paths each over all policies) on 600 paths with
+the v2 and v2.1 code: every per-path field was identical bit for bit. So no confirmation or
+exploration result was rerun, and `results_v2/` is unchanged.
+
+Also fixed: "none showed a advantage" in `RECOMMENDATION_MEMO.md` now reads "an advantage".
+
+Full suite after v2.1: 1,414 passed (1,403 before, plus the eleven new cases); ruff clean.

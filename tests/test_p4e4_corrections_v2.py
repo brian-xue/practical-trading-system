@@ -362,3 +362,113 @@ def test_regime_signal_raw_accuracy_is_the_stated_accuracy():
     sm = ((PL._rolling_mean(m.signal, 21)[:, d] > 0) == good).mean()
     assert raw == pytest.approx(0.60, abs=0.01)
     assert sm > 0.80
+
+
+# ----------------------------------------------------------------------------- Part 2 (v2.1): sale size
+# Coordinator review of 38756f1: v2 sized a pro rata slice in every asset from the original need,
+# so a small withdrawal from several holdings oversold (whole shares) or paid one minimum fee per
+# asset. v2.1 sells from the largest holdings first, as few as the costs justify, and recomputes
+# the remaining shortfall before every sale.
+
+
+def _books(shares, px=100.0, fee_min=0.0, whole=False, bps=0.0):
+    """Hand-built books on one path: shares per asset at a constant price, no cash."""
+    bc = ex(fee_min=fee_min, whole=whole, bps=bps).book_config()
+    cash = np.zeros(1)
+    books = []
+    for s in shares:
+        b = CF.Book(1, bc)
+        b.cash = cash
+        b.sh[:] = s
+        b.basis[:] = s * px
+        books.append(b)
+    N = len(shares)
+    o = np.full((1, N), px)
+    trd = np.ones((1, N), dtype=bool)
+    hs = np.zeros((1, N))
+    return books, cash, o, trd, hs, bc
+
+
+def _raise(need, shares, **k):
+    books, cash, o, trd, hs, bc = _books(shares, **k)
+    W = sum(b.sh * o[:, i] for i, b in enumerate(books)) + cash
+    _notional, count = CF._raise_cash(books, cash, np.array([need]), o, trd, hs, bc, W)
+    fees = sum(float(b.commission[0]) for b in books)
+    return np.array([float(b.sh[0]) for b in books]), float(cash[0]), float(count[0]), fees
+
+
+@pytest.mark.parametrize(
+    "fee_min,whole,sold_sh,fees",
+    [(0.0, True, 1.0, 0.0), (1.0, False, 0.51, 1.0), (1.0, True, 1.0, 1.0)],
+)
+def test_small_withdrawal_from_four_assets_is_one_sale(fee_min, whole, sold_sh, fees):
+    """$50 from four $1,000 holdings at $100: v2 sold 4 shares ($400) or paid 4 minimum fees."""
+    sh, cash, n, f = _raise(50.0, [10.0, 10.0, 10.0, 10.0], fee_min=fee_min, whole=whole)
+    assert n == 1 and f == pytest.approx(fees)
+    # largest first, ties broken by asset order
+    assert sh[0] == pytest.approx(10.0 - sold_sh) and np.all(sh[1:] == 10.0)
+    assert cash >= 50.0 - 1e-9
+
+
+def test_small_withdrawal_sells_the_largest_holding():
+    sh, _cash, n, _f = _raise(50.0, [5.0, 12.0, 9.0, 3.0], fee_min=1.0, whole=True)
+    assert n == 1 and sh.tolist() == [5.0, 11.0, 9.0, 3.0]
+
+
+def test_twelve_monthly_withdrawals_four_assets_pay_one_fee_each():
+    """Twelve $50 requests, fractional shares, $1 minimum: twelve fees (v2: 48), and the sales
+    rotate over the holdings because each sale makes that holding the smallest."""
+    mk = market(np.full((4, W + 270), 100.0))
+    req = {21 * k: 50.0 for k in range(12)}
+    fl = flows(mk, holdings=4_000.0, req=req, weights=np.full(4, 0.25))
+    r = CF.run(PL.CashOnly(), mk, fl, ex(fee_min=1.0))
+    assert r.withdrawn[0] == pytest.approx(600.0) and r.unpaid[0] == 0.0
+    assert r.n_withdraw_sales[0] == 12 and r.commission[0] == pytest.approx(12.0)
+    assert r.wealth[0] == pytest.approx(4_000.0 - 600.0 - 12.0)
+    assert identity_ok(r)
+
+
+def test_fee_free_fractional_withdrawal_keeps_the_mix():
+    """No minimum fee, fractional shares: splitting costs nothing, so the sale is pro rata."""
+    sh, cash, n, f = _raise(50.0, [10.0, 10.0, 10.0, 10.0])
+    assert n == 4 and f == 0.0 and np.allclose(sh, 9.875) and cash == pytest.approx(50.0)
+
+
+@pytest.mark.parametrize("fee_min,whole", [(0.0, True), (1.0, False), (1.0, True)])
+def test_large_withdrawal_is_pro_rata_and_stops_once_covered(fee_min, whole):
+    """$3,000 from four $1,000 holdings needs all four: pro rata, shortfall recomputed before each
+    sale, so whole-share rounding in one asset reduces the next (v2 sold $3,200 with whole shares)."""
+    sh, cash, n, f = _raise(3_000.0, [10.0, 10.0, 10.0, 10.0], fee_min=fee_min, whole=whole)
+    assert n == 4 and f == pytest.approx(4 * fee_min)
+    assert cash == pytest.approx(3_000.0, abs=100.0 if whole else 1e-6) and cash >= 3_000.0 - 1e-9
+    assert sh.max() - sh.min() <= 1.0 + 1e-9  # mix kept to within one share
+
+
+def test_withdrawal_sizing_unchanged_with_one_asset():
+    """One asset: v2.1 is the v2 rule (the confirmation and exploration withdrawal cells are all
+    single-asset and reproduce bit for bit)."""
+    for kw in ({}, {"fee_min": 1.0}, {"whole": True}, {"fee_min": 1.0, "whole": True, "bps": 10.0}):
+        _sh, cash, n, _f = _raise(1_234.5, [40.0], **kw)
+        assert n == 1 and cash >= 1_234.5 - 1e-9 and cash - 1_234.5 < 100.0 + 1e-9
+
+
+def test_withdrawal_random_multi_asset_costs_no_more_than_needed():
+    """Random holdings, prices and costs: the need is met, at most one sale per holding, and a
+    need the largest holding covers alone with a minimum fee is one sale."""
+    rng = np.random.default_rng(20261229)
+    for case in range(300):
+        N = int(rng.integers(2, 6))
+        px = float(rng.uniform(5, 400))
+        whole = bool(rng.integers(2))
+        fmin = float(rng.choice([0.0, 1.0, 5.0]))
+        bps = float(rng.choice([0.0, 2.0, 10.0]))
+        shares = rng.integers(1, 60, N).astype(float)
+        need = float(rng.uniform(1, 0.9 * shares.sum() * px * (1 - bps / 1e4)) - N * fmin)
+        if need <= 1:
+            continue
+        _sh, cash, n, _f = _raise(need, list(shares), px=px, fee_min=fmin, whole=whole, bps=bps)
+        assert cash >= need - 1e-6, case
+        assert n <= N, case
+        largest = shares.max() * px * (1 - bps / 1e4) - fmin
+        if fmin > 0 and bps == 0.0 and need <= largest:
+            assert n == 1, case

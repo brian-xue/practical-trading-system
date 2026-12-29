@@ -9,6 +9,10 @@ withdrawal, MWR dating of payments, exclusion of possibly non-unique IRRs and th
 basis were corrected. Sections 2, 4, 5, 7 and 9 describe the corrected engine; the v1 behaviour
 is recorded in `CORRECTIONS_V2.md`.
 
+Revision v2.1 (2026-12-29, coordinator review of 38756f1): the size and order of forced sales
+across several assets (section 2, step 1, and section 9). No confirmation or exploration result
+changed: every cell with withdrawals holds one asset (`CORRECTIONS_V2.md` section 10).
+
 ## 1. Boundary
 
 The account is the whole household investment account: up to N risky assets plus the cash
@@ -29,10 +33,30 @@ close. On the flow grid `j = 0..n`, `j = 0` is time zero, so a lump sum is the c
    the shortfall **net of costs**: each sale is sized so that its proceeds after the half spread,
    the proportional commission and the minimum commission cover its share of the shortfall, and
    with whole shares the quantity is rounded **up** (v1 rounded down, so a $50 request against
-   $100 shares sold nothing). The shortfall is first spread pro rata over the tradable holdings;
-   any remainder (rounding, an asset too small to sell) is taken from the largest tradable
-   holding first. A sale whose proceeds would not exceed its own commission is never placed, so
-   a small remainder cannot trigger a fee-only sale every session (the v1 defect). Closed assets
+   $100 shares sold nothing). **Selling order (v2.1):** tradable holdings by market value at
+   the open, largest first (ties in asset order). The shortfall is spread pro rata over the `k`
+   largest holdings, where `k` is the larger of (a) the fewest of the largest holdings whose value
+   covers it and (b) how many slices of at least `G_min` it can be cut into. `G_min` is the
+   smallest slice worth a separate sale: `fee_min / commission rate` (below it the minimum fee
+   binds, so one more sale costs one more minimum fee; unbounded when the rate is zero and a
+   minimum fee applies; zero when there is no minimum fee), and with whole shares at least the
+   largest share price held (a smaller slice rounds up to a whole share in every asset). Before
+   each sale the remaining shortfall is recomputed, so selling stops once it is covered and
+   rounding in one asset reduces the next sale. Anything still missing (a closed asset, a
+   holding too small) is then taken from the largest remaining tradable holding down. A sale
+   whose proceeds would not exceed its own commission is never placed, so a small remainder
+   cannot trigger a fee-only sale every session (the v1 defect).
+   **Trade-off chosen:** fees and rounding first, mix second. A withdrawal small enough for one
+   holding to cover is one sale from the largest holding: one minimum fee and at most one share
+   of rounding, at the cost of a temporary drift of at most the withdrawal's size in that one
+   holding (largest first means the holding sold is usually the most overweight one when the
+   targets are equal, and repeated small withdrawals rotate across holdings; later contributions
+   correct the drift without selling). A withdrawal too large for one holding, or one where
+   splitting costs nothing (fractional shares, no minimum fee), is spread pro rata, which keeps
+   the mix. Target weights are not used here, so the rule does not seek the most overweight
+   asset when targets are unequal. With one asset the rule is the v2 rule unchanged. (v2 sized a
+   pro rata slice in every asset from the original need: a $50 request on four $1,000 holdings
+   at $100 sold four whole shares ($400), or paid four $1 minimum fees.) Closed assets
    are not sold; what cannot be paid stays pending and is retried at the next open, before that
    open's orders, and later contributions pay it first. Actual payments and their sessions are
    recorded; a request still pending at the end is reported as unpaid. Then the orders decided at
@@ -80,9 +104,10 @@ taxes; realized gains and selling are reported as diagnostics.
 * **Exact budgets:** whole-share orders that are exactly affordable fill (Experiment 3 v3 rule).
 * **Cash never negative:** at every session and path.
 * **Withdrawals:** requests = paid + still pending; a forced sale always raises more than its
-  fee; whole-share sales are rounded up; a paying session places one pro-rata round and at
-  most one remainder round (checked on random multi-asset paths with closures, whole shares and
-  minimum fees).
+  fee; whole-share sales are rounded up; a paying session places at most one sale per holding
+  in the pro rata round and at most one remainder round (checked on random multi-asset paths
+  with closures, whole shares and minimum fees); a need that the largest holding covers alone,
+  with a minimum fee and no proportional commission, is one sale (v2.1, random check).
 * **Hand cases:** $500 withdrawn at the open then +10% gives TWR 10%; a cash-only account at 5%
   with a partly paid request gives MWR 5%; a flat-price, zero-cost 12-installment schedule and
   its glide hold the same exposure in every session.
@@ -169,7 +194,7 @@ exposure with wealth (MATH_FOUNDATIONS section 6). Every report states which ord
   means (`cashflow.mwr_mean`), never replaced. A mean with no status-0 path is reported as
   missing.
 * Withdrawal larger than the account: everything tradable is sold once (one minimum fee per
-  asset), the proceeds are paid, the rest stays pending and is paid from later contributions.
+  asset held), the proceeds are paid, the rest stays pending and is paid from later contributions.
   An account with nothing left has a TWR factor of 1 for the session it is drained at no
   further cost.
 * Tracking error with no target (single asset): not reported.

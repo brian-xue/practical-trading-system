@@ -577,30 +577,47 @@ def _sale_qty(g, px, comm, fmin, integer):
 
 
 def _raise_cash(books, cash, short, o, trd, hs, bc, W_open):
-    """Sell tradable holdings at the open to raise ``short`` (P,) of cash net of costs (v2).
+    """Sell tradable holdings at the open to raise ``short`` (P,) of cash net of costs (v2.1).
 
-    Pass 1 sells each tradable holding in proportion to its value; pass 2 covers what is still
-    missing (a closed asset, rounding, a holding too small) from the largest remaining tradable
-    holdings first. Whole shares are rounded up, so a $50 need on $100 shares sells one share and
-    the rest stays as cash. The minimum commission is part of the size. A sale whose proceeds after
-    commission would be zero or less is never placed, so an unpayable remainder cannot trigger a
-    sale every session (v1 sold $1 a session for a $1 fee). Returns (notional sold, sale count)."""
+    Selling order (v2.1): tradable holdings by market value at the open, largest first. The sale is
+    spread over the ``k`` largest holdings, pro rata to their value, where ``k`` is the larger of
+
+    * the fewest of the largest holdings whose value covers the need, and
+    * ``floor(need / G_min)``: how many slices of at least ``G_min`` the need can be cut into. A
+      slice below ``G_min`` costs more than it saves: ``G_min = fee_min / commission`` (below it
+      the minimum commission binds, so a second sale adds a whole minimum fee; infinite when the
+      commission rate is zero and a minimum fee applies, 0 when there is no minimum fee), and with
+      whole shares at least the largest share price among the holdings (a smaller slice rounds up
+      to a whole share in every asset).
+
+    So a small withdrawal is one sale from the largest holding (one fee, at most one share of
+    rounding), and a large one is spread pro rata so the mix is kept. Before each sale the
+    remaining shortfall is recomputed, so rounding in one asset reduces what the next sells and
+    selling stops once the need is covered. A second pass covers anything still missing (a closed
+    asset, a holding too small) from the largest remaining tradable holding down. Whole shares are
+    rounded up; the minimum commission is part of the size; a sale whose proceeds after commission
+    would be zero or less is never placed, so an unpayable remainder cannot trigger a sale every
+    session (v1 sold $1 a session for a $1 fee). With one asset this is the v2 rule unchanged.
+    v2 sized a pro rata slice in every asset from the original need, so a $50 request on four
+    $1,000 holdings sold four $100 shares, or paid four $1 minimum fees.
+    Returns (notional sold, sale count)."""
     N = len(books)
     P = short.shape[0]
     notional = np.zeros(P)
     count = np.zeros(P)
     integer = bc.integer_shares
+    comm, fmin = bc.comm, bc.fmin
 
     def sell(i, mask, g):
         px = o[:, i] * (1 - hs[:, i])
-        q = _sale_qty(g, px, bc.comm, bc.fmin, integer)
+        q = _sale_qty(g, px, comm, fmin, integer)
         sh = books[i].sh
         q = np.where(mask, np.minimum(q, sh), 0.0)
         # fractional dust: take the whole holding rather than leave a sliver
         if not integer:
             q = np.where(mask & (q >= sh * 0.999), sh, q)
         gross = q * px
-        fee = np.maximum(bc.comm * gross, bc.fmin)
+        fee = np.maximum(comm * gross, fmin)
         q = np.where(gross - fee > 1e-12, q, 0.0)  # no sale that raises nothing
         m2 = mask & (q > 0)
         if not m2.any():
@@ -610,22 +627,55 @@ def _raise_cash(books, cash, short, o, trd, hs, bc, W_open):
         count[:] += s > 0
 
     cash0 = cash.copy()
-    val = np.stack([books[i].sh * o[:, i] * trd[:, i] for i in range(N)], axis=1)
-    tot = val.sum(1)
-    for i in range(N):
-        m = trd[:, i] & (short > 1e-12) & (val[:, i] > 0)
-        sell(i, m, short * val[:, i] / np.maximum(tot, 1e-12))
+
+    def left():
+        return short - (cash - cash0)
+
+    held = np.stack([trd[:, i] & (books[i].sh > 0) for i in range(N)], axis=1)
+    val = np.stack([books[i].sh * o[:, i] for i in range(N)], axis=1) * held
+    order = np.argsort(-val, axis=1, kind="stable")  # largest first; ties keep asset order
+    sval = np.take_along_axis(val, order, axis=1)
+    n_held = held.sum(1)
+    # fewest of the largest holdings whose value (less one minimum fee each) covers the need
+    cover = np.cumsum(sval, axis=1) * (1 - comm) - fmin * np.arange(1, N + 1)[None, :]
+    ok = cover >= short[:, None]
+    k_cover = np.where(ok.any(1), np.argmax(ok, axis=1) + 1, n_held)
+    # how many slices of at least G_min the need can be cut into
+    if fmin > 0:
+        g_min = np.full(P, fmin / comm if comm > 0 else np.inf)
+    else:
+        g_min = np.zeros(P)
+    if integer:
+        px_max = np.max(np.where(held, o, 0.0), axis=1)
+        g_min = np.maximum(g_min, px_max)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        k_cost = np.where(g_min > 0, np.floor(short / g_min), N)
+    k = np.clip(np.maximum(k_cover, k_cost), 1, np.maximum(n_held, 1)).astype(int)
+
+    # pass 1: pro rata over the k largest holdings, shortfall recomputed before each sale
+    for r in range(N):
+        rest = np.where(np.arange(N)[None, :] >= r, sval, 0.0)
+        rest = np.where(np.arange(N)[None, :] < k[:, None], rest, 0.0).sum(1)
+        ln = left()
+        go = (r < k) & (ln > 1e-9) & (sval[:, r] > 0)
+        if not go.any():
+            continue
+        g = ln * sval[:, r] / np.maximum(rest, 1e-12)
+        for i in range(N):
+            m = go & (order[:, r] == i)
+            if m.any():
+                sell(i, m, g)
     # pass 2: whatever is still missing, from the largest remaining tradable holding down
     val = np.stack([books[i].sh * o[:, i] * trd[:, i] for i in range(N)], axis=1)
     order = np.argsort(-val, axis=1, kind="stable")
     for r in range(N):
-        left = short - (cash - cash0)
-        if not (left > 1e-9).any():
+        ln = left()
+        if not (ln > 1e-9).any():
             break
         for i in range(N):
-            m = (order[:, r] == i) & (left > 1e-9) & (val[:, i] > 0) & (books[i].sh > 0)
+            m = (order[:, r] == i) & (ln > 1e-9) & (val[:, i] > 0) & (books[i].sh > 0)
             if m.any():
-                sell(i, m, left)
+                sell(i, m, ln)
     return notional, count
 
 
