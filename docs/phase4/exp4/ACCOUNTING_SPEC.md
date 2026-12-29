@@ -22,6 +22,15 @@ a separate balance that pays expenses during unemployment and refills from incom
 becomes investable cash and a policy cannot see it. Long only; no borrowing, leverage, margin,
 short sales or access to income before it arrives.
 
+**Starting holdings.** Holdings at time zero (`Flows.holdings0`, split by `weights0`, which must
+be non-negative and sum to 1, otherwise the run stops with an error) are bought at the last
+warm-up close at no cost. With fractional shares they are held exactly. With whole shares each
+asset holds `floor(holdings0 x weight / close)` shares and the remainder is held as cash ("cash
+in lieu", reported per path as `holdings0_cash`), so wealth at time zero is unchanged and every
+share count is an integer (v2.2; before, a fractional starting holding was carried into a
+whole-share account). No frozen or exploration cell combines starting holdings with whole
+shares, so no result changes.
+
 ## 2. Timeline of a session
 
 A one-year warm-up gives every rolling statistic a history; "time zero" is the last warm-up
@@ -33,27 +42,37 @@ close. On the flow grid `j = 0..n`, `j = 0` is time zero, so a lump sum is the c
    the shortfall **net of costs**: each sale is sized so that its proceeds after the half spread,
    the proportional commission and the minimum commission cover its share of the shortfall, and
    with whole shares the quantity is rounded **up** (v1 rounded down, so a $50 request against
-   $100 shares sold nothing). **Selling order (v2.1):** tradable holdings by market value at
-   the open, largest first (ties in asset order). The shortfall is spread pro rata over the `k`
-   largest holdings, where `k` is the larger of (a) the fewest of the largest holdings whose value
-   covers it and (b) how many slices of at least `G_min` it can be cut into. `G_min` is the
-   smallest slice worth a separate sale: `fee_min / commission rate` (below it the minimum fee
-   binds, so one more sale costs one more minimum fee; unbounded when the rate is zero and a
-   minimum fee applies; zero when there is no minimum fee), and with whole shares at least the
-   largest share price held (a smaller slice rounds up to a whole share in every asset). Before
-   each sale the remaining shortfall is recomputed, so selling stops once it is covered and
-   rounding in one asset reduces the next sale. Anything still missing (a closed asset, a
-   holding too small) is then taken from the largest remaining tradable holding down. A sale
-   whose proceeds would not exceed its own commission is never placed, so a small remainder
-   cannot trigger a fee-only sale every session (the v1 defect).
+   $100 shares sold nothing). **Selling order (v2.2).** Each holding's capacity is its net
+   liquidation value (NLV): shares x open x (1 - half spread) less max(commission rate x that
+   notional, minimum commission), floored at zero. Holdings are ranked by NLV, largest first
+   (ties in asset order). The shortfall is spread in proportion to NLV over the `k` largest,
+   where `k` is the larger of (a) the fewest of the largest holdings whose NLV covers it and
+   (b) how many slices of at least `G_min` it can be cut into. `G_min` is the smallest slice
+   worth a separate sale: `fee_min / commission rate` (below it the minimum fee binds, so one
+   more sale costs one more minimum fee; unbounded when the rate is zero and a minimum fee
+   applies; zero when there is no minimum fee), and with whole shares at least the largest share
+   price among the holdings that can be sold. Before each sale the remaining shortfall is split
+   again over the holdings still to be sold, in proportion to their NLV, so selling stops once it
+   is covered and rounding in one holding reduces the next sale. **Each asset is sold at most
+   once per session**, and a sale that would leave a remainder worth no more than its own minimum
+   commission at the bid (fractional shares: also a remainder of 0.1% of the holding or less) sells
+   the whole holding instead, so no stranded sliver is left that would cost a fee to sell later.
+   A second pass, over holdings not yet sold, covers anything still missing (a closed asset,
+   rounding). A sale whose proceeds would not exceed its own commission is never placed, so a
+   small remainder cannot trigger a fee-only sale every session (the v1 defect).
+   **Feasibility.** A request no larger than the total NLV of the tradable holdings (plus cash)
+   is paid in full at that open. A larger request sells every tradable holding in full, pays
+   exactly their total NLV and leaves the rest pending. (v2.1 sized coverage on market value,
+   so the spread and the commission were missing from it; it could leave up to the minimum fee
+   unpaid on a feasible request, strand a sliver below the minimum fee, or sell one asset twice.)
    **Trade-off chosen:** fees and rounding first, mix second. A withdrawal small enough for one
    holding to cover is one sale from the largest holding: one minimum fee and at most one share
    of rounding, at the cost of a temporary drift of at most the withdrawal's size in that one
    holding (largest first means the holding sold is usually the most overweight one when the
    targets are equal, and repeated small withdrawals rotate across holdings; later contributions
    correct the drift without selling). A withdrawal too large for one holding, or one where
-   splitting costs nothing (fractional shares, no minimum fee), is spread pro rata, which keeps
-   the mix. Target weights are not used here, so the rule does not seek the most overweight
+   splitting costs nothing (fractional shares, no minimum fee), is spread in proportion to NLV,
+   which keeps the mix up to the per-asset spread. Target weights are not used here, so the rule does not seek the most overweight
    asset when targets are unequal. With one asset the rule is the v2 rule unchanged. (v2 sized a
    pro rata slice in every asset from the original need: a $50 request on four $1,000 holdings
    at $100 sold four whole shares ($400), or paid four $1 minimum fees.) Closed assets
@@ -133,9 +152,9 @@ money put in, including the time-zero lump and any initial holdings.
 | Unitized maximum drawdown | on the unit value (TWR index), so deposits cannot repair it; raw-wealth drawdown shown only as an illustration |
 | Time underwater | share of sessions more than 5% below the unit-value peak; longest spell below the peak |
 | Exposure and cash utilization | mean risky value / wealth; mean cash / wealth; exposure path by month |
-| Turnover and costs | traded notional / mean wealth per year; commissions and spread in dollars |
+| Turnover and costs | `turnover`: voluntary (policy) traded notional / mean mark-to-market wealth per year; it excludes the forced sales that pay withdrawals, which are reported as `turnover_forced` on the same scale (all trading = the sum of the two; stated explicitly in v2.2, the computation is unchanged). Commissions and spread in dollars include every trade, forced sales included |
 | Purchases and sales | executed buy and sell orders; notional sold voluntarily and forced |
-| Tracking error | mean distance of weights from target; ex-ante tracking error `sqrt(d' S d)` with the true covariance; maximum absolute drift |
+| Tracking error | mean distance of weights from target; ex-ante tracking error: at each close `d` = actual minus target weights and `S` = the true annual covariance of the simulated assets, TE = the average over sessions of `sqrt(d' S d)` (annualised; not the realised SD of active returns); maximum absolute drift |
 | Regret | paired log ratio of the policy to the benchmark on the same path: its 1% quantile and minimum (worst-case regret), and its 99% quantile (best-case gain); where a section says so, regret against the best of a fixed set of feasible alternatives on each path |
 | Certainty equivalent | CRRA, `gamma` = 3 and 6, on liquidation/contributions, as a % difference from the benchmark's |
 
@@ -193,8 +212,8 @@ exposure with wealth (MATH_FOUNDATIONS section 6). Every report states which ord
 * XIRR undefined (status 2) or possibly non-unique (status 1): counted and excluded from MWR
   means (`cashflow.mwr_mean`), never replaced. A mean with no status-0 path is reported as
   missing.
-* Withdrawal larger than the account: everything tradable is sold once (one minimum fee per
-  asset held), the proceeds are paid, the rest stays pending and is paid from later contributions.
+* Withdrawal larger than the account (above the total net liquidation value): everything
+  tradable is sold once (one minimum fee per asset held), exactly that value is paid, the rest stays pending and is paid from later contributions.
   An account with nothing left has a TWR factor of 1 for the session it is drained at no
   further cost.
 * Tracking error with no target (single asset): not reported.

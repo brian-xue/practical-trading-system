@@ -251,7 +251,7 @@ counts 0 in all 18 cells, v1 and v2), so TWR, MWR and every verdict are unchange
 attractive, from an unpaired comparison of different income processes.
 
 **Analysis.** Same market paths, same $1,000 additive floor inside the log, three income
-arms (`results_v2/corrections_income.json`; SE across 1,000-path chunks, 16 chunks):
+arms (`results_v2/corrections_income.json`; SE across 1,000-path chunks, 8 chunks for H7's 8,000 paths):
 
 | 10% reserve vs invest on arrival (A1, 10 y) | Δ log % | SE |
 |---|---|---|
@@ -286,8 +286,10 @@ first); a 5-point band, contributions first, with proportional or water-fill pur
 
 Denominators: "capital" is the starting holdings plus all later deposits (H6a $120,000 +
 $120,000; H6b $1,200,000 + $120,000). Sold, realised gain and trading cost are 10-year totals
-divided by capital. Tracking error is the time-series SD of the active return against the
-target mix. Max drift is the largest absolute weight gap in points. The starting holdings are
+divided by capital. TE is the ex-ante tracking error: at each close, d is the gap between
+actual and target weights and Σ the true annual covariance of the simulated assets; TE is the
+average over sessions of sqrt(d'Σd), annualised (it is not the realised SD of active returns).
+Max drift is the largest absolute weight gap in points. The starting holdings are
 at target; drift comes from returns.
 
 H6a ($120k start, $1k a month, 10 years):
@@ -310,9 +312,11 @@ H6b ($1.2M start, $1k a month):
 | Band, proportional | 2,176,693 | 4.6 | 0.376 | 0.125 | 0.46% | 6.3 |
 | Band, water-fill (H6b policy) | 2,176,487 | 4.2 | 0.335 | 0.117 | 0.45% | 6.2 |
 
-Paired differences (log %, SE): H6a never-sell water-fill vs never-sell proportional −0.40
-(0.05); never-sell proportional vs monthly +0.54 (0.03). H6b band water-fill vs band
-proportional −0.01 (0.02); band proportional vs monthly +0.14 (0.02).
+Paired differences (log %, SE across the four 1,000-path chunks, as stored in
+`corrections_rebal.json`): H6a never-sell water-fill vs never-sell proportional −0.40
+(0.01); never-sell proportional vs monthly +0.54 (0.03). H6b band water-fill vs band
+proportional −0.01 (0.01); band proportional vs monthly +0.14 (0.02). Two of these SEs were
+misstated before v2.2 (0.05 and 0.02); section 6 of the v2.2 addendum gives both SE methods.
 
 **Conclusion.**
 
@@ -463,3 +467,119 @@ exploration result was rerun, and `results_v2/` is unchanged.
 Also fixed: "none showed a advantage" in `RECOMMENDATION_MEMO.md` now reads "an advantage".
 
 Full suite after v2.1: 1,414 passed (1,403 before, plus the eleven new cases); ruff clean.
+
+## Addendum v2.2 (2026-12-29): final targeted corrections (review of 1e401db)
+
+The reviewer's diagnostic `review_phase4_experiment4_v21.py` was run unmodified on 1e401db
+before any change. Seven checks failed; all pass on v2.2 (the script exits 0 with an empty
+failed-check list).
+
+### 1. Multi-asset withdrawals near full liquidation
+
+**Finding.** v2.1 measured each holding's capacity by market value at the open, so the spread
+and the commission were missing from it, and it re-entered pass 2 on holdings already sold.
+Cases from the review (constant prices, no cash):
+
+| Case | Capacity after costs | v2.1 | v2.2 |
+|---|---|---|---|
+| $500 and $50 holdings ($10, $5 shares), $1 fee, $548 requested (exactly the full net value) | 548.00 | paid 547.18, 0.82 left pending | paid in full, 2 sales |
+| Same, $547 requested | 548.00 | paid, 3 sales (one asset sold twice) | paid, 2 sales, $1 left as cash |
+| $1,000 and $100 at $5, $5 fee, $1,089 requested, fractional and whole shares | 1,090.00 | 4.00 left pending | paid in full, 2 sales |
+| $1,000 and $1,000 at $100, $5 fee, 10 bp commission, 3 bp half spread, $994.50 requested, fractional and whole | 994.70 in one holding | 2 sales, 2 fees | 1 sale, 1 fee |
+| Grid: $538.00 to $548.00 by $0.01 on the first case (1,001 requests) | 548.00 | 100 partly unpaid, 879 with three sales | 0 unpaid, none above two sales |
+
+**Root cause.** Coverage used `shares x open`, not proceeds after the half spread and
+max(proportional commission, minimum commission); a holding left with a remainder below the
+minimum fee could not be sold profitably and was stranded; pass 2 could sell an asset again.
+
+**Fix** (`cashflow._raise_cash`, `cashflow._net_value`). Capacity is net liquidation value
+(NLV), with the spread and the larger commission. Holdings are ranked and the need is split in
+proportion to NLV; `k` uses the NLV cumulative sum. Each asset is sold at most once per session;
+a remainder worth no more than its own minimum commission at the bid (fractional: also 0.1% of
+the holding or less) is sold with the holding. Pass 2 covers only holdings not yet sold. A
+request no larger than the total NLV is paid in full that session; a larger one sells everything
+and pays exactly the total NLV. Trade-off: to avoid a stranded sliver, a request just below
+full liquidation sells the whole account and keeps the few dollars left as cash. Cash stays
+non-negative, wealth is conserved to rounding and whole shares stay whole (checked in the
+tests). `ACCOUNTING_SPEC.md` section 2 states the rule.
+
+### 2. Turnover and forced sales
+
+`turnover` always excluded the forced sales that pay withdrawals; the definition did not say so.
+It is now stated, and forced sales are reported on the same scale as `turnover_forced` (forced
+notional / mean wealth per year; all trading = the sum). Commission and spread totals include
+every trade. The computation of `turnover` is unchanged, so no reported turnover moved.
+
+### 3. Starting holdings in whole-share mode
+
+v2.1 carried a fractional starting holding into a whole-share account ($1,050 at $100 became
+10.5 shares). v2.2 holds `floor` whole shares and the remainder as cash ("cash in lieu", reported
+as `holdings0_cash`); starting weights must be non-negative and sum to 1. No confirmation or
+exploration cell starts with holdings in whole-share mode (H6a and H6b use fractional shares;
+H9 and the small-account cells start from zero), so no result changes.
+
+### 4. H7 chunk count
+
+Section 4 said the income SEs used 16 chunks. H7 has 8,000 paths in 1,000-path chunks, so 8.
+The table values were already computed on 8 chunks and are unchanged.
+
+### 5. Tracking-error definition
+
+Section 5 called TE "the time-series SD of the active return". The reported TE (`te_cov`) is the
+ex-ante tracking error: at each close, `d` is the gap between actual and target weights and `Σ`
+the true annual covariance of the simulated assets; TE is the average over sessions of
+`sqrt(d'Σd)`. Section 5 and `ACCOUNTING_SPEC.md` now say this. The numbers are unchanged.
+
+### 6. H6 standard errors
+
+Two paired SEs in section 5 did not match `corrections_rebal.json`: H6a never-sell water-fill
+vs never-sell proportional was written 0.05 (stored 0.013) and H6b band water-fill vs band
+proportional 0.02 (stored 0.012). Section 5 now quotes the stored values. The stored SEs are
+between-chunk: the SD of the four 1,000-path chunk means divided by 2, with 3 degrees of
+freedom, so the SE estimate is itself imprecise. The frozen confirmation uses path-level SEs
+(`exp4.paired`). `scripts/p4e4_se_check.py` reruns the same arms on the same seeds and stores
+both in `results_v2/se_check_h6.json` (the means and chunk SEs reproduce the stored file
+exactly):
+
+| Paired difference (log points x 100) | Mean | SE, 4 chunks | SE, 4,000 paths |
+|---|---|---|---|
+| H6a never-sell water-fill vs never-sell proportional | −0.405 | 0.013 | 0.047 |
+| H6a never-sell proportional vs monthly | +0.541 | 0.033 | 0.069 |
+| H6a band proportional vs monthly | +0.086 | 0.002 | 0.021 |
+| H6a never-sell water-fill vs monthly (the H6a policy) | +0.136 | 0.024 | 0.032 |
+| H6b band water-fill vs band proportional | −0.012 | 0.012 | 0.018 |
+| H6b band proportional vs monthly | +0.143 | 0.023 | 0.024 |
+| H6b band water-fill vs monthly (the H6b policy) | +0.131 | 0.024 | 0.024 |
+
+The path-level SEs are the better estimate and are larger where the chunk SE rested on chance
+agreement between four chunks. No conclusion changes: the water-fill drift cost at $120k is
+8.5 path SEs from zero, the band effect is 4 path SEs, and the H6b allocation effect is within
+one SE of zero either way. The H6a and H6b policy rows match the confirmation's path-level SEs
+(0.032 and 0.024: the half-widths of the H6a and H6b intervals in `CONFIRMATION_RESULTS.md`,
+0.096 and 0.072, divided by z = 2.991).
+
+### 7. Impact on results
+
+Withdrawals arise only in the exploration income cells with expense shocks (single-asset
+markets A1, A7, C2, MR1). With one asset the v2.2 sale is the v2 sale. All eight shock cells were
+rerun with v2.2 (`P4E4_RESULTS` set to a scratch folder, 2,000 paths each); every value stored in
+`results_v2/explore_income.json` is identical to its six reported decimals. Per path, a few
+values differ from v2 by floating-point rounding only (at most about 4e-11 dollars on wealth of
+about $100k). The rerun is saved beside the original as `results_v2/explore_income_v22.json`,
+which adds the `turnover_forced` column; the original file is untouched. H7 (no shocks) and the
+other hypotheses have no withdrawals. The frozen protocol, the 18 confirmation verdicts and
+every v1 and v2 result are unchanged.
+
+### 8. Regression coverage
+
+`tests/test_p4e4_corrections_v22.py` (20 tests): the six review cases, the 1,001-request
+boundary grid, the coverage arithmetic with spread and the larger commission, an infeasible
+request (pays exactly the total NLV, rest pending), 1,600 randomized near-liquidation cases
+across four seeds (one to five assets, prices $1 to $500, half spreads 0 to 30 bp per asset,
+commission 0 to 25 bp, minimum fee $0 to $10, fractional and whole shares; needs just inside,
+at and above the boundary), checking full payment when feasible, exactly the NLV when not,
+at most one sale per asset, no remainder at or below the minimum fee, cash non-negative,
+conservation and whole shares), the single-asset sale size, `turnover_forced`, whole-share
+starting holdings, and starting-weight validation. The v2 and v2.1 tests pass unchanged.
+
+Full suite after v2.2: 1,434 passed (1,414 + 20); ruff clean.

@@ -30,9 +30,9 @@ last hundreds of sessions.
 | `FAILURE_MODES.md` | where the recommendations fail, limitations, defects found |
 | `CORRECTIONS_2026-12-28.md` | documentation corrections after review (units, memo bottom line, H6b wording) |
 | `figures/` | eight figures drawn from the stored results |
-| `results_v2/` | every number in the reports after the v2 corrections, as JSON |
+| `results_v2/` | every number in the reports after the v2 corrections, as JSON (v2.2 adds `explore_income_v22.json` and `se_check_h6.json` beside the unchanged files) |
 | `results/` | the original v1 results, kept for audit |
-| `CORRECTIONS_V2.md` | the v2 correction report: findings, fixes, tests, before and after |
+| `CORRECTIONS_V2.md` | the v2 correction report with addenda v2.1 and v2.2 (withdrawal sales, turnover, starting holdings, H6 standard errors): findings, fixes, tests, before and after |
 
 ## Figures
 

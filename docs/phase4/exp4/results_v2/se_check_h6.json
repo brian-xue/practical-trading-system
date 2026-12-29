@@ -1,0 +1,71 @@
+{
+ "method": "se_chunk: SD of the 1,000-path chunk means (ddof 1) / sqrt(chunks), as in corrections_rebal.json (4 chunks, 3 degrees of freedom). se_path: SD of the per-path differences (ddof 1) / sqrt(paths), as in the frozen confirmation (exp4.paired). Same seeds and paths as p4e4_corrections_v2.py rebal; d_log_x100 is the mean paired log difference x 100.",
+ "H6a": {
+  "paths": 4000,
+  "chunks": 4,
+  "no_sale_prop_vs_monthly_prop": {
+   "d_log_x100": 0.5406666,
+   "se_chunk": 0.033437,
+   "se_path": 0.0685678
+  },
+  "no_sale_waterfill_vs_no_sale_prop": {
+   "d_log_x100": -0.4047191,
+   "se_chunk": 0.0134154,
+   "se_path": 0.0473618
+  },
+  "band5_prop_vs_monthly_prop": {
+   "d_log_x100": 0.0856169,
+   "se_chunk": 0.0016986,
+   "se_path": 0.0211086
+  },
+  "band5_waterfill_vs_band5_prop": {
+   "d_log_x100": -0.022345,
+   "se_chunk": 0.0140473,
+   "se_path": 0.0179199
+  },
+  "no_sale_waterfill_vs_monthly_prop": {
+   "d_log_x100": 0.1359474,
+   "se_chunk": 0.0235536,
+   "se_path": 0.0320501
+  },
+  "band5_waterfill_vs_monthly_prop": {
+   "d_log_x100": 0.0632719,
+   "se_chunk": 0.0131192,
+   "se_path": 0.0174608
+  }
+ },
+ "H6b": {
+  "paths": 4000,
+  "chunks": 4,
+  "no_sale_prop_vs_monthly_prop": {
+   "d_log_x100": 0.5381876,
+   "se_chunk": 0.0956644,
+   "se_path": 0.0824026
+  },
+  "no_sale_waterfill_vs_no_sale_prop": {
+   "d_log_x100": -0.0960198,
+   "se_chunk": 0.0123094,
+   "se_path": 0.0140101
+  },
+  "band5_prop_vs_monthly_prop": {
+   "d_log_x100": 0.142863,
+   "se_chunk": 0.0226966,
+   "se_path": 0.0243791
+  },
+  "band5_waterfill_vs_band5_prop": {
+   "d_log_x100": -0.0118744,
+   "se_chunk": 0.0121838,
+   "se_path": 0.0177509
+  },
+  "no_sale_waterfill_vs_monthly_prop": {
+   "d_log_x100": 0.4421678,
+   "se_chunk": 0.0842287,
+   "se_path": 0.0727769
+  },
+  "band5_waterfill_vs_monthly_prop": {
+   "d_log_x100": 0.1309886,
+   "se_chunk": 0.0237312,
+   "se_path": 0.0239472
+  }
+ }
+}
