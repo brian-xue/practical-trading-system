@@ -287,6 +287,7 @@ def evaluate_instruments(
     n: int = 200_000,
     seed: int = 20261229,
     S0: float = 100.0,
+    paths: dict | None = None,
 ):
     """Return per-instrument results for one world, all held to ``T`` (option expiry).
 
@@ -298,6 +299,12 @@ def evaluate_instruments(
     intrinsic value less the half-spread and the commission (so a long option does pay an exit
     spread when it finishes in the money). ``alloc`` = share of the account committed, used for
     the account-level log growth.
+
+    ``paths`` (revision 4, optional): if a dict is passed, it is filled with, per instrument,
+    ``{"ret": per-path return array, "unit_cost": dollars for one tradable unit}``. A unit is one
+    share for the stock (price ``S0``) and the ETF (price taken as 100), and one contract
+    (``costs.contract_mult`` shares) for every option position, including the 100 shares held
+    with a protective put or collar. Results returned are unchanged by this argument.
     """
     vol_at = implied_vol if callable(implied_vol) else (lambda K, kind: implied_vol)
     rng = np.random.default_rng(seed)
@@ -307,13 +314,24 @@ def evaluate_instruments(
     hs = costs.option_half_spread_pct
     sb = costs.stock_half_spread_bp / 1e4
     comm = costs.commission_per_contract / costs.contract_mult  # per share of underlying
+    mult = costs.contract_mult
     out = {}
+
+    def keep(name, ret, unit_cost):
+        if paths is not None:
+            paths[name] = {"ret": ret, "unit_cost": float(unit_cost)}
+        return ret
 
     def stock_ret():
         return (ST * (1 - sb)) / (S0 * (1 + sb)) - cash_growth
 
-    out["stock"] = _summ("stock", stock_ret(), alloc, 2 * sb)
-    out["sector_etf"] = _summ("sector_etf", e_ratio * (1 - sb) / (1 + sb) - cash_growth, alloc, 2 * sb)
+    out["stock"] = _summ("stock", keep("stock", stock_ret(), S0 * (1 + sb)), alloc, 2 * sb)
+    out["sector_etf"] = _summ(
+        "sector_etf",
+        keep("sector_etf", e_ratio * (1 - sb) / (1 + sb) - cash_growth, 100.0 * (1 + sb)),
+        alloc,
+        2 * sb,
+    )
 
     def opt_buy(K, kind):
         prem_mid = float(bs_price(S0, K, T, w.r, vol_at(K, kind), 0.0, kind))
@@ -327,7 +345,7 @@ def evaluate_instruments(
         delta = float(bs_delta(S0, K, T, w.r, vol_at(K, "call")))
         out[label] = _summ(
             label,
-            ret,
+            keep(label, ret, paid * mult),
             alloc,
             (paid - mid) / paid,
             {"premium_pct_spot": mid / S0, "delta": delta, "p_expire_worthless": float((ST <= K).mean())},
@@ -343,7 +361,7 @@ def evaluate_instruments(
     recv = np.maximum(recv, 0.0)
     out["call_spread_100_130"] = _summ(
         "call_spread_100_130",
-        recv / paid - cash_growth,
+        keep("call_spread_100_130", recv / paid - cash_growth, paid * mult),
         alloc,
         (paid - (c1 - c2)) / paid,
         {"net_debit_pct_spot": (c1 - c2) / S0},
@@ -357,7 +375,7 @@ def evaluate_instruments(
     val = ST * (1 - sb) + np.where(put_pay > 0, put_pay * (1 - hs) - comm, 0.0)
     out["protective_put_90"] = _summ(
         "protective_put_90",
-        val / cost0 - cash_growth,
+        keep("protective_put_90", val / cost0 - cash_growth, cost0 * mult),
         alloc,
         (cost0 - S0 - p_mid) / cost0,
         {"put_pct_spot": p_mid / S0},
@@ -370,7 +388,10 @@ def evaluate_instruments(
     call_owed = np.maximum(ST - kc, 0.0)
     val = ST * (1 - sb) + np.where(put_pay > 0, put_pay * (1 - hs), 0.0) - call_owed * (1 + hs)
     out["collar_90_120"] = _summ(
-        "collar_90_120", val / cost0 - cash_growth, alloc, (cost0 - (S0 + p_mid - c_mid)) / cost0
+        "collar_90_120",
+        keep("collar_90_120", val / cost0 - cash_growth, cost0 * mult),
+        alloc,
+        (cost0 - (S0 + p_mid - c_mid)) / cost0,
     )
 
     out["cash"] = _summ("cash", np.zeros(n), alloc, 0.0)

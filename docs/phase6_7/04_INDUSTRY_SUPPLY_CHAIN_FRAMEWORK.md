@@ -132,13 +132,12 @@ AI infrastructure chain. That is also where spreads, volatility and fraud risk a
   capital and patience, and in options it is fatal (doc 08 §3.3).
 
 **What would show an advantage.** In a forward journal, Brian's technical calls should be correct
-*and* not reflected in consensus at the time (measured by sell-side estimates or price-implied
-paths), more often than a generalist base rate. That is the purpose of experiment E6-2 (doc 12).
+*and* not reflected in consensus at the time (measured by sell-side estimates and guidance; revision 4,
+doc 13), more often than a generalist base rate. That is the purpose of experiment E6-2 (doc 12).
 
 ## 5. Abandonment
 
-Stop industry-led stock selection in a domain if, over the E6-1 journal (first scored look about
-15 months after the start, final score about 24-26 months after; doc 12), the
-technical calls are right but the price-implied comparison shows they were already consensus in
+Stop industry-led stock selection in a domain if, over the E6-1 journal (final score about 24-27 months after the start; doc 12, revision 4), the
+technical calls are right but the benchmark comparison shows they were already consensus in
 most cases (more than two thirds), or if value-capture calls (which company wins) are no better
 than assigning share in proportion to current share.

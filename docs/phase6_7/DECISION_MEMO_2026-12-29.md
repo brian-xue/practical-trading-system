@@ -17,15 +17,27 @@ seller's win rate now matches its fair-price case. The five directions and the t
 are unchanged; E7-2 stays third but for a different reason, and its answer comes later. Details:
 CORRECTIONS_2026-12-29_REV3.md.
 
+**Revision 4 (2026-12-29, third review).** Four findings, all reproduced before any change:
+(1) E6-1 compared a 12-month forecast with one path from a ten-year reverse DCF, which a price
+cannot pin down, so it is now scored against consensus, guidance and simple baselines (new doc 13);
+(2) E7-2's gate passed a plain volatility haircut 63% of the time, so the new gate only calls
+company- or event-specific information skill, and it now needs 16 scored seasons; (3) cards that
+share a driver stay correlated across months, so E6-1 caps cards per driver and passes at 25 of
+36; (4) with whole option contracts, the call that wins on paper cannot be bought below about
+$50k with a 1% tail budget, and the data sources are limited to ones whose terms allow storage.
+Direction 4 is weakened and E7-2 drops to optional. Details and a before-and-after table:
+CORRECTIONS_2026-12-29_REV4.md. Revision 3's memo is kept in `superseded/`.
+
 ## Bottom line
 
-We found no strategy that earns money today. We found three cheap forward experiments that can
-show whether Brian's research produces views the market has not priced, if the effect is large.
-The thesis journal's first look comes about 15 months after the start and its final score about
-24-26 months after (end of 2028), because each card resolves 12 months after it is written.
-Earnings move forecasts are slower: they are judged after 12 earnings seasons, about three years
-(early 2030), because events in one season share shocks and only seasons count as independent. The journal is a pilot: it can detect a
-large edge (about a 72% hit rate) but would miss a modest one most of the time. If the experiments
+We found no strategy that earns money today. We found cheap forward experiments that can show
+whether Brian's research produces better short-term operating forecasts than the market's simple
+benchmarks, if the effect is large. The thesis journal's final score comes about 24-27 months after
+the start (early 2029). Revision 4: it is a test of business forecasts against consensus and
+guidance, not of valuation or of returns, which 36 cards cannot test. Earnings move forecasts are
+now judged after 16 scored seasons, about 4.5 years (mid 2031), and only large event-specific
+information is detectable. The journal is a pilot: it can detect a large edge (about a 75% win
+rate against the best simple benchmark) but would miss a modest one most of the time. If the experiments
 show nothing, the supported conclusion is to keep money in index funds and treat selection research
 as learning.
 
@@ -36,7 +48,8 @@ put selling) sell crash insurance at a modest premium and should not be pursued.
 ## The five most promising directions
 
 1. **Expectations-first single-company research in the AI infrastructure supply chain (P6-A).**
-   Start from what the price implies (reverse DCF, base rates), map the value chain and competitor
+   Start from what the price implies (the reverse-DCF family for the long run, consensus and
+   guidance for the next year; revision 4), map the value chain and competitor
    shares, and only then form a view. Brian's networking background matters most at the
    value-capture step, which is where Case 01 went wrong. Evidence: weak (level 1). Doc 02, 03, 04.
 2. **Options as information for stock research (P7, E7-1).** Implied moves, implied volatility and
@@ -54,6 +67,10 @@ put selling) sell crash insurance at a modest premium and should not be pursued.
    the loss; at 20% or more above fair no call beat the stock. Options priced below fair won even with no view, but that is a
    volatility bet we cannot identify in advance. This turns options into a narrow, rule-bound tool
    rather than leverage. (Revision 1 said "with no view the ETF always won"; that was false.)
+   **Revision 4:** these are continuous-allocation results. With whole contracts and a 1% tail
+   budget, none of the 45 option-winning cells can be executed at $5k-$25k, 4 at $50k and 15 at
+   $100k; the account holds the stock or the ETF instead. The rule matters in practice only from
+   about $50k-$100k or with a larger per-position risk budget (doc 08 §3.5).
 5. **Spin-offs and other non-economic selling (P6-B).** A real historical effect where small size
    helps; recent evidence is weaker. A one-year forward cohort cannot test it (a 5% effect needs
    about 437 spin-offs); a test would need a historical study, which needs separate approval.
@@ -61,20 +78,23 @@ put selling) sell crash insurance at a modest premium and should not be pursued.
 
 ## The three experiments to start first
 
-1. **E6-1 with E6-2: forward thesis-card journal (30 effective cards over about 12 months).**
-   Scores whether our numbers beat the price-implied path. Pass only at 20 or more of 30 effective
-   cards closer (4.9% chance of passing with no skill; 73% power at a true 70% hit rate, 29% at
-   60%). Card returns and Brian's differing technical calls (E6-2) are recorded descriptively
-   until 20 differing calls exist. About 2-4 hours a week.
-2. **E7-1: options-information archive.** Two-week data audit from the Mac, then daily free
-   snapshots for the card universe.
-3. **E7-2: earnings move forecasts versus implied moves (inside E7-1).** Our forecast size of each
-   earnings move, scored against the size implied by the options (built from E7-1 snapshots, doc 12),
-   averaged per earnings season and judged once after 12 seasons, about three years: 5% false pass
-   whatever the shared-season correlation, and it detects 0.15-0.37 standard deviations depending on
-   that correlation. It starts only after the E7-1 audit passes. It ranks third because it is the
-   cheapest direct test of move-size knowledge, not for power (revision 2's "most power" is
-   withdrawn).
+1. **E6-1 with E6-2: forward thesis-card journal (36 cards from at least 12 drivers, at most 3
+   per driver, over about 12-15 months).** Revision 4: scores whether our forecast of the next
+   reported operating figure beats the best of consensus, bias-adjusted consensus, guidance,
+   historical extrapolation and a statistical baseline (doc 13). Pass at 25 or more of 36 (false
+   pass 4.3% or less up to a within-driver correlation of 0.3; power 80% at a true 75% win rate,
+   60% at 70%). Valuation views and card returns are recorded but not scored. E6-2 is descriptive
+   until 20 differing calls from 7 drivers exist, then passes at 16 of 20. About 2-4 hours a week.
+2. **E7-1: options-information archive.** Two-week data audit from the Mac with a source whose
+   terms allow storage (not Cboe's or Yahoo's pages), then daily snapshots for the card universe
+   for 12 months, plus a separate small event archive kept for the whole of E7-2.
+3. **E7-2 (revision 4: optional, long): earnings move forecasts versus implied moves.** Three
+   separate questions: beating the raw implied move, beating calibrated haircuts (a volatility
+   premium finding), and adding company- or event-specific information (the only skill gate).
+   Every mechanical haircut passes the skill gate 0% of the time in the synthetic tests. Judged
+   after 2 burn-in and 16 scored seasons (about 4.5 years); with 27 names it detects large
+   event-specific information about 60% of the time, with 50 names 86%. Kept because it costs
+   minutes per event once the archive exists.
 
 E6-3, the 2027 spin-off cohort, is demoted to an optional descriptive record: revision 1's rule
 would have passed 52-66% of the time with no effect. Each experiment has a written stopping rule
@@ -124,9 +144,13 @@ figure he picks, and the sealed agent forecasts stay sealed (doc 12 principle 6)
 - We do not know Brian's weekly hours, account size or tax situation; each changes the answer.
 - The academic claims are now checked against their abstracts or publisher pages, not the full
   papers; effect sizes in the papers' tables were not re-read (doc 10).
-- The experiments are underpowered for modest effects: a true 60% hit rate passes E6-1 only 29%
-  of the time. E7-2's power depends on how strongly moves in one earnings season are related,
-  which we will only learn from its own data.
+- The experiments are underpowered for modest effects: a true 70% win rate passes E6-1 only about
+  60% of the time. E7-2 detects only large event-specific information, and its power numbers rest
+  on a synthetic model of how forecasts and moves relate.
+- E6-1's benchmarks depend on free consensus figures, which may be missing for small companies;
+  a card without consensus is scored against the other benchmarks (doc 13 §3).
+- Options feasibility depends on account size and on a data source that has not yet been tested
+  for field coverage (doc 07 §7).
 
 ## Disagreements with earlier conclusions
 
@@ -151,6 +175,9 @@ figure he picks, and the sealed agent forecasts stay sealed (doc 12 principle 6)
    to keep the optional descriptive spin-off record (E6-3).
 2. Whether E7-1's collector may run on his Mac, separate from the GCP system.
 3. Whether E6-1 may reuse Track A's hash-chain format in a separate journal file.
-4. Account size and taxable versus retirement accounts (changes feasibility, doc 02 §4, doc 07 §4).
+4. Account size and taxable versus retirement accounts (changes feasibility, doc 02 §4, doc 07 §4;
+   revision 4: below about $50k, option instruments are not executable at a 1% tail budget).
+6. Revision 4: agreement to the E6-1 driver list (doc 13 §6), and which compliant data source the
+   E7-1 audit should test first (doc 07 §7.3).
 5. Optional: whether he might ever want a sized short-volatility allocation (only then is E7-4 worth
    doing).

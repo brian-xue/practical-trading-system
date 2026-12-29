@@ -35,7 +35,10 @@ valuation made the valuation step an afterthought. Here the price comes first.
   (`options_econ.reverse_dcf_growth`). At 40x free cash flow and a 9% discount rate, the price
   assumes about 15% compound free-cash-flow growth for ten years, then 2.5% [C, doc 08 §4].
 - **Translate to operating terms.** Revenue in year 5 and 10, operating margin, reinvestment rate.
-  A price-implied revenue path is the benchmark every forecast is compared with.
+  A price-implied revenue path shows what the price needs over the long run. Revision 4: it is a
+  family of paths, not one benchmark, and it cannot score a 12-month forecast, because many
+  different next-year numbers fit the same price (doc 13 §1). Short-term forecasts are scored
+  against consensus, guidance and simple statistical baselines (doc 13 §3).
 - **Check against base rates.** Mauboussin, Callahan and Majd, *The Base Rate Book* (Credit Suisse,
   2016-09-26), give inflation-adjusted sales growth base rates from 1950 to 2015. For companies with
   $4.5-7 billion of sales, 4.7% achieved a five-year real CAGR above 20% and 1.5% a ten-year real CAGR
@@ -141,6 +144,7 @@ first term. Most failures of good forecasts come from the second (doc 09, cases 
   a valuation edge. Nothing here has been tested on a forward record.
 
 **Abandon** single-company research if, after about 30 journaled theses with dated resolution
-(doc 12, E6-1), our price-implied versus our-forecast comparisons show no better calibration than a
-naive base-rate forecast, or if our selected names do not beat their sector ETF by more than the
+(doc 12, E6-1), our operating forecasts do not beat the best simple benchmark (revision 4: doc 13 §3; this
+replaces the price-implied comparison) or show no better calibration than a naive base-rate
+forecast, or if our selected names do not beat their sector ETF by more than the
 research time is worth at Brian's chosen hourly value.

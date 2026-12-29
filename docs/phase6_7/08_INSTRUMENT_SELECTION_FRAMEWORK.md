@@ -1,7 +1,8 @@
 # 08 Stock-versus-options instrument selection framework
 
-Phase 6/7 research round, revision 2, 2026-12-29 (section 3 recomputed with model pricing; see
-CORRECTIONS_2026-12-29.md). Tags: [E] published measurement, [C] calculation
+Phase 6/7 research round, revision 4, 2026-12-29 (section 3 recomputed with model pricing in
+revision 2, see CORRECTIONS_2026-12-29.md; revision 4 adds section 3.5 on whole contracts and
+account size and a note to section 4, see CORRECTIONS_2026-12-29_REV4.md). Tags: [E] published measurement, [C] calculation
 (`scripts/p6p7_calcs.py`, `src/pts/research/options_econ.py`, output `results/p6p7_calcs.json`),
 [A] assumption, [I] interpretation, [S] speculative. Everything in section 3 is a stylised model
 with stated assumptions. It shows mechanisms and sign changes; it is not an estimate of what any
@@ -143,7 +144,65 @@ year [C]. Frazzini and Pedersen ("Embedded Leverage", RAPS 2022) find that secur
 embedded leverage earn lower risk-adjusted returns, consistent with leverage-constrained investors
 overpaying for them [E, checked at publisher abstract].
 
+### 3.5 Whole contracts and account size (revision 4)
+
+Sections 3.1-3.2 let every instrument take any fraction of the account. Real options come in
+contracts of 100 shares, so a small account often cannot hold even one contract inside its risk
+budget. Revision 4 reruns the same 96 cells with whole units [C, `p1_1_contracts` in
+`results/p6p7_rev4.json`; 40,000 paths per cell]:
+
+- **Sizing.** Each instrument's continuous size is unchanged (the allocation at which its 5% CVaR
+  costs the budget, capped at 100% of the account). The executable size is the largest whole
+  number of units that fits inside it: one share for the stock, one ETF share at $100, one
+  contract (100 x premium plus commission) for a call, a spread's net debit x 100, and 100 shares
+  plus the put or collar cost for the hedged stock positions. An instrument with no whole unit
+  inside the budget is not available. Cash (no position) is always available, so abstaining is a
+  real choice.
+- **Budgets and prices.** Tail budgets of 1% (the original) and 2.5% of the account; stock price
+  $100 in the main table and $25, $50 and $200 as checks; accounts of $5k, $10k, $25k, $50k and
+  $100k.
+
+Of the 96 cells at $100 and a 1% budget, the continuous winner is an option in 45 (39 of them the
+OTM 120 call). How many of those 45 an account can actually execute:
+
+| Account | 1% budget | 2.5% budget |
+|---|---|---|
+| $5k | 0 | 0 of 42 |
+| $10k | 0 | 0 of 42 |
+| $25k | 0 | 8 of 42 |
+| $50k | 4 | 20 of 42 |
+| $100k | 15 | 39 of 42 |
+
+In the 39 cells where the OTM call wins on paper (1% budget), a $5k account ends up in the sector
+ETF in 29 and the stock in 10; a $25k account in the ETF in 15 and the stock in 24; a $100k account
+holds the call in 15. Executing the best available instrument instead of the paper winner gives up,
+on average over those cells, 0.35% of the account's annual log growth at $5k and 0.21% at $100k,
+about 70% and 40% of the paper advantage. The independent review's count on its own 15 winning
+cells (0/15 executable up to $50k, 3/15 at $100k) is reproduced exactly; the minimum account for
+those cells is $73k to $212k.
+
+With a $25 stock the contracts are cheaper and more cells become executable ($25k: 3 of 15 OTM-call
+cells; $50k: 9; $100k: 15); with a $200 stock none are, even at $100k.
+
+Cash was never the best executable choice in this model, because the model gives the stock an 8%
+drift against 4% cash, so any whole unit of the ETF or stock beats abstaining. That is an
+assumption of the model, not a finding: with no equity premium, abstention would win wherever no
+instrument fits.
+
+**What changes [I].** The revision 3 statement that "a call came out best only when there was a
+view on the stock" still describes the continuous model, which is kept for comparison. For the
+accounts in question it is not a practical rule: below about $50k with a 1% tail budget, the
+paper-winning call cannot be bought, and the stock or the ETF is what a card can actually hold.
+Options as an instrument matter only from roughly $50k-$100k, or with a larger tail budget per
+position, which is Brian's decision and not a research result.
+
 ## 4. Reverse DCF: what the price already assumes
+
+**Revision 4 note.** The table below gives one path from a family. The same price fits many
+paths: at 40x, 9% and 2.5% terminal, 0% year-1 growth followed by 16.9% for nine years gives the
+same value as 30% then 13.0%. A price therefore says little about next year. Doc 13 treats reverse
+DCF as a family of paths under stated assumptions, and E6-1 no longer scores against it.
+
 
 Ten years of constant free-cash-flow growth g, then 2.5% forever, discounted at r. The table gives
 the g that makes a given price / FCF multiple fair [C]:

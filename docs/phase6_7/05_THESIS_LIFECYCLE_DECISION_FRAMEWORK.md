@@ -91,7 +91,12 @@ Each card resolves on its horizon date or earlier. Score:
 
 - **Calibration.** Brier and log scores of the stated probabilities against outcomes; reliability
   diagrams once there are 30+ resolutions.
-- **Variant accuracy.** Was our number closer to the outcome than the price-implied number?
+- **Variant accuracy (revision 4).** Was our forecast of the next reported operating figure closer
+  than the best of consensus, bias-adjusted consensus, guidance, historical extrapolation and a
+  statistical baseline (doc 13 §3)? Revision 1-3 compared it with the price-implied number, which
+  a price cannot pin down for a 12-month horizon (doc 13 §1).
+- **Valuation view.** Where the card's long-run path sits in the reverse-DCF family (doc 13 §5);
+  descriptive only.
 - **Investment outcome.** Return of the instrument versus the sector ETF and versus cash, from the
   card's entry date and price.
 - **Process.** Were kill criteria followed? Were updates written before the price moved?

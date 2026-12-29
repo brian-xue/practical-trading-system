@@ -37,7 +37,9 @@ plus the change in the multiple plus payouts. Expected return depends on the gap
 *expected* growth, not on growth itself. A business can grow 10% a year for 25 years and still lose
 money for its holders (doc 03 §4, Case 4).
 
-**How do we estimate what is already priced in?** Reverse DCF: solve for the growth the price
+**How do we estimate what is already priced in?** (Revision 4: for the long run only. A price
+fixes a family of paths, not next year's growth; short-term expectations come from consensus and
+guidance, doc 13.) Reverse DCF: solve for the growth the price
 requires, then compare it with base rates for companies of that size (doc 03 §2; doc 08 §4). At
 40x free cash flow and a 9% discount rate a company needs about 15% annual FCF growth for ten
 years; the Base Rate Book shows about 5% of companies of a given size achieve 20% real growth over
