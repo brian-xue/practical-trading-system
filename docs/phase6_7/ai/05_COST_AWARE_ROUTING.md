@@ -1,7 +1,9 @@
 # P6 Part 2, doc 05: Cost-aware routing and resource allocation (P6-H)
 
-Phase 6, AI-assisted research direction. Written 2026-12-29. Design and offline calculation only.
-No API was called and nothing was deployed.
+Phase 6, AI-assisted research direction. Written 2026-12-29; revision 5 the same day. Design and
+offline calculation only. No API was called and nothing was deployed. Revision 5 corrects the
+Gemini model names and prices, the caching claims and the tier list; the earlier text is in
+`../superseded/ai_05_COST_AWARE_ROUTING_v1.md`. Current prices and costs: doc 06 (revision 5).
 
 ## 1. Tiers
 
@@ -9,9 +11,9 @@ No API was called and nothing was deployed.
 |---|---|---|---|
 | L0 | Deterministic code, SQL, statistics | XBRL parsing, form-type rules, keyword rules, change detection, price and option math | $0 |
 | L1 | Local small models, embeddings, classifiers | Sentence embeddings for deduplication and relevance; a small local model for yes/no triage | Electricity only |
-| L2 | Inexpensive Flash-class API models | claude-haiku-5-5, gpt-6-luna, gemini-3.1-flash-lite, deepseek-flash | $0.10-0.30 / $0.50-1.50 |
-| L3 | Intermediate reasoning models | claude-sonnet-5-6, gpt-6.1-terra, gemini-3.5-flash | $1-2 / $5-10 |
-| L4 | Flagship models | claude-opus-5-6, claude-fable-5-2, gpt-6.3-astra, gemini-3.1-pro | $2-8 / $12-40 |
+| L2 | Inexpensive small API models | claude-haiku-5-5, gpt-6-luna, gemini-3.5-flash-lite (3.1 Flash-Lite shuts down 2027-05-07) | $0.10-0.30 / $0.50-2.50 |
+| L3 | Intermediate reasoning models | claude-sonnet-5-6, gpt-6.1-terra, gemini-3.8-flash (3.5 Flash now routes to 3.6 Flash; both Flash models $0.75/$3.75 until 2026-12-31, $1.50/$7.50 from 2027-01-01) | $1-2 / $5-10 |
+| L4 | Flagship models | claude-opus-5-6, claude-fable-5-2, gpt-6.3-astra, gemini-4-carbon | $4-8 / $20-40 |
 | H | Brian | Review, judgement, final decisions | His time (dominant cost, doc 06 §4) |
 
 Prices were read on 2026-12-29 from each provider's pricing page (doc 06 §1).
@@ -40,7 +42,7 @@ L4 are about 94% of the cost; all of L2 together is about 15 cents (doc 06 §3).
 | Learned router (RouteLLM-style) | A classifier picks cheap or strong model per query | Not yet: needs labelled finance data we do not have. Revisit after experiment X1. |
 | Cascade with confidence (FrugalGPT-style) | Cheap model answers; escalate if its confidence is low | Yes for triage, once calibration of the cheap model's confidence is measured. |
 | Selective prediction / abstention | Model may say "not enough evidence" | Yes at every tier; abstentions are logged and counted. |
-| Prompt caching | Reuse a long shared prefix (industry record, schema) at about a tenth of the input price | Yes: industry records shared across companies are the main reuse. |
+| Prompt caching | Reuse a long shared prefix (industry record, schema) at about a tenth of the input price | Only for prefixes above the provider's minimum (about 1,024 tokens) that are reused within the cache lifetime; writes cost 1.25x input at Anthropic and on Gemini 4 models. Doc 06 §5: it saves cents a month at our volume. |
 | Batch APIs | Half price, results within hours | Yes for everything except L0 must-pass escalation. |
 | Local inference | Run L1 on the Mac | Optional (§7). Saves cents, costs setup time. |
 | Early exit | Stop reading a long filing once the needed sections are found | Yes, via section-level change detection (L0). |
@@ -92,7 +94,10 @@ The main risk of a cascade is a false negative at a cheap tier that nobody ever 
 ## 6. Reusing work across companies
 
 - One industry record per industry, refreshed monthly by L3, cached and prefixed to every company
-  call in that industry. With caching, the shared prefix costs about a tenth of the input price.
+  call in that industry. A cached read of that prefix costs about a tenth of the input price, but
+  only if calls on the same prefix arrive within the cache lifetime (5 minutes by default), which
+  batch jobs do not guarantee. Writes are charged extra. Revision 1 counted the saving without the
+  write cost or the minimum length; doc 06 §5 puts it at cents a month.
 - Peer comparison tables built by L0 from XBRL, not by a model.
 - Supplier and customer links stored once and reused.
 

@@ -1,0 +1,7 @@
+Summarise this filing for an investor who has not read it, in at most 400 words, in this order:
+1. What the business sold this period and how revenue and margins moved, with the figures.
+2. Guidance: what changed versus the last report, with figures.
+3. Risks: every new or changed risk, liquidity or legal item, each with its section reference.
+4. Three questions the filing leaves open.
+Quote figures exactly. Say "not stated" rather than guess. Give section references so each claim
+can be checked.

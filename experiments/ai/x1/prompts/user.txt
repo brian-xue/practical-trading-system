@@ -1,0 +1,7 @@
+Fields to extract:
+{FIELDS}
+
+Document:
+<document>
+{DOCUMENT}
+</document>

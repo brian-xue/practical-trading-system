@@ -1,4 +1,11 @@
-# 13 Forecast benchmarks, scoring and dependence (revision 4.1)
+# 13 Forecast benchmarks, scoring and dependence (revision 4.1, scoring superseded by doc 14)
+
+> **Revision 5 (2026-12-29).** The scoring rule in this document, a count of cards closer than the
+> ex-post best benchmark with a pass at 25 of 36 (§3, §4, §4a, §6), is **withdrawn**: a copy of a
+> benchmark can pass it. The current E6-1 and E6-2 rules, their simulation and the regression
+> tests are in [doc 14](14_E6_EVALUATION_REV5.md). This document stays in force for the three
+> ledgers (§2), the benchmark definitions and data rules (§3 table) and ledger B (§5). The
+> revision 4.1 text is kept unchanged below and in `superseded/13_FORECAST_BENCHMARKS_rev4_1.md`.
 
 Phase 6/7 research round, revision 4, 2026-12-29. New in revision 4. It replaces the E6-1
 "closer than the price-implied number" comparison (docs 03, 05, 08 §4, 11 and 12, revisions 1-3)

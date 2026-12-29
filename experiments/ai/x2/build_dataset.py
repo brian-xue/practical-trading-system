@@ -1,0 +1,195 @@
+"""Build the X2 triage dataset on the owner's machine (EDGAR is not reachable from the cloud).
+
+  SEC_USER_AGENT="Your Name you@example.com" uv run python experiments/ai/x2/build_dataset.py \
+      --tickers experiments/ai/x1/sample_tickers.txt --prices runs/ai/x2/closes.csv \
+      --out runs/ai/x2 --seed 20270104
+
+Items are 8-K filings (primary document plus the start of exhibit 99.1) and the liquidity and
+risk-factor passages of 10-Q/10-K filings, for the watch list, filed --start..--end.
+
+Where critical events come from (so they do not depend on item codes or keywords):
+- price anchor: every item filed on the session of, or the session before, a move of at least
+  3 standard deviations in the stock's return minus SPY's (from --prices, the owner's own closes,
+  columns session,symbol,close). The owner then labels whether the item is the cause and how severe.
+- the natural stream: a seeded random sample of the remaining items, capped per company.
+Hard negatives: stream items that the frozen rules flag but where no move followed; the owner
+labels them like any other item. Model inputs never include the price move.
+
+Split by time: items filed before --split are the development set (prompt wording may be tuned on
+them); items after are the held-out set, labelled blind and sealed before any model run.
+A 20% random subset of the held-out set is labelled a second time two weeks later to measure label
+agreement (Cohen's kappa); a low kappa caps what the results can show.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import itertools
+import json
+import math
+import random
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common_edgar import get, get_json, html_to_text, is_track_a
+
+HERE = Path(__file__).resolve().parent
+
+
+def load_rules():
+    return yaml.safe_load((HERE / "rules.yaml").read_text())
+
+
+def rule_flag(text: str, items: str, rules: dict) -> bool:
+    codes = {c.strip() for c in (items or "").split(",")}
+    t = text.lower()
+    return bool(codes & set(rules["item_codes"])) or any(p in t for p in rules["phrases"])
+
+
+def big_moves(prices_csv: Path, z: float = 3.0) -> dict[str, set[str]]:
+    """Sessions with |stock return - SPY return| >= z rolling-250-session SDs, per symbol."""
+    by = defaultdict(dict)
+    with prices_csv.open() as fh:
+        for r in csv.DictReader(fh):
+            by[r["symbol"].upper()][r["session"]] = float(r["close"])
+    spy = by.pop("SPY")
+    out = {}
+    for sym, px in by.items():
+        days = sorted(set(px) & set(spy))
+        ex = []
+        for a, b in itertools.pairwise(days):
+            ex.append((b, math.log(px[b] / px[a]) - math.log(spy[b] / spy[a])))
+        hits = set()
+        for i in range(60, len(ex)):
+            w = [e for _, e in ex[max(0, i - 250) : i]]
+            m = sum(w) / len(w)
+            sd = (sum((e - m) ** 2 for e in w) / (len(w) - 1)) ** 0.5
+            if sd > 0 and abs(ex[i][1] - m) >= z * sd:
+                hits.add(ex[i][0])
+        out[sym] = hits
+    return out
+
+
+def liquidity_and_risk(text: str, n: int = 6000) -> str:
+    keep = []
+    for head in (r"liquidity and capital resources", r"risk factors"):
+        m = re.search(head, text, re.I)
+        if m:
+            keep.append(text[m.start() : m.start() + n // 2])
+    return "\n...\n".join(keep) or text[:n]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tickers", required=True)
+    ap.add_argument("--prices", required=True)
+    ap.add_argument("--out", default="runs/ai/x2")
+    ap.add_argument("--start", default="2025-07-01")
+    ap.add_argument("--end", default="2026-06-30")
+    ap.add_argument("--split", default="2025-11-01")
+    ap.add_argument("--stream", type=int, default=600)
+    ap.add_argument("--per-company-cap", type=int, default=20)
+    ap.add_argument("--seed", type=int, default=20270104)
+    a = ap.parse_args(argv)
+    rng = random.Random(a.seed)
+    rules = load_rules()
+    moves = big_moves(Path(a.prices))
+    tmap = {
+        v["ticker"].upper(): int(v["cik_str"])
+        for v in get_json("https://www.sec.gov/files/company_tickers.json").values()
+    }
+    sessions = sorted({d for s in moves.values() for d in s})
+    cand = []
+    tickers = [
+        x.upper()
+        for line in Path(a.tickers).read_text().splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+        for x in line.split()
+    ]
+    for t in tickers:
+        if is_track_a(t) or t not in tmap:
+            continue
+        cik = tmap[t]
+        sub = get_json(f"https://data.sec.gov/submissions/CIK{cik:010d}.json")["filings"]["recent"]
+        for form, date, acc, doc, its in zip(
+            sub["form"],
+            sub["filingDate"],
+            sub["accessionNumber"],
+            sub["primaryDocument"],
+            sub.get("items", [""] * len(sub["form"])),
+            strict=False,
+        ):
+            if a.start <= date <= a.end and form in ("8-K", "10-Q", "10-K"):
+                cand.append(
+                    {
+                        "ticker": t,
+                        "cik": cik,
+                        "form": form,
+                        "filed": date,
+                        "accession": acc,
+                        "doc": doc,
+                        "items": its or "",
+                    }
+                )
+    nxt = {d: sessions[i + 1] for i, d in enumerate(sessions[:-1])}
+    anchored = [
+        c
+        for c in cand
+        if c["filed"] in moves.get(c["ticker"], set()) or nxt.get(c["filed"]) in moves.get(c["ticker"], set())
+    ]
+    rest = [c for c in cand if c not in anchored]
+    rng.shuffle(rest)
+    per = defaultdict(int)
+    stream = []
+    for c in rest:
+        if per[c["ticker"]] < a.per_company_cap and len(stream) < a.stream:
+            per[c["ticker"]] += 1
+            stream.append(c)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for c in [*anchored, *stream]:
+        base = f"https://www.sec.gov/Archives/edgar/data/{c['cik']}/{c['accession'].replace('-', '')}/"
+        text = html_to_text(get(base + c["doc"]))
+        text = text[:6000] if c["form"] == "8-K" else liquidity_and_risk(text)
+        if is_track_a(c["ticker"], text):
+            continue
+        rows.append(
+            {
+                "item_id": f"{c['ticker']}-{c['accession']}",
+                "ticker": c["ticker"],
+                "day": c["filed"],
+                "form": c["form"],
+                "items": c["items"],
+                "text": text,
+                "source": "anchor" if c in anchored else "stream",
+                "split": "dev" if c["filed"] < a.split else "heldout",
+                "rule_flag": rule_flag(text, c["items"], rules),
+            }
+        )
+    rng.shuffle(rows)
+    with (out / "items.jsonl").open("w") as fh:
+        for r in rows:
+            fh.write(json.dumps(r) + "\n")
+    # The labelling sheet shows the text only: no rule flag, no price move, no source column.
+    with (out / "labels_template.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["item_id", "severity(0-3)", "category", "is_cause_of_move(yes|no|n/a)", "note"])
+        for r in rows:
+            w.writerow([r["item_id"], "", "", "", ""])
+    relabel = rng.sample(
+        [r["item_id"] for r in rows if r["split"] == "heldout"],
+        k=max(1, len([r for r in rows if r["split"] == "heldout"]) // 5),
+    )
+    (out / "relabel_subset.json").write_text(json.dumps(sorted(relabel)))
+    print(f"{len(rows)} items ({len(anchored)} price-anchored); label labels_template.csv, then freeze")
+
+
+if __name__ == "__main__":
+    main()

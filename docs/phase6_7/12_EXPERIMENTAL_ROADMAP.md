@@ -1,6 +1,6 @@
 # 12 Prioritised Phase 6 and Phase 7 experimental roadmaps
 
-Phase 6/7 research round, revision 4.1, 2026-12-29. Nothing here has been started. Every experiment
+Phase 6/7 research round, revision 5, 2026-12-29. Nothing here has been started. Every experiment
 is forward-only and trades nothing. Each one that collects data or writes a journal entry needs
 Brian's explicit yes before it starts, as with earlier collectors.
 
@@ -47,6 +47,23 @@ Revision 3's text is kept in `superseded/12_EXPERIMENTAL_ROADMAP_rev3.md`.
    Power at 16 seasons falls by a few points; the design and timing are unchanged.
 Revision 4's text is kept in `superseded/12_EXPERIMENTAL_ROADMAP_rev4.md`.
 
+**Revision 5 (review of revision 4.1).** Reproduced first (CORRECTIONS_2026-12-29_REV5.md; numbers
+from `scripts/p6p7_rev5.py`, written to `results/p6p7_rev5.json` [C]):
+1. E6-1 chose its benchmark by total error but scored by a win count, and tested a claim against a
+   set against one member. A forecast that copies consensus could lose to guidance on total error
+   and still win 25 of 36 cards against it. The win count is withdrawn. E6-1 now scores scaled
+   absolute error by driver and must beat **every** eligible benchmark (doc 14 §3). No copy, fixed
+   average or mechanical blend passed in any simulated world.
+2. The price is power: at 36 cards a forecaster that removes half of the error left by the best
+   fixed blend passes 26% of the time. E6-1 at 36 cards is a learning record with the score
+   reported; 72 cards would make it a test of a large edge (doc 14 §7). Brian chooses.
+3. E6-2 was scored against 50%; copying history or guidance passed up to 18% of the time. It now
+   compares correct sides with each benchmark's sides (doc 14 §8).
+4. E7-2: the event-eve snapshot is the day D-1 end-of-day record until an account test shows when
+   ThetaData's quote was taken (doc 07 §7.2). Its gate is unchanged; mechanical forecasters pass at
+   most 1.6% after the futility stop under the 16-scored-season protocol. It stays optional.
+Revision 4.1's text is kept in `superseded/12_EXPERIMENTAL_ROADMAP_rev4_1.md`.
+
 **Design principles.**
 1. Measure before money. Each experiment scores forecasts or decisions; none places orders.
 2. Write the stopping rule first. Every experiment states the sample at which it is judged and
@@ -75,21 +92,22 @@ Revision 4's text is kept in `superseded/12_EXPERIMENTAL_ROADMAP_rev4.md`.
 
 ## Phase 6 roadmap
 
-### E6-1 Forward thesis-card journal (priority 1, a pilot; benchmark and gate replaced in revision 4)
+### E6-1 Forward thesis-card journal (priority 1, a pilot; gate replaced in revision 5)
 
 | Field | Detail |
 |---|---|
-| Question | When our thesis disagrees with the market's short-term numbers, is our forecast of the next reported operating figure better than the best simple benchmark or pre-declared average of benchmarks (revision 4.1)? |
-| Design | 36 scored cards over about 12-15 months from at least 12 pre-registered drivers, at most 3 cards per driver. Each card records the price, its forecast of one reported operating quantity (revenue, segment revenue, margin, units or capex) for a named fiscal period ending within 12 months, the five ledger A benchmarks (consensus, bias-adjusted consensus, guidance, historical extrapolation, statistical baseline; doc 13 §3) with their sources and capture times, the reverse-DCF family (doc 13 §5), the variant sentence, kill criteria, catalysts and a probability. Hashed before any outcome. The agent writes the benchmarks and base rates; Brian writes his own views; the agent never fills in Brian's probabilities |
+| Question | When our thesis disagrees with the market's short-term numbers, is our forecast of the next reported operating figure better than every simple benchmark and every pre-declared average of them (revision 5)? |
+| Design | 36 scored cards over about 12-15 months from at least 12 pre-registered drivers, at most 3 cards per driver. Each card records the price, its forecast of one reported operating quantity (revenue, segment revenue, margin, units or capex) for a named fiscal period ending within 12 months, the unit and the declared scale (revision 5: mean absolute four-quarter change over 12 quarters, with a floor; doc 14 §2), the five ledger A benchmarks (consensus, bias-adjusted consensus, guidance, historical extrapolation, statistical baseline; doc 13 §3) with their sources and capture times, missing ones recorded as missing, the reverse-DCF family (doc 13 §5), the variant sentence, kill criteria, catalysts and a probability. Hashed before any outcome. The agent writes the benchmarks and base rates; Brian writes his own views; the agent never fills in Brian's probabilities |
 | Universe | Mid- and small-cap AI infrastructure suppliers first (doc 04 §3), at least a third outside technology as a control; Track A companies excluded until the due dates in principle 6 |
-| Primary measure (the only pass/fail gate) | Ledger A: on each card, is our absolute error on the reported figure smaller than the error of the best benchmark, including the pre-declared averages (row BC), chosen after the fact over all cards (doc 13 §3)? A tie is a loss |
-| Pass | At least 25 of 36 cards win. False pass with no skill: 3.3% or less if within-driver correlation is up to 0.2, 4.3% at 0.3 (exact beta-binomial). Power at correlation 0.2: 60% if the true win rate is 70%, 80% at 75%, 93% at 80%. Revision 4.1: against the best average of benchmarks a given amount of private information buys a lower win rate; in doc 13 §4a a forecaster knowing half the error left after the best fixed average passes about 21%, three quarters about 61%. Mechanical averages pass below 0.1% |
-| What a pass or fail means | A pass is evidence that our short-term operating forecasts beat every simple benchmark and every pre-declared average of them by a wide margin. It is not evidence of valuation skill (ledger B) or of investment returns (ledger C). A fail does not show there is no skill: a real 70% win rate fails 40% of the time |
-| Descriptive measures (no pass or fail) | Ledger B: where our long-run view sits in the reverse-DCF family and how later evidence moves it; ledger C: card return versus sector ETF; Brier and log score on stated events; a driver-level sign test (with 12 drivers, 10 winning drivers would be needed: false pass 1.9% whatever the within-driver correlation); a hierarchical model with driver effects; abstentions |
+| Primary measure (the only pass/fail gate) | Revision 5 (doc 14 §3-§4): ledger A loss = absolute error divided by the card's declared scale. For each benchmark, the differential is averaged within each driver, then across drivers. Exact one-sided driver sign-flip test at 0.05. The benchmark set is the five rules, 18 pre-declared pairwise averages, the mean of available rules and "guidance, else consensus". A benchmark counts if it is present on at least half of the cards and 8 drivers. **Pass only if the test rejects against every counting benchmark.** Scaled squared loss is a pre-declared secondary score |
+| Pass and its rates | No count threshold. Simulated false pass: 0 in 2,000 journals for every copy, average and mechanical blend in each of 10 worlds (heavy tails, strong driver correlation, high missingness, misdeclared scales, 36-96 cards). Power at 36 cards: 26% if the forecaster removes half of the error variance left by the best fixed blend (about 29% smaller typical error), 6.5% if it removes 30%. At 72 cards (24 drivers): 76% and 34% (doc 14 §6) |
+| Revision 4/4.1 gate (withdrawn) | "At least 25 of 36 cards closer than the best benchmark chosen after the fact." The benchmark was chosen by total error and the forecast scored by wins, so a copy of consensus could pass (the review's 36-card example; doc 14 §1). Null pass rates in the revision 5 simulation: revision 4 up to 31%, revision 4.1 up to 1.6% (36-card worlds) |
+| What a pass or fail means | A pass is evidence that our short-term operating forecasts beat every simple benchmark and every pre-declared average of them. It is not evidence of valuation skill (ledger B) or of investment returns (ledger C). A fail at 36 cards shows almost nothing: a large real edge fails about three times in four. Revision 5 default: run 36 cards as a learning record (score reported, no skill claim); decide before card 13 whether to extend to 72 cards for a real test (doc 14 §7) |
+| Descriptive measures (no pass or fail) | Ledger B: where our long-run view sits in the reverse-DCF family and how later evidence moves it; ledger C: card return versus sector ETF; Brier and log score on stated events; win counts against each benchmark; the ex-post convex-combination guard (doc 14 §4); a hierarchical model with driver effects; abstentions; coverage of each benchmark |
 | Revision 3 gate (withdrawn) | "At least 20 of 30 effective cards closer than the price-implied number". Against the constant reverse-DCF path, a forecaster that simply copied consensus passed 35.5% of the time in the synthetic test, and consensus plus its usual beat 50.2% (doc 13 §4) |
-| Interim look and abandon | At 24 resolved cards (8 drivers of 3), stop if 12 or fewer won (futility only; no early success claim). At a within-driver correlation of 0.2 this wrongly stops a real 75% win rate 2.1% of the time and a real 70% rate 5.9%, and stops a no-skill process 57% of the time; a futility stop cannot raise the false-pass rate. Stop at any time if cards average more than 10 hours each, or if fewer than 12 drivers can be filled with 3 cards each within 18 months |
-| Cost | About 2-4 hours a week; no money |
-| Needs from Brian | His yes; time budget; agreement that the journal format may reuse Track A's hash chain in a separate file; agreement to the driver list |
+| Interim look and abandon | At 24 resolved cards (8 drivers of 3), stop if the driver-mean differential against any counting benchmark is zero or below (futility only; no early success claim). It stops 100% of copies and 92-100% of other no-skill forecasters, and a forecaster with the q = 0.5 edge 12% of the time; it costs under half a point of power. Stop at any time if cards average more than 10 hours each, or if fewer than 12 drivers can be filled with 3 cards each within 18 months |
+| Cost | About 2-4 hours a week for 36 cards; about 4-8 for 72 in the same span; no money |
+| Needs from Brian | His yes; time budget; 36 cards as a learning record or 72 as a test; absolute or squared primary loss (before the first card); agreement that the journal format may reuse Track A's hash chain in a separate file; agreement to the driver list |
 
 ### E6-2 Domain-expertise test (inside E6-1)
 
@@ -97,8 +115,8 @@ Revision 4's text is kept in `superseded/12_EXPERIMENTAL_ROADMAP_rev4.md`.
 |---|---|
 | Question | Do Brian's technical judgements on adoption and value capture differ from consensus, and when they differ, are they right more often? |
 | Design | For each technology card, record three things before writing the view: the consensus statement (from transcripts or coverage), the ledger A benchmark numbers, and Brian's technical call. Score only the calls that differ from consensus. At most 3 scored calls per driver (revision 4) |
-| Measure | Share of differing calls that are correct, scored against 50% |
-| Gate | **Descriptive below 20 differing calls from at least 7 drivers.** Then pass at 16 or more of 20 (revision 4; was 15). With 4 drivers of 5 calls and a within-driver correlation of 0.2, the revision 3 mark of 15 passed 6.8% of the time with no skill; the driver cap plus 16 keeps it at or below 5% |
+| Measure | Revision 5 (doc 14 §8): a call differs when the forecast is more than 0.25 of the card's declared scale from consensus. On differing cards, the forecast's side of consensus is compared with each benchmark's side; exact one-sided sign test on the discordant pairs against each benchmark present on at least half the differing cards. Revision 4 scored against 50%, and copying history passed 11%, a blend 18% |
+| Gate | **Descriptive below 20 differing calls from at least 7 drivers.** Then pass only if the sign test rejects against every counting benchmark at 0.05. Simulated null pass 0.4% at most; power 35% at the q = 0.5 edge on 60 cards. The test is not driver-clustered, a known gap; E6-2 stays descriptive unless E6-1 is extended |
 | Abandon | Fewer than 5 differing calls in 12 months (the expertise does not produce variant views). This is a feasibility rule, not a skill test |
 | Cost | Included in E6-1 |
 
@@ -145,7 +163,7 @@ items. Abandon if more than 10% of checked items are wrong, or checking takes lo
 | Question | Three separate questions (revision 4): (1) does our forecast of the earnings-move size beat the raw implied move; (2) does it beat calibrated benchmarks that capture the general volatility premium; (3) does it carry company- or event-specific information those benchmarks lack? Only a pass on (3) is called forecasting skill |
 | When it can start | Only after the E7-1 stage 1 audit passes, because the market's forecast and the archive come from compliant snapshots (doc 07 §7) |
 | Design | 27-50 names (50 if the audit shows them usable; Track A names excluded until their due dates). Before each earnings date, record one number: our forecast standard deviation of the event-window log return. No trade. Event window, market's forecast, exclusions and forecast shape as in revision 3 (kept below) |
-| Event window | From the last close before the announcement to the first close after it: close D to close D+1 for a report after the close on day D, close D-1 to close D for a report before the open on day D |
+| Event window | From the last close before the announcement to the first close after it: close D to close D+1 for a report after the close on day D, close D-1 to close D for a report before the open on day D. Revision 5: the market's forecast comes from the day D-1 end-of-day record in both cases until an account test shows when ThetaData's quote was taken (doc 07 §7.2) |
 | Market's forecast | From the snapshot at the window's starting close. E1 = first listed expiry on or after the window's end; E2 = next listed expiry at least 5 trading days after E1 and before the next earnings date. Each expiry's at-the-money implied volatility (sigma1, sigma2) is the average of the call and put implied volatility from mid quotes at the strike nearest the forward, with the forward from put-call parity at that strike; T1 and T2 are trading days to expiry divided by 252. Ordinary variance rate: sx2 = (sigma2^2 T2 - sigma1^2 T1) / (T2 - T1). Market's SD for the window: s_mkt = sqrt(sigma1^2 T1 - sx2 (T1 - 1/252)) |
 | Exclusions | Fixed in advance and decided from market data before the outcome is known: a quote fails the audit filters (zero bid, ATM spread above 25% of mid, stale quote), sx2 <= 0, or s_mkt^2 <= sx2/252. Excluded events are counted and reported |
 | Forecast shape | The same fixed shape for every forecast and benchmark: Student-t, 4 degrees of freedom, centred at zero, scaled to the stated SD. Normal shape as a secondary check |
@@ -184,7 +202,7 @@ concepts because they explain where option prices come from (doc 06).
 
 ---
 
-## Sequence and decision points (revision 4; unchanged in revision 4.1)
+## Sequence and decision points (revision 5)
 
 Revision 1 said "within about 12-18 months"; revision 2 put E7-2 at 12-15 months; revision 3 at
 about three years. Revision 4: E6-1 needs 36 cards from 12 drivers, written over about 12-15
@@ -198,7 +216,8 @@ judged after 18 seasons. Assuming a start in January 2027:
 | +3 months | 9-12 cards | Check time cost; adjust the card format once |
 | About +12 to +15 months | All 36 cards written | Check that 12 drivers were filled |
 | About +16 to +20 months | E6-1 interim at 24 resolved cards | Futility only |
-| About +24 to +27 months (early 2029) | E6-1 final at 36 cards | Decide whether any direction earns a money experiment (new authorisation needed) |
+| Before card 13 | Extend E6-1 to 72 cards or keep 36 as a learning record | Brian's choice, declared before card 13 is written |
+| About +24 to +27 months (early 2029) | E6-1 final at 36 cards (or interim of the 72-card journal) | Learning record: report the score, no skill claim. If extended, the final 72-card score comes about a year later, at the same pace of 4-8 hours a week (around 2030 at 2-4 hours a week) |
 | About +30 months (mid 2029) | E7-2 futility check after 8 scored seasons | Stop the event-forecast line if the mean d is zero or below |
 | About +54 months (mid 2031) | E7-2 gate after 16 scored seasons | Keep or stop the event-forecast line |
 
@@ -213,11 +232,14 @@ change.
 
 - **E6-6 Cheap model benchmark (new, offline).** Experiments X1, X2, X4, X5, X6 of
   `ai/07_BENCHMARK_EVALUATION_DESIGN.md` on past filings and news: about $12 of batch API calls and
-  about 6 hours of Brian's time, once. Decides which tasks need expensive models. Needs an API key
+  about 6 hours of Brian's time, once. Revision 5: X1, X2 and X6 first, as packages in
+  `experiments/ai/` (about $10 of batch token cost at list prices, $16 with a 1.5x margin and repeat runs, about
+  $20 of cash because of the $5 prepay minimums, three months under a $10 monthly cap; Brian about 13-15 hours; doc
+  EXECUTION_CHECKLIST_REV5.md). Decides which tasks need expensive models. Needs an API key
   and a monthly cap (suggested $10). Excludes the Track A names until 2027-02-28.
 - **E6-1 AI arms (X3).** A1 and A2 forecasts sealed before Brian's H1; H2 after; 30% of cards drawn
   at random for full review; cards tagged familiar, partly familiar or unfamiliar, with up to a third
-  from unfamiliar industry groups. Scored separately; E6-1's 25-of-36 gate is unchanged.
+  from unfamiliar industry groups. Scored separately. Revision 5: E6-1's gate is the doc 14 rule; the AI arms are compared against independently resolved outcomes as in `ai/03_HUMAN_AI_FRAMEWORK.md`, with a time-matched second review without AI.
 - **E6-5 rewritten** as design D1 of `ai/04_AGENT_ARCHITECTURE.md`: L0 must-pass rules, L2 triage
   and extraction, L3 escalation, L4 monthly deep dives, canaries for missed critical events, a cost
   log and a monthly cap.

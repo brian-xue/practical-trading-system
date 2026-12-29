@@ -1,0 +1,24 @@
+# Deterministic baseline for X2, frozen before any item is labelled. An item is flagged if its
+# 8-K item list contains one of these codes or its text contains one of these phrases.
+# Changing this file after labelling starts breaks the protocol lock.
+item_codes: ["1.01", "1.02", "1.03", "2.04", "2.05", "2.06", "3.01", "4.01", "4.02", "5.01", "5.02"]
+phrases:
+  - going concern
+  - substantial doubt
+  - material weakness
+  - restatement
+  - non-reliance
+  - bankruptcy
+  - chapter 11
+  - delist
+  - default
+  - covenant
+  - impairment
+  - lawsuit
+  - subpoena
+  - investigation
+  - cybersecurity incident
+  - guidance
+  - outlook
+  - merger agreement
+  - tender offer

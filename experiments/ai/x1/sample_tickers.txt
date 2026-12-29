@@ -1,0 +1,9 @@
+# 48 US issuers across 12 industries, 4 per industry, mixed size. Track A companies and AI
+# infrastructure suppliers whose filings centre on hyperscaler spending are left out on purpose.
+# Familiar to the owner (networking, semis outside AI accelerators, data-centre equipment):
+CSCO NTGR CIEN EXTR  TXN ADI MCHP ON  KEYS NTAP JBL FFIV
+# Partly familiar (software, payments, industrial tech):
+ADBE INTU PAYX ADP  V MA FIS GPN  ROK EMR AME ITW
+# Unfamiliar (insurance, banks, REITs, biotech, consumer, energy):
+TRV ALL PGR CINF  FITB KEY HBAN RF  O PLD SPG PSA  VRTX REGN BIIB INCY
+KO PEP CL KMB  XOM CVX COP EOG

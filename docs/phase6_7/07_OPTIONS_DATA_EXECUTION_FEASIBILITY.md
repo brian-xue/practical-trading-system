@@ -1,6 +1,7 @@
 # 07 Options data and execution feasibility audit
 
-Phase 6/7 research round, revision 4, 2026-12-29 (sections 1-6 are revision 1; section 7 is new
+Phase 6/7 research round, revision 5, 2026-12-29 (revision 5 corrects the Alpaca and ThetaData rows
+and adds the leakage rule in 7.2, see CORRECTIONS_2026-12-29_REV5.md; sections 1-6 are revision 1; section 7 is new
 and replaces the source table and the E7-1/E7-2 archive plan where they disagree). Tags: [E] published fact (checked = provider or
 publisher page read in this round), [C] calculation, [A] assumption, [I] interpretation.
 
@@ -151,9 +152,9 @@ needs a check from Brian's Mac before any experiment relies on it.
 |---|---|---|
 | Cboe delayed quote tables (cboe.com) | Site terms (last updated 2022-11-16): you may "view, print and download one copy of the Materials for your personal non-commercial use" and may not "store either in hard copy or in an electronic retrieval system" without prior written consent; materials are "not intended for trading purposes". The Use of Cboe Content page requires a signed licence for any use of Cboe data [E, verified] | **Excluded** from any collector or archive. Manual viewing only. Revision 1 listed it as a source "manual or scraped"; scraping is withdrawn |
 | Yahoo Finance | Terms of Service section 2(d): no access or collection of data "using any automated means, devices, programs... robots, spiders, scrapers, data mining tools... for any purpose without our express, prior permission" [E, verified] | **Excluded** |
-| Alpaca, Basic (free) plan | Options feed is the "Indicative Pricing Feed": "a free derivative of the original OPRA feed"; "the quotes are not actual OPRA quotes, they're just indicative derivatives"; indicative trades are delayed 15 minutes. Historical options data only "since February 2024", and on Basic only the latest 15 minutes of history; 200 historical calls a minute. Since 2026-11-10 the API defaults to OPRA only for accounts with a real-time subscription and a signed OPRA agreement, otherwise to indicative [E, verified] | Allowed through the API on Brian's own account (the API is the provider's intended interface). **But indicative quotes are not exchange quotes**, so an implied move computed from them is a model of the market's forecast, not the market's forecast. Usable for E7-1 (descriptive) only after the audit in 7.3; **not** accepted as the primary benchmark for E7-2 unless the audit shows indicative mids sit inside a closing OPRA-sourced bid/ask on almost every event (7.3) |
+| Alpaca, Basic (free) plan | Options feed is the "Indicative Pricing Feed": "a free derivative of the original OPRA feed"; "the quotes are not actual OPRA quotes, they're just indicative derivatives"; indicative trades are delayed 15 minutes. Historical options data only "since February 2024" [E, verified]. On Basic the restriction on the "latest 15 minutes" means the most recent 15 minutes are withheld, not that history is limited to 15 minutes (revision 4 read it the wrong way round; corrected in revision 5) [E, verified]; 200 historical calls a minute. A public forum report says historical option quote requests returned HTTP 404 on a free account [E, unverified forum post]: whether Basic returns historical option bid/ask at all needs an account test. Since 2026-11-10 the API defaults to OPRA only for accounts with a real-time subscription and a signed OPRA agreement, otherwise to indicative [E, verified] | Allowed through the API on Brian's own account (the API is the provider's intended interface). **But indicative quotes are not exchange quotes**, so an implied move computed from them is a model of the market's forecast, not the market's forecast. Usable for E7-1 (descriptive) only after the audit in 7.3; **not** accepted as the primary benchmark for E7-2 unless the audit shows indicative mids sit inside a closing OPRA-sourced bid/ask on almost every event (7.3) |
 | Alpaca, Algo Trader Plus | $99 a month; OPRA real-time feed, no history restriction [E, verified] | Paid. Not proposed; listed as the fallback if free data fail and Brian decides to pay |
-| ThetaData, Free tier | End-of-day options data, 1-day delay, history from 2023-06-01 (the page also says "1 year of free historical EOD"), about 20-30 requests a minute; quotes, open interest and Greeks only on paid tiers [E, verified]. Whether the free end-of-day record includes the closing bid and ask, and the licence terms for a private archive, are not on that page | **Candidate primary source for E7-2 event-eve snapshots, untested.** Needs: field list, closing bid/ask present, terms that allow a private archive, behaviour at 20 requests a minute for about 27 names |
+| ThetaData, Free tier | End-of-day options data, 1-day delay, history from 2023-06-01 (the page also says "1 year of free historical EOD"), about 20-30 requests a minute; quotes, open interest and Greeks only on paid tiers; requires the Theta Terminal running locally [E, verified]. The EOD endpoint's documented schema has bid, ask, sizes and exchanges, a `created` time and a `last_trade` time; "Theta Data generates a national EOD report at 17:15 ET each day" and "the quote in the response represents the last NBBO reported by OPRA at the time of report generation" [E, verified on the API docs]. There is no timestamp on the quote itself. Whether the Free tier returns the quote fields (the pricing page lists quotes as paid), and the licence for a private archive, need an account test [untested] | **Candidate primary source for E7-2 event-eve snapshots, untested.** Needs: field list, closing bid/ask present, terms that allow a private archive, behaviour at 20 requests a minute for about 27 names |
 | Massive (formerly Polygon), Options Basic | $0 a month, end of day, 2 years of history, 5 API calls a minute, individual use; no quotes listed (aggregates only); quotes start at Options Advanced, $199 a month [E, verified] | Cross-check only (closing trade prices, not bid/ask). Not enough for an implied-move benchmark |
 | Tradier | Real-time options data only for Tradier brokerage account holders; sandbox delayed 15 minutes, no Greeks; data use "must be in connection with your trading activity at Tradier"; research and backtesting described as outside the intended use [E, verified] | **Excluded** for a research archive |
 | Schwab Trader API | Needs a Schwab brokerage account and developer approval; the developer terms sit behind a sign-in and could not be read here | **Untested.** Usable only if Brian has an account and the terms, read by him, allow a private research archive |
@@ -173,12 +174,25 @@ separate:
 
 The E7-2 archive runs on its own, needs no daily collector, and does not end when E7-1 ends.
 
+**Post-announcement leakage (revision 5).** ThetaData's EOD quote is the last NBBO at 17:15 ET,
+after the 16:00 close and after most after-close earnings releases (typically 16:00-16:30 ET).
+Equity options stop trading at 16:00, but quotes can still be updated or withdrawn after the
+close, and the record carries no quote timestamp to show when the NBBO was set. So for an
+announcement after the close on day D, the day-D EOD record may already reflect the news.
+Until an account test shows the quote time on known announcement days, E7-2 uses the day D-1
+EOD record for after-close announcements and day D-1 for before-open announcements on day D, and
+treats the D record as contaminated. This costs one day of time decay in the implied move, which
+the E7-2 null tests absorb (doc 12).
+
 ### 7.3 Acquisition plan and quality checks (none of this has run)
 
 1. **Mac check (Brian, about 30 minutes, needs his yes):** for 5 names, pull one end-of-day
    options record from ThetaData Free and the Alpaca indicative snapshot at the same close. Record:
    fields present, bid/ask present, timestamp, rate limits met. Read each provider's licence for a
-   private archive.
+   private archive. Revision 5 adds: one Alpaca historical option quote request for a date at least
+   a week back (does Basic return it or 404?), and for 3 past after-close earnings days, the
+   ThetaData EOD record on day D versus D-1 (does the day-D NBBO already show the post-announcement
+   move?).
 2. **Primary source for E7-2's market forecast:** the first source that passes step 1 with closing
    bid and ask, in this order: ThetaData Free; Schwab Trader API if Brian has an account and its
    terms allow it; Alpaca indicative only if the step 4 agreement test passes.
@@ -205,6 +219,10 @@ The E7-2 archive runs on its own, needs no daily collector, and does not end whe
 | Yahoo terms forbid automated collection without permission | Verified 2026-12-29 |
 | Alpaca free options data are indicative, not OPRA; history since Feb 2024; OPRA needs the $99 plan and the OPRA agreement | Verified 2026-12-29 |
 | ThetaData has a free end-of-day options tier | Verified 2026-12-29 (fields and licence untested) |
+| ThetaData EOD quote = last OPRA NBBO at 17:15 ET, no quote timestamp | Verified on the API docs 2026-12-29 |
+| ThetaData Free returns bid/ask in the EOD record | **Needs account test** |
+| Alpaca Basic returns historical option quotes (one forum report of HTTP 404) | **Needs account test** |
+| Alpaca "latest 15 minutes" restriction = most recent 15 minutes withheld | Verified 2026-12-29 (revision 4 misread it) |
 | Any free source supplies usable closing bid/ask for 27 names on event eves | **Untested** |
 | Indicative mids are close enough to exchange mids for an implied-move benchmark | **Untested** (step 4) |
 | Schwab Trader API terms allow a private research archive | **Untested** |

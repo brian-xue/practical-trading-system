@@ -1,6 +1,7 @@
 # 08 Stock-versus-options instrument selection framework
 
-Phase 6/7 research round, revision 4, 2026-12-29 (section 3 recomputed with model pricing in
+Phase 6/7 research round, revision 5, 2026-12-29 (revision 5 corrects the per-year loss in
+section 3.5, see CORRECTIONS_2026-12-29_REV5.md; section 3 recomputed with model pricing in
 revision 2, see CORRECTIONS_2026-12-29.md; revision 4 adds section 3.5 on whole contracts and
 account size and a note to section 4, see CORRECTIONS_2026-12-29_REV4.md). Tags: [E] published measurement, [C] calculation
 (`scripts/p6p7_calcs.py`, `src/pts/research/options_econ.py`, output `results/p6p7_calcs.json`),
@@ -176,8 +177,11 @@ OTM 120 call). How many of those 45 an account can actually execute:
 In the 39 cells where the OTM call wins on paper (1% budget), a $5k account ends up in the sector
 ETF in 29 and the stock in 10; a $25k account in the ETF in 15 and the stock in 24; a $100k account
 holds the call in 15. Executing the best available instrument instead of the paper winner gives up,
-on average over those cells, 0.35% of the account's annual log growth at $5k and 0.21% at $100k,
-about 70% and 40% of the paper advantage. The independent review's count on its own 15 winning
+on average over those cells, 0.36% of log growth per year at $5k, 0.31% at $25k, 0.27% at $50k
+and 0.19% at $100k, about 74%, 64%, 57% and 39% of the paper advantage per year. (Revision 4 gave
+0.35% and 0.21% and called them annual; those were the mean gaps over each cell's whole horizon,
+which runs 0.5, 1 or 2 years. Revision 5 divides each cell's gap by its expiry before averaging;
+`scripts/p6p7_rev5.py`, key `doc08_annualisation`. The conclusion does not change.) The independent review's count on its own 15 winning
 cells (0/15 executable up to $50k, 3/15 at $100k) is reproduced exactly; the minimum account for
 those cells is $73k to $212k.
 

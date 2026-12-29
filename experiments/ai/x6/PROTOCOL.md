@@ -1,0 +1,92 @@
+# X6: does an AI summary make the owner read filings faster without missing things?
+
+Status: prepared, not run. The owner runs the sessions; Claude does not take part in them and does
+not see the answers before scoring. `assignment.json` and `quiz.json` are hashed into
+`protocol.lock` before session 1.
+
+## Question
+
+Reading a quarterly filing with an AI summary beside it, compared with reading it alone: how much
+time is saved, and is anything lost in comprehension, factual accuracy, risks noticed and the
+quality of a simple forecast? Separately for industries the owner knows and ones the owner does
+not.
+
+## Design
+
+- 8 companies: 4 from industries the owner knows, 4 from ones the owner does not, drawn by
+  `design.py` (seed 20270104). Track A companies are excluded.
+- Two consecutive 10-Q filings per company (filing 1 and filing 2, about a quarter apart), both
+  filed before 2026-01-01, so the next filing that resolves the forecast already exists.
+- Each company is read twice, once with AI and once without. Which filing gets AI is balanced
+  within each familiarity group (2 companies AI-first, 2 AI-second). Reading a company's second
+  filing is easier than its first whatever the condition; the balance makes that learning effect
+  cancel, and `estimate` reports it separately (lam).
+- The same document is never read twice. That avoids the bias of reading one text first with and
+  then without help.
+- 16 documents in 4 sessions of 4, all first filings before any second filing, each session
+  ordered AI, plain, plain, AI or the reverse.
+- Documents: MD&A plus the notes on liquidity, debt and contingencies, cut to about 5,000 words
+  (15 to 25 minutes of reading).
+
+## Measures
+
+Recorded by `session.py` for each document:
+
+- Reading time (seconds, timer paused on request).
+- Comprehension and factual accuracy: 10 short-answer questions from the sealed quiz, at least 4
+  from the notes and liquidity sections rather than the overview, so the quiz does not only reward
+  what a summary tends to cover.
+- Missed risks: the owner lists the material risks seen; scored against a key of 3 to 6 risks per
+  document, each with a supporting quote.
+- Decision quality: probability that next quarter's revenue is above this quarter's, scored by
+  Brier score against the next 10-Q. Answers where the owner says they remember the actual result
+  are excluded.
+- Knowledge kept: the same 3 questions per company asked again at the start of the next session.
+
+## Materials
+
+- Summaries: claude-sonnet-5-6, one frozen prompt (`materials/summary_prompt.txt`), written only
+  for the 8 AI-condition documents.
+- Quiz and risk key: gpt-6.1-terra, from a different provider so the summariser does not set the
+  test, each answer with a verbatim quote that is checked against the document; a question whose
+  quote is not found is dropped and regenerated. The owner checks the key before sealing, without
+  seeing which documents are AI-condition.
+- Grading: the owner grades short answers against the key in `grades.csv` from a sheet without the
+  condition column.
+
+## What 8 companies can and cannot show
+
+With 8 companies and a within-company standard deviation of about 0.3 in log reading time, the
+standard error of the time effect is about 0.15. A 30% time saving has roughly two-in-three power
+to show up; a 10% saving will not. Comprehension, risks and the forecast are exploratory at this
+size: they can show a large loss but cannot show "no loss". The lite version (6 companies, 12
+documents) is weaker still and only checks that the procedure works.
+
+## Decision rules (fixed now)
+
+- Use AI summaries for routine filing reading if time falls by at least 20% (point estimate) and
+  quiz accuracy and risks found are each no more than 1 point (of 10) or 1 risk lower on average.
+- Do not use them if quiz accuracy or risks found fall by 2 or more on average, whatever the time
+  saving; that is the pattern of a summary replacing reading.
+- Otherwise, inconclusive: keep reading without summaries and, if wanted, run another 8 companies.
+- Familiar and unfamiliar industries are reported separately; a difference between them is
+  exploratory.
+
+## Cost
+
+Summaries about $0.11 and quiz about $0.18 (month 3 of the $10 schedule).
+
+## Owner effort
+
+About 7.5 hours: 16 documents at about 20 minutes reading plus 8 minutes of questions, in 4
+sessions on different days, plus about 45 minutes checking the quiz key and 30 minutes grading.
+Lite version about 5.5 hours.
+
+## Steps
+
+1. `design.py`, then `build_materials.py` on the owner's machine (SEC hosts).
+2. With approval: `make_summaries_and_quiz.py` (paid generation not yet wired; `--mock` for a dry
+   run). Owner checks the key.
+3. `freeze.py --exp x6 --data runs/ai/x6`.
+4. Four sessions with `session.py`, on separate days.
+5. Enter grades and outcomes, run `score.py`, apply the rules.

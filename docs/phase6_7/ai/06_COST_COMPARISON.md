@@ -1,138 +1,180 @@
-# P6 Part 2, doc 06: Model and infrastructure cost comparison, and the return needed to pay for it
+# P6 Part 2, doc 06: Model and infrastructure cost comparison (revision 5)
 
-Phase 6, AI-assisted research direction. Written 2026-12-29. Offline calculation:
-`scripts/p6_ai_costs.py` writes `docs/phase6_7/results/p6_ai_costs.json`. The script makes no API
-calls. Prices were read from official pages on 2026-12-29 and will change.
+Phase 6, AI-assisted research direction. Revision 5, 2026-12-29. Offline calculation:
+`scripts/p6_ai_costs_rev5.py` writes `docs/phase6_7/results/p6_ai_costs_rev5.json`. The script
+makes no API calls. Revision 1 (`scripts/p6_ai_costs.py`, kept unchanged) is in
+`../superseded/ai_06_COST_COMPARISON_v1.md`; its §4 (the return needed to pay for it) still holds
+and is not repeated here.
 
-## 1. Prices used (USD per 1M tokens)
+## 1. What revision 1 got wrong
 
-| Provider | Model | Tier | Input | Output | Cached input | Batch |
-|---|---|---|---|---|---|---|
-| Anthropic | claude-haiku-5-5 (prompts up to 100K) | L2 | 0.10 | 0.50 | 0.01 | 50% off |
-| Anthropic | claude-sonnet-5-6 | L3 | 2.00 | 10.00 | 0.10 | 50% off |
-| Anthropic | claude-opus-5-6 | L4 | 4.00 | 20.00 | 0.20 | 50% off |
-| Anthropic | claude-fable-5-2 | L4 | 8.00 | 40.00 | 0.20 | 50% off |
-| OpenAI | gpt-6-luna | L2 | 0.10 | 0.50 | 0.01 | 50% off |
-| OpenAI | gpt-6.1-terra | L3 | 1.00 | 5.00 | 0.05 | 50% off |
-| OpenAI | gpt-6.3-astra | L4 | 8.00 | 40.00 | 0.40 | 50% off |
-| Google | gemini-3.1-flash-lite | L2 | 0.25 | 1.50 | 0.025 | 50% off |
-| Google | gemini-3.5-flash | L3 | 1.50 | 9.00 | 0.15 | 50% off |
-| Google | gemini-3.1-pro-preview (prompts up to 200k) | L4 | 2.00 | 12.00 | not used | 50% off |
-| DeepSeek | deepseek-flash, peak / off-peak | L2 | 0.30 / 0.15 | 1.20 / 0.60 | 0.006 at peak | none listed |
+1. **Tiers were compared on different workloads.** The flagship design ran triage on every item
+   while the cascade ran it on filtered items, so the gap mixed model price with filtering and
+   coverage. §4 now prices every tier on one identical workload, and §5 separates the levers.
+2. **Caching was overstated.** Most prompts in the workload were below the providers' minimum
+   cacheable length (1,024 tokens assumed), and cache writes were not charged. Revision 5 caches
+   only prefixes at or above the minimum, charges writes (Anthropic 1.25x input for the 5-minute
+   cache; Gemini 4 models 1.25x from 2027-01-12) and amortises them over the run of items that
+   reuse the prefix. Caching now saves cents, not dollars.
+3. **One Gemini price was outdated.** "gemini-3.5-flash $1.50/$9.00" no longer exists as listed:
+   Google's deprecation page routes 3.5 Flash to 3.6 Flash and 3.7 Flash to 3.8 Flash, both
+   $0.75/$3.75 until 2026-12-31 and $1.50/$7.50 from 2027-01-01.
+4. **One-time experiment costs and recurring costs were not separated** (§7).
 
-Notes:
-- Anthropic: Haiku 5.5 is $0.50/$2.50 above 100K-token prompts; cache writes cost 1.25x input
-  (5-minute) or 2x (1-hour). Web search $10 per 1,000 searches; web fetch costs only tokens.
-- Google: Flash and Flash-Lite have a free tier whose content "Used to improve our products"; Pro
-  has none. Search grounding has 5,000 free prompts a month, then $14 per 1,000.
-- DeepSeek: off-peak is outside 01:00-04:00 and 06:00-10:00 UTC on weekdays. Its data-use terms
-  were not reviewed.
-- Search: Brave Search API $5 per 1,000 requests with a $5 monthly credit.
-- Sources: platform.claude.com/docs/about-claude/pricing, developers.openai.com/api/docs/pricing,
-  ai.google.dev/gemini-api/docs/pricing, api-docs.deepseek.com, Brave's API pricing page, Google
-  Cloud free-tier documentation (URLs in the JSON).
+## 2. Prices used (USD per 1M tokens, checked 2026-12-29 on the providers' own pages)
 
-## 2. Existing costs vs incremental costs; subscriptions vs API
+| Provider | Model | Tier here | Input | Output | Cache read | Cache write | Free tier | Note |
+|---|---|---|---|---|---|---|---|---|
+| Anthropic | claude-haiku-5-5 | small | 0.10 | 0.50 | 0.010 | 1.25x input | no | <=100K prompt |
+| Anthropic | claude-sonnet-5-6 | mid | 2.00 | 10.00 | 0.100 | 1.25x input | no |  |
+| Anthropic | claude-opus-5-6 | flagship | 4.00 | 20.00 | 0.200 | 1.25x input | no |  |
+| Anthropic | claude-fable-5-2 | flagship | 8.00 | 40.00 | 0.200 | 1.25x input | no | reference only |
+| Openai | gpt-6-luna | small | 0.10 | 0.50 | 0.010 | none | no |  |
+| Openai | gpt-6.1-terra | mid | 1.00 | 5.00 | 0.050 | none | no |  |
+| Openai | gpt-6.2-sol | mid | 2.00 | 10.00 | 0.100 | none | no |  |
+| Openai | gpt-6.3-astra | flagship | 8.00 | 40.00 | 0.400 | none | no |  |
+| Google | gemini-3.5-flash-lite | small | 0.30 | 2.50 | 0.030 | none | no |  |
+| Google | gemini-3.1-flash-lite | small | 0.25 | 1.50 | 0.025 | none | no | shutdown 2027-05-07 |
+| Google | gemini-3.8-flash | flash | 1.50 | 7.50 | 0.150 | none | yes | 0.75/3.75 until 2026-12-31; 3.7 Flash routes here |
+| Google | gemini-4-hydrogen | flash | 1.50 | 7.50 | 0.150 | 1.25x input | yes |  |
+| Google | gemini-4-carbon | flagship | 4.00 | 20.00 | 0.400 | 1.25x input | no |  |
 
-- **Claude paid plans and the API are separate products.** Anthropic's help centre states that
-  "Claude paid plans and the Claude Console are separate products" and that API usage is billed
-  separately. Max, Ultra and Team plans include monthly API credits; Pro is not listed as including
-  them. We do not know Brian's plan, so we count API use as incremental unless he confirms credits.
-- **Interactive use is not automation.** Using a chat subscription by hand (as Brian does now) is an
-  existing cost. Running a scheduled pipeline needs API keys. We did not assume that any consumer
-  subscription allows automated use.
-- **Existing costs not counted here:** his current subscriptions, his Mac, his internet, the Phase 5
-  VM while promotional credits last (to about early March 2027).
-- **Incremental costs counted:** API tokens, paid search above free credits, any new cloud compute,
-  local electricity for L1, paid data, and human time.
+Batch processing is 50% off at all three providers. Sources: https://platform.claude.com/docs/en/about-claude/pricing,
+https://platform.claude.com/docs/en/build-with-claude/prompt-caching, https://developers.openai.com/api/docs/pricing,
+https://aistudio.google.com/docs/pricing, https://ai.google.dev/gemini-api/docs/deprecations (all checked
+2026-12-29). Not verified: Third-party reports that Gemini 2.5 Pro routes to 3.8 Flash and 2.5 Flash to 3.5 Flash-Lite from 2026-12-01; the official changelog copies read end 2026-10-30.; OpenAI minimum cacheable prompt length (not stated on the pricing page; 1,024 assumed).; Minimum prepaid purchase outside Anthropic ($5 assumed for OpenAI; Google bills in arrears).
 
-## 3. Monthly cost by architecture (default workload)
+- **Anthropic.** Prepaid credit, minimum purchase $5. Claude Max ($100 a month of API credit),
+  Ultra ($200) and Team ($20 or $100 by seat type) include monthly API credits; Pro does not. If
+  Brian has one of those plans, the Anthropic share of every table below is covered by credit he
+  already pays for.
+- **Google.** The free tier covers 3.8 Flash, 3.6 Flash and Gemini 4 Hydrogen, with the condition
+  that content is "used to improve our products". Free-tier use is shown separately (§8) and is
+  not assumed by default. Gemini 3.1 Flash-Lite shuts down on 2027-05-07, so it is not used for
+  experiments that may run past then.
+- **OpenAI.** Cached input discount shown; no separate write charge.
 
-Default workload: 60 watch-list names, 20 news items per name a month, 1.5 filings per name, 20
-transcripts, a discovery scan of 4,500 filings over 3,000 names, 4 deep dives, 200 searches. Batch
-and caching on where the provider supports them.
+## 3. Gemini routing and the January 2027 change
 
-| Architecture | Anthropic | OpenAI | Google | Cheapest mix |
+From 2027-01-01 the Flash price doubles ($0.75/$3.75 to $1.50/$7.50). On the routed Google stack
+that raises the monthly estimate from $3.62 to
+$3.84. Requests to retired model names are redirected by Google (3.5 Flash to
+3.6 Flash, 3.7 Flash to 3.8 Flash), so a pinned name can change model and price without a code
+change. The X1/X2 adapters log the model name returned by the API on every call, and a run whose
+returned name differs from the requested one is flagged in the cost log.
+
+## 4. Tiers on an identical workload (monthly USD)
+
+Same 60-name workload for every row (news triage, filing and transcript extraction, discovery
+triage, escalated analysis, deep dives; token counts in the JSON key `workload`), same coverage,
+no filtering; only the model tier changes.
+
+| Provider | Tier for every stage | No batch, no cache | Batch | Batch and cache |
 |---|---|---|---|---|
-| A0 rules and Brian only | $0 | $0 | $0 | $0 |
-| A1 flagship model for everything | $90.44 | $180.88 | $47.92 | $90.44 |
-| A2 one mid-tier model, watch list only | $3.52 | $1.76 | $2.85 | $1.76 |
-| A3 cascade L0-L4 | $2.24 | $2.66 | $1.91 | $1.94 |
-| A4 cascade with local L1 filter | $1.83 | $2.63 | $1.52 | $1.83 |
-| A5 daily multi-agent per stock (TradingAgents-style) | $301.04 | $150.52 | $260.29 | $150.52 |
+| Anthropic | small | $0.69 | $0.38 | $0.31 |
+| Anthropic | mid | $13.85 | $7.58 | $6.18 |
+| Anthropic | flagship | $27.69 | $15.15 | $12.36 |
+| Openai | small | $0.69 | $0.38 | $0.31 |
+| Openai | mid | $6.92 | $3.79 | $3.08 |
+| Openai | flagship | $55.38 | $30.30 | $24.65 |
+| Google | small | $2.46 | $1.36 | $1.16 |
+| Google | mid | $10.38 | $5.68 | $4.68 |
+| Google | flagship | $27.69 | $15.15 | $12.51 |
 
-Cheapest mix: DeepSeek off-peak at L2, gpt-6.1-terra at L3, claude-opus-5-6 at L4. A4 includes
-about $0.41 of local electricity. Search fits inside Brave's free credit at 200 searches.
+## 5. Where the savings come from (monthly USD)
 
-**Without batch or caching** (Anthropic): A3 $5.89, A1 $92.68, A5 $332.64. Batch and caching
-matter most for the cascade (a 62% cut) and little for the flagship-everything design, whose cost is
-dominated by non-batchable triage.
+Levers applied in order, starting from every stage on the flagship with no filter, no batch and no
+cache. "Saving" is the step's own saving given the steps above it; "alone" is the saving of that
+lever applied by itself to the starting point. The two disagree because the levers overlap: once
+cheap models do the triage, filtering it saves little.
 
-**Where A3's money goes** (Anthropic): L3 escalated analysis $1.12, L4 deep dives $0.98, all L2
-triage and extraction together about $0.15.
+Anthropic stack:
 
-**If the workload grows** (Anthropic stack vs every stage on Haiku):
+| Step | Cost after | Saving | Saving alone |
+|---|---|---|---|
+| start: every stage on the flagship, no filter, no batch, no cache | $110.11 | | $110.11 |
+| model selection (small/mid/flagship by stage) | $6.56 | $103.55 | $103.55 |
+| deterministic filter (rules, 8-K item codes) | $4.50 | $2.06 | $82.42 |
+| local model filter on the Mac | $4.68 | $-0.18 | $74.29 |
+| batch processing | $3.85 | $0.83 | $53.75 |
+| prompt caching (writes charged) | $3.76 | $0.09 | $33.14 |
+| discovery coverage cut to a third | $3.75 | $0.01 | $55.48 |
 
-| Scale | A1 | A3 | A3 all-Haiku | A5 | A5 all-Haiku |
-|---|---|---|---|---|---|
-| x1 | $90 | $2.24 | $0.23 | $301 | $15 |
-| x3 | $271 | $6.73 | $0.68 | $903 | $45 |
-| x10 | $909 | $27.44 | $7.27 | $3,015 | $156 |
+Google stack:
 
-**Smallest monthly budget that fits** (of $0, $5, $10, $25, $50, $100): A0 fits $0; A2, A3 and A4
-fit $5 on every stack; A1 fits $50 on Google and $100 on Anthropic, and no budget on OpenAI; A5 fits
-none.
+| Step | Cost after | Saving | Saving alone |
+|---|---|---|---|
+| start: every stage on the flagship, no filter, no batch, no cache | $110.11 | | $110.11 |
+| model selection (small/mid/flagship by stage) | $12.28 | $97.83 | $97.83 |
+| deterministic filter (rules, 8-K item codes) | $5.55 | $6.73 | $82.42 |
+| local model filter on the Mac | $5.20 | $0.35 | $74.29 |
+| batch processing | $4.11 | $1.09 | $53.75 |
+| prompt caching (writes charged) | $4.00 | $0.11 | $31.39 |
+| discovery coverage cut to a third | $3.97 | $0.03 | $55.48 |
 
-## 4. The return needed to pay for it
+Model selection does almost all the work. The local filter costs more in electricity (about
+$0.41 a month) than it saves in tokens once small models do the triage. Reduced coverage saves
+cents and loses information, so it is not recommended.
 
-Required extra annual return = 12 x monthly cost / capital at work. For the whole account and for a
-25% active sleeve:
+## 6. Monthly estimates with and without batch and cache (routed: small for triage and extraction, mid for escalation, flagship for deep dives)
 
-| Account | Budget $5 | $10 | $25 | $50 | $100 | Brian's time, 3 h/week at $25/h |
-|---|---|---|---|---|---|---|
-| $5k (whole) | 1.2% | 2.4% | 6.0% | 12.0% | 24.0% | 78% |
-| $5k (25% sleeve) | 4.8% | 9.6% | 24.0% | 48.0% | 96.0% | 312% |
-| $10k (whole) | 0.6% | 1.2% | 3.0% | 6.0% | 12.0% | 39% |
-| $10k (25% sleeve) | 2.4% | 4.8% | 12.0% | 24.0% | 48.0% | 156% |
-| $25k (whole) | 0.24% | 0.48% | 1.2% | 2.4% | 4.8% | 15.6% |
-| $25k (25% sleeve) | 0.96% | 1.92% | 4.8% | 9.6% | 19.2% | 62.4% |
-| $50k (whole) | 0.12% | 0.24% | 0.6% | 1.2% | 2.4% | 7.8% |
-| $50k (25% sleeve) | 0.48% | 0.96% | 2.4% | 4.8% | 9.6% | 31.2% |
-| $100k (whole) | 0.06% | 0.12% | 0.3% | 0.6% | 1.2% | 3.9% |
-| $100k (25% sleeve) | 0.24% | 0.48% | 1.2% | 2.4% | 4.8% | 15.6% |
+| Provider | Option | USD a month |
+|---|---|---|
+| Anthropic | routed, rules filter, no batch, no cache | $4.50 |
+| Anthropic | routed, rules filter, batch | $3.55 |
+| Anthropic | routed, rules filter, batch, cache | $3.43 |
+| Anthropic | routed, rules + local filter, batch, cache | $3.76 |
+| Anthropic | as above, discovery coverage cut to a third | $3.75 |
+| Openai | routed, rules filter, no batch, no cache | $6.44 |
+| Openai | routed, rules filter, batch | $5.83 |
+| Openai | routed, rules filter, batch, cache | $5.73 |
+| Openai | routed, rules + local filter, batch, cache | $6.06 |
+| Openai | as above, discovery coverage cut to a third | $6.05 |
+| Google | routed, rules filter, no batch, no cache | $5.55 |
+| Google | routed, rules filter, batch | $4.08 |
+| Google | routed, rules filter, batch, cache | $3.84 |
+| Google | routed, rules + local filter, batch, cache | $4.00 |
+| Google | as above, discovery coverage cut to a third | $3.97 |
 
-The $0 budget needs 0% for tokens. The time column ($325 a month) is the same whatever architecture
-is chosen, and it is the largest cost at every account size. If Brian counts the time as a hobby,
-the token hurdle for a cascade (A3, about $2-6) is under 0.5% a year above $25k, and under 0.1% at
-$100k. If he counts it at $25 an hour, nothing in this project pays below about $50k unless it
-saves him time.
+These are recurring costs of a pipeline that does not exist and is not approved
+(`recurring_is_not_approved`). Quality is unmeasured, which is what X1 and X2 are for.
 
-**Maintenance and failure recovery** are part of the time column: a pipeline breaks when a source
-changes format, a model is retired, or a key expires. We assume about 1-2 hours a month once
-running, inside the 3 hours a week.
+## 7. One-time experiment costs
 
-**Data.** The plan uses free sources: SEC EDGAR, company investor-relations pages, free
-end-of-day option data (Phase 6/7 doc 07). Paid real-time OPRA option data through Alpaca costs
-$99 a month and would need a 12% return on $10k to justify; it is not proposed.
+| Experiment | Items | Batch, cached prefixes | No batch | Per model (batch) |
+|---|---|---|---|---|
+| X1_extraction | 48 | $6.58 | $13.17 | claude-haiku-5-5 $0.07, gpt-6-luna $0.07, gemini-3.5-flash-lite $0.28, gemini-3.8-flash $1.09, claude-sonnet-5-6 $1.45, gpt-6.1-terra $0.72, claude-opus-5-6 $2.90 |
+| X2_triage | 700 | $3.20 | $6.39 | claude-haiku-5-5 $0.08, gpt-6-luna $0.08, gemini-3.5-flash-lite $0.28, gemini-3.8-flash $1.21, claude-sonnet-5-6 $1.54 |
+| X6_summaries | 8 | $0.11 | $0.23 | claude-sonnet-5-6 $0.11 |
+| X6_quiz | 16 | $0.18 | $0.35 | gpt-6.1-terra $0.18 |
 
-## 5. Quality-cost frontier
+Total one-time token cost of X1, X2 and X6: $16.21 with a 1.5x
+margin for retries and longer outputs; cash paid $19.70 because
+of the $5 prepaid minimums (unused credit stays in the account).
 
-Cost is now known to within a factor of two. Quality is not measured at all: no model has been
-scored on our tasks. So the frontier today is a cost frontier with break-even conditions:
+## 8. Schedule that respects a $10 monthly budget (a proposal, not spending approval)
 
-- A3/A4 cost $2-6 a month. They are worth it if they save Brian about 5-15 minutes a month at
-  $25 an hour, before any effect on returns.
-- A1 costs $48-181 a month for the same coverage, so it must be meaningfully better than A3 on
-  triage and extraction. The literature (RouteLLM, FrugalGPT) says it usually is not for routine
-  tasks; experiment X1 in doc 07 tests this for about $3-4 of batch API calls.
-- A5 costs $150-300 a month with no evidence of benefit. Dominated.
-- The marginal value of more inference on routine items is near zero (§4 of doc 05: a flagship
-  call is worth it for a decision, not for a news headline).
+Revision 1 proposed running X1, X2, X4, X5 and X6 in one month for about $12, which breaks a $10
+cap. Revision 5 spreads the work over three months; each month's cash (prepaid purchases included)
+stays under $10.
 
-## 6. Sensitivity and caveats
+| Month | Work | Token cost (with margin) | Cash paid |
+|---|---|---|---|
+| M1 | X1 on Haiku, Gemini Flash-Lite, Gemini Flash and Sonnet (a fifth of items twice) | $5.20 | $7.46 |
+| M2 | X2 on the same four models | $4.67 | $7.24 |
+| M3 | X1 Opus reference (once) and OpenAI models; X2 on gpt-6-luna; X6 summaries and quiz | $6.34 | $5.00 |
 
-- Token counts per item are our estimates (600 tokens per news item, 15,000 per filing section set,
-  80,000 per deep dive). A factor of two either way does not change any ranking.
-- Reasoning tokens are modelled as a multiple of output (2x at L3, 4x for deep dives). Models with
-  long hidden reasoning could cost more; capping effort controls that.
-- Prices fall over time; that strengthens the conclusion that tokens are not the binding constraint.
+Highest month $7.46, total cash $19.70, fits $10 every
+month: True. With the Gemini free tier for the Flash runs (data used by Google):
+months $5.50, $5.43, $5.00, total $15.93.
+Prepaid minimums: Anthropic $5 (official); OpenAI $5 assumed. With a Claude Max or Ultra plan the Anthropic part is covered by the plan's monthly API credit instead.
+
+X4 and X5 are not scheduled: X4 needs X2's labels, and X5 (flagship versus mid-tier on hard items)
+is only worth running if X1 or X2 shows an escalation need.
+
+## 9. Caveats
+
+- Token counts per item are estimates; X1 and X2 log real counts and will replace them.
+- Reasoning tokens are modelled as a multiple of output; capping effort controls that.
+- Prices are list prices on 2026-12-29 and change often; the Gemini change on 2027-01-01 is the
+  one known in advance.

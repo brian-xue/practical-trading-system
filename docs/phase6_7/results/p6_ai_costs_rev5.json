@@ -1,0 +1,801 @@
+{
+ "prices_checked": {
+  "anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "anthropic_caching": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "anthropic_plan_credits": "https://support.claude.com (API credits included with Max, Ultra, Team)",
+  "openai": "https://developers.openai.com/api/docs/pricing",
+  "google": "https://aistudio.google.com/docs/pricing",
+  "google_deprecations": "https://ai.google.dev/gemini-api/docs/deprecations",
+  "checked": "2026-12-29",
+  "unverified": [
+   "Third-party reports that Gemini 2.5 Pro routes to 3.8 Flash and 2.5 Flash to 3.5 Flash-Lite from 2026-12-01; the official changelog copies read end 2026-10-30.",
+   "OpenAI minimum cacheable prompt length (not stated on the pricing page; 1,024 assumed).",
+   "Minimum prepaid purchase outside Anthropic ($5 assumed for OpenAI; Google bills in arrears)."
+  ]
+ },
+ "models": {
+  "claude-haiku-5-5": {
+   "name": "claude-haiku-5-5",
+   "provider": "anthropic",
+   "tier": "small",
+   "p_in": 0.1,
+   "p_out": 0.5,
+   "p_cache_read": 0.01,
+   "cache_write_mult": 1.25,
+   "min_cache": 1024,
+   "batch": true,
+   "free_tier": false,
+   "note": "<=100K prompt"
+  },
+  "claude-sonnet-5-6": {
+   "name": "claude-sonnet-5-6",
+   "provider": "anthropic",
+   "tier": "mid",
+   "p_in": 2.0,
+   "p_out": 10.0,
+   "p_cache_read": 0.1,
+   "cache_write_mult": 1.25,
+   "min_cache": 1024,
+   "batch": true,
+   "free_tier": false,
+   "note": ""
+  },
+  "claude-opus-5-6": {
+   "name": "claude-opus-5-6",
+   "provider": "anthropic",
+   "tier": "flagship",
+   "p_in": 4.0,
+   "p_out": 20.0,
+   "p_cache_read": 0.2,
+   "cache_write_mult": 1.25,
+   "min_cache": 1024,
+   "batch": true,
+   "free_tier": false,
+   "note": ""
+  },
+  "claude-fable-5-2": {
+   "name": "claude-fable-5-2",
+   "provider": "anthropic",
+   "tier": "flagship",
+   "p_in": 8.0,
+   "p_out": 40.0,
+   "p_cache_read": 0.2,
+   "cache_write_mult": 1.25,
+   "min_cache": 1024,
+   "batch": true,
+   "free_tier": false,
+   "note": "reference only"
+  },
+  "gpt-6-luna": {
+   "name": "gpt-6-luna",
+   "provider": "openai",
+   "tier": "small",
+   "p_in": 0.1,
+   "p_out": 0.5,
+   "p_cache_read": 0.01,
+   "cache_write_mult": 0.0,
+   "min_cache": 1024,
+   "batch": true,
+   "free_tier": false,
+   "note": ""
+  },
+  "gpt-6.1-terra": {
+   "name": "gpt-6.1-terra",
+   "provider": "openai",
+   "tier": "mid",
+   "p_in": 1.0,
+   "p_out": 5.0,
+   "p_cache_read": 0.05,
+   "cache_write_mult": 0.0,
+   "min_cache": 1024,
+   "batch": true,
+   "free_tier": false,
+   "note": ""
+  },
+  "gpt-6.2-sol": {
+   "name": "gpt-6.2-sol",
+   "provider": "openai",
+   "tier": "mid",
+   "p_in": 2.0,
+   "p_out": 10.0,
+   "p_cache_read": 0.1,
+   "cache_write_mult": 0.0,
+   "min_cache": 1024,
+   "batch": true,
+   "free_tier": false,
+   "note": ""
+  },
+  "gpt-6.3-astra": {
+   "name": "gpt-6.3-astra",
+   "provider": "openai",
+   "tier": "flagship",
+   "p_in": 8.0,
+   "p_out": 40.0,
+   "p_cache_read": 0.4,
+   "cache_write_mult": 0.0,
+   "min_cache": 1024,
+   "batch": true,
+   "free_tier": false,
+   "note": ""
+  },
+  "gemini-3.5-flash-lite": {
+   "name": "gemini-3.5-flash-lite",
+   "provider": "google",
+   "tier": "small",
+   "p_in": 0.3,
+   "p_out": 2.5,
+   "p_cache_read": 0.03,
+   "cache_write_mult": 0.0,
+   "min_cache": 1024,
+   "batch": true,
+   "free_tier": false,
+   "note": ""
+  },
+  "gemini-3.1-flash-lite": {
+   "name": "gemini-3.1-flash-lite",
+   "provider": "google",
+   "tier": "small",
+   "p_in": 0.25,
+   "p_out": 1.5,
+   "p_cache_read": 0.025,
+   "cache_write_mult": 0.0,
+   "min_cache": 1024,
+   "batch": true,
+   "free_tier": false,
+   "note": "shutdown 2027-05-07"
+  },
+  "gemini-3.8-flash": {
+   "name": "gemini-3.8-flash",
+   "provider": "google",
+   "tier": "flash",
+   "p_in": 1.5,
+   "p_out": 7.5,
+   "p_cache_read": 0.15,
+   "cache_write_mult": 0.0,
+   "min_cache": 1024,
+   "batch": true,
+   "free_tier": true,
+   "note": "0.75/3.75 until 2026-12-31; 3.7 Flash routes here"
+  },
+  "gemini-4-hydrogen": {
+   "name": "gemini-4-hydrogen",
+   "provider": "google",
+   "tier": "flash",
+   "p_in": 1.5,
+   "p_out": 7.5,
+   "p_cache_read": 0.15,
+   "cache_write_mult": 1.25,
+   "min_cache": 1024,
+   "batch": true,
+   "free_tier": true,
+   "note": ""
+  },
+  "gemini-4-carbon": {
+   "name": "gemini-4-carbon",
+   "provider": "google",
+   "tier": "flagship",
+   "p_in": 4.0,
+   "p_out": 20.0,
+   "p_cache_read": 0.4,
+   "cache_write_mult": 1.25,
+   "min_cache": 1024,
+   "batch": true,
+   "free_tier": false,
+   "note": ""
+  }
+ },
+ "workload": {
+  "watch_names": 60,
+  "stages": [
+   {
+    "label": "news_triage",
+    "items": 1200,
+    "doc_tok": 450,
+    "prefix_tok": 1500,
+    "out_tok": 80,
+    "reasoning_mult": 1.0,
+    "need": "small",
+    "det_filter_pass": 0.3,
+    "local_filter_pass": 0.25,
+    "coverage_keep": 1.0,
+    "run_len": 200,
+    "batchable": true
+   },
+   {
+    "label": "filing_extract",
+    "items": 90.0,
+    "doc_tok": 15000,
+    "prefix_tok": 2000,
+    "out_tok": 800,
+    "reasoning_mult": 2.0,
+    "need": "small",
+    "det_filter_pass": 1.0,
+    "local_filter_pass": 1.0,
+    "coverage_keep": 1.0,
+    "run_len": 10,
+    "batchable": true
+   },
+   {
+    "label": "transcript_extract",
+    "items": 20,
+    "doc_tok": 12000,
+    "prefix_tok": 2000,
+    "out_tok": 800,
+    "reasoning_mult": 2.0,
+    "need": "small",
+    "det_filter_pass": 1.0,
+    "local_filter_pass": 1.0,
+    "coverage_keep": 1.0,
+    "run_len": 10,
+    "batchable": true
+   },
+   {
+    "label": "discovery_triage",
+    "items": 4500.0,
+    "doc_tok": 2500,
+    "prefix_tok": 1500,
+    "out_tok": 120,
+    "reasoning_mult": 1.0,
+    "need": "small",
+    "det_filter_pass": 0.1,
+    "local_filter_pass": 0.2,
+    "coverage_keep": 0.33,
+    "run_len": 100,
+    "batchable": true
+   },
+   {
+    "label": "escalated_analysis",
+    "items": 35,
+    "doc_tok": 8000,
+    "prefix_tok": 3000,
+    "out_tok": 800,
+    "reasoning_mult": 2.0,
+    "need": "mid",
+    "det_filter_pass": 1.0,
+    "local_filter_pass": 1.0,
+    "coverage_keep": 1.0,
+    "run_len": 5,
+    "batchable": true
+   },
+   {
+    "label": "deep_dives",
+    "items": 4,
+    "doc_tok": 80000,
+    "prefix_tok": 3000,
+    "out_tok": 4000,
+    "reasoning_mult": 4.0,
+    "need": "flagship",
+    "det_filter_pass": 1.0,
+    "local_filter_pass": 1.0,
+    "coverage_keep": 1.0,
+    "run_len": 1,
+    "batchable": false
+   }
+  ]
+ },
+ "tier_comparison_identical_workload": {
+  "anthropic": {
+   "small": {
+    "no batch, no cache": 0.69,
+    "batch": 0.38,
+    "batch and cache": 0.31
+   },
+   "mid": {
+    "no batch, no cache": 13.85,
+    "batch": 7.58,
+    "batch and cache": 6.18
+   },
+   "flagship": {
+    "no batch, no cache": 27.69,
+    "batch": 15.15,
+    "batch and cache": 12.36
+   }
+  },
+  "openai": {
+   "small": {
+    "no batch, no cache": 0.69,
+    "batch": 0.38,
+    "batch and cache": 0.31
+   },
+   "mid": {
+    "no batch, no cache": 6.92,
+    "batch": 3.79,
+    "batch and cache": 3.08
+   },
+   "flagship": {
+    "no batch, no cache": 55.38,
+    "batch": 30.3,
+    "batch and cache": 24.65
+   }
+  },
+  "google": {
+   "small": {
+    "no batch, no cache": 2.46,
+    "batch": 1.36,
+    "batch and cache": 1.16
+   },
+   "mid": {
+    "no batch, no cache": 10.38,
+    "batch": 5.68,
+    "batch and cache": 4.68
+   },
+   "flagship": {
+    "no batch, no cache": 27.69,
+    "batch": 15.15,
+    "batch and cache": 12.51
+   }
+  }
+ },
+ "savings_decomposition": {
+  "anthropic": {
+   "baseline_usd": 110.11,
+   "sequential": [
+    {
+     "lever": "model_selection",
+     "usd_after": 6.56,
+     "saving_usd": 103.55
+    },
+    {
+     "lever": "deterministic_filter",
+     "usd_after": 4.5,
+     "saving_usd": 2.06
+    },
+    {
+     "lever": "local_filter",
+     "usd_after": 4.68,
+     "saving_usd": -0.18
+    },
+    {
+     "lever": "batch",
+     "usd_after": 3.85,
+     "saving_usd": 0.83
+    },
+    {
+     "lever": "cache",
+     "usd_after": 3.76,
+     "saving_usd": 0.09
+    },
+    {
+     "lever": "reduced_coverage",
+     "usd_after": 3.75,
+     "saving_usd": 0.01
+    }
+   ],
+   "each_alone_from_baseline": {
+    "model_selection": 103.55,
+    "deterministic_filter": 82.42,
+    "local_filter": 74.29,
+    "batch": 53.75,
+    "cache": 33.14,
+    "reduced_coverage": 55.48
+   },
+   "final_usd": 3.75
+  },
+  "openai": {
+   "baseline_usd": 220.22,
+   "sequential": [
+    {
+     "lever": "model_selection",
+     "usd_after": 8.5,
+     "saving_usd": 211.72
+    },
+    {
+     "lever": "deterministic_filter",
+     "usd_after": 6.44,
+     "saving_usd": 2.06
+    },
+    {
+     "lever": "local_filter",
+     "usd_after": 6.62,
+     "saving_usd": -0.18
+    },
+    {
+     "lever": "batch",
+     "usd_after": 6.12,
+     "saving_usd": 0.5
+    },
+    {
+     "lever": "cache",
+     "usd_after": 6.06,
+     "saving_usd": 0.06
+    },
+    {
+     "lever": "reduced_coverage",
+     "usd_after": 6.05,
+     "saving_usd": 0.01
+    }
+   ],
+   "each_alone_from_baseline": {
+    "model_selection": 211.72,
+    "deterministic_filter": 164.84,
+    "local_filter": 149.0,
+    "batch": 107.5,
+    "cache": 66.55,
+    "reduced_coverage": 110.96
+   },
+   "final_usd": 6.05
+  },
+  "google": {
+   "baseline_usd": 110.11,
+   "sequential": [
+    {
+     "lever": "model_selection",
+     "usd_after": 12.28,
+     "saving_usd": 97.83
+    },
+    {
+     "lever": "deterministic_filter",
+     "usd_after": 5.55,
+     "saving_usd": 6.73
+    },
+    {
+     "lever": "local_filter",
+     "usd_after": 5.2,
+     "saving_usd": 0.35
+    },
+    {
+     "lever": "batch",
+     "usd_after": 4.11,
+     "saving_usd": 1.09
+    },
+    {
+     "lever": "cache",
+     "usd_after": 4.0,
+     "saving_usd": 0.11
+    },
+    {
+     "lever": "reduced_coverage",
+     "usd_after": 3.97,
+     "saving_usd": 0.03
+    }
+   ],
+   "each_alone_from_baseline": {
+    "model_selection": 97.83,
+    "deterministic_filter": 82.42,
+    "local_filter": 74.29,
+    "batch": 53.75,
+    "cache": 31.39,
+    "reduced_coverage": 55.48
+   },
+   "final_usd": 3.97
+  }
+ },
+ "monthly_options": [
+  {
+   "provider": "anthropic",
+   "option": "routed, rules filter, no batch, no cache",
+   "usd_month": 4.5,
+   "local_usd": 0.0
+  },
+  {
+   "provider": "anthropic",
+   "option": "routed, rules filter, batch",
+   "usd_month": 3.55,
+   "local_usd": 0.0
+  },
+  {
+   "provider": "anthropic",
+   "option": "routed, rules filter, batch, cache",
+   "usd_month": 3.43,
+   "local_usd": 0.0
+  },
+  {
+   "provider": "anthropic",
+   "option": "routed, rules + local filter, batch, cache",
+   "usd_month": 3.76,
+   "local_usd": 0.41
+  },
+  {
+   "provider": "anthropic",
+   "option": "as above, discovery coverage cut to a third",
+   "usd_month": 3.75,
+   "local_usd": 0.41
+  },
+  {
+   "provider": "openai",
+   "option": "routed, rules filter, no batch, no cache",
+   "usd_month": 6.44,
+   "local_usd": 0.0
+  },
+  {
+   "provider": "openai",
+   "option": "routed, rules filter, batch",
+   "usd_month": 5.83,
+   "local_usd": 0.0
+  },
+  {
+   "provider": "openai",
+   "option": "routed, rules filter, batch, cache",
+   "usd_month": 5.73,
+   "local_usd": 0.0
+  },
+  {
+   "provider": "openai",
+   "option": "routed, rules + local filter, batch, cache",
+   "usd_month": 6.06,
+   "local_usd": 0.41
+  },
+  {
+   "provider": "openai",
+   "option": "as above, discovery coverage cut to a third",
+   "usd_month": 6.05,
+   "local_usd": 0.41
+  },
+  {
+   "provider": "google",
+   "option": "routed, rules filter, no batch, no cache",
+   "usd_month": 5.55,
+   "local_usd": 0.0
+  },
+  {
+   "provider": "google",
+   "option": "routed, rules filter, batch",
+   "usd_month": 4.08,
+   "local_usd": 0.0
+  },
+  {
+   "provider": "google",
+   "option": "routed, rules filter, batch, cache",
+   "usd_month": 3.84,
+   "local_usd": 0.0
+  },
+  {
+   "provider": "google",
+   "option": "routed, rules + local filter, batch, cache",
+   "usd_month": 4.0,
+   "local_usd": 0.41
+  },
+  {
+   "provider": "google",
+   "option": "as above, discovery coverage cut to a third",
+   "usd_month": 3.97,
+   "local_usd": 0.41
+  }
+ ],
+ "gemini_price_change": {
+  "routed_google_stack_usd_dec_2026_prices": 3.62,
+  "from_2027_01_01": 3.84
+ },
+ "experiments": [
+  {
+   "experiment": "X1_extraction",
+   "items": 48,
+   "per_model_usd": {
+    "claude-haiku-5-5": 0.073,
+    "gpt-6-luna": 0.073,
+    "gemini-3.5-flash-lite": 0.276,
+    "gemini-3.8-flash": 1.091,
+    "claude-sonnet-5-6": 1.449,
+    "gpt-6.1-terra": 0.724,
+    "claude-opus-5-6": 2.898
+   },
+   "per_provider_usd": {
+    "anthropic": 4.42,
+    "openai": 0.797,
+    "google": 1.366
+   },
+   "total_usd": 6.58
+  },
+  {
+   "experiment": "X2_triage",
+   "items": 700,
+   "per_model_usd": {
+    "claude-haiku-5-5": 0.081,
+    "gpt-6-luna": 0.081,
+    "gemini-3.5-flash-lite": 0.284,
+    "gemini-3.8-flash": 1.209,
+    "claude-sonnet-5-6": 1.542
+   },
+   "per_provider_usd": {
+    "anthropic": 1.623,
+    "openai": 0.081,
+    "google": 1.493
+   },
+   "total_usd": 3.2
+  },
+  {
+   "experiment": "X6_summaries",
+   "items": 8,
+   "per_model_usd": {
+    "claude-sonnet-5-6": 0.114
+   },
+   "per_provider_usd": {
+    "anthropic": 0.114
+   },
+   "total_usd": 0.11
+  },
+  {
+   "experiment": "X6_quiz",
+   "items": 16,
+   "per_model_usd": {
+    "gpt-6.1-terra": 0.177
+   },
+   "per_provider_usd": {
+    "openai": 0.177
+   },
+   "total_usd": 0.18
+  }
+ ],
+ "experiments_no_batch": [
+  {
+   "experiment": "X1_extraction",
+   "items": 48,
+   "per_model_usd": {
+    "claude-haiku-5-5": 0.145,
+    "gpt-6-luna": 0.145,
+    "gemini-3.5-flash-lite": 0.551,
+    "gemini-3.8-flash": 2.181,
+    "claude-sonnet-5-6": 2.898,
+    "gpt-6.1-terra": 1.448,
+    "claude-opus-5-6": 5.796
+   },
+   "per_provider_usd": {
+    "anthropic": 8.839,
+    "openai": 1.594,
+    "google": 2.733
+   },
+   "total_usd": 13.17
+  },
+  {
+   "experiment": "X2_triage",
+   "items": 700,
+   "per_model_usd": {
+    "claude-haiku-5-5": 0.161,
+    "gpt-6-luna": 0.161,
+    "gemini-3.5-flash-lite": 0.568,
+    "gemini-3.8-flash": 2.418,
+    "claude-sonnet-5-6": 3.085
+   },
+   "per_provider_usd": {
+    "anthropic": 3.246,
+    "openai": 0.161,
+    "google": 2.985
+   },
+   "total_usd": 6.39
+  },
+  {
+   "experiment": "X6_summaries",
+   "items": 8,
+   "per_model_usd": {
+    "claude-sonnet-5-6": 0.229
+   },
+   "per_provider_usd": {
+    "anthropic": 0.229
+   },
+   "total_usd": 0.23
+  },
+  {
+   "experiment": "X6_quiz",
+   "items": 16,
+   "per_model_usd": {
+    "gpt-6.1-terra": 0.355
+   },
+   "per_provider_usd": {
+    "openai": 0.355
+   },
+   "total_usd": 0.35
+  }
+ ],
+ "schedule_10_usd": {
+  "margin": 1.5,
+  "gemini_free_tier": false,
+  "months": [
+   {
+    "month": "M1",
+    "work": "X1 on Haiku, Gemini Flash-Lite, Gemini Flash and Sonnet (a fifth of items twice)",
+    "token_usd": 5.2,
+    "by_provider_usd": {
+     "anthropic": 2.74,
+     "openai": 0.0,
+     "google": 2.46
+    },
+    "cash_paid_usd": 7.46,
+    "unused_prepaid_after_usd": {
+     "anthropic": 2.26,
+     "openai": 0.0
+    }
+   },
+   {
+    "month": "M2",
+    "work": "X2 on the same four models",
+    "token_usd": 4.67,
+    "by_provider_usd": {
+     "anthropic": 2.43,
+     "openai": 0.0,
+     "google": 2.24
+    },
+    "cash_paid_usd": 7.24,
+    "unused_prepaid_after_usd": {
+     "anthropic": 4.83,
+     "openai": 0.0
+    }
+   },
+   {
+    "month": "M3",
+    "work": "X1 Opus reference (once) and OpenAI models; X2 on gpt-6-luna; X6 summaries and quiz",
+    "token_usd": 6.34,
+    "by_provider_usd": {
+     "anthropic": 4.52,
+     "openai": 1.82,
+     "google": 0.0
+    },
+    "cash_paid_usd": 5.0,
+    "unused_prepaid_after_usd": {
+     "anthropic": 0.31,
+     "openai": 3.18
+    }
+   }
+  ],
+  "max_month_cash_usd": 7.46,
+  "total_cash_usd": 19.7,
+  "total_token_usd": 16.21,
+  "fits_10_every_month": true,
+  "note": "Prepaid minimums: Anthropic $5 (official); OpenAI $5 assumed. With a Claude Max or Ultra plan the Anthropic part is covered by the plan's monthly API credit instead."
+ },
+ "schedule_10_usd_gemini_free_tier": {
+  "margin": 1.5,
+  "gemini_free_tier": true,
+  "months": [
+   {
+    "month": "M1",
+    "work": "X1 on Haiku, Gemini Flash-Lite, Gemini Flash and Sonnet (a fifth of items twice)",
+    "token_usd": 3.24,
+    "by_provider_usd": {
+     "anthropic": 2.74,
+     "openai": 0.0,
+     "google": 0.5
+    },
+    "cash_paid_usd": 5.5,
+    "unused_prepaid_after_usd": {
+     "anthropic": 2.26,
+     "openai": 0.0
+    }
+   },
+   {
+    "month": "M2",
+    "work": "X2 on the same four models",
+    "token_usd": 2.86,
+    "by_provider_usd": {
+     "anthropic": 2.43,
+     "openai": 0.0,
+     "google": 0.43
+    },
+    "cash_paid_usd": 5.43,
+    "unused_prepaid_after_usd": {
+     "anthropic": 4.83,
+     "openai": 0.0
+    }
+   },
+   {
+    "month": "M3",
+    "work": "X1 Opus reference (once) and OpenAI models; X2 on gpt-6-luna; X6 summaries and quiz",
+    "token_usd": 6.34,
+    "by_provider_usd": {
+     "anthropic": 4.52,
+     "openai": 1.82,
+     "google": 0.0
+    },
+    "cash_paid_usd": 5.0,
+    "unused_prepaid_after_usd": {
+     "anthropic": 0.31,
+     "openai": 3.18
+    }
+   }
+  ],
+  "max_month_cash_usd": 5.5,
+  "total_cash_usd": 15.93,
+  "total_token_usd": 12.44,
+  "fits_10_every_month": true,
+  "note": "Prepaid minimums: Anthropic $5 (official); OpenAI $5 assumed. With a Claude Max or Ultra plan the Anthropic part is covered by the plan's monthly API credit instead."
+ },
+ "recurring_vs_one_time": {
+  "one_time_experiments_token_usd": 16.21,
+  "one_time_experiments_cash_usd": 19.7,
+  "recurring_monthly_usd_routed_batch_cache": {
+   "anthropic": 3.43,
+   "openai": 5.73,
+   "google": 3.84
+  },
+  "recurring_is_not_approved": true
+ }
+}

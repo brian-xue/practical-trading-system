@@ -38,6 +38,19 @@ now benchmarks; power at 16 seasons falls from 59% to 54%. The hourly value of t
 matches the AI documents ($25, with $50 as a sensitivity) and the decision list is renumbered.
 Details: CORRECTIONS_2026-12-29_REV4_1.md. Revision 4's memo is kept in `superseded/`.
 
+**Revision 5 (2026-12-29, review of revision 4.1).** All findings reproduced first. (1) **E6-1's
+25-of-36 gate is withdrawn**: it picked the benchmark by total error and scored by wins, so a copy
+of consensus could pass, under revision 4 and, with a different journal, under 4.1. The new rule
+(doc 14) scores scaled absolute error by driver and must beat every eligible benchmark; no
+mechanical forecaster passed in any simulated world. (2) The cost is power: **at 36 cards a large
+edge passes about one time in four**, so E6-1 at 36 cards is a learning record; 72 cards would test
+a large edge (76% power). (3) E6-2 is now scored against the benchmarks' own calls, not against 50%.
+(4) Options: the per-year loss from whole contracts is recomputed per expiry (0.19-0.36% a year,
+same conclusion); Alpaca and ThetaData limits are restated with what needs an account test; E7-2
+uses the day-before snapshot and stays optional. (5) The AI documents are corrected separately
+(`ai/DECISION_MEMO_AI_2026-12-29.md`). Details: CORRECTIONS_2026-12-29_REV5.md. Revision 4.1's memo
+is kept in `superseded/`.
+
 ## Bottom line
 
 We found no strategy that earns money today. We found cheap forward experiments that can show
@@ -46,10 +59,10 @@ benchmarks, if the effect is large. The thesis journal's final score comes about
 the start (early 2029). Revision 4: it is a test of business forecasts against consensus and
 guidance, not of valuation or of returns, which 36 cards cannot test. Earnings move forecasts are
 now judged after 16 scored seasons, about 4.5 years (mid 2031), and only large event-specific
-information is detectable. The journal is a pilot: it can detect a large edge (about a 75% win
-rate against the best simple benchmark or pre-declared average of benchmarks) but would miss a
-modest one most of the time. Revision 4.1: reaching a 75% win rate against averages of benchmarks
-needs most of the information they miss, so in practice only a very large edge is detectable. If the experiments
+information is detectable. Revision 5: the journal must beat every simple benchmark and
+every pre-declared average of them on scaled error. At 36 cards it passes a forecaster with a large
+edge (half of the error variance the best fixed blend leaves) only about 26% of the time, so it is a
+learning record with the score reported; 72 cards would make it a test of that edge (76%). If the experiments
 show nothing, the supported conclusion is to keep money in index funds and treat selection research
 as learning.
 
@@ -91,14 +104,17 @@ put selling) sell crash insurance at a modest premium and should not be pursued.
 ## The three experiments to start first
 
 1. **E6-1 with E6-2: forward thesis-card journal (36 cards from at least 12 drivers, at most 3
-   per driver, over about 12-15 months).** Revision 4: scores whether our forecast of the next
-   reported operating figure beats the best of consensus, bias-adjusted consensus, guidance,
-   historical extrapolation, a statistical baseline and pre-declared averages of them (doc 13;
-   averages added in revision 4.1). Pass at 25 or more of 36 (false
-   pass 4.3% or less up to a within-driver correlation of 0.3; power 80% at a true 75% win rate,
-   60% at 70%; revision 4.1: a forecaster that knows half of what the best fixed average misses
-   passes about 21%). Valuation views and card returns are recorded but not scored. E6-2 is descriptive
-   until 20 differing calls from 7 drivers exist, then passes at 16 of 20. About 2-4 hours a week.
+   per driver, over about 12-15 months).** Scores whether our forecast of the next reported
+   operating figure beats each of consensus, bias-adjusted consensus, guidance, historical
+   extrapolation, a statistical baseline and pre-declared averages of them. Revision 5 rule
+   (doc 14): absolute error divided by a scale declared on the card, averaged by driver, exact
+   sign-flip test, pass only against every benchmark present on at least half the cards. Simulated
+   false pass 0 for every copy and mechanical blend; power 26% at 36 cards and 76% at 72 for a
+   forecaster that removes half of the error the best fixed blend leaves. Default: 36 cards as a
+   learning record, with the choice to extend to 72 made before card 13. Valuation views and card
+   returns are recorded but not scored. E6-2 compares the side of consensus we take with each
+   benchmark's side and is descriptive below 20 differing calls. About 2-4 hours a week (4-8 for 72
+   cards in the same span).
 2. **E7-1: options-information archive.** Two-week data audit from the Mac with a source whose
    terms allow storage (not Cboe's or Yahoo's pages), then daily snapshots for the card universe
    for 12 months, plus a separate small event archive kept for the whole of E7-2.
@@ -108,7 +124,8 @@ put selling) sell crash insurance at a modest premium and should not be pursued.
    Every mechanical haircut passes the skill gate 0% of the time in the synthetic tests, and
    blends with up to 80 earlier moves at most 0.0% (revision 4.1; a 40-move blend passed
    revision 4's set up to 15%). Judged after 2 burn-in and 16 scored seasons (about 4.5
-   years); with 27 names it detects large event-specific information about 54% of the time
+   years); revision 5 confirms mechanical forecasters pass at most 1.6% after the futility stop,
+   and the market's forecast comes from the day-before snapshot (doc 07 §7.2); with 27 names it detects large event-specific information about 54% of the time
    (revision 4: 59%), with 50 names 82% (86%). Kept because it costs
    minutes per event once the archive exists.
 
@@ -162,9 +179,10 @@ figure he picks, and the sealed agent forecasts stay sealed (doc 12 principle 6)
 - We do not know Brian's weekly hours, account size or tax situation; each changes the answer.
 - The academic claims are now checked against their abstracts or publisher pages, not the full
   papers; effect sizes in the papers' tables were not re-read (doc 10).
-- The experiments are underpowered for modest effects: a true 70% win rate passes E6-1 only about
-  60% of the time, and since revision 4.1 a 70% win rate against averages of benchmarks needs
-  about three quarters of the information they miss. E7-2 detects only large event-specific information, and its power numbers rest
+- The experiments are underpowered for modest effects: at 36 cards E6-1 passes a forecaster that
+  removes 30% of the error the best fixed blend leaves only about 6% of the time (revision 5); 72
+  cards raise that to about 34%. The simulation assumes the edge is spread evenly over cards and
+  drivers; a concentrated edge is harder to detect. E7-2 detects only large event-specific information, and its power numbers rest
   on a synthetic model of how forecasts and moves relate.
 - E6-1's benchmarks depend on free consensus figures, which may be missing for small companies;
   a card without consensus is scored against the other benchmarks (doc 13 §3).
@@ -198,5 +216,10 @@ figure he picks, and the sealed agent forecasts stay sealed (doc 12 principle 6)
    revision 4: below about $50k, option instruments are not executable at a 1% tail budget).
 5. Revision 4: agreement to the E6-1 driver list (doc 13 §6), and which compliant data source the
    E7-1 audit should test first (doc 07 §7.3).
+6. Revision 5: E6-1 at 36 cards as a learning record (default) or 72 cards as a test, decided
+   before card 13; absolute (recommended) or squared error as the primary loss, decided before the
+   first card (doc 14 §5, §7).
+7. Revision 5: the AI experiments X1, X2 and X6 and their spending cap
+   (EXECUTION_CHECKLIST_REV5.md).
 6. Optional: whether he might ever want a sized short-volatility allocation (only then is E7-4 worth
    doing).

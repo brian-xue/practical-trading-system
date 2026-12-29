@@ -1,5 +1,7 @@
 # P6 Part 2, doc 07: Benchmark and evaluation design
 
+**Revision 5 (2026-12-29).** X1, X2 and X6 are now specified in full, with datasets, scoring and decision rules, in `experiments/ai/x1/PROTOCOL.md`, `x2/PROTOCOL.md` and `x6/PROTOCOL.md`; where those differ from this document, they govern. Costs are replaced by `scripts/p6_ai_costs_rev5.py` (doc 06 revision 5). The X4 decision rule is corrected below. Revision 1 is in `../superseded/ai_07_BENCHMARK_EVALUATION_DESIGN_v1.md`.
+
 Phase 6, AI-assisted research direction. Written 2026-12-29. Design only. No model has been
 called; the costs below are estimates from the price table in doc 06 (batch prices), computed by
 `scripts/p6_ai_costs.py` (`experiment_costs` in the JSON). Running any of these needs Brian's yes
@@ -107,6 +109,12 @@ From `sample_sizes` in the JSON:
 - If X1 shows Flash-class extraction at or above 98% exact match, all extraction stays at L2.
 - If X2 shows L2 critical-event recall below 95% where L0 rules are above it, the cascade keeps L0
   as the only gate for critical events and L2 only ranks the rest.
-- If X4 shows cross-provider error correlation above 0.6, multi-agent voting is dropped.
+- **X4 (revision 5).** Measure the observed correlation of right/wrong outcomes between providers
+  on the 300 items, with a cluster bootstrap by company. Drop multi-agent voting if the lower 90%
+  bound of the pairwise observed error correlation is above 0.44, the most at which three agents of
+  70% accuracy still gain 2 points over one (doc 04 §4). Keep testing it only if the upper bound is
+  below 0.30 and the measured vote accuracy beats the best single agent by at least 2 points at the
+  lower bound. Revision 1 used 0.6 here, read on the copula's latent scale; at an observed 0.6 a
+  three-agent vote gains about 1 point.
 - If X5 shows no flagship gain on escalated items, L4 is kept only for monthly deep dives.
 - If X6 shows less than 20% time saved, the AI pipeline's case rests on coverage, not time.

@@ -1,5 +1,7 @@
 # P6 Part 2, doc 04: Agent architecture and alternatives (P6-G)
 
+**Revision 5 (2026-12-29).** Section 4 corrected: the copula is now calibrated to the observed error correlation (see CORRECTIONS_2026-12-29_REV5.md). Revision 1 is in `../superseded/ai_04_AGENT_ARCHITECTURE_v1.md`.
+
 Phase 6, AI-assisted research direction. Written 2026-12-29. Design only; nothing is built or
 deployed, and GCP is unchanged.
 
@@ -52,22 +54,44 @@ extraction) clearly needs its own tools. Do not build D3. The one multi-model el
 is the adversarial review on deep dives, run on a different provider, because it adds diversity
 where the stakes are highest.
 
-## 4. Why more agents add little: correlated errors
+## 4. Why more agents add little: correlated errors (corrected in revision 5)
 
-We simulated majority votes of agents whose errors are correlated (scripts/p6_ai_costs.py, 200,000
-draws per cell, Gaussian copula). Single-agent accuracy 0.70:
+**Correction.** Revision 1 of this section put the target error correlation straight into a
+Gaussian copula as its latent correlation and read the result as the correlation of the agents'
+right/wrong outcomes. It is not: thresholding a latent normal at accuracy 0.70 turns a latent
+correlation r into a smaller observed correlation of the binary errors. Revision 5 inverts the
+mapping (observed = (Phi2(z, z; r) - p^2) / (p (1 - p)), solved for r by root-finding;
+`src/pts/research/agent_votes.py`, `scripts/p6p7_rev5.py`, key `agent_votes_calibrated`), so each row
+below has the stated **observed** error correlation [C]. The old table understated how much
+correlation hurts. Single-agent accuracy 0.70, exact majority-vote accuracy:
 
-| Error correlation between agents | Vote of 3 | Vote of 5 | Vote of 9 |
+| Observed error correlation | Latent r used | Vote of 3 | Vote of 5 | Vote of 9 |
+|---|---|---|---|---|
+| 0.0 (independent) | 0.00 | 0.784 | 0.837 | 0.901 |
+| 0.1 | 0.17 | 0.762 | 0.795 | 0.828 |
+| 0.2 | 0.33 | 0.746 | 0.766 | 0.785 |
+| 0.3 | 0.48 | 0.733 | 0.746 | 0.758 |
+| 0.4 | 0.61 | 0.723 | 0.732 | 0.739 |
+| 0.6 | 0.82 | 0.710 | 0.713 | 0.715 |
+| 0.8 | 0.95 | 0.702 | 0.703 | 0.704 |
+
+Revision 1 said nine agents reach 74.0% at correlation 0.6; at an observed error correlation of
+0.6 they reach 71.5%. At 0.3, nine agents reach 75.8%, not 79.3%.
+
+The largest observed error correlation at which a majority still beats one agent by a given margin
+(accuracy 0.70; other accuracies in the JSON key `breakeven`):
+
+| Agents | +1 point | +2 points | +5 points |
 |---|---|---|---|
-| 0.0 (independent) | 0.783 | 0.836 | 0.902 |
-| 0.3 | 0.749 | 0.770 | 0.793 |
-| 0.6 | 0.723 | 0.732 | 0.740 |
-| 0.9 | 0.706 | 0.707 | 0.708 |
+| 3 | 0.59 | 0.44 | 0.17 |
+| 5 | 0.64 | 0.51 | 0.28 |
+| 9 | 0.67 | 0.55 | 0.34 |
 
 Agents built on the same model with different role prompts are likely to have high error
-correlation, because they share training data and reasoning habits. At correlation 0.6, nine agents
-gain 4 points of accuracy for nine times the cost. Different providers lower the correlation; that
-is the one form of "more agents" worth testing (doc 07, experiment X4).
+correlation, because they share training data and reasoning habits. Different providers lower the
+correlation; that is the one form of "more agents" worth testing (doc 07, experiment X4, whose
+decision rule is now stated on the observed correlation, below the 0.44 needed for a 2-point gain
+from three agents).
 
 ## 5. Evidence provenance and timestamps
 

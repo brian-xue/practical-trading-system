@@ -1,0 +1,4414 @@
+{
+ "meta": {
+  "reps": 2000,
+  "script": "scripts/p6p7_rev5.py",
+  "quick": false,
+  "seconds": 1733.7,
+  "note": "e7_2_final_horizon rev41_* summary fields recomputed after excluding the company-oracle power row from the mechanical filter (script fixed in the same commit); fresh-seed checks unchanged"
+ },
+ "e6_1_counterexample": {
+  "totals_native": {
+   "BA": 116.0,
+   "BB": 116.0,
+   "BG": 86.0,
+   "BH": 152.0,
+   "BS": 188.0
+  },
+  "rev4_wins_vs_selected": 25,
+  "rev4_pass": true,
+  "rev5_pass": false,
+  "rev5_p_vs_BA": 1.0,
+  "rev5_interim_futile": true
+ },
+ "e6_1_protocol": {
+  "base": {
+   "world": {
+    "n_drivers": 12,
+    "per_driver": 3,
+    "frac_margin": 0.3333333333333333,
+    "scale_log_median": 5.0,
+    "scale_margin_median": 1.5,
+    "scale_dispersion": 0.5,
+    "scale_misspec": 0.0,
+    "driver_rho": 0.3,
+    "tails_df": 0.0,
+    "p_miss_bg": 0.35,
+    "p_miss_ba": 0.1,
+    "p_bb_short": 0.2,
+    "beat_bias": 0.3,
+    "guide_bias": 0.5
+   },
+   "reps": 2000,
+   "w_opt": [
+    0.5193,
+    0.0735,
+    0.2036,
+    0.2036
+   ],
+   "rows": [
+    {
+     "forecaster": "copy BA (BH where no BA)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0465,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.001,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BB (BH where no BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.046,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.001,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BG, else BA, else BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0225,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BS",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0005,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "mean of available rules",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.291,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0005,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0005,
+      "0.2": 0.004
+     },
+     "interim_stop": 0.9155
+    },
+    {
+     "forecaster": "0.6 BA + 0.4 BH (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0985,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.004,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0005
+     },
+     "interim_stop": 0.961
+    },
+    {
+     "forecaster": "0.9 BA + 0.1 BG (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.065,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0005,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0005
+     },
+     "interim_stop": 0.9915
+    },
+    {
+     "forecaster": "mean of BA, BH, BS (not in set)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.262,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0015,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.001
+     },
+     "interim_stop": 0.9365
+    },
+    {
+     "forecaster": "population-optimal combination",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.2705,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.007,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0015
+     },
+     "interim_stop": 0.93
+    },
+    {
+     "forecaster": "BA plus beat (+0.30, not BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.078,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.001,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0005,
+      "0.2": 0.0025
+     },
+     "interim_stop": 0.942
+    },
+    {
+     "forecaster": "BA plus noise (SD 0.3)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.045,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0005,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9905
+    },
+    {
+     "forecaster": "rule picked at random per card",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.007,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.995
+    },
+    {
+     "forecaster": "informed q=0.1",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.334,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0465,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.003,
+     "scaled abs-loss IUT, no interim": 0.0035,
+     "scaled squared-loss IUT, no interim": 0.0055,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0025,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.003,
+      "0.1": 0.0195,
+      "0.2": 0.087
+     },
+     "interim_stop": 0.638
+    },
+    {
+     "forecaster": "informed q=0.2",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.4175,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.086,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.018,
+     "scaled abs-loss IUT, no interim": 0.018,
+     "scaled squared-loss IUT, no interim": 0.0345,
+     "bounded relative-loss IUT, no interim": 0.001,
+     "rev5 + ex-post convex-combination guard": 0.012,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.018,
+      "0.1": 0.074,
+      "0.2": 0.2065
+     },
+     "interim_stop": 0.461
+    },
+    {
+     "forecaster": "informed q=0.3",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.5025,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.1425,
+     "wins vs every benchmark, 25/36 pro rata": 0.0005,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0645,
+     "scaled abs-loss IUT, no interim": 0.0655,
+     "scaled squared-loss IUT, no interim": 0.1125,
+     "bounded relative-loss IUT, no interim": 0.0045,
+     "rev5 + ex-post convex-combination guard": 0.056,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0645,
+      "0.1": 0.1705,
+      "0.2": 0.3635
+     },
+     "interim_stop": 0.32
+    },
+    {
+     "forecaster": "informed q=0.5",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.713,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.324,
+     "wins vs every benchmark, 25/36 pro rata": 0.0095,
+     "rev5: scaled abs-loss IUT + interim futility": 0.2625,
+     "scaled abs-loss IUT, no interim": 0.2635,
+     "scaled squared-loss IUT, no interim": 0.37,
+     "bounded relative-loss IUT, no interim": 0.0315,
+     "rev5 + ex-post convex-combination guard": 0.2425,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.2625,
+      "0.1": 0.4705,
+      "0.2": 0.6795
+     },
+     "interim_stop": 0.122
+    }
+   ],
+   "worst_null_pass": {
+    "rev4: wins vs ex-post best single, 25/36": 0.291,
+    "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.007,
+    "wins vs every benchmark, 25/36 pro rata": 0.0,
+    "rev5: scaled abs-loss IUT + interim futility": 0.0,
+    "scaled abs-loss IUT, no interim": 0.0,
+    "scaled squared-loss IUT, no interim": 0.0,
+    "bounded relative-loss IUT, no interim": 0.0,
+    "rev5 + ex-post convex-combination guard": 0.0
+   }
+  },
+  "independent cards": {
+   "world": {
+    "n_drivers": 12,
+    "per_driver": 3,
+    "frac_margin": 0.3333333333333333,
+    "scale_log_median": 5.0,
+    "scale_margin_median": 1.5,
+    "scale_dispersion": 0.5,
+    "scale_misspec": 0.0,
+    "driver_rho": 0.0,
+    "tails_df": 0.0,
+    "p_miss_bg": 0.35,
+    "p_miss_ba": 0.1,
+    "p_bb_short": 0.2,
+    "beat_bias": 0.3,
+    "guide_bias": 0.5
+   },
+   "reps": 2000,
+   "w_opt": [
+    0.5193,
+    0.0735,
+    0.2036,
+    0.2036
+   ],
+   "rows": [
+    {
+     "forecaster": "copy BA (BH where no BA)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0315,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.001,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BB (BH where no BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.045,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0015,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BG, else BA, else BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0185,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0005,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BS",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "mean of available rules",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.307,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.001,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0015
+     },
+     "interim_stop": 0.901
+    },
+    {
+     "forecaster": "0.6 BA + 0.4 BH (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.116,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0035,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.001
+     },
+     "interim_stop": 0.9565
+    },
+    {
+     "forecaster": "0.9 BA + 0.1 BG (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0565,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0005,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9935
+    },
+    {
+     "forecaster": "mean of BA, BH, BS (not in set)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.2645,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0015,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.002
+     },
+     "interim_stop": 0.933
+    },
+    {
+     "forecaster": "population-optimal combination",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.28,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0035,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0015
+     },
+     "interim_stop": 0.922
+    },
+    {
+     "forecaster": "BA plus beat (+0.30, not BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.077,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.003,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0005,
+      "0.2": 0.002
+     },
+     "interim_stop": 0.947
+    },
+    {
+     "forecaster": "BA plus noise (SD 0.3)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.04,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0005,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.989
+    },
+    {
+     "forecaster": "rule picked at random per card",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.007,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9915
+    },
+    {
+     "forecaster": "informed q=0.1",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.339,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0485,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.006,
+     "scaled abs-loss IUT, no interim": 0.006,
+     "scaled squared-loss IUT, no interim": 0.0085,
+     "bounded relative-loss IUT, no interim": 0.001,
+     "rev5 + ex-post convex-combination guard": 0.005,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.006,
+      "0.1": 0.023,
+      "0.2": 0.0885
+     },
+     "interim_stop": 0.645
+    },
+    {
+     "forecaster": "informed q=0.2",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.4435,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0915,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0355,
+     "scaled abs-loss IUT, no interim": 0.0355,
+     "scaled squared-loss IUT, no interim": 0.053,
+     "bounded relative-loss IUT, no interim": 0.0025,
+     "rev5 + ex-post convex-combination guard": 0.0295,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0355,
+      "0.1": 0.1035,
+      "0.2": 0.246
+     },
+     "interim_stop": 0.4695
+    },
+    {
+     "forecaster": "informed q=0.3",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.517,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.1435,
+     "wins vs every benchmark, 25/36 pro rata": 0.0005,
+     "rev5: scaled abs-loss IUT + interim futility": 0.081,
+     "scaled abs-loss IUT, no interim": 0.0815,
+     "scaled squared-loss IUT, no interim": 0.1185,
+     "bounded relative-loss IUT, no interim": 0.006,
+     "rev5 + ex-post convex-combination guard": 0.071,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.081,
+      "0.1": 0.1885,
+      "0.2": 0.394
+     },
+     "interim_stop": 0.3055
+    },
+    {
+     "forecaster": "informed q=0.5",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.724,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.3495,
+     "wins vs every benchmark, 25/36 pro rata": 0.0125,
+     "rev5: scaled abs-loss IUT + interim futility": 0.337,
+     "scaled abs-loss IUT, no interim": 0.3375,
+     "scaled squared-loss IUT, no interim": 0.4415,
+     "bounded relative-loss IUT, no interim": 0.052,
+     "rev5 + ex-post convex-combination guard": 0.313,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.337,
+      "0.1": 0.5365,
+      "0.2": 0.7505
+     },
+     "interim_stop": 0.106
+    }
+   ],
+   "worst_null_pass": {
+    "rev4: wins vs ex-post best single, 25/36": 0.307,
+    "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0035,
+    "wins vs every benchmark, 25/36 pro rata": 0.0,
+    "rev5: scaled abs-loss IUT + interim futility": 0.0,
+    "scaled abs-loss IUT, no interim": 0.0,
+    "scaled squared-loss IUT, no interim": 0.0,
+    "bounded relative-loss IUT, no interim": 0.0,
+    "rev5 + ex-post convex-combination guard": 0.0
+   }
+  },
+  "driver correlation 0.5": {
+   "world": {
+    "n_drivers": 12,
+    "per_driver": 3,
+    "frac_margin": 0.3333333333333333,
+    "scale_log_median": 5.0,
+    "scale_margin_median": 1.5,
+    "scale_dispersion": 0.5,
+    "scale_misspec": 0.0,
+    "driver_rho": 0.5,
+    "tails_df": 0.0,
+    "p_miss_bg": 0.35,
+    "p_miss_ba": 0.1,
+    "p_bb_short": 0.2,
+    "beat_bias": 0.3,
+    "guide_bias": 0.5
+   },
+   "reps": 2000,
+   "w_opt": [
+    0.5193,
+    0.0735,
+    0.2036,
+    0.2036
+   ],
+   "rows": [
+    {
+     "forecaster": "copy BA (BH where no BA)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0365,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BB (BH where no BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.04,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.002,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BG, else BA, else BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.025,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BS",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "mean of available rules",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.276,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0005,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0005
+     },
+     "interim_stop": 0.899
+    },
+    {
+     "forecaster": "0.6 BA + 0.4 BH (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.1055,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0065,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9555
+    },
+    {
+     "forecaster": "0.9 BA + 0.1 BG (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.063,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9925
+    },
+    {
+     "forecaster": "mean of BA, BH, BS (not in set)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.2665,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.002,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0015
+     },
+     "interim_stop": 0.9365
+    },
+    {
+     "forecaster": "population-optimal combination",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.268,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0105,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0015
+     },
+     "interim_stop": 0.9275
+    },
+    {
+     "forecaster": "BA plus beat (+0.30, not BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.076,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0045,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.001,
+      "0.2": 0.0035
+     },
+     "interim_stop": 0.936
+    },
+    {
+     "forecaster": "BA plus noise (SD 0.3)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.045,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9865
+    },
+    {
+     "forecaster": "rule picked at random per card",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0065,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.991
+    },
+    {
+     "forecaster": "informed q=0.1",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.3365,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0645,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.003,
+     "scaled abs-loss IUT, no interim": 0.003,
+     "scaled squared-loss IUT, no interim": 0.002,
+     "bounded relative-loss IUT, no interim": 0.0005,
+     "rev5 + ex-post convex-combination guard": 0.0025,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.003,
+      "0.1": 0.015,
+      "0.2": 0.071
+     },
+     "interim_stop": 0.6555
+    },
+    {
+     "forecaster": "informed q=0.2",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.407,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.094,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0155,
+     "scaled abs-loss IUT, no interim": 0.016,
+     "scaled squared-loss IUT, no interim": 0.0245,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.013,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0155,
+      "0.1": 0.056,
+      "0.2": 0.165
+     },
+     "interim_stop": 0.495
+    },
+    {
+     "forecaster": "informed q=0.3",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.4835,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.1565,
+     "wins vs every benchmark, 25/36 pro rata": 0.0005,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0505,
+     "scaled abs-loss IUT, no interim": 0.051,
+     "scaled squared-loss IUT, no interim": 0.08,
+     "bounded relative-loss IUT, no interim": 0.005,
+     "rev5 + ex-post convex-combination guard": 0.0425,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0505,
+      "0.1": 0.1415,
+      "0.2": 0.3205
+     },
+     "interim_stop": 0.355
+    },
+    {
+     "forecaster": "informed q=0.5",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.6975,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.336,
+     "wins vs every benchmark, 25/36 pro rata": 0.0195,
+     "rev5: scaled abs-loss IUT + interim futility": 0.219,
+     "scaled abs-loss IUT, no interim": 0.22,
+     "scaled squared-loss IUT, no interim": 0.296,
+     "bounded relative-loss IUT, no interim": 0.0335,
+     "rev5 + ex-post convex-combination guard": 0.2035,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.219,
+      "0.1": 0.411,
+      "0.2": 0.6665
+     },
+     "interim_stop": 0.1325
+    }
+   ],
+   "worst_null_pass": {
+    "rev4: wins vs ex-post best single, 25/36": 0.276,
+    "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0105,
+    "wins vs every benchmark, 25/36 pro rata": 0.0,
+    "rev5: scaled abs-loss IUT + interim futility": 0.0,
+    "scaled abs-loss IUT, no interim": 0.0,
+    "scaled squared-loss IUT, no interim": 0.0,
+    "bounded relative-loss IUT, no interim": 0.0,
+    "rev5 + ex-post convex-combination guard": 0.0
+   }
+  },
+  "t4 tails": {
+   "world": {
+    "n_drivers": 12,
+    "per_driver": 3,
+    "frac_margin": 0.3333333333333333,
+    "scale_log_median": 5.0,
+    "scale_margin_median": 1.5,
+    "scale_dispersion": 0.5,
+    "scale_misspec": 0.0,
+    "driver_rho": 0.3,
+    "tails_df": 4.0,
+    "p_miss_bg": 0.35,
+    "p_miss_ba": 0.1,
+    "p_bb_short": 0.2,
+    "beat_bias": 0.3,
+    "guide_bias": 0.5
+   },
+   "reps": 2000,
+   "w_opt": [
+    0.5193,
+    0.0735,
+    0.2036,
+    0.2036
+   ],
+   "rows": [
+    {
+     "forecaster": "copy BA (BH where no BA)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0395,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0005,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BB (BH where no BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.048,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0035,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BG, else BA, else BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0195,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BS",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "mean of available rules",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.229,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.003,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0005,
+      "0.2": 0.0015
+     },
+     "interim_stop": 0.9215
+    },
+    {
+     "forecaster": "0.6 BA + 0.4 BH (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.102,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.003,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0005
+     },
+     "interim_stop": 0.9695
+    },
+    {
+     "forecaster": "0.9 BA + 0.1 BG (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0545,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.001,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.992
+    },
+    {
+     "forecaster": "mean of BA, BH, BS (not in set)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.212,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.003,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0015
+     },
+     "interim_stop": 0.9385
+    },
+    {
+     "forecaster": "population-optimal combination",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.23,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.011,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.001
+     },
+     "interim_stop": 0.931
+    },
+    {
+     "forecaster": "BA plus beat (+0.30, not BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.084,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.006,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0005,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.002,
+      "0.2": 0.006
+     },
+     "interim_stop": 0.921
+    },
+    {
+     "forecaster": "BA plus noise (SD 0.3)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.033,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0005
+     },
+     "interim_stop": 0.986
+    },
+    {
+     "forecaster": "rule picked at random per card",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.009,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0005,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9865
+    },
+    {
+     "forecaster": "informed q=0.1",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.2675,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0635,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.004,
+     "scaled abs-loss IUT, no interim": 0.004,
+     "scaled squared-loss IUT, no interim": 0.003,
+     "bounded relative-loss IUT, no interim": 0.0005,
+     "rev5 + ex-post convex-combination guard": 0.003,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.004,
+      "0.1": 0.013,
+      "0.2": 0.057
+     },
+     "interim_stop": 0.6905
+    },
+    {
+     "forecaster": "informed q=0.2",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.334,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.122,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.013,
+     "scaled abs-loss IUT, no interim": 0.013,
+     "scaled squared-loss IUT, no interim": 0.023,
+     "bounded relative-loss IUT, no interim": 0.001,
+     "rev5 + ex-post convex-combination guard": 0.0105,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.013,
+      "0.1": 0.0535,
+      "0.2": 0.166
+     },
+     "interim_stop": 0.5105
+    },
+    {
+     "forecaster": "informed q=0.3",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.4045,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.1965,
+     "wins vs every benchmark, 25/36 pro rata": 0.0005,
+     "rev5: scaled abs-loss IUT + interim futility": 0.045,
+     "scaled abs-loss IUT, no interim": 0.045,
+     "scaled squared-loss IUT, no interim": 0.067,
+     "bounded relative-loss IUT, no interim": 0.003,
+     "rev5 + ex-post convex-combination guard": 0.039,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.045,
+      "0.1": 0.1365,
+      "0.2": 0.2965
+     },
+     "interim_stop": 0.363
+    },
+    {
+     "forecaster": "informed q=0.5",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.643,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.3775,
+     "wins vs every benchmark, 25/36 pro rata": 0.011,
+     "rev5: scaled abs-loss IUT + interim futility": 0.243,
+     "scaled abs-loss IUT, no interim": 0.2445,
+     "scaled squared-loss IUT, no interim": 0.292,
+     "bounded relative-loss IUT, no interim": 0.0395,
+     "rev5 + ex-post convex-combination guard": 0.2275,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.243,
+      "0.1": 0.43,
+      "0.2": 0.646
+     },
+     "interim_stop": 0.1495
+    }
+   ],
+   "worst_null_pass": {
+    "rev4: wins vs ex-post best single, 25/36": 0.23,
+    "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.011,
+    "wins vs every benchmark, 25/36 pro rata": 0.0,
+    "rev5: scaled abs-loss IUT + interim futility": 0.0,
+    "scaled abs-loss IUT, no interim": 0.0,
+    "scaled squared-loss IUT, no interim": 0.0,
+    "bounded relative-loss IUT, no interim": 0.0005,
+    "rev5 + ex-post convex-combination guard": 0.0
+   }
+  },
+  "scale misdeclared (SD 0.5)": {
+   "world": {
+    "n_drivers": 12,
+    "per_driver": 3,
+    "frac_margin": 0.3333333333333333,
+    "scale_log_median": 5.0,
+    "scale_margin_median": 1.5,
+    "scale_dispersion": 0.5,
+    "scale_misspec": 0.5,
+    "driver_rho": 0.3,
+    "tails_df": 0.0,
+    "p_miss_bg": 0.35,
+    "p_miss_ba": 0.1,
+    "p_bb_short": 0.2,
+    "beat_bias": 0.3,
+    "guide_bias": 0.5
+   },
+   "reps": 2000,
+   "w_opt": [
+    0.5193,
+    0.0735,
+    0.2036,
+    0.2036
+   ],
+   "rows": [
+    {
+     "forecaster": "copy BA (BH where no BA)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.034,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.001,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BB (BH where no BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.037,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.002,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BG, else BA, else BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.017,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.001,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BS",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "mean of available rules",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.2985,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.004,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.002
+     },
+     "interim_stop": 0.9255
+    },
+    {
+     "forecaster": "0.6 BA + 0.4 BH (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.1165,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.004,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.001
+     },
+     "interim_stop": 0.954
+    },
+    {
+     "forecaster": "0.9 BA + 0.1 BG (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.059,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0015,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.993
+    },
+    {
+     "forecaster": "mean of BA, BH, BS (not in set)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.257,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0075,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.002
+     },
+     "interim_stop": 0.9355
+    },
+    {
+     "forecaster": "population-optimal combination",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.267,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.01,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.942
+    },
+    {
+     "forecaster": "BA plus beat (+0.30, not BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.077,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0065,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0005,
+      "0.2": 0.003
+     },
+     "interim_stop": 0.943
+    },
+    {
+     "forecaster": "BA plus noise (SD 0.3)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0405,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0015,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9825
+    },
+    {
+     "forecaster": "rule picked at random per card",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0105,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9865
+    },
+    {
+     "forecaster": "informed q=0.1",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.3515,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.047,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0035,
+     "scaled abs-loss IUT, no interim": 0.0035,
+     "scaled squared-loss IUT, no interim": 0.0025,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.003,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0035,
+      "0.1": 0.014,
+      "0.2": 0.056
+     },
+     "interim_stop": 0.6815
+    },
+    {
+     "forecaster": "informed q=0.2",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.418,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0995,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.014,
+     "scaled abs-loss IUT, no interim": 0.014,
+     "scaled squared-loss IUT, no interim": 0.0165,
+     "bounded relative-loss IUT, no interim": 0.0005,
+     "rev5 + ex-post convex-combination guard": 0.011,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.014,
+      "0.1": 0.0505,
+      "0.2": 0.1565
+     },
+     "interim_stop": 0.5155
+    },
+    {
+     "forecaster": "informed q=0.3",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.506,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.1615,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.043,
+     "scaled abs-loss IUT, no interim": 0.043,
+     "scaled squared-loss IUT, no interim": 0.0445,
+     "bounded relative-loss IUT, no interim": 0.007,
+     "rev5 + ex-post convex-combination guard": 0.039,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.043,
+      "0.1": 0.127,
+      "0.2": 0.2805
+     },
+     "interim_stop": 0.3855
+    },
+    {
+     "forecaster": "informed q=0.5",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.721,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.3415,
+     "wins vs every benchmark, 25/36 pro rata": 0.015,
+     "rev5: scaled abs-loss IUT + interim futility": 0.1975,
+     "scaled abs-loss IUT, no interim": 0.2,
+     "scaled squared-loss IUT, no interim": 0.2005,
+     "bounded relative-loss IUT, no interim": 0.047,
+     "rev5 + ex-post convex-combination guard": 0.1885,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.1975,
+      "0.1": 0.3795,
+      "0.2": 0.615
+     },
+     "interim_stop": 0.163
+    }
+   ],
+   "worst_null_pass": {
+    "rev4: wins vs ex-post best single, 25/36": 0.2985,
+    "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.01,
+    "wins vs every benchmark, 25/36 pro rata": 0.0,
+    "rev5: scaled abs-loss IUT + interim futility": 0.0,
+    "scaled abs-loss IUT, no interim": 0.0,
+    "scaled squared-loss IUT, no interim": 0.0,
+    "bounded relative-loss IUT, no interim": 0.0,
+    "rev5 + ex-post convex-combination guard": 0.0
+   }
+  },
+  "high missingness": {
+   "world": {
+    "n_drivers": 12,
+    "per_driver": 3,
+    "frac_margin": 0.3333333333333333,
+    "scale_log_median": 5.0,
+    "scale_margin_median": 1.5,
+    "scale_dispersion": 0.5,
+    "scale_misspec": 0.0,
+    "driver_rho": 0.3,
+    "tails_df": 0.0,
+    "p_miss_bg": 0.6,
+    "p_miss_ba": 0.3,
+    "p_bb_short": 0.2,
+    "beat_bias": 0.3,
+    "guide_bias": 0.5
+   },
+   "reps": 2000,
+   "w_opt": [
+    0.5193,
+    0.0735,
+    0.2036,
+    0.2036
+   ],
+   "rows": [
+    {
+     "forecaster": "copy BA (BH where no BA)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.017,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0005,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9995
+    },
+    {
+     "forecaster": "copy BB (BH where no BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0185,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9995
+    },
+    {
+     "forecaster": "copy BG, else BA, else BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.012,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BS",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.001,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "mean of available rules",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.2355,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0005,
+      "0.2": 0.0045
+     },
+     "interim_stop": 0.888
+    },
+    {
+     "forecaster": "0.6 BA + 0.4 BH (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.024,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0005,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.001
+     },
+     "interim_stop": 0.9645
+    },
+    {
+     "forecaster": "0.9 BA + 0.1 BG (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.021,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0005,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9835
+    },
+    {
+     "forecaster": "mean of BA, BH, BS (not in set)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.18,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0025,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0005
+     },
+     "interim_stop": 0.947
+    },
+    {
+     "forecaster": "population-optimal combination",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.208,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.003,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0005,
+      "0.2": 0.001
+     },
+     "interim_stop": 0.9255
+    },
+    {
+     "forecaster": "BA plus beat (+0.30, not BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.036,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0025,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0025
+     },
+     "interim_stop": 0.956
+    },
+    {
+     "forecaster": "BA plus noise (SD 0.3)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0295,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.002,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0005,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0005,
+      "0.2": 0.0005
+     },
+     "interim_stop": 0.981
+    },
+    {
+     "forecaster": "rule picked at random per card",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0025,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.983
+    },
+    {
+     "forecaster": "informed q=0.1",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.2785,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.049,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.004,
+     "scaled abs-loss IUT, no interim": 0.004,
+     "scaled squared-loss IUT, no interim": 0.0095,
+     "bounded relative-loss IUT, no interim": 0.0005,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.004,
+      "0.1": 0.023,
+      "0.2": 0.0885
+     },
+     "interim_stop": 0.638
+    },
+    {
+     "forecaster": "informed q=0.2",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.378,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.111,
+     "wins vs every benchmark, 25/36 pro rata": 0.0015,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0315,
+     "scaled abs-loss IUT, no interim": 0.032,
+     "scaled squared-loss IUT, no interim": 0.05,
+     "bounded relative-loss IUT, no interim": 0.0045,
+     "rev5 + ex-post convex-combination guard": 0.0015,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0315,
+      "0.1": 0.1015,
+      "0.2": 0.2495
+     },
+     "interim_stop": 0.444
+    },
+    {
+     "forecaster": "informed q=0.3",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.4595,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.1605,
+     "wins vs every benchmark, 25/36 pro rata": 0.0025,
+     "rev5: scaled abs-loss IUT + interim futility": 0.078,
+     "scaled abs-loss IUT, no interim": 0.079,
+     "scaled squared-loss IUT, no interim": 0.1035,
+     "bounded relative-loss IUT, no interim": 0.0135,
+     "rev5 + ex-post convex-combination guard": 0.0065,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.078,
+      "0.1": 0.183,
+      "0.2": 0.3835
+     },
+     "interim_stop": 0.317
+    },
+    {
+     "forecaster": "informed q=0.5",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.695,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.3805,
+     "wins vs every benchmark, 25/36 pro rata": 0.0295,
+     "rev5: scaled abs-loss IUT + interim futility": 0.3185,
+     "scaled abs-loss IUT, no interim": 0.3185,
+     "scaled squared-loss IUT, no interim": 0.4075,
+     "bounded relative-loss IUT, no interim": 0.0705,
+     "rev5 + ex-post convex-combination guard": 0.0445,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.3185,
+      "0.1": 0.5035,
+      "0.2": 0.704
+     },
+     "interim_stop": 0.1165
+    }
+   ],
+   "worst_null_pass": {
+    "rev4: wins vs ex-post best single, 25/36": 0.2355,
+    "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.003,
+    "wins vs every benchmark, 25/36 pro rata": 0.0,
+    "rev5: scaled abs-loss IUT + interim futility": 0.0,
+    "scaled abs-loss IUT, no interim": 0.0,
+    "scaled squared-loss IUT, no interim": 0.0,
+    "bounded relative-loss IUT, no interim": 0.0005,
+    "rev5 + ex-post convex-combination guard": 0.0
+   }
+  },
+  "no consensus bias": {
+   "world": {
+    "n_drivers": 12,
+    "per_driver": 3,
+    "frac_margin": 0.3333333333333333,
+    "scale_log_median": 5.0,
+    "scale_margin_median": 1.5,
+    "scale_dispersion": 0.5,
+    "scale_misspec": 0.0,
+    "driver_rho": 0.3,
+    "tails_df": 0.0,
+    "p_miss_bg": 0.35,
+    "p_miss_ba": 0.1,
+    "p_bb_short": 0.2,
+    "beat_bias": 0.0,
+    "guide_bias": 0.0
+   },
+   "reps": 2000,
+   "w_opt": [
+    0.4966,
+    0.1451,
+    0.1792,
+    0.1792
+   ],
+   "rows": [
+    {
+     "forecaster": "copy BA (BH where no BA)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.054,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0005,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BB (BH where no BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0445,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.001,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BG, else BA, else BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0355,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BS",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "mean of available rules",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.3135,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0005
+     },
+     "interim_stop": 0.925
+    },
+    {
+     "forecaster": "0.6 BA + 0.4 BH (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.123,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.002,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.951
+    },
+    {
+     "forecaster": "0.9 BA + 0.1 BG (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0855,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0025,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9865
+    },
+    {
+     "forecaster": "mean of BA, BH, BS (not in set)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.2725,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0015,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.001
+     },
+     "interim_stop": 0.9445
+    },
+    {
+     "forecaster": "population-optimal combination",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.2985,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0155,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.002
+     },
+     "interim_stop": 0.9165
+    },
+    {
+     "forecaster": "BA plus beat (+0.30, not BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.054,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0005,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "BA plus noise (SD 0.3)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0585,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0005
+     },
+     "interim_stop": 0.982
+    },
+    {
+     "forecaster": "rule picked at random per card",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.0065,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9905
+    },
+    {
+     "forecaster": "informed q=0.1",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.367,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0675,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0035,
+     "scaled abs-loss IUT, no interim": 0.0035,
+     "scaled squared-loss IUT, no interim": 0.006,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0035,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0035,
+      "0.1": 0.0165,
+      "0.2": 0.0865
+     },
+     "interim_stop": 0.6345
+    },
+    {
+     "forecaster": "informed q=0.2",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.4485,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.119,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0235,
+     "scaled abs-loss IUT, no interim": 0.0235,
+     "scaled squared-loss IUT, no interim": 0.0435,
+     "bounded relative-loss IUT, no interim": 0.0015,
+     "rev5 + ex-post convex-combination guard": 0.0205,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0235,
+      "0.1": 0.0845,
+      "0.2": 0.2235
+     },
+     "interim_stop": 0.4515
+    },
+    {
+     "forecaster": "informed q=0.3",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.544,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.1785,
+     "wins vs every benchmark, 25/36 pro rata": 0.002,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0715,
+     "scaled abs-loss IUT, no interim": 0.0715,
+     "scaled squared-loss IUT, no interim": 0.1185,
+     "bounded relative-loss IUT, no interim": 0.009,
+     "rev5 + ex-post convex-combination guard": 0.065,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0715,
+      "0.1": 0.1915,
+      "0.2": 0.384
+     },
+     "interim_stop": 0.333
+    },
+    {
+     "forecaster": "informed q=0.5",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.7385,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.3565,
+     "wins vs every benchmark, 25/36 pro rata": 0.0135,
+     "rev5: scaled abs-loss IUT + interim futility": 0.292,
+     "scaled abs-loss IUT, no interim": 0.294,
+     "scaled squared-loss IUT, no interim": 0.393,
+     "bounded relative-loss IUT, no interim": 0.047,
+     "rev5 + ex-post convex-combination guard": 0.28,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.292,
+      "0.1": 0.498,
+      "0.2": 0.7135
+     },
+     "interim_stop": 0.122
+    }
+   ],
+   "worst_null_pass": {
+    "rev4: wins vs ex-post best single, 25/36": 0.3135,
+    "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0155,
+    "wins vs every benchmark, 25/36 pro rata": 0.0,
+    "rev5: scaled abs-loss IUT + interim futility": 0.0,
+    "scaled abs-loss IUT, no interim": 0.0,
+    "scaled squared-loss IUT, no interim": 0.0,
+    "bounded relative-loss IUT, no interim": 0.0,
+    "rev5 + ex-post convex-combination guard": 0.0
+   }
+  },
+  "16 drivers (48 cards)": {
+   "world": {
+    "n_drivers": 16,
+    "per_driver": 3,
+    "frac_margin": 0.3333333333333333,
+    "scale_log_median": 5.0,
+    "scale_margin_median": 1.5,
+    "scale_dispersion": 0.5,
+    "scale_misspec": 0.0,
+    "driver_rho": 0.3,
+    "tails_df": 0.0,
+    "p_miss_bg": 0.35,
+    "p_miss_ba": 0.1,
+    "p_bb_short": 0.2,
+    "beat_bias": 0.3,
+    "guide_bias": 0.5
+   },
+   "reps": 2000,
+   "w_opt": [
+    0.5193,
+    0.0735,
+    0.2036,
+    0.2036
+   ],
+   "rows": [
+    {
+     "forecaster": "copy BA (BH where no BA)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.612,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.09,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BB (BH where no BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.6615,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.124,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BG, else BA, else BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.524,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.024,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.1085,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.008,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BS",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.113,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.01,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "mean of available rules",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.9685,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.028,
+     "wins vs every benchmark, 25/36 pro rata": 0.025,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0005,
+      "0.2": 0.0065
+     },
+     "interim_stop": 0.8705
+    },
+    {
+     "forecaster": "0.6 BA + 0.4 BH (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.86,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.1905,
+     "wins vs every benchmark, 25/36 pro rata": 0.0105,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9525
+    },
+    {
+     "forecaster": "0.9 BA + 0.1 BG (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.7475,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.094,
+     "wins vs every benchmark, 25/36 pro rata": 0.0005,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9965
+    },
+    {
+     "forecaster": "mean of BA, BH, BS (not in set)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.967,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.1425,
+     "wins vs every benchmark, 25/36 pro rata": 0.015,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.001,
+      "0.2": 0.0025
+     },
+     "interim_stop": 0.9325
+    },
+    {
+     "forecaster": "population-optimal combination",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.9695,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.343,
+     "wins vs every benchmark, 25/36 pro rata": 0.025,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0035
+     },
+     "interim_stop": 0.8975
+    },
+    {
+     "forecaster": "BA plus beat (+0.30, not BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.8045,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.1615,
+     "wins vs every benchmark, 25/36 pro rata": 0.013,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0035
+     },
+     "interim_stop": 0.9525
+    },
+    {
+     "forecaster": "BA plus noise (SD 0.3)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.6815,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0675,
+     "wins vs every benchmark, 25/36 pro rata": 0.0015,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0005
+     },
+     "interim_stop": 0.9945
+    },
+    {
+     "forecaster": "rule picked at random per card",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.2445,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.0265,
+     "wins vs every benchmark, 25/36 pro rata": 0.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.997
+    },
+    {
+     "forecaster": "informed q=0.1",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.978,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.691,
+     "wins vs every benchmark, 25/36 pro rata": 0.1905,
+     "rev5: scaled abs-loss IUT + interim futility": 0.014,
+     "scaled abs-loss IUT, no interim": 0.014,
+     "scaled squared-loss IUT, no interim": 0.0215,
+     "bounded relative-loss IUT, no interim": 0.001,
+     "rev5 + ex-post convex-combination guard": 0.0115,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.014,
+      "0.1": 0.0395,
+      "0.2": 0.136
+     },
+     "interim_stop": 0.571
+    },
+    {
+     "forecaster": "informed q=0.2",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.9855,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.8005,
+     "wins vs every benchmark, 25/36 pro rata": 0.3245,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0495,
+     "scaled abs-loss IUT, no interim": 0.05,
+     "scaled squared-loss IUT, no interim": 0.0935,
+     "bounded relative-loss IUT, no interim": 0.005,
+     "rev5 + ex-post convex-combination guard": 0.044,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0495,
+      "0.1": 0.1445,
+      "0.2": 0.309
+     },
+     "interim_stop": 0.3735
+    },
+    {
+     "forecaster": "informed q=0.3",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.9965,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.877,
+     "wins vs every benchmark, 25/36 pro rata": 0.48,
+     "rev5: scaled abs-loss IUT + interim futility": 0.1415,
+     "scaled abs-loss IUT, no interim": 0.1425,
+     "scaled squared-loss IUT, no interim": 0.223,
+     "bounded relative-loss IUT, no interim": 0.013,
+     "rev5 + ex-post convex-combination guard": 0.1305,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.1415,
+      "0.1": 0.2965,
+      "0.2": 0.5115
+     },
+     "interim_stop": 0.2225
+    },
+    {
+     "forecaster": "informed q=0.5",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 0.999,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.974,
+     "wins vs every benchmark, 25/36 pro rata": 0.768,
+     "rev5: scaled abs-loss IUT + interim futility": 0.4785,
+     "scaled abs-loss IUT, no interim": 0.48,
+     "scaled squared-loss IUT, no interim": 0.6095,
+     "bounded relative-loss IUT, no interim": 0.093,
+     "rev5 + ex-post convex-combination guard": 0.462,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.4785,
+      "0.1": 0.687,
+      "0.2": 0.848
+     },
+     "interim_stop": 0.054
+    }
+   ],
+   "worst_null_pass": {
+    "rev4: wins vs ex-post best single, 25/36": 0.9695,
+    "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.343,
+    "wins vs every benchmark, 25/36 pro rata": 0.025,
+    "rev5: scaled abs-loss IUT + interim futility": 0.0,
+    "scaled abs-loss IUT, no interim": 0.0,
+    "scaled squared-loss IUT, no interim": 0.0,
+    "bounded relative-loss IUT, no interim": 0.0,
+    "rev5 + ex-post convex-combination guard": 0.0
+   }
+  },
+  "24 drivers (72 cards)": {
+   "world": {
+    "n_drivers": 24,
+    "per_driver": 3,
+    "frac_margin": 0.3333333333333333,
+    "scale_log_median": 5.0,
+    "scale_margin_median": 1.5,
+    "scale_dispersion": 0.5,
+    "scale_misspec": 0.0,
+    "driver_rho": 0.3,
+    "tails_df": 0.0,
+    "p_miss_bg": 0.35,
+    "p_miss_ba": 0.1,
+    "p_bb_short": 0.2,
+    "beat_bias": 0.3,
+    "guide_bias": 0.5
+   },
+   "reps": 2000,
+   "w_opt": [
+    0.5193,
+    0.0735,
+    0.2036,
+    0.2036
+   ],
+   "rows": [
+    {
+     "forecaster": "copy BA (BH where no BA)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.9995,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.874,
+     "wins vs every benchmark, 25/36 pro rata": 0.609,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BB (BH where no BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.9995,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.9265,
+     "wins vs every benchmark, 25/36 pro rata": 0.7885,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BG, else BA, else BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.9985,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.692,
+     "wins vs every benchmark, 25/36 pro rata": 0.1455,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.521,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.448,
+     "wins vs every benchmark, 25/36 pro rata": 0.0475,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BS",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.472,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.4605,
+     "wins vs every benchmark, 25/36 pro rata": 0.0485,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "mean of available rules",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.1515,
+     "wins vs every benchmark, 25/36 pro rata": 0.9935,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0015,
+      "0.2": 0.011
+     },
+     "interim_stop": 0.8275
+    },
+    {
+     "forecaster": "0.6 BA + 0.4 BH (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.9615,
+     "wins vs every benchmark, 25/36 pro rata": 0.929,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.001
+     },
+     "interim_stop": 0.9565
+    },
+    {
+     "forecaster": "0.9 BA + 0.1 BG (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.878,
+     "wins vs every benchmark, 25/36 pro rata": 0.6345,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.998
+    },
+    {
+     "forecaster": "mean of BA, BH, BS (not in set)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.9375,
+     "wins vs every benchmark, 25/36 pro rata": 0.9,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0015
+     },
+     "interim_stop": 0.95
+    },
+    {
+     "forecaster": "population-optimal combination",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.9865,
+     "wins vs every benchmark, 25/36 pro rata": 0.9845,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.002
+     },
+     "interim_stop": 0.862
+    },
+    {
+     "forecaster": "BA plus beat (+0.30, not BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.939,
+     "wins vs every benchmark, 25/36 pro rata": 0.829,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0005
+     },
+     "interim_stop": 0.961
+    },
+    {
+     "forecaster": "BA plus noise (SD 0.3)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.8405,
+     "wins vs every benchmark, 25/36 pro rata": 0.53,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.998
+    },
+    {
+     "forecaster": "rule picked at random per card",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.551,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.697,
+     "wins vs every benchmark, 25/36 pro rata": 0.395,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.999
+    },
+    {
+     "forecaster": "informed q=0.1",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.9995,
+     "wins vs every benchmark, 25/36 pro rata": 0.9955,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0265,
+     "scaled abs-loss IUT, no interim": 0.027,
+     "scaled squared-loss IUT, no interim": 0.0705,
+     "bounded relative-loss IUT, no interim": 0.0015,
+     "rev5 + ex-post convex-combination guard": 0.023,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0265,
+      "0.1": 0.093,
+      "0.2": 0.259
+     },
+     "interim_stop": 0.432
+    },
+    {
+     "forecaster": "informed q=0.2",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 1.0,
+     "wins vs every benchmark, 25/36 pro rata": 1.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.141,
+     "scaled abs-loss IUT, no interim": 0.142,
+     "scaled squared-loss IUT, no interim": 0.2265,
+     "bounded relative-loss IUT, no interim": 0.012,
+     "rev5 + ex-post convex-combination guard": 0.127,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.141,
+      "0.1": 0.29,
+      "0.2": 0.505
+     },
+     "interim_stop": 0.226
+    },
+    {
+     "forecaster": "informed q=0.3",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 1.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.9995,
+     "rev5: scaled abs-loss IUT + interim futility": 0.335,
+     "scaled abs-loss IUT, no interim": 0.336,
+     "scaled squared-loss IUT, no interim": 0.458,
+     "bounded relative-loss IUT, no interim": 0.0445,
+     "rev5 + ex-post convex-combination guard": 0.322,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.335,
+      "0.1": 0.5145,
+      "0.2": 0.723
+     },
+     "interim_stop": 0.1155
+    },
+    {
+     "forecaster": "informed q=0.5",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 1.0,
+     "wins vs every benchmark, 25/36 pro rata": 1.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.7605,
+     "scaled abs-loss IUT, no interim": 0.7615,
+     "scaled squared-loss IUT, no interim": 0.8625,
+     "bounded relative-loss IUT, no interim": 0.2385,
+     "rev5 + ex-post convex-combination guard": 0.7555,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.7605,
+      "0.1": 0.8905,
+      "0.2": 0.9595
+     },
+     "interim_stop": 0.015
+    }
+   ],
+   "worst_null_pass": {
+    "rev4: wins vs ex-post best single, 25/36": 1.0,
+    "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.9865,
+    "wins vs every benchmark, 25/36 pro rata": 0.9935,
+    "rev5: scaled abs-loss IUT + interim futility": 0.0,
+    "scaled abs-loss IUT, no interim": 0.0,
+    "scaled squared-loss IUT, no interim": 0.0,
+    "bounded relative-loss IUT, no interim": 0.0,
+    "rev5 + ex-post convex-combination guard": 0.0
+   }
+  },
+  "32 drivers (96 cards)": {
+   "world": {
+    "n_drivers": 32,
+    "per_driver": 3,
+    "frac_margin": 0.3333333333333333,
+    "scale_log_median": 5.0,
+    "scale_margin_median": 1.5,
+    "scale_dispersion": 0.5,
+    "scale_misspec": 0.0,
+    "driver_rho": 0.3,
+    "tails_df": 0.0,
+    "p_miss_bg": 0.35,
+    "p_miss_ba": 0.1,
+    "p_bb_short": 0.2,
+    "beat_bias": 0.3,
+    "guide_bias": 0.5
+   },
+   "reps": 2000,
+   "w_opt": [
+    0.5193,
+    0.0735,
+    0.2036,
+    0.2036
+   ],
+   "rows": [
+    {
+     "forecaster": "copy BA (BH where no BA)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.9985,
+     "wins vs every benchmark, 25/36 pro rata": 0.992,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BB (BH where no BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 1.0,
+     "wins vs every benchmark, 25/36 pro rata": 0.9985,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BG, else BA, else BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.9885,
+     "wins vs every benchmark, 25/36 pro rata": 0.7675,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BH",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.509,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.956,
+     "wins vs every benchmark, 25/36 pro rata": 0.547,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "copy BS",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.491,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.949,
+     "wins vs every benchmark, 25/36 pro rata": 0.5385,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "mean of available rules",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.744,
+     "wins vs every benchmark, 25/36 pro rata": 1.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0005,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0015,
+      "0.2": 0.0285
+     },
+     "interim_stop": 0.7535
+    },
+    {
+     "forecaster": "0.6 BA + 0.4 BH (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.9995,
+     "wins vs every benchmark, 25/36 pro rata": 0.9995,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0005
+     },
+     "interim_stop": 0.967
+    },
+    {
+     "forecaster": "0.9 BA + 0.1 BG (off grid)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.998,
+     "wins vs every benchmark, 25/36 pro rata": 0.994,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.999
+    },
+    {
+     "forecaster": "mean of BA, BH, BS (not in set)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.9995,
+     "wins vs every benchmark, 25/36 pro rata": 0.999,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0015
+     },
+     "interim_stop": 0.9485
+    },
+    {
+     "forecaster": "population-optimal combination",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 1.0,
+     "wins vs every benchmark, 25/36 pro rata": 1.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0005,
+      "0.2": 0.0065
+     },
+     "interim_stop": 0.8435
+    },
+    {
+     "forecaster": "BA plus beat (+0.30, not BB)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 1.0,
+     "wins vs every benchmark, 25/36 pro rata": 1.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0005,
+      "0.2": 0.0005
+     },
+     "interim_stop": 0.9755
+    },
+    {
+     "forecaster": "BA plus noise (SD 0.3)",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.9985,
+     "wins vs every benchmark, 25/36 pro rata": 0.9875,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 0.9975
+    },
+    {
+     "forecaster": "rule picked at random per card",
+     "kind": "null",
+     "rev4: wins vs ex-post best single, 25/36": 0.766,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 0.9895,
+     "wins vs every benchmark, 25/36 pro rata": 0.967,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0,
+     "scaled abs-loss IUT, no interim": 0.0,
+     "scaled squared-loss IUT, no interim": 0.0,
+     "bounded relative-loss IUT, no interim": 0.0,
+     "rev5 + ex-post convex-combination guard": 0.0,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0,
+      "0.1": 0.0,
+      "0.2": 0.0
+     },
+     "interim_stop": 1.0
+    },
+    {
+     "forecaster": "informed q=0.1",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 1.0,
+     "wins vs every benchmark, 25/36 pro rata": 1.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.0635,
+     "scaled abs-loss IUT, no interim": 0.0645,
+     "scaled squared-loss IUT, no interim": 0.133,
+     "bounded relative-loss IUT, no interim": 0.003,
+     "rev5 + ex-post convex-combination guard": 0.058,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.0635,
+      "0.1": 0.174,
+      "0.2": 0.3535
+     },
+     "interim_stop": 0.3285
+    },
+    {
+     "forecaster": "informed q=0.2",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 1.0,
+     "wins vs every benchmark, 25/36 pro rata": 1.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.2725,
+     "scaled abs-loss IUT, no interim": 0.2735,
+     "scaled squared-loss IUT, no interim": 0.3935,
+     "bounded relative-loss IUT, no interim": 0.0275,
+     "rev5 + ex-post convex-combination guard": 0.258,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.2725,
+      "0.1": 0.452,
+      "0.2": 0.6455
+     },
+     "interim_stop": 0.153
+    },
+    {
+     "forecaster": "informed q=0.3",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 1.0,
+     "wins vs every benchmark, 25/36 pro rata": 1.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.5175,
+     "scaled abs-loss IUT, no interim": 0.518,
+     "scaled squared-loss IUT, no interim": 0.6665,
+     "bounded relative-loss IUT, no interim": 0.0885,
+     "rev5 + ex-post convex-combination guard": 0.5035,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.5175,
+      "0.1": 0.705,
+      "0.2": 0.8535
+     },
+     "interim_stop": 0.058
+    },
+    {
+     "forecaster": "informed q=0.5",
+     "kind": "informed",
+     "rev4: wins vs ex-post best single, 25/36": 1.0,
+     "rev4.1: wins vs ex-post best incl. averages, 25/36": 1.0,
+     "wins vs every benchmark, 25/36 pro rata": 1.0,
+     "rev5: scaled abs-loss IUT + interim futility": 0.921,
+     "scaled abs-loss IUT, no interim": 0.922,
+     "scaled squared-loss IUT, no interim": 0.9565,
+     "bounded relative-loss IUT, no interim": 0.45,
+     "rev5 + ex-post convex-combination guard": 0.9185,
+     "alpha_sweep_with_interim": {
+      "0.05": 0.921,
+      "0.1": 0.963,
+      "0.2": 0.987
+     },
+     "interim_stop": 0.0045
+    }
+   ],
+   "worst_null_pass": {
+    "rev4: wins vs ex-post best single, 25/36": 1.0,
+    "rev4.1: wins vs ex-post best incl. averages, 25/36": 1.0,
+    "wins vs every benchmark, 25/36 pro rata": 1.0,
+    "rev5: scaled abs-loss IUT + interim futility": 0.0,
+    "scaled abs-loss IUT, no interim": 0.0,
+    "scaled squared-loss IUT, no interim": 0.0005,
+    "bounded relative-loss IUT, no interim": 0.0,
+    "rev5 + ex-post convex-combination guard": 0.0
+   }
+  }
+ },
+ "e6_2": {
+  "world": {
+   "n_drivers": 15,
+   "per_driver": 4,
+   "frac_margin": 0.3333333333333333,
+   "scale_log_median": 5.0,
+   "scale_margin_median": 1.5,
+   "scale_dispersion": 0.5,
+   "scale_misspec": 0.0,
+   "driver_rho": 0.3,
+   "tails_df": 0.0,
+   "p_miss_bg": 0.35,
+   "p_miss_ba": 0.1,
+   "p_bb_short": 0.2,
+   "beat_bias": 0.3,
+   "guide_bias": 0.5
+  },
+  "reps": 2000,
+  "rows": [
+   {
+    "forecaster": "copy BA (BH where no BA)",
+    "kind": "null",
+    "rev4_pass": 0.0,
+    "rev5_pass": 0.0,
+    "mean_differing_calls": 0.0
+   },
+   {
+    "forecaster": "copy BB (BH where no BB)",
+    "kind": "null",
+    "rev4_pass": 0.0755,
+    "rev5_pass": 0.0,
+    "mean_differing_calls": 27.312
+   },
+   {
+    "forecaster": "copy BG, else BA, else BH",
+    "kind": "null",
+    "rev4_pass": 0.022,
+    "rev5_pass": 0.0,
+    "mean_differing_calls": 27.256
+   },
+   {
+    "forecaster": "copy BH",
+    "kind": "null",
+    "rev4_pass": 0.1115,
+    "rev5_pass": 0.0,
+    "mean_differing_calls": 46.7
+   },
+   {
+    "forecaster": "copy BS",
+    "kind": "null",
+    "rev4_pass": 0.1185,
+    "rev5_pass": 0.0,
+    "mean_differing_calls": 46.7425
+   },
+   {
+    "forecaster": "mean of available rules",
+    "kind": "null",
+    "rev4_pass": 0.18,
+    "rev5_pass": 0.0,
+    "mean_differing_calls": 36.717
+   },
+   {
+    "forecaster": "0.6 BA + 0.4 BH (off grid)",
+    "kind": "null",
+    "rev4_pass": 0.1115,
+    "rev5_pass": 0.0,
+    "mean_differing_calls": 36.1045
+   },
+   {
+    "forecaster": "0.9 BA + 0.1 BG (off grid)",
+    "kind": "null",
+    "rev4_pass": 0.022,
+    "rev5_pass": 0.0,
+    "mean_differing_calls": 0.1515
+   },
+   {
+    "forecaster": "mean of BA, BH, BS (not in set)",
+    "kind": "null",
+    "rev4_pass": 0.171,
+    "rev5_pass": 0.0005,
+    "mean_differing_calls": 41.6785
+   },
+   {
+    "forecaster": "population-optimal combination",
+    "kind": "null",
+    "rev4_pass": 0.1805,
+    "rev5_pass": 0.0,
+    "mean_differing_calls": 34.971
+   },
+   {
+    "forecaster": "BA plus beat (+0.30, not BB)",
+    "kind": "null",
+    "rev4_pass": 0.0875,
+    "rev5_pass": 0.0045,
+    "mean_differing_calls": 54.113
+   },
+   {
+    "forecaster": "BA plus noise (SD 0.3)",
+    "kind": "null",
+    "rev4_pass": 0.0085,
+    "rev5_pass": 0.0,
+    "mean_differing_calls": 21.9625
+   },
+   {
+    "forecaster": "rule picked at random per card",
+    "kind": "null",
+    "rev4_pass": 0.121,
+    "rev5_pass": 0.0,
+    "mean_differing_calls": 23.4145
+   },
+   {
+    "forecaster": "informed q=0.1",
+    "kind": "informed",
+    "rev4_pass": 0.2375,
+    "rev5_pass": 0.0065,
+    "mean_differing_calls": 36.954
+   },
+   {
+    "forecaster": "informed q=0.2",
+    "kind": "informed",
+    "rev4_pass": 0.325,
+    "rev5_pass": 0.0365,
+    "mean_differing_calls": 38.4985
+   },
+   {
+    "forecaster": "informed q=0.3",
+    "kind": "informed",
+    "rev4_pass": 0.3965,
+    "rev5_pass": 0.0885,
+    "mean_differing_calls": 39.55
+   },
+   {
+    "forecaster": "informed q=0.5",
+    "kind": "informed",
+    "rev4_pass": 0.5975,
+    "rev5_pass": 0.349,
+    "mean_differing_calls": 41.4095
+   }
+  ]
+ },
+ "human_ai_power": [
+  {
+   "items": 36,
+   "sd_ai_rel_h1": 1.0,
+   "time_benefit": 0.1,
+   "adoption": 0.5,
+   "true_mean_scaled_loss": {
+    "H1": 0.7974862281100189,
+    "A2": 0.8000315442401944,
+    "H1prime": 0.7177376052990171,
+    "H2": 0.6577775796933103
+   },
+   "power_H1_vs_A2_either_way": 0.049,
+   "power_H2_beats_H1": 0.252,
+   "power_AI_beyond_time_control": 0.089,
+   "power_H2_beats_A2": 0.272
+  },
+  {
+   "items": 36,
+   "sd_ai_rel_h1": 0.85,
+   "time_benefit": 0.1,
+   "adoption": 0.5,
+   "true_mean_scaled_loss": {
+    "H1": 0.7978250278447224,
+    "A2": 0.677529228428826,
+    "H1prime": 0.7180425250602501,
+    "H2": 0.6042003707455815
+   },
+   "power_H1_vs_A2_either_way": 0.144,
+   "power_H2_beats_H1": 0.432,
+   "power_AI_beyond_time_control": 0.162,
+   "power_H2_beats_A2": 0.126
+  },
+  {
+   "items": 36,
+   "sd_ai_rel_h1": 1.2,
+   "time_benefit": 0.1,
+   "adoption": 0.3,
+   "true_mean_scaled_loss": {
+    "H1": 0.7941583835884691,
+    "A2": 0.9615422590608327,
+    "H1prime": 0.7147425452296221,
+    "H2": 0.687487058096676
+   },
+   "power_H1_vs_A2_either_way": 0.17,
+   "power_H2_beats_H1": 0.27,
+   "power_AI_beyond_time_control": 0.061,
+   "power_H2_beats_A2": 0.428
+  },
+  {
+   "items": 36,
+   "sd_ai_rel_h1": 1.0,
+   "time_benefit": 0.0,
+   "adoption": 0.5,
+   "true_mean_scaled_loss": {
+    "H1": 0.7957648298583888,
+    "A2": 0.7972308270045055,
+    "H1prime": 0.7957648298583888,
+    "H2": 0.6856388177673451
+   },
+   "power_H1_vs_A2_either_way": 0.048,
+   "power_H2_beats_H1": 0.187,
+   "power_AI_beyond_time_control": 0.197,
+   "power_H2_beats_A2": 0.221
+  },
+  {
+   "items": 72,
+   "sd_ai_rel_h1": 1.0,
+   "time_benefit": 0.1,
+   "adoption": 0.5,
+   "true_mean_scaled_loss": {
+    "H1": 0.7967896761990069,
+    "A2": 0.7976267182561494,
+    "H1prime": 0.7171107085791062,
+    "H2": 0.6529384760214677
+   },
+   "power_H1_vs_A2_either_way": 0.063,
+   "power_H2_beats_H1": 0.44,
+   "power_AI_beyond_time_control": 0.146,
+   "power_H2_beats_A2": 0.497
+  },
+  {
+   "items": 72,
+   "sd_ai_rel_h1": 0.85,
+   "time_benefit": 0.1,
+   "adoption": 0.5,
+   "true_mean_scaled_loss": {
+    "H1": 0.80104427918988,
+    "A2": 0.6795908659939116,
+    "H1prime": 0.7209398512708921,
+    "H2": 0.6059548460784715
+   },
+   "power_H1_vs_A2_either_way": 0.222,
+   "power_H2_beats_H1": 0.705,
+   "power_AI_beyond_time_control": 0.333,
+   "power_H2_beats_A2": 0.197
+  },
+  {
+   "items": 72,
+   "sd_ai_rel_h1": 1.2,
+   "time_benefit": 0.1,
+   "adoption": 0.3,
+   "true_mean_scaled_loss": {
+    "H1": 0.7972592734248105,
+    "A2": 0.9602891126515953,
+    "H1prime": 0.7175333460823294,
+    "H2": 0.691802802260612
+   },
+   "power_H1_vs_A2_either_way": 0.297,
+   "power_H2_beats_H1": 0.385,
+   "power_AI_beyond_time_control": 0.08,
+   "power_H2_beats_A2": 0.709
+  },
+  {
+   "items": 72,
+   "sd_ai_rel_h1": 1.0,
+   "time_benefit": 0.0,
+   "adoption": 0.5,
+   "true_mean_scaled_loss": {
+    "H1": 0.796409882189051,
+    "A2": 0.7966648200243467,
+    "H1prime": 0.796409882189051,
+    "H2": 0.6846409605281165
+   },
+   "power_H1_vs_A2_either_way": 0.04,
+   "power_H2_beats_H1": 0.324,
+   "power_AI_beyond_time_control": 0.334,
+   "power_H2_beats_A2": 0.312
+  },
+  {
+   "items": 144,
+   "sd_ai_rel_h1": 1.0,
+   "time_benefit": 0.1,
+   "adoption": 0.5,
+   "true_mean_scaled_loss": {
+    "H1": 0.7977023254751996,
+    "A2": 0.8006471715915793,
+    "H1prime": 0.7179320929276797,
+    "H2": 0.6540151411582584
+   },
+   "power_H1_vs_A2_either_way": 0.059,
+   "power_H2_beats_H1": 0.673,
+   "power_AI_beyond_time_control": 0.217,
+   "power_H2_beats_A2": 0.773
+  },
+  {
+   "items": 144,
+   "sd_ai_rel_h1": 0.85,
+   "time_benefit": 0.1,
+   "adoption": 0.5,
+   "true_mean_scaled_loss": {
+    "H1": 0.7982236293995617,
+    "A2": 0.6795604353413881,
+    "H1prime": 0.7184012664596057,
+    "H2": 0.6062045796144614
+   },
+   "power_H1_vs_A2_either_way": 0.418,
+   "power_H2_beats_H1": 0.924,
+   "power_AI_beyond_time_control": 0.534,
+   "power_H2_beats_A2": 0.33
+  },
+  {
+   "items": 144,
+   "sd_ai_rel_h1": 1.2,
+   "time_benefit": 0.1,
+   "adoption": 0.3,
+   "true_mean_scaled_loss": {
+    "H1": 0.7935796491940397,
+    "A2": 0.9555175613507373,
+    "H1prime": 0.7142216842746357,
+    "H2": 0.6877708193215875
+   },
+   "power_H1_vs_A2_either_way": 0.52,
+   "power_H2_beats_H1": 0.645,
+   "power_AI_beyond_time_control": 0.111,
+   "power_H2_beats_A2": 0.94
+  },
+  {
+   "items": 144,
+   "sd_ai_rel_h1": 1.0,
+   "time_benefit": 0.0,
+   "adoption": 0.5,
+   "true_mean_scaled_loss": {
+    "H1": 0.7959551031329328,
+    "A2": 0.7958238764798632,
+    "H1prime": 0.7959551031329328,
+    "H2": 0.6856429927531799
+   },
+   "power_H1_vs_A2_either_way": 0.037,
+   "power_H2_beats_H1": 0.491,
+   "power_AI_beyond_time_control": 0.549,
+   "power_H2_beats_A2": 0.512
+  }
+ ],
+ "human_ai_copy_example": {
+  "outcome": 10.0,
+  "H1": 11.0,
+  "A2": 16.0,
+  "H2": 16.0,
+  "old_F1_holds": true,
+  "rev5_H2_minus_H1_loss": 5.0,
+  "rev5_H2_minus_A2_loss": 0.0,
+  "rev5_reading": "H2 is worse than H1 by 5 pp and ties A2: no AI-assistance gain, no human gain"
+ },
+ "agent_votes_calibrated": {
+  "note": "majority_n uses the calibrated latent; rev4_reading uses latent = observed",
+  "rows": [
+   {
+    "p": 0.6,
+    "observed_error_corr": 0.0,
+    "latent": 0.0,
+    "majority_3": 0.648,
+    "rev4_reading_majority_3": 0.648,
+    "majority_5": 0.68256,
+    "rev4_reading_majority_5": 0.68256,
+    "majority_9": 0.733432,
+    "rev4_reading_majority_9": 0.733432
+   },
+   {
+    "p": 0.6,
+    "observed_error_corr": 0.1,
+    "latent": 0.159366,
+    "majority_3": 0.635564,
+    "rev4_reading_majority_3": 0.639809,
+    "majority_5": 0.655751,
+    "rev4_reading_majority_5": 0.664284,
+    "majority_9": 0.678532,
+    "rev4_reading_majority_9": 0.694168
+   },
+   {
+    "p": 0.6,
+    "observed_error_corr": 0.2,
+    "latent": 0.313509,
+    "majority_3": 0.626161,
+    "rev4_reading_majority_3": 0.632878,
+    "majority_5": 0.638636,
+    "rev4_reading_majority_5": 0.650629,
+    "majority_9": 0.650821,
+    "rev4_reading_majority_9": 0.669778
+   },
+   {
+    "p": 0.6,
+    "observed_error_corr": 0.3,
+    "latent": 0.458966,
+    "majority_3": 0.6189,
+    "rev4_reading_majority_3": 0.626906,
+    "majority_5": 0.626788,
+    "rev4_reading_majority_5": 0.639914,
+    "majority_9": 0.633825,
+    "rev4_reading_majority_9": 0.65275
+   },
+   {
+    "p": 0.6,
+    "observed_error_corr": 0.4,
+    "latent": 0.592458,
+    "majority_3": 0.613248,
+    "rev4_reading_majority_3": 0.621687,
+    "majority_5": 0.61823,
+    "rev4_reading_majority_5": 0.631213,
+    "majority_9": 0.622412,
+    "rev4_reading_majority_9": 0.639996
+   },
+   {
+    "p": 0.6,
+    "observed_error_corr": 0.6,
+    "latent": 0.811822,
+    "majority_3": 0.605504,
+    "rev4_reading_majority_3": 0.612952,
+    "majority_5": 0.607296,
+    "rev4_reading_majority_5": 0.617797,
+    "majority_9": 0.608695,
+    "rev4_reading_majority_9": 0.621851
+   },
+   {
+    "p": 0.6,
+    "observed_error_corr": 0.8,
+    "latent": 0.951872,
+    "majority_3": 0.601325,
+    "rev4_reading_majority_3": 0.605881,
+    "majority_5": 0.601723,
+    "rev4_reading_majority_5": 0.60781,
+    "majority_9": 0.602024,
+    "rev4_reading_majority_9": 0.60932
+   },
+   {
+    "p": 0.7,
+    "observed_error_corr": 0.0,
+    "latent": 0.0,
+    "majority_3": 0.784,
+    "rev4_reading_majority_3": 0.784,
+    "majority_5": 0.83692,
+    "rev4_reading_majority_5": 0.83692,
+    "majority_9": 0.901191,
+    "rev4_reading_majority_9": 0.901191
+   },
+   {
+    "p": 0.7,
+    "observed_error_corr": 0.1,
+    "latent": 0.169273,
+    "majority_3": 0.762255,
+    "rev4_reading_majority_3": 0.770528,
+    "majority_5": 0.794551,
+    "rev4_reading_majority_5": 0.809929,
+    "majority_9": 0.828037,
+    "rev4_reading_majority_9": 0.853271
+   },
+   {
+    "p": 0.7,
+    "observed_error_corr": 0.2,
+    "latent": 0.328362,
+    "majority_3": 0.745827,
+    "rev4_reading_majority_3": 0.758823,
+    "majority_5": 0.766337,
+    "rev4_reading_majority_5": 0.788414,
+    "majority_9": 0.785455,
+    "rev4_reading_majority_9": 0.818381
+   },
+   {
+    "p": 0.7,
+    "observed_error_corr": 0.3,
+    "latent": 0.475139,
+    "majority_3": 0.73314,
+    "rev4_reading_majority_3": 0.748528,
+    "majority_5": 0.746363,
+    "rev4_reading_majority_5": 0.770783,
+    "majority_9": 0.757835,
+    "rev4_reading_majority_9": 0.79187
+   },
+   {
+    "p": 0.7,
+    "observed_error_corr": 0.4,
+    "latent": 0.607442,
+    "majority_3": 0.723252,
+    "rev4_reading_majority_3": 0.739381,
+    "majority_5": 0.731728,
+    "rev4_reading_majority_5": 0.756009,
+    "majority_9": 0.738722,
+    "rev4_reading_majority_9": 0.770937
+   },
+   {
+    "p": 0.7,
+    "observed_error_corr": 0.6,
+    "latent": 0.820649,
+    "majority_3": 0.709677,
+    "rev4_reading_majority_3": 0.723775,
+    "majority_5": 0.712788,
+    "rev4_reading_majority_5": 0.732483,
+    "majority_9": 0.715202,
+    "rev4_reading_majority_9": 0.739687
+   },
+   {
+    "p": 0.7,
+    "observed_error_corr": 0.8,
+    "latent": 0.954412,
+    "majority_3": 0.702332,
+    "rev4_reading_majority_3": 0.710884,
+    "majority_5": 0.703031,
+    "rev4_reading_majority_5": 0.714423,
+    "majority_9": 0.703558,
+    "rev4_reading_majority_9": 0.717183
+   },
+   {
+    "p": 0.8,
+    "observed_error_corr": 0.0,
+    "latent": 0.0,
+    "majority_3": 0.896,
+    "rev4_reading_majority_3": 0.896,
+    "majority_5": 0.94208,
+    "rev4_reading_majority_5": 0.94208,
+    "majority_9": 0.980419,
+    "rev4_reading_majority_9": 0.980419
+   },
+   {
+    "p": 0.8,
+    "observed_error_corr": 0.1,
+    "latent": 0.190919,
+    "majority_3": 0.871192,
+    "rev4_reading_majority_3": 0.882489,
+    "majority_5": 0.902295,
+    "rev4_reading_majority_5": 0.920332,
+    "majority_9": 0.930002,
+    "rev4_reading_majority_9": 0.95401
+   },
+   {
+    "p": 0.8,
+    "observed_error_corr": 0.2,
+    "latent": 0.359152,
+    "majority_3": 0.852487,
+    "rev4_reading_majority_3": 0.870112,
+    "majority_5": 0.873369,
+    "rev4_reading_majority_5": 0.90059,
+    "majority_9": 0.891308,
+    "rev4_reading_majority_9": 0.927706
+   },
+   {
+    "p": 0.8,
+    "observed_error_corr": 0.3,
+    "latent": 0.507385,
+    "majority_3": 0.838029,
+    "rev4_reading_majority_3": 0.858762,
+    "majority_5": 0.852009,
+    "rev4_reading_majority_5": 0.882919,
+    "majority_9": 0.863563,
+    "rev4_reading_majority_9": 0.903982
+   },
+   {
+    "p": 0.8,
+    "observed_error_corr": 0.4,
+    "latent": 0.636449,
+    "majority_3": 0.826734,
+    "rev4_reading_majority_3": 0.848329,
+    "majority_5": 0.835947,
+    "rev4_reading_majority_5": 0.867134,
+    "majority_9": 0.843327,
+    "rev4_reading_majority_9": 0.883116
+   },
+   {
+    "p": 0.8,
+    "observed_error_corr": 0.6,
+    "latent": 0.83707,
+    "majority_3": 0.811164,
+    "rev4_reading_majority_3": 0.829813,
+    "majority_5": 0.814672,
+    "rev4_reading_majority_5": 0.840272,
+    "majority_9": 0.817366,
+    "rev4_reading_majority_9": 0.848721
+   },
+   {
+    "p": 0.8,
+    "observed_error_corr": 0.8,
+    "latent": 0.959037,
+    "majority_3": 0.802696,
+    "rev4_reading_majority_3": 0.813878,
+    "majority_5": 0.8035,
+    "rev4_reading_majority_5": 0.818311,
+    "majority_9": 0.804105,
+    "rev4_reading_majority_9": 0.82174
+   }
+  ],
+  "breakeven": [
+   {
+    "p": 0.6,
+    "n": 3,
+    "max_obs_corr_for_gain_0.01": 0.4714,
+    "max_obs_corr_for_gain_0.02": 0.2831,
+    "max_obs_corr_for_gain_0.05": null
+   },
+   {
+    "p": 0.6,
+    "n": 5,
+    "max_obs_corr_for_gain_0.01": 0.5379,
+    "max_obs_corr_for_gain_0.02": 0.3766,
+    "max_obs_corr_for_gain_0.05": 0.1293
+   },
+   {
+    "p": 0.6,
+    "n": 9,
+    "max_obs_corr_for_gain_0.01": 0.5739,
+    "max_obs_corr_for_gain_0.02": 0.4267,
+    "max_obs_corr_for_gain_0.05": 0.2039
+   },
+   {
+    "p": 0.7,
+    "n": 3,
+    "max_obs_corr_for_gain_0.01": 0.5937,
+    "max_obs_corr_for_gain_0.02": 0.4392,
+    "max_obs_corr_for_gain_0.05": 0.172
+   },
+   {
+    "p": 0.7,
+    "n": 5,
+    "max_obs_corr_for_gain_0.01": 0.6436,
+    "max_obs_corr_for_gain_0.02": 0.5092,
+    "max_obs_corr_for_gain_0.05": 0.2792
+   },
+   {
+    "p": 0.7,
+    "n": 9,
+    "max_obs_corr_for_gain_0.01": 0.6708,
+    "max_obs_corr_for_gain_0.02": 0.5472,
+    "max_obs_corr_for_gain_0.05": 0.3369
+   },
+   {
+    "p": 0.8,
+    "n": 3,
+    "max_obs_corr_for_gain_0.01": 0.6205,
+    "max_obs_corr_for_gain_0.02": 0.4741,
+    "max_obs_corr_for_gain_0.05": 0.2155
+   },
+   {
+    "p": 0.8,
+    "n": 5,
+    "max_obs_corr_for_gain_0.01": 0.6666,
+    "max_obs_corr_for_gain_0.02": 0.5381,
+    "max_obs_corr_for_gain_0.05": 0.3111
+   },
+   {
+    "p": 0.8,
+    "n": 9,
+    "max_obs_corr_for_gain_0.01": 0.6917,
+    "max_obs_corr_for_gain_0.02": 0.5731,
+    "max_obs_corr_for_gain_0.05": 0.3635
+   }
+  ]
+ },
+ "doc08_annualisation": {
+  "0.01": {
+   "25.0": {
+    "scenarios": 15,
+    "expiries": [
+     0.5,
+     1.0,
+     2.0
+    ],
+    "by_account": {
+     "5000": {
+      "mean_horizon_gap": 0.002179515277600108,
+      "mean_per_year_gap": 0.001968366128023812,
+      "max_per_year_gap": 0.0054416372402114
+     },
+     "10000": {
+      "mean_horizon_gap": 0.0019755628447086283,
+      "mean_per_year_gap": 0.0018510933636695464,
+      "max_per_year_gap": 0.0054416372402114
+     },
+     "25000": {
+      "mean_horizon_gap": 0.0017111465085120638,
+      "mean_per_year_gap": 0.001429206416166083,
+      "max_per_year_gap": 0.003010806065992537
+     },
+     "50000": {
+      "mean_horizon_gap": 0.0014084714845065114,
+      "mean_per_year_gap": 0.0011431641051430535,
+      "max_per_year_gap": 0.0024604619795180072
+     },
+     "100000": {
+      "mean_horizon_gap": 0.000836535573032268,
+      "mean_per_year_gap": 0.0006706187549223618,
+      "max_per_year_gap": 0.0019553658347482954
+     }
+    }
+   },
+   "50.0": {
+    "scenarios": 15,
+    "expiries": [
+     0.5,
+     1.0,
+     2.0
+    ],
+    "by_account": {
+     "5000": {
+      "mean_horizon_gap": 0.002423130595264161,
+      "mean_per_year_gap": 0.002215331076275752,
+      "max_per_year_gap": 0.005506826418656213
+     },
+     "10000": {
+      "mean_horizon_gap": 0.002197789355415927,
+      "mean_per_year_gap": 0.0019899898364275177,
+      "max_per_year_gap": 0.005506826418656213
+     },
+     "25000": {
+      "mean_horizon_gap": 0.0020268901371077123,
+      "mean_per_year_gap": 0.0018860306838006226,
+      "max_per_year_gap": 0.005506826418656213
+     },
+     "50000": {
+      "mean_horizon_gap": 0.001722825376508288,
+      "mean_per_year_gap": 0.0014407302855479883,
+      "max_per_year_gap": 0.0030310137321264657
+     },
+     "100000": {
+      "mean_horizon_gap": 0.001419288433457754,
+      "mean_per_year_gap": 0.0011538260554799773,
+      "max_per_year_gap": 0.0024897969168634895
+     }
+    }
+   },
+   "100.0": {
+    "scenarios": 39,
+    "expiries": [
+     0.5,
+     1.0,
+     2.0
+    ],
+    "by_account": {
+     "5000": {
+      "mean_horizon_gap": 0.003461150873197718,
+      "mean_per_year_gap": 0.00358951932983649,
+      "max_per_year_gap": 0.011617700288215705
+     },
+     "10000": {
+      "mean_horizon_gap": 0.003205848535665836,
+      "mean_per_year_gap": 0.003371986466562603,
+      "max_per_year_gap": 0.011617700288215705
+     },
+     "25000": {
+      "mean_horizon_gap": 0.002887876855159347,
+      "mean_per_year_gap": 0.0030907721389008456,
+      "max_per_year_gap": 0.011617700288215705
+     },
+     "50000": {
+      "mean_horizon_gap": 0.0027074354643752798,
+      "mean_per_year_gap": 0.0027481676869631996,
+      "max_per_year_gap": 0.011617700288215705
+     },
+     "100000": {
+      "mean_horizon_gap": 0.0020797670487794125,
+      "mean_per_year_gap": 0.0018926302083420098,
+      "max_per_year_gap": 0.006045918326529089
+     }
+    }
+   },
+   "200.0": {
+    "scenarios": 15,
+    "expiries": [
+     0.5,
+     1.0,
+     2.0
+    ],
+    "by_account": {
+     "5000": {
+      "mean_horizon_gap": 0.0029596476475650516,
+      "mean_per_year_gap": 0.002896161923992819,
+      "max_per_year_gap": 0.008932933788791063
+     },
+     "10000": {
+      "mean_horizon_gap": 0.002738337002313415,
+      "mean_per_year_gap": 0.0024535406334895453,
+      "max_per_year_gap": 0.0058392423730107825
+     },
+     "25000": {
+      "mean_horizon_gap": 0.0023726453618548634,
+      "mean_per_year_gap": 0.0021715743920380777,
+      "max_per_year_gap": 0.006423190313299992
+     },
+     "50000": {
+      "mean_horizon_gap": 0.002047933873410159,
+      "mean_per_year_gap": 0.0019095979464510107,
+      "max_per_year_gap": 0.005555867071729732
+     },
+     "100000": {
+      "mean_horizon_gap": 0.0020323276123535797,
+      "mean_per_year_gap": 0.0018939916853944318,
+      "max_per_year_gap": 0.005555867071729732
+     }
+    }
+   }
+  },
+  "0.025": {
+   "25.0": {
+    "scenarios": 13,
+    "expiries": [
+     0.5,
+     1.0,
+     2.0
+    ],
+    "by_account": {
+     "5000": {
+      "mean_horizon_gap": 0.004403357216862028,
+      "mean_per_year_gap": 0.003922101532461697,
+      "max_per_year_gap": 0.010956173220996204
+     },
+     "10000": {
+      "mean_horizon_gap": 0.003720514578159068,
+      "mean_per_year_gap": 0.0030007076610764,
+      "max_per_year_gap": 0.006368077398324878
+     },
+     "25000": {
+      "mean_horizon_gap": 0.001379940748732637,
+      "mean_per_year_gap": 0.001179175348782728,
+      "max_per_year_gap": 0.0032614709562903306
+     },
+     "50000": {
+      "mean_horizon_gap": 0.0012078524561045718,
+      "mean_per_year_gap": 0.001007087056154663,
+      "max_per_year_gap": 0.0021912492858595384
+     },
+     "100000": {
+      "mean_horizon_gap": 0.0007638635211743757,
+      "mean_per_year_gap": 0.0004833666582534189,
+      "max_per_year_gap": 0.0010313799666891096
+     }
+    }
+   },
+   "50.0": {
+    "scenarios": 13,
+    "expiries": [
+     0.5,
+     1.0,
+     2.0
+    ],
+    "by_account": {
+     "5000": {
+      "mean_horizon_gap": 0.004479724529227283,
+      "mean_per_year_gap": 0.004002807860595609,
+      "max_per_year_gap": 0.011108001490797447
+     },
+     "10000": {
+      "mean_horizon_gap": 0.004426965229334556,
+      "mean_per_year_gap": 0.003958987346648565,
+      "max_per_year_gap": 0.011108001490797447
+     },
+     "25000": {
+      "mean_horizon_gap": 0.0035838023591271352,
+      "mean_per_year_gap": 0.003063713446997068,
+      "max_per_year_gap": 0.007925730329235466
+     },
+     "50000": {
+      "mean_horizon_gap": 0.0013953329099650508,
+      "mean_per_year_gap": 0.0011953475757602269,
+      "max_per_year_gap": 0.0032876251393359358
+     },
+     "100000": {
+      "mean_horizon_gap": 0.0012215330873173362,
+      "mean_per_year_gap": 0.0010215477531125123,
+      "max_per_year_gap": 0.0022097435217380956
+     }
+    }
+   },
+   "100.0": {
+    "scenarios": 37,
+    "expiries": [
+     0.5,
+     1.0,
+     2.0
+    ],
+    "by_account": {
+     "5000": {
+      "mean_horizon_gap": 0.006935631798765443,
+      "mean_per_year_gap": 0.007040791114366714,
+      "max_per_year_gap": 0.027208425572795614
+     },
+     "10000": {
+      "mean_horizon_gap": 0.006127894855874358,
+      "mean_per_year_gap": 0.006431260895204184,
+      "max_per_year_gap": 0.025116326934191215
+     },
+     "25000": {
+      "mean_horizon_gap": 0.004882699584987386,
+      "mean_per_year_gap": 0.004174047735934556,
+      "max_per_year_gap": 0.013226352063852916
+     },
+     "50000": {
+      "mean_horizon_gap": 0.0032160896182180337,
+      "mean_per_year_gap": 0.002341012780032066,
+      "max_per_year_gap": 0.007966241969487206
+     },
+     "100000": {
+      "mean_horizon_gap": 0.0014462683350911258,
+      "mean_per_year_gap": 0.0010974032193596158,
+      "max_per_year_gap": 0.003300733504325923
+     }
+    }
+   },
+   "200.0": {
+    "scenarios": 13,
+    "expiries": [
+     0.5,
+     1.0,
+     2.0
+    ],
+    "by_account": {
+     "5000": {
+      "mean_horizon_gap": 0.00589200845363054,
+      "mean_per_year_gap": 0.0049441729926750005,
+      "max_per_year_gap": 0.013314303038168687
+     },
+     "10000": {
+      "mean_horizon_gap": 0.005345006263363725,
+      "mean_per_year_gap": 0.0046706718975415935,
+      "max_per_year_gap": 0.013314303038168687
+     },
+     "25000": {
+      "mean_horizon_gap": 0.0043360042196896,
+      "mean_per_year_gap": 0.003983730677612382,
+      "max_per_year_gap": 0.011638401749371533
+     },
+     "50000": {
+      "mean_horizon_gap": 0.004223940341302049,
+      "mean_per_year_gap": 0.003817171571000177,
+      "max_per_year_gap": 0.010807113450281621
+     },
+     "100000": {
+      "mean_horizon_gap": 0.003606752447450461,
+      "mean_per_year_gap": 0.0030858738184423103,
+      "max_per_year_gap": 0.007986545489204994
+     }
+    }
+   }
+  }
+ },
+ "e7_2_final_horizon": {
+  "rev41_mechanical_rows_at_16": 21,
+  "rev41_max_mechanical_pass_after_futility": 0.01633333333333333,
+  "rev41_worst_row": "blend half implied, half RMS of last 160 moves (about 40 years), name effect SD 0.3",
+  "fresh_seed_checks": {
+   "fixed haircut 0.80, t3 tails": {
+    "skill_pass": 0.0,
+    "skill_pass_after_futility": 0.0,
+    "futility_stop": 1.0
+   },
+   "fixed 0.80, persistent season error phi 0.8": {
+    "skill_pass": 0.0,
+    "skill_pass_after_futility": 0.0,
+    "futility_stop": 1.0
+   },
+   "blend half implied, 40 moves, name effect 0.3": {
+    "skill_pass": 0.0,
+    "skill_pass_after_futility": 0.0,
+    "futility_stop": 1.0
+   },
+   "informative tau 0.3 q 0.5 (power)": {
+    "skill_pass": 0.514,
+    "skill_pass_after_futility": 0.503,
+    "futility_stop": 0.129
+   }
+  },
+  "fresh_reps": 1000
+ }
+}

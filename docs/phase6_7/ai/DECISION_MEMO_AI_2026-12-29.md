@@ -3,20 +3,29 @@
 Phase 6, Part 2 of the 2026-12-29 round. Desk research, offline cost modelling and synthetic
 calculations only. No paid API call, no subscription, no GCP change, no forward experiment started.
 
-**Revision 1.1 (2026-12-29, review).** Wording only: the time cost of X1 and X2 alone, and the
-hourly rate stated as an assumption. No number changed. The first version is in
+**Revision 5 (2026-12-29, second review).** Four corrections, set out in
+`../CORRECTIONS_2026-12-29_REV5.md`: (1) the multi-agent figures used the copula's latent
+correlation as if it were the observed error correlation; (2) tiers were costed on different
+workloads and caching savings omitted write costs and minimum prompt lengths; (3) the human-AI
+hypothesis F1 rewarded copying the AI; (4) the experiment schedule broke the $10 monthly budget.
+Revision 1.1 is in `../superseded/DECISION_MEMO_AI_2026-12-29_v1_1.md`, revision 1 in
 `../superseded/DECISION_MEMO_AI_2026-12-29_v1.md`.
 
 ## Bottom line
 
-**Tokens are cheap; evidence and Brian's time are not.** A sensible AI research pipeline for a
-60-name watch list costs about $2-6 a month in API calls, which fits even a $5 budget. Nothing in the
+**Tokens are cheap; evidence and Brian's time are not.** A routed AI research pipeline for a
+60-name watch list would cost about $3.40-5.70 a month in API calls with batching (about $4.50-6.40
+without), on any one provider (doc 06 §6, revision 5). Nothing in the
 literature shows that LLM agents earn excess returns after costs, LLMs still forecast worse than
 skilled people, and historical tests of LLMs are contaminated by default. The cheapest acceptable
 architecture is **rules plus one cheap model, escalating a few items to a mid-tier model and a
-handful of deep dives a month to a flagship** (A3/A4). The highest-value next step is **about $12 of
-one-off API tests** that show which tasks need expensive models, followed by **AI arms inside the
-E6-1 journal**, the only measurement that speaks to investment value.
+handful of deep dives a month to a flagship** (A3/A4). Choosing the model per stage is almost all
+of the saving; batching, caching, local filtering and reduced coverage together save about a
+dollar a month. The highest-value next step is **three prepared experiments, X1 extraction, X2
+triage and X6 reading time**, about $16 of tokens ($20 cash with prepaid minimums) spread over three
+months so no month passes $7.50 (packages in `experiments/ai/`). AI arms inside the E6-1 journal
+remain the only measurement that speaks to forecasting value, and they cannot reach a verdict below
+about 144 cards.
 
 ## What we found
 
@@ -26,10 +35,16 @@ E6-1 journal**, the only measurement that speaks to investment value.
 2. **Forecasting: AI is about as good as the public, worse than experts.** Best LLM Brier 0.122 vs
    superforecasters 0.096 (ForecastBench); o3 about six times worse than professional forecasters on
    one tournament. AI plus a crowd helps a little.
-3. **More agents add little.** Debate often loses to simpler methods at equal compute. In our
-   simulation, at an error correlation of 0.6, nine agents of 70% accuracy reach only 74%.
-4. **Costs (monthly, default workload, batch and cache on):** cascade $1.5-2.7; one mid-tier model
-   $1.8-3.5; flagship for everything $48-181; daily multi-agent per stock $150-301.
+3. **More agents add little.** Debate often loses to simpler methods at equal compute. With the
+   correlation calibrated to observed agent errors (revision 5), nine agents of 70% accuracy reach
+   71.5% at an observed error correlation of 0.6 and 73.9% at 0.4. Three agents gain 2 points only
+   if the observed error correlation is below about 0.44 (doc 04 §4). Revision 1's "74% at 0.6"
+   treated the latent copula parameter as the observed correlation.
+4. **Costs (monthly, identical workload, batch and cache on, revision 5):** routed small/mid/flagship
+   $3.43 (Anthropic), $5.73 (OpenAI), $3.84 (Google from 2027-01-01, when Gemini Flash doubles to
+   $1.50/$7.50); every stage on the small tier $0.31-1.16; on the mid tier $3.08-6.18; on the
+   flagship $12.36-24.65. Revision 1's lower cascade figures ($1.5-2.7) assumed caching savings that
+   do not apply at our prompt lengths.
 5. **The hurdle is time.** Three hours a week at $25 an hour needs 39% a year on a $10k account,
    15.6% on $25k and 3.9% on $100k. A $10 monthly API budget needs 1.2%, 0.48% and 0.12%.
    ($25 an hour is our assumption, not Brian's figure; the main memo uses the same rate since
@@ -48,29 +63,34 @@ E6-1 journal**, the only measurement that speaks to investment value.
 
 ## Results that go against the proposed architecture
 
-- The elaborate cascade saves only about a dollar a month over one mid-tier model at our scale. Its
-  value is control over escalation, not cost.
-- Local inference on a Mac saves about 40 cents a month; worth it only for privacy or learning.
+- The routed cascade costs $0.84 (Google) to $2.75 (Anthropic) a month less than putting every
+  stage on one mid-tier model, and on OpenAI it costs $2.65 more, because its four flagship deep
+  dives are priced at $40 per million output tokens. Its value is control over escalation, not
+  cost (doc 06 §4, §6).
+- A local filter on the Mac costs about $0.41 a month in electricity and saves less than that in
+  tokens once small models do the triage (doc 06 §5). Worth it only for privacy or learning.
 - Multi-agent designs are dominated.
 
-## Recommended next experiments (none started; each needs Brian's yes)
+## Recommended next experiments (prepared, none started; each needs Brian's yes)
 
-| Rank | Experiment | Cost | What it decides |
-|---|---|---|---|
-| 1 | X1 filing extraction vs XBRL, 5 models, 50 filings | about $3.40 API, 1 hour | Whether extraction can stay on a Flash-class model |
-| 2 | X2 news triage recall, 1,000 items, 300 labelled, about 60 critical | about $1.25 API, 2-3 hours | Whether cheap triage can be trusted, and where L0 rules must gate |
-| 3 | AI arms inside E6-1 (X3) | about $0.50 per card, no extra cards | Whether AI improves business forecasts, by familiarity |
-| 4 | X6 time study, 10 filings with and without AI | under $1, about 3 hours | Whether AI cuts Brian's time, the largest cost |
-| 5 | X5 mid vs flagship on 100 escalated items | about $7.20 API, 2 hours | Whether L3 is enough for escalations |
-| 6 | X4 cross-provider diversity, 300 items | about $0.40 API | Whether more than one agent is ever worth it |
+| Order | Experiment | Token cost | Brian's time | What it decides |
+|---|---|---|---|---|
+| 1 | X1 filing extraction: rules and XBRL vs Haiku, Gemini Flash-Lite, Gemini Flash, Sonnet, terra, luna, with Opus as a reference, 48 filings | about $6.58 | about 2.5-3.5 h | Which extraction fields can stay on a small model, per field type |
+| 2 | X2 news and event triage: rules vs four models, about 700 items, critical events not visible from 8-K item codes or keywords included | about $3.20 | about 3-4 h | Whether cheap triage can be trusted and where must-pass rules gate |
+| 3 | X6 reading time and comprehension, 8 companies, 16 filings, randomised and counterbalanced | about $0.29 | about 7.5 h (lite 5.5 h) | Whether AI summaries save Brian time without missed risks |
+| later | X3 AI arms inside E6-1 | about $0.50 per card | in E6-1 | Forecast value by familiarity; exploratory below about 144 cards |
+| only if needed | X4 cross-provider diversity, X5 mid vs flagship on escalations | about $0.40 and $7.20 | about 2 h | Whether more agents or stronger models are ever worth it |
 
-Together about $12 in API calls and about 6-9 hours of Brian's time. The first two alone (X1 and
-X2) cost about $4.65 in API calls and about 3-4 hours. (Revision 4.1 note: an earlier report gave
-6-9 hours for the first two; that figure is for all six.)
+Schedule under a $10 monthly cash limit (a proposal, not spending approval): month 1 X1 on four
+models ($7.46 cash), month 2 X2 ($7.24), month 3 the Opus reference, OpenAI models and X6 materials
+($5.00). Total $19.70 cash, of which about $3.50 stays as unused prepaid credit. With a Claude Max,
+Ultra or Team plan the Anthropic part is covered by its monthly API credit.
 
 ## Decisions for Brian
 
-1. Approve E6-6 (X1, X2, then X4-X6) with an API key and a monthly cap (we suggest $10)?
+1. Approve X1, then X2 and X6, on the three-month schedule, with an API key that Brian sets on his
+   own machine and a monthly cap (we suggest $10)? The execution checklist lists what each step
+   needs.
 2. Add AI arms and familiarity tags to E6-1 when it starts?
 3. Does he count his research hours as a cost or as a hobby? That decides the account size at which
    any of this can pay.
@@ -79,6 +99,8 @@ X2) cost about $4.65 in API calls and about 3-4 hours. (Revision 4.1 note: an ea
 The Track A rule stands: no agent views on the Case 02 and 03 names before his submissions
 (2027-01-25 and 2027-02-28).
 
-Documents: 01 literature review, 02 universe reassessment, 03 human-AI framework, 04 architecture,
-05 routing, 06 costs, 07 benchmark design, 08 failure modes, 09 roadmap changes. Numbers from
-`scripts/p6_ai_costs.py` and `results/p6_ai_costs.json`.
+Documents: 01 literature review, 02 universe reassessment, 03 human-AI framework (revision 5), 04
+architecture (§4 revision 5), 05 routing, 06 costs (revision 5), 07 benchmark design, 08 failure
+modes, 09 roadmap changes; experiment packages in `experiments/ai/`. Numbers from
+`scripts/p6_ai_costs_rev5.py` and `results/p6_ai_costs_rev5.json`; the revision 1 script and JSON
+are kept unchanged.

@@ -22,6 +22,15 @@ both cost power, and E6-1 now detects only a very large edge. It also aligns the
 time and fixes the decision numbering: see `CORRECTIONS_2026-12-29_REV4_1.md`. Revision 4 copies of
 the changed documents are in `superseded/`; revision 4's output is unchanged in
 `results/p6p7_rev4.json`.
+**Revision 5** (review of revision 4.1) withdraws E6-1's 25-of-36 gate, which a copy of a
+benchmark could pass, and replaces it with a scaled-error test against every benchmark (new
+doc 14, with an end-to-end simulation of the protocol); rescores E6-2 against the benchmarks'
+own calls; corrects the options per-year loss, the Alpaca and ThetaData limits and the E7-2
+snapshot day; and, in `ai/`, corrects the agent-vote correlation, the cost comparison, the human-AI
+design and the experiment schedule. It also prepares the first AI experiments (X1, X2, X6) in
+`experiments/ai/`, none run. See `CORRECTIONS_2026-12-29_REV5.md` and
+`EXECUTION_CHECKLIST_REV5.md`. Revision 4.1 copies are in `superseded/`; revisions 4 and 4.1
+outputs are unchanged.
 
 **Part 2: AI-assisted research** (same day, separate commit). A new Phase 6 direction in `ai/`:
 whether AI agents widen the researchable universe, how human and AI judgement compare, an agent
@@ -31,8 +40,10 @@ Offline numbers: `scripts/p6_ai_costs.py` writes `results/p6_ai_costs.json` (no 
 
 **Result in one line.** No strategy here earns money today. Cheap forward experiments (a thesis
 journal scored against consensus, guidance and simple baselines, and an options-information
-archive) can show whether our short-term business forecasts beat simple benchmarks and averages of them, if
-the effect is very large (revision 4.1): the journal's final score in about 24-27 months (early 2029 for a January 2027 start).
+archive) can show whether our short-term business forecasts beat simple benchmarks and averages of them.
+Revision 5: at 36 cards the journal is a learning record (a large edge passes about one time in
+four); 72 cards would test a large edge. The 36-card score comes in about 24-27 months (early 2029
+for a January 2027 start).
 Earnings move forecasts are now optional and take about 4.5 years. Options are worth more to us as
 information than as an income source, and as instruments only in accounts of roughly $50k or more.
 
@@ -56,12 +67,17 @@ information than as an income source, and as instruments only in accounts of rou
 | `13_FORECAST_BENCHMARKS_REV4.md` | revision 4: three ledgers (business forecast, valuation, investment), horizon-matched benchmarks, data and scoring rules, reverse DCF as a family, dependence between forecasts |
 | `CORRECTIONS_2026-12-29_REV4.md` | the third review's findings, their reproduction and a before-and-after table |
 | `CORRECTIONS_2026-12-29_REV4_1.md` | revision 4.1: benchmark averages for E6-1, longer-history blends for E7-2, wording fixes, before and after |
+| `14_E6_EVALUATION_REV5.md` | revision 5: the E6-1 and E6-2 rules (scaled loss, driver sign-flip test against every benchmark), the review's counterexample, scoring methods compared, end-to-end simulation, cards needed, limitations |
+| `CORRECTIONS_2026-12-29_REV5.md` | revision 5: each finding of the review of revision 4.1, its reproduction, what changed, before and after |
+| `EXECUTION_CHECKLIST_REV5.md` | revision 5: what X1, X2 and X6 need before they can run, expected API cost, Brian's hours, the decisions that need his yes |
+| `results/p6p7_rev5.json` | output of `scripts/p6p7_rev5.py` (counterexample, E6-1 protocol simulation in 10 worlds, E6-2, agent-vote calibration, options annualisation, E7-2 final-protocol nulls) |
+| `results/p6_ai_costs_rev5.json` | output of `scripts/p6_ai_costs_rev5.py` (identical-workload tier comparison, savings by source, monthly costs with and without batch and cache, Gemini price change, experiment costs, $10 schedule) |
 | `results/p6p7_rev41.json` | output of `scripts/p6p7_rev41.py` (E7-2 long-history blends and power on both benchmark sets; E6-1 benchmark averages with two and four benchmarks) |
 | `results/p6p7_rev4.json` | output of `scripts/p6p7_rev4.py` (reproduction, benchmark simulation, E7-2 scenarios, whole-contract sizing, dependence study) |
 | `ai/DECISION_MEMO_AI_2026-12-29.md` | Part 2: AI-assisted research in one page: findings, results against the proposed design, next experiments |
 | `ai/01_LITERATURE_REVIEW.md` ... `ai/09_ROADMAP_CHANGES.md` | Part 2: literature, opportunity universe, human-AI framework, architecture, routing, costs and hurdles, benchmark design, failure modes, roadmap changes |
 | `results/p6_ai_costs.json` | output of `scripts/p6_ai_costs.py` (prices, architecture costs, hurdles, value of information, audits, correlated agents, sample sizes, experiment costs) |
-| `superseded/` | revision 3 copies of docs 07, 08, 12, the memo and this README; revision 4 copies of docs 12, 13, the memo and this README; the first AI memo |
+| `superseded/` | revision 3 copies of docs 07, 08, 12, the memo and this README; revision 4 copies of docs 07, 08, 12, 13, the memo and this README; revision 4.1 copies of docs 12, 13, the memo and this README; earlier AI documents |
 | `results/p6p7_calcs.json` | output of `scripts/p6p7_calcs.py` revision 3 (reverse DCF, model-priced instrument sweep, straddles, put writing at model-fair prices, experiment gates including the E7-2 season gate, instrument claim counts, contract and cost tables) |
 | `results/p6p7_calcs_rev2.json` | revision 2 output, kept for the record |
 | `results/p6p7_calcs_rev1.json` | revision 1 output, kept for the record |
@@ -71,7 +87,12 @@ put-writing models) with tests in `tests/test_research_options_econ.py` and `tes
 with `uv run python scripts/p6p7_calcs.py` (about 12 seconds). Revision 4: `src/pts/research/e72_gate.py`,
 tests in `tests/test_p6p7_rev4.py`; `uv run python scripts/p6p7_rev4.py` (about 35 minutes; add
 `--quick` for a short check). Revision 4.1: `scripts/p6p7_rev41.py` (about 20 minutes; `--quick`
-for a short check), tests in `tests/test_p6p7_rev41.py`.
+for a short check), tests in `tests/test_p6p7_rev41.py`. Revision 5: `src/pts/research/e61_eval.py`
+and `src/pts/research/agent_votes.py`, tests in `tests/test_p6p7_rev5.py`;
+`uv run python scripts/p6p7_rev5.py` (about 30 minutes; `--quick` for a short check) and
+`uv run python scripts/p6_ai_costs_rev5.py` (seconds, no API calls). AI experiment harness:
+`src/pts/ai_eval/` and `experiments/ai/`, tests in `tests/test_ai_eval.py`; it refuses any paid
+call unless both a live flag and an environment switch are set.
 
 **Evidence tags.** [E] published fact (checked or not re-checked, as stated), [C] calculation with
 stated assumptions, [A] assumption, [I] interpretation, [S] speculation. Case labels in doc 09:
