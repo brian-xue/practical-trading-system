@@ -86,7 +86,9 @@ no view in every cell, and calls beat the stock in some cells with no chance of 
 landing before expiry (ratio 0.9) and in one cell with options 20% above fair (p = 0.7, window
 0.25-0.75, 1-year expiry, ATM call). Under model pricing the accurate statement is: at fair or rich
 prices with no view, the ETF won every cell; at fair prices a call won only with a view and a
-catalyst that can land before expiry; options cheaper than fair won even with no view, as a
+catalyst that can land before expiry ("won" means best of all instruments compared: with no view at
+fair prices a call still beat the single stock in 3 of 6 cells, the 2-year expiries and the 1-year
+OTM call with the 6-24 month window, while the ETF beat both; revision 3 note); options cheaper than fair won even with no view, as a
 volatility bet; at 20% or more above fair, the stock, the ETF or a hedged stock position won.
 
 Selected numbers (p = 0.6, catalyst window 0.25-0.75 years, 1-year expiry, model-fair prices, ratio 1.0):

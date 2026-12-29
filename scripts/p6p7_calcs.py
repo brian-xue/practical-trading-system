@@ -235,8 +235,97 @@ def experiment_gates():
         "E7_2": {
             "rule": "paired per-event log-score difference, name-clustered, one-sided p < 0.05",
             "mde_sd_units": {str(n): (norm.ppf(0.95) + norm.ppf(0.8)) / math.sqrt(n) for n in (40, 80, 120)},
+            "superseded": "revision 3: assumes independent events; see E7_2_rev3",
+        },
+        "E7_2_rev3": e7_2_season_gate(),
+    }
+
+
+def e7_2_season_gate(m=27, reps=40_000, rhos=(0.0, 0.05, 0.1, 0.2)):
+    """E7-2 gate when events in one earnings season share a shock (revision 3).
+
+    Paired differences d = a_season + e_event, var(a) = rho, var(e) = 1 - rho (unit total variance),
+    no skill (mean 0). rho values are assumptions, not measurements.
+    """
+    from scipy.stats import nct, norm
+    from scipy.stats import t as tdist
+
+    rng = np.random.default_rng(20261230)
+
+    def company_clustered(rho, g=3):
+        a = rng.normal(0.0, math.sqrt(rho), (reps, g, 1))
+        d = a + rng.normal(0.0, math.sqrt(1.0 - rho), (reps, g, m))
+        n = g * m
+        mean = d.mean((1, 2))
+        cs = (d - mean[:, None, None]).sum(1)
+        se = np.sqrt((cs**2).sum(1) / n**2 * m / (m - 1))
+        return float((mean / se > tdist.ppf(0.95, m - 1)).mean())
+
+    def season_means(rho, g):
+        sm = rng.normal(0.0, math.sqrt(rho), (reps, g)) + rng.normal(0.0, math.sqrt((1 - rho) / m), (reps, g))
+        tt = sm.mean(1) / (sm.std(1, ddof=1) / math.sqrt(g))
+        return float((tt > tdist.ppf(0.95, g - 1)).mean())
+
+    def sd_season(rho):
+        return math.sqrt(rho + (1.0 - rho) / m)
+
+    def mde(g, rho, power=0.8):
+        s, c, lo, hi = sd_season(rho), tdist.ppf(0.95, g - 1), 0.0, 5.0
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (lo, mid) if nct.sf(c, g - 1, mid / s * math.sqrt(g)) >= power else (mid, hi)
+        return hi
+
+    def power(g, rho, delta):
+        return float(nct.sf(tdist.ppf(0.95, g - 1), g - 1, delta / sd_season(rho) * math.sqrt(g)))
+
+    return {
+        "model": f"{m} companies per season, unit-variance paired differences, shared season shock rho",
+        "rev2_company_clustered_81_events_false_pass": {str(r): company_clustered(r) for r in rhos},
+        "rev3_rule": "mean of season means > 0, one-sided t-test across seasons (df = G - 1), G = 12",
+        "rev3_false_pass": {str(g): {str(r): season_means(r, g) for r in rhos} for g in (4, 8, 12)},
+        "rev3_mde_sd_units": {str(g): {str(r): mde(g, r) for r in rhos} for g in (4, 8, 12, 16)},
+        "rev3_power_at_0_28sd_g12": {str(r): power(12, r, 0.28) for r in rhos},
+        "rev3_futility_g8_wrong_stop_at_mde12": {
+            str(r): float(norm.cdf(-mde(12, r) * math.sqrt(8) / sd_season(r))) for r in rhos
         },
     }
+
+
+def instrument_claim_counts(sweep):
+    """Counts behind the doc 08 / doc 11 / memo instrument sentences (risk-budget log growth)."""
+    k = "mean_log_acct_risk_budget"
+    out = {}
+    for ratio in (0.9, 1.0, 1.2, 1.5):
+        for view in ("no_view", "view"):
+            rows = [
+                r
+                for r in sweep["rows"]
+                if r["iv_ratio_to_fair"] == ratio and ((r["p_right"] == 0.4167) == (view == "no_view"))
+            ]
+            best, call_beats_stock, cells = {}, [], []
+            for r in rows:
+                v = {n: x[k] for n, x in r["instruments"].items() if x.get(k) is not None}
+                b = max(v, key=v.get)
+                best[b] = best.get(b, 0) + 1
+                calls = [n for n in v if n.startswith("call") and v[n] > v["stock"]]
+                if calls:
+                    call_beats_stock.append(1)
+                    cells.append(
+                        {
+                            "p": r["p_right"],
+                            "window": r["catalyst_window"],
+                            "expiry": r["expiry"],
+                            "calls": calls,
+                        }
+                    )
+            out[f"ratio_{ratio}_{view}"] = {
+                "cells": len(rows),
+                "best_instrument_counts": best,
+                "cells_where_a_call_beats_stock": len(call_beats_stock),
+                "those_cells": cells if ratio == 1.0 and view == "no_view" else None,
+            }
+    return out
 
 
 def contract_feasibility():
@@ -305,7 +394,7 @@ def spread_drag():
 def main():
     res = {
         "generated": "2026-12-29",
-        "revision": 2,
+        "revision": 3,
         "status": "illustrative calculations on stated assumptions; not market estimates",
         "reverse_dcf": reverse_dcf_table(),
         "instrument_sweep": instrument_sweep(),
@@ -316,6 +405,7 @@ def main():
         "spread_drag": spread_drag(),
         "experiment_gates": experiment_gates(),
     }
+    res["instrument_claim_counts"] = instrument_claim_counts(res["instrument_sweep"])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(dumps_strict(res, indent=1))
     print("wrote", OUT.relative_to(OUT.parents[3]))

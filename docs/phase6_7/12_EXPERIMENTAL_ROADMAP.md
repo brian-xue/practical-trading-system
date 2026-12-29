@@ -1,6 +1,6 @@
 # 12 Prioritised Phase 6 and Phase 7 experimental roadmaps
 
-Phase 6/7 research round, revision 2, 2026-12-29. Nothing here has been started. Every experiment
+Phase 6/7 research round, revision 3, 2026-12-29. Nothing here has been started. Every experiment
 is forward-only and trades nothing. Each one that collects data or writes a journal entry needs
 Brian's explicit yes before it starts, as with earlier collectors.
 
@@ -11,6 +11,13 @@ given size passes), in line with the project's minimum-detectable-effect standar
 one-sided 5% test). Where a 12-month sample cannot reach a 5% false-pass rate with useful power,
 the measure is labelled descriptive and makes no pass or fail claim. Numbers are from
 `scripts/p6p7_calcs.py`, key `experiment_gates` [C]. Timing is corrected in the last section.
+
+**Revision 3 (second review).** Revision 2's E7-2 gate clustered standard errors by company only.
+Events in the same earnings season can share a shock (a season of large moves, names in one theme
+reporting within weeks), and then that gate passes a no-skill forecaster far more often than 5%.
+E7-2 is now judged across seasons, after 12 seasons (about three years), and the option-implied
+forecast it is scored against is defined exactly. See CORRECTIONS_2026-12-29_REV3.md and
+`experiment_gates.E7_2_rev3` in the results JSON [C].
 
 **Design principles.**
 1. Measure before money. Each experiment scores forecasts or decisions; none places orders.
@@ -100,17 +107,26 @@ items. Abandon if more than 10% of checked items are wrong, or checking takes lo
 | Cost | A small script (a few hours to build, reviewed before it runs); minutes a day after that; no money |
 | Needs from Brian | His yes to run a collector on his Mac; confirmation that it must stay off the GCP system |
 
-### E7-2 Earnings move forecasts versus implied moves (revision 2: third priority experiment)
+### E7-2 Earnings move forecasts versus implied moves (third priority; gate redesigned in revision 3)
 
 | Field | Detail |
 |---|---|
 | Question | Can we forecast the size of the earnings move better than the option market? |
-| Design | Before each earnings date for E6-1 and E7-1 names, record our forecast distribution of the absolute move and the implied move from the archive. No trade |
-| Primary measure | Per event, our log score minus the log score of the option-implied distribution; mean of the paired differences, with standard errors clustered by company |
-| Gate | Judged at 80 events: pass if the mean paired difference is positive with one-sided p < 0.05 (false pass 5% by construction). Detectable effect with 80% power: about 0.39 standard deviations of the per-event difference at 40 events, 0.28 at 80, 0.23 at 120 |
-| Why it ranks third | It has the most statistical power of the Phase 6/7 forward tests, because earnings come four times a year per name |
+| When it can start | Only after the E7-1 stage 1 data audit passes, because the market's forecast is built from E7-1 snapshots. A yes to "start all three" starts E6-1 and the E7-1 audit at once; E7-2 begins with the first earnings season after the audit passes |
+| Design | About 25-30 E6-1 and E7-1 names (Track A names excluded until their due dates). Before each earnings date, record one number: our forecast standard deviation of the event-window log return. No trade |
+| Event window | From the last close before the announcement to the first close after it: close D to close D+1 for a report after the close on day D, close D-1 to close D for a report before the open on day D |
+| Market's forecast | From the E7-1 snapshot at the window's starting close. E1 = first listed expiry on or after the window's end; E2 = next listed expiry at least 5 trading days after E1 and before the next earnings date. Each expiry's at-the-money implied volatility (sigma1, sigma2) is the average of the call and put implied volatility from mid quotes at the strike nearest the forward, with the forward from put-call parity at that strike; T1 and T2 are trading days to expiry divided by 252. Ordinary (no-event) variance rate: sx2 = (sigma2^2 T2 - sigma1^2 T1) / (T2 - T1). Market's standard deviation for the window: s_mkt = sqrt(sigma1^2 T1 - sx2 (T1 - 1/252)) |
+| Exclusions | Fixed in advance and decided from market data before the outcome is known, whatever our forecast: a quote fails the E7-1 audit filters (zero bid, ATM spread above 25% of mid, stale quote), sx2 <= 0, or s_mkt^2 <= sx2/252 (no event premium visible). Excluded events are counted and reported |
+| Forecast shape | The same fixed shape for both forecasts: a Student-t with 4 degrees of freedom, centred at zero (direction is not forecast) and scaled to the stated standard deviation. Because the shape is shared, the score compares only the two sizes. A normal shape is reported as a secondary check |
+| Primary measure | Per event, d = log density of our forecast at the realised window return minus that of the market's. Per season (calendar quarter of the announcement), the average of d |
+| Gate (revision 3) | Judged once, at 12 seasons with at least 20 events each (about three years): pass if the mean of the 12 season averages is positive, one-sided t-test across seasons (11 degrees of freedom), p < 0.05. The false-pass rate stays at about 5% whatever the shared-season correlation, provided seasons are independent of each other (simulated 4.9-5.2% at correlations 0 to 0.20). The estimand is the average over this fixed set of names, so a name that is persistently easier to forecast counts as part of the result, not as noise |
+| Power | Detectable effect with 80% power, in standard deviations of the per-event difference, with 27 events a season: 0.15 / 0.22 / 0.28 / 0.37 at a shared-season correlation of 0 / 0.05 / 0.10 / 0.20. A true 0.28 SD effect passes 100% / 93% / 80% / 60% of the time. The correlations are assumptions, not measurements; the season-to-season spread in our own data estimates it |
+| Premium check | Implied moves carry a variance premium, so shrinking the implied move can score better without any knowledge. A pass counts as skill only if our mean season difference is also positive against a premium-adjusted market forecast: s_mkt times the root-mean-square ratio of realised to implied moves over all earlier seasons in our archive (from season 3; seasons 1-2 use s_mkt unchanged). Otherwise it is recorded as a premium finding, not as forecasting skill |
+| Why revision 2's gate was wrong | It clustered by company over 80 events (about three seasons). With a shared-season shock and no skill it passed 5.0% / 13.9% / 20.1% / 27.5% of the time at correlations 0 / 0.05 / 0.10 / 0.20 (27 companies, 3 seasons). Its "0.28 SD at 80 events" assumed independent events and was optimistic |
+| Looks | After 4 seasons: descriptive summary only, no pass or fail. After 8 seasons: futility stop if the mean of season averages is zero or below (a 1.5% chance of stopping wrongly when the true effect equals the 12-season detectable effect; a futility stop cannot raise the false-pass rate). After 12 seasons: the gate |
+| Why it still ranks third | It is the cheapest direct test of whether we know anything about move size, and it reuses E7-1's snapshots at a few minutes per event. Revision 2 said it ranked third because "it has the most statistical power of the forward tests"; that is withdrawn. Its answer now comes about a year after E6-1's |
 | Descriptive | The share of events where a straddle priced at the implied move with a 5% half-spread would have made money given our call |
-| Interim and abandon | Look at 40 events; stop if the mean paired difference is negative. Otherwise continue to 80. No gain at 80 is the expected outcome, given doc 06 |
+| Abandon | The E7-1 audit fails; the 8-season futility stop; or no pass at 12 seasons. No gain is the expected outcome, given doc 06 |
 | Track A | No forecasts on Broadcom, Microsoft, Alphabet, Amazon or Meta before the principle 6 due dates |
 
 ### E7-3 Instrument-choice record (inside E6-1)
@@ -135,21 +151,25 @@ concepts because they explain where option prices come from (doc 06).
 
 ---
 
-## Sequence and decision points (timing corrected in revision 2)
+## Sequence and decision points (timing corrected in revisions 2 and 3)
 
 Revision 1's memo and reply said the experiments would show a result "within about 12-18 months".
 That was wrong for E6-1: cards are written over about 12 months and each resolves 12 months after
-it is written, so the last card resolves about 24 months after the start. Assuming a start in
-January 2027:
+it is written, so the last card resolves about 24 months after the start. Revision 2 put E7-2's
+answer at 12-15 months; revision 3 moves it to about three years (12 earnings seasons). "Start all
+three" starts E6-1 and the E7-1 audit together; E7-2 waits for the audit to pass. Assuming a start
+in January 2027:
 
 | When | Step | Decision |
 |---|---|---|
 | Brian's yes | E7-1 stage 1 data audit from the Mac; first five E6-1 cards (no Track A names) | — |
-| +2 weeks | E7-1 audit result | Continue the archive (and E7-2 with it) or stop the options-information line |
+| +2 weeks | E7-1 audit result | Continue the archive and start E7-2 with the next earnings season, or stop the options-information line |
 | +3 months | 8-10 cards, a few earnings events | Check time cost against the budget; adjust the card format once |
-| About +12 to +15 months | E7-2 judged at 80 events (if 25-30 names report quarterly) | Keep or stop the event-forecast line |
+| About +13 to +15 months | E7-2 descriptive summary after 4 seasons | None (no pass or fail) |
 | About +15 months (spring 2028) | E6-1 first scored look, 12 months after the tenth card | Continue, narrow to the best area, or stop |
 | About +16 to +20 months | E6-1 interim at 20 resolved effective cards | Futility check only |
 | About +24 to +26 months (end of 2028) | E6-1 final score at 30 effective cards | Decide whether any direction earns a money experiment (which would need new authorisation) |
+| About +25 to +27 months | E7-2 futility check at 8 seasons | Stop the event-forecast line if the mean is zero or below |
+| About +37 to +39 months (early 2030) | E7-2 gate at 12 seasons | Keep or stop the event-forecast line |
 
 No experiment here moves money. If one succeeds, the next step is a written proposal, not a trade.

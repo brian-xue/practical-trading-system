@@ -21,7 +21,7 @@ that the whole programme is a mistake.
 | P6-D agents | Fluent but wrong facts; Brian and the agent make the same mistake | Spot checks against filings | 10% error threshold; every fact used in a decision carries a source link |
 | Thesis lifecycle (doc 05) | Becomes a ritual: cards filled in after the decision, probabilities chosen to justify it | Probabilities cluster at 0.55-0.65; few kill criteria fire | Cards hashed before the decision; calibration score; kill criteria must be observable and dated |
 | P7 options as information (E7-1) | Free snapshots are stale, missing or wrong; the signal is already in the stock price | Data audit failures; no change in decisions | Abandonment rules in doc 07 §6 |
-| P7 event forecasts (E7-2) | Our forecast moves are no better than implied moves (the most likely outcome) | Paired per-event log-score difference versus the implied distribution | Judged at 80 events (detects about 0.28 SD); stop if the 40-event interim estimate is negative |
+| P7 event forecasts (E7-2) | Our forecast moves are no better than implied moves (the most likely outcome) | Paired per-event log-score difference versus the implied distribution | Judged across 12 earnings seasons (about three years; detects 0.15-0.37 SD depending on how much a season's events share a shock); futility stop at 8 seasons. Revision 2's 80-event gate is withdrawn: shared season shocks could make it pass a no-skill forecaster 14-27% of the time |
 | P7 instrument choice (doc 08) | Options chosen because they feel like conviction, not because the numbers say so | Card shows option bought without breakeven and catalyst date | Rule: no option without the three numbers on the card |
 | P7 short volatility | Many small wins, then a loss that erases years (our model: 1% CVaR −16.6% a month, twice the −8.5% of an index position with the same exposure; skew −3.3; at the model-fair price it trails that index position, doc 06 §3.5) | — (by design, you notice too late) | Not pursued; only as an explicit, sized allocation with a crash budget |
 
@@ -68,9 +68,10 @@ realised move to be about 10.5% larger than implied just to break even, and even
 
 **When do options improve the economics of an investment?** When the thesis has a dated catalyst
 inside the expiry, our forecast move exceeds breakeven with margin, implied volatility is not high
-relative to our forecast, and spreads are small. In our model, at fair prices a call beat the stock
-only with a view and a catalyst that could land before expiry; at 20% or more above fair no call
-beat the stock; options priced below fair won even with no view, which is a volatility bet, not a
+relative to our forecast, and spreads are small. In our model, at fair prices a call was the best
+instrument only with a view and a catalyst that could land before expiry; with no view the sector
+ETF was best, though a call still beat the single stock in 3 of 6 no-view cells (long expiries,
+where the small option position limits the loss); at 20% or more above fair no call beat the stock; options priced below fair won even with no view, which is a volatility bet, not a
 stock view (doc 08 §3.2; revision 1's wording was too strong and is withdrawn).
 
 **When are options simply expensive leverage?** When there is no dated catalyst, implied

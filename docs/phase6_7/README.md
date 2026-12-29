@@ -8,14 +8,16 @@ the forward records (D-0, H-E2, Track A journal) and the sealed Track A forecast
 Start with `DECISION_MEMO_2026-12-29.md`. **Revision 2** (same day, after review) corrects the
 fair put price, the worst-month figure, the instrument-choice claims, the experiment gates, the
 timing and the source checks, and adds a Track A contamination rule: see
-`CORRECTIONS_2026-12-29.md`. Revision 1's calculation output is kept as
-`results/p6p7_calcs_rev1.json`.
+`CORRECTIONS_2026-12-29.md`. **Revision 3** (second review) redesigns the E7-2 pass mark for
+shared earnings-season shocks, defines the option-implied forecast, and corrects the call-versus-stock
+sentence: see `CORRECTIONS_2026-12-29_REV3.md`. Earlier calculation outputs are kept as
+`results/p6p7_calcs_rev1.json` and `results/p6p7_calcs_rev2.json`.
 
 **Result in one line.** No strategy here earns money today. Three cheap forward experiments (a
 scored thesis journal, an options-information archive and earnings move forecasts against implied
 moves) can show whether our research produces views the market has not priced, if the effect is
-large: the earnings forecasts in about 12-15 months, the journal's first look in about 15 months and
-its final score in about 24-26 months (end of 2028 for a January 2027 start). Options are worth
+large: the journal's first look in about 15 months and its final score in about 24-26 months (end
+of 2028 for a January 2027 start), the earnings forecasts after 12 seasons, about three years. Options are worth
 more to us as information than as an income source.
 
 | File | Contents |
@@ -34,11 +36,13 @@ more to us as information than as an income source.
 | `11_FAILURE_MODES_ADVERSARIAL_REVIEW.md` | failure modes by direction, answers to the critical questions, the case against the whole programme |
 | `12_EXPERIMENTAL_ROADMAP.md` | E6-1 to E6-5 and E7-1 to E7-4 with designs, gates with false-pass rates and power, stopping rules, costs, timing and the Track A rule |
 | `CORRECTIONS_2026-12-29.md` | the eight review findings on revision 1 and what changed |
-| `results/p6p7_calcs.json` | output of `scripts/p6p7_calcs.py` revision 2 (reverse DCF, model-priced instrument sweep, straddles, put writing at model-fair prices, experiment gates, contract and cost tables) |
+| `CORRECTIONS_2026-12-29_REV3.md` | the second review's findings on revision 2 and what changed |
+| `results/p6p7_calcs.json` | output of `scripts/p6p7_calcs.py` revision 3 (reverse DCF, model-priced instrument sweep, straddles, put writing at model-fair prices, experiment gates including the E7-2 season gate, instrument claim counts, contract and cost tables) |
+| `results/p6p7_calcs_rev2.json` | revision 2 output, kept for the record |
 | `results/p6p7_calcs_rev1.json` | revision 1 output, kept for the record |
 
 **Code.** `src/pts/research/options_econ.py` (Black-Scholes, reverse DCF, the instrument and
-put-writing models) with tests in `tests/test_research_options_econ.py`. Rerun the calculations
+put-writing models) with tests in `tests/test_research_options_econ.py` and `tests/test_p6p7_gates.py`. Rerun the calculations
 with `uv run python scripts/p6p7_calcs.py` (about 12 seconds).
 
 **Evidence tags.** [E] published fact (checked or not re-checked, as stated), [C] calculation with

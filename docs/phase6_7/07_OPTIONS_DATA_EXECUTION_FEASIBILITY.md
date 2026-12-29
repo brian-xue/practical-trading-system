@@ -14,7 +14,7 @@ anything (no purchase is proposed in this round).
 | Question | Data needed | Free enough? |
 |---|---|---|
 | Options as information for stock research, forward (E7-1) | Daily snapshot of the chain for a few names: mid prices, IV at the money, implied move for the next expiry, 25-delta skew | **Yes**, if a free current chain source works from the Mac and we save our own snapshots daily |
-| Earnings implied move vs our forecast, forward (E7-2) | Same snapshot on the day before each event, plus the realised move | **Yes**, same as above |
+| Earnings implied move vs our forecast, forward (E7-2) | Same snapshot at the last close before each announcement (doc 12, E7-2), plus the realised move | **Yes**, same as above |
 | Historical VRP or strategy backtests on single stocks | End-of-day history of full chains for years | **No.** Paid (section 2.2). Out of scope for this round |
 | Index VRP history | Published index series (Cboe PUT, BXM, VIX) | **Partly.** Cboe publishes index levels; the files sit on a host blocked here (Mac check) |
 | Live execution | Broker with options approval and multi-leg orders | Alpaca paper/live; not started (paper trading not authorised) |

@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-29",
- "revision": 2,
+ "revision": 3,
  "status": "illustrative calculations on stated assumptions; not market estimates",
  "reverse_dcf": {
   "model": "10 years of constant FCF growth g, then 2.5% forever; solve g for the multiple",
@@ -11704,7 +11704,183 @@
     "40": 0.3931461952003277,
     "80": 0.27799634062384176,
     "120": 0.22698306162978635
+   },
+   "superseded": "revision 3: assumes independent events; see E7_2_rev3"
+  },
+  "E7_2_rev3": {
+   "model": "27 companies per season, unit-variance paired differences, shared season shock rho",
+   "rev2_company_clustered_81_events_false_pass": {
+    "0.0": 0.049675,
+    "0.05": 0.1389,
+    "0.1": 0.2008,
+    "0.2": 0.27545
+   },
+   "rev3_rule": "mean of season means > 0, one-sided t-test across seasons (df = G - 1), G = 12",
+   "rev3_false_pass": {
+    "4": {
+     "0.0": 0.049975,
+     "0.05": 0.0492,
+     "0.1": 0.051,
+     "0.2": 0.050725
+    },
+    "8": {
+     "0.0": 0.048925,
+     "0.05": 0.050675,
+     "0.1": 0.0495,
+     "0.2": 0.0506
+    },
+    "12": {
+     "0.0": 0.050375,
+     "0.05": 0.0517,
+     "0.1": 0.048525,
+     "0.2": 0.048525
+    }
+   },
+   "rev3_mde_sd_units": {
+    "4": {
+     "0.0": 0.3174896424835222,
+     "0.05": 0.4814968827458012,
+     "0.1": 0.6023942422562926,
+     "0.2": 0.7905428344642378
+    },
+    "8": {
+     "0.0": 0.18824622643114883,
+     "0.05": 0.28548953756802525,
+     "0.1": 0.35717210187253207,
+     "0.2": 0.4687293237536111
+    },
+    "12": {
+     "0.0": 0.14749462908071734,
+     "0.05": 0.22368668019713267,
+     "0.1": 0.2798513823220643,
+     "0.2": 0.367258664659504
+    },
+    "16": {
+     "0.0": 0.12541971663476312,
+     "0.05": 0.1902084178939298,
+     "0.1": 0.2379671808352559,
+     "0.2": 0.3122925759421996
+    }
+   },
+   "rev3_power_at_0_28sd_g12": {
+    "0.0": 0.9988863348750007,
+    "0.05": 0.9284524577284569,
+    "0.1": 0.8003679458899944,
+    "0.2": 0.5997563776742827
+   },
+   "rev3_futility_g8_wrong_stop_at_mde12": {
+    "0.0": 0.015090017965610134,
+    "0.05": 0.015090017965610134,
+    "0.1": 0.015090017965610124,
+    "0.2": 0.015090017965610134
    }
+  }
+ },
+ "instrument_claim_counts": {
+  "ratio_0.9_no_view": {
+   "cells": 6,
+   "best_instrument_counts": {
+    "call_otm_120": 6
+   },
+   "cells_where_a_call_beats_stock": 6,
+   "those_cells": null
+  },
+  "ratio_0.9_view": {
+   "cells": 18,
+   "best_instrument_counts": {
+    "call_otm_120": 18
+   },
+   "cells_where_a_call_beats_stock": 18,
+   "those_cells": null
+  },
+  "ratio_1.0_no_view": {
+   "cells": 6,
+   "best_instrument_counts": {
+    "sector_etf": 6
+   },
+   "cells_where_a_call_beats_stock": 3,
+   "those_cells": [
+    {
+     "p": 0.4167,
+     "window": [
+      0.25,
+      0.75
+     ],
+     "expiry": 2.0,
+     "calls": [
+      "call_atm",
+      "call_otm_120"
+     ]
+    },
+    {
+     "p": 0.4167,
+     "window": [
+      0.5,
+      2.0
+     ],
+     "expiry": 1.0,
+     "calls": [
+      "call_otm_120"
+     ]
+    },
+    {
+     "p": 0.4167,
+     "window": [
+      0.5,
+      2.0
+     ],
+     "expiry": 2.0,
+     "calls": [
+      "call_atm",
+      "call_otm_120"
+     ]
+    }
+   ]
+  },
+  "ratio_1.0_view": {
+   "cells": 18,
+   "best_instrument_counts": {
+    "call_otm_120": 15,
+    "sector_etf": 3
+   },
+   "cells_where_a_call_beats_stock": 15,
+   "those_cells": null
+  },
+  "ratio_1.2_no_view": {
+   "cells": 6,
+   "best_instrument_counts": {
+    "sector_etf": 6
+   },
+   "cells_where_a_call_beats_stock": 0,
+   "those_cells": null
+  },
+  "ratio_1.2_view": {
+   "cells": 18,
+   "best_instrument_counts": {
+    "stock": 11,
+    "sector_etf": 4,
+    "protective_put_90": 3
+   },
+   "cells_where_a_call_beats_stock": 0,
+   "those_cells": null
+  },
+  "ratio_1.5_no_view": {
+   "cells": 6,
+   "best_instrument_counts": {
+    "sector_etf": 6
+   },
+   "cells_where_a_call_beats_stock": 0,
+   "those_cells": null
+  },
+  "ratio_1.5_view": {
+   "cells": 18,
+   "best_instrument_counts": {
+    "stock": 13,
+    "sector_etf": 4,
+    "collar_90_120": 1
+   },
+   "cells_where_a_call_beats_stock": 0,
+   "those_cells": null
   }
  }
 }
