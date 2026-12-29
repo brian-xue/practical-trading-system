@@ -305,6 +305,7 @@ FIELDS = (
     "commission",
     "spread",
     "turnover",
+    "turnover_forced",
     "n_buys",
     "n_sells",
     "sold",
@@ -543,7 +544,8 @@ def summary(r: Rec, floor: float = 0.0) -> dict:
         "cash_mean": float(np.mean(a["cash_mean"])),
         "interest_over_contrib": float(np.mean(a["interest"] / c)),
         "costs_over_contrib": float(np.mean((a["commission"] + a["spread"]) / c)),
-        "turnover": float(np.mean(a["turnover"])),
+        "turnover": float(np.mean(a["turnover"])),  # voluntary trades only
+        "turnover_forced": float(np.mean(a["turnover_forced"])),  # withdrawal sales (v2.2)
         "buys_per_year": float(np.mean(a["n_buys"]) / r.years),
         "sells_per_year": float(np.mean(a["n_sells"]) / r.years),
         "sold_over_contrib": float(np.mean(a["sold"] / c)),
