@@ -14,7 +14,9 @@ Data-generating model, per replication, season ``g`` and name ``j``::
 moves), ``a_g`` a season effect (AR(1) across seasons: a persistent calibration error), ``b_j`` a
 persistent name effect, ``u`` event-specific information that the implied move does not contain.
 ``h`` is the root-mean-square of a name's eight previous moves (a historical realised-move
-baseline), which sees ``c0`` and ``b_j`` but not ``a_g`` or ``u``.
+baseline), which sees ``c0`` and ``b_j`` but not ``a_g`` or ``u``. Revision 4.1 also builds the
+RMS of the last 20, 40 and 80 moves (``hist_set``), because a longer public history estimates a
+persistent name effect better and must be in the benchmark set (see ``simulate``).
 
 Forecasts are scored with the same fixed shape as doc 12: Student-t, 4 degrees of freedom,
 centred at zero, scaled to the stated SD (scale = SD / sqrt 2). Only the log SD differs between
@@ -70,6 +72,7 @@ class Forecaster:
     k: float = 1.0  # name_rolling shrinkage
     w: float = 0.5  # blend weight on log implied
     q: float = 0.0  # informative: share of var(u) in our signal (0 = none, 1 = knows u)
+    hist_n: int = 8  # blend: number of earlier moves in the historical RMS
 
 
 def t4_logscore(x2: np.ndarray, log_sd: np.ndarray) -> np.ndarray:
@@ -126,8 +129,15 @@ def simulate(
     seed: int = 20261229,
     batch: int = 1_000,
     futility_at: int = 8,
+    hist_set: tuple = (8,),
 ) -> dict:
-    """Pass frequencies of the revision 3 rule and the revision 4 gates for one scenario."""
+    """Pass frequencies of the revision 3 rule and the revision 4 gates for one scenario.
+
+    ``hist_set`` lists the history lengths (number of earlier moves) whose implied/historical
+    blends enter the pre-declared skill benchmark set. ``(8,)`` is revision 4 exactly (same random
+    stream); revision 4.1 uses ``(8, 20, 40, 80)``.
+    """
+    n_max = max(max(hist_set), fc.hist_n)
     rng = np.random.default_rng(seed)
     G = burn + scored
     tot = dict.fromkeys(
@@ -160,8 +170,14 @@ def simulate(
         log_sig = log_s + math.log(world.c0) + a + b + u
         x2 = (np.exp(log_sig) * _unit_eps(rng, (b_, G, names), world.nu)) ** 2
         # historical realised-move baseline: RMS of 8 earlier moves (sees c0 and b_j only)
-        hist_eps2 = (_unit_eps(rng, (b_, G, names, 8), world.nu) ** 2).mean(-1)
-        log_h = log_s + math.log(world.c0) + b + rng.normal(0, 0.1, (b_, G, names)) + 0.5 * np.log(hist_eps2)
+        # (revision 4.1: also RMS of the last 20, 40 and 80 moves; nested in one draw of n_max moves)
+        eps2_hist = _unit_eps(rng, (b_, G, names, n_max), world.nu) ** 2
+        h_noise = rng.normal(0, 0.1, (b_, G, names))
+        base_h = log_s + math.log(world.c0) + b + h_noise
+        log_hn = {
+            n: base_h + 0.5 * np.log(eps2_hist[..., :n].mean(-1)) for n in set(hist_set) | {8, fc.hist_n}
+        }
+        del eps2_hist
 
         # rolling quantities from earlier seasons only
         ratio2 = x2 / np.exp(2 * log_s)
@@ -189,7 +205,7 @@ def simulate(
         elif kd == "name_rolling":
             ours = name_roll(fc.k)
         elif kd == "blend":
-            ours = fc.w * log_s + (1 - fc.w) * log_h + math.log(fc.c)
+            ours = fc.w * log_s + (1 - fc.w) * log_hn[fc.hist_n] + math.log(fc.c)
         elif kd == "oracle_season":
             ours = log_s + math.log(world.c0) + a
         elif kd == "oracle_name":
@@ -231,7 +247,9 @@ def simulate(
         p_lev = _ttest_pass(d_lev)
 
         # ---- revision 4 skill gate: in-season rescaling removes every common factor
-        cands = [w * log_s_s + (1 - w) * log_h[:, S] for w in BLEND_WEIGHTS]
+        cands = [log_s_s] + [
+            w * log_s_s + (1 - w) * log_hn[n][:, S] for n in hist_set for w in BLEND_WEIGHTS if w < 1.0
+        ]
         cands += [name_roll(k)[:, S] for k in NAME_SHRINK]
         cs = np.stack([sc(x2s, season_rescale(x2s, c)).mean(-1) for c in cands])  # (C, b, scored)
         ours_cs = sc(x2s, season_rescale(x2s, ours_s)).mean(-1)

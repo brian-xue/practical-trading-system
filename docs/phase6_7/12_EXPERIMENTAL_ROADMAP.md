@@ -1,6 +1,6 @@
 # 12 Prioritised Phase 6 and Phase 7 experimental roadmaps
 
-Phase 6/7 research round, revision 4, 2026-12-29. Nothing here has been started. Every experiment
+Phase 6/7 research round, revision 4.1, 2026-12-29. Nothing here has been started. Every experiment
 is forward-only and trades nothing. Each one that collects data or writes a journal entry needs
 Brian's explicit yes before it starts, as with earlier collectors.
 
@@ -35,6 +35,18 @@ forecast it is scored against is defined exactly. See CORRECTIONS_2026-12-29_REV
    separate and the data sources are restricted to ones whose terms allow storage (doc 07 §7).
 Revision 3's text is kept in `superseded/12_EXPERIMENTAL_ROADMAP_rev3.md`.
 
+**Revision 4.1 (review of revision 4).** Two benchmark sets had gaps, reproduced before any change
+(CORRECTIONS_2026-12-29_REV4_1.md; numbers from `scripts/p6p7_rev41.py`, written to
+`results/p6p7_rev41.json` [C]):
+1. E6-1 compared forecasts with the best single benchmark; a fixed average of two benchmarks
+   passed up to about 10% of the time. Pre-declared averages are now benchmarks (doc 13 §3, §4a).
+   False pass for mechanical averages falls below 0.1%; power falls, and E6-1 now detects only a
+   very large edge.
+2. E7-2's skill set used an 8-move price history only; a 40-move blend passed up to about 15% of
+   the time with large name effects. Blends with 20-, 40- and 80-move histories are now in the set.
+   Power at 16 seasons falls by a few points; the design and timing are unchanged.
+Revision 4's text is kept in `superseded/12_EXPERIMENTAL_ROADMAP_rev4.md`.
+
 **Design principles.**
 1. Measure before money. Each experiment scores forecasts or decisions; none places orders.
 2. Write the stopping rule first. Every experiment states the sample at which it is judged and
@@ -67,12 +79,12 @@ Revision 3's text is kept in `superseded/12_EXPERIMENTAL_ROADMAP_rev3.md`.
 
 | Field | Detail |
 |---|---|
-| Question | When our thesis disagrees with the market's short-term numbers, is our forecast of the next reported operating figure better than the best simple benchmark? |
+| Question | When our thesis disagrees with the market's short-term numbers, is our forecast of the next reported operating figure better than the best simple benchmark or pre-declared average of benchmarks (revision 4.1)? |
 | Design | 36 scored cards over about 12-15 months from at least 12 pre-registered drivers, at most 3 cards per driver. Each card records the price, its forecast of one reported operating quantity (revenue, segment revenue, margin, units or capex) for a named fiscal period ending within 12 months, the five ledger A benchmarks (consensus, bias-adjusted consensus, guidance, historical extrapolation, statistical baseline; doc 13 §3) with their sources and capture times, the reverse-DCF family (doc 13 §5), the variant sentence, kill criteria, catalysts and a probability. Hashed before any outcome. The agent writes the benchmarks and base rates; Brian writes his own views; the agent never fills in Brian's probabilities |
 | Universe | Mid- and small-cap AI infrastructure suppliers first (doc 04 §3), at least a third outside technology as a control; Track A companies excluded until the due dates in principle 6 |
-| Primary measure (the only pass/fail gate) | Ledger A: on each card, is our absolute error on the reported figure smaller than the error of the best benchmark, chosen after the fact over all cards (doc 13 §3)? A tie is a loss |
-| Pass | At least 25 of 36 cards win. False pass with no skill: 3.3% or less if within-driver correlation is up to 0.2, 4.3% at 0.3 (exact beta-binomial). Power at correlation 0.2: 60% if the true win rate is 70%, 80% at 75%, 93% at 80% |
-| What a pass or fail means | A pass is evidence that our short-term operating forecasts beat every simple benchmark by a wide margin. It is not evidence of valuation skill (ledger B) or of investment returns (ledger C). A fail does not show there is no skill: a real 70% win rate fails 40% of the time |
+| Primary measure (the only pass/fail gate) | Ledger A: on each card, is our absolute error on the reported figure smaller than the error of the best benchmark, including the pre-declared averages (row BC), chosen after the fact over all cards (doc 13 §3)? A tie is a loss |
+| Pass | At least 25 of 36 cards win. False pass with no skill: 3.3% or less if within-driver correlation is up to 0.2, 4.3% at 0.3 (exact beta-binomial). Power at correlation 0.2: 60% if the true win rate is 70%, 80% at 75%, 93% at 80%. Revision 4.1: against the best average of benchmarks a given amount of private information buys a lower win rate; in doc 13 §4a a forecaster knowing half the error left after the best fixed average passes about 21%, three quarters about 61%. Mechanical averages pass below 0.1% |
+| What a pass or fail means | A pass is evidence that our short-term operating forecasts beat every simple benchmark and every pre-declared average of them by a wide margin. It is not evidence of valuation skill (ledger B) or of investment returns (ledger C). A fail does not show there is no skill: a real 70% win rate fails 40% of the time |
 | Descriptive measures (no pass or fail) | Ledger B: where our long-run view sits in the reverse-DCF family and how later evidence moves it; ledger C: card return versus sector ETF; Brier and log score on stated events; a driver-level sign test (with 12 drivers, 10 winning drivers would be needed: false pass 1.9% whatever the within-driver correlation); a hierarchical model with driver effects; abstentions |
 | Revision 3 gate (withdrawn) | "At least 20 of 30 effective cards closer than the price-implied number". Against the constant reverse-DCF path, a forecaster that simply copied consensus passed 35.5% of the time in the synthetic test, and consensus plus its usual beat 50.2% (doc 13 §4) |
 | Interim look and abandon | At 24 resolved cards (8 drivers of 3), stop if 12 or fewer won (futility only; no early success claim). At a within-driver correlation of 0.2 this wrongly stops a real 75% win rate 2.1% of the time and a real 70% rate 5.9%, and stops a no-skill process 57% of the time; a futility stop cannot raise the false-pass rate. Stop at any time if cards average more than 10 hours each, or if fewer than 12 drivers can be filled with 3 cards each within 18 months |
@@ -137,16 +149,16 @@ items. Abandon if more than 10% of checked items are wrong, or checking takes lo
 | Market's forecast | From the snapshot at the window's starting close. E1 = first listed expiry on or after the window's end; E2 = next listed expiry at least 5 trading days after E1 and before the next earnings date. Each expiry's at-the-money implied volatility (sigma1, sigma2) is the average of the call and put implied volatility from mid quotes at the strike nearest the forward, with the forward from put-call parity at that strike; T1 and T2 are trading days to expiry divided by 252. Ordinary variance rate: sx2 = (sigma2^2 T2 - sigma1^2 T1) / (T2 - T1). Market's SD for the window: s_mkt = sqrt(sigma1^2 T1 - sx2 (T1 - 1/252)) |
 | Exclusions | Fixed in advance and decided from market data before the outcome is known: a quote fails the audit filters (zero bid, ATM spread above 25% of mid, stale quote), sx2 <= 0, or s_mkt^2 <= sx2/252. Excluded events are counted and reported |
 | Forecast shape | The same fixed shape for every forecast and benchmark: Student-t, 4 degrees of freedom, centred at zero, scaled to the stated SD. Normal shape as a secondary check |
-| Benchmarks (pre-declared) | Raw implied move; fixed haircut (implied times the average realised-to-implied ratio of all earlier archive seasons); last season's ratio; rolling name-level haircuts shrunk toward the common ratio (k = 1, 4, 16 earlier seasons); blends of the implied move and the root-mean-square of the name's last 8 realised event moves, at implied weights 0, 0.25, 0.5, 0.75 and 1 |
+| Benchmarks (pre-declared) | Raw implied move; fixed haircut (implied times the average realised-to-implied ratio of all earlier archive seasons); last season's ratio; rolling name-level haircuts shrunk toward the common ratio (k = 1, 4, 16 earlier seasons); blends of the implied move and the root-mean-square of the name's last 8 realised event moves, at implied weights 0, 0.25, 0.5, 0.75 and 1. Revision 4.1: also blends with the last 20, 40 and 80 moves (where a name has that much history; fewer if not) at the same weights |
 | Question 1 (descriptive) | Per-season mean log-score difference against the raw implied move. Reported, not a gate: a fixed 0.8 haircut "beats" the raw implied move 66% of the time in the synthetic test when the true ratio is 0.8 |
 | Question 2 (descriptive) | Against the best of the level benchmarks (raw, fixed, last season, in-season common ratio), chosen after the fact. Reported as a volatility-premium finding, not skill |
 | Question 3: the skill gate | Each season, our forecast and every benchmark are rescaled by their own in-season best common factor (maximum likelihood on that season's events). This removes anything a common haircut, a rolling calibration or a season-wide volatility level could explain, so only the ranking of names and events within a season is compared. Benchmark: the best of the blend and name-haircut set, chosen after the fact over all scored seasons. Per season, d = mean log-score difference. Pass if the mean of d over the scored seasons is positive, one-sided t-test across seasons, p < 0.05 |
 | Seasons | 2 burn-in seasons (forecasts recorded, benchmarks calibrated, nothing scored), then **16 scored seasons**; judged once, after season 18 (about 4.5 years). Futility stop after 8 scored seasons if the mean d is zero or below |
-| False pass (synthetic, 10,000 runs each) | 0.0% for every forecaster without company- or event-specific information: raw implied, fixed haircuts 0.8/0.85/0.9 against truths 0.8-0.9, rolling and name-rolling haircuts, blends, Student-t(3) and normal moves, and a persistent season error (AR(1), 0.8). The rule is conservative because the benchmark is the best of eight chosen after the fact. A forecaster that knew each season's volatility level in advance (oracle season) passes the level comparison 12% of the time but the skill gate 0%: a season level is not skill |
-| Power (synthetic; tau = SD of the event-specific log-SD information, q = share of it we capture) | 27 names: tau 0.3, q 0.5 passes 47% at 12 seasons, 60% at 16, 71% at 20; tau 0.4, q 0.5 passes 68% / 82% / 90%; tau 0.2, q 0.5 passes 25% / 33% / 40%. 50 names: tau 0.3, q 0.5 passes 74% at 12 seasons and 86% at 16. With Student-t(3) moves, tau 0.3, q 0.5 falls from 47% to 43% at 12 seasons. A forecaster that knew each name's persistent offset (oracle name) passes 42% at 12 seasons and is correctly classed as company-specific |
+| False pass (synthetic, 10,000 runs each) | 0.0% for every forecaster without company- or event-specific information: raw implied, fixed haircuts 0.8/0.85/0.9 against truths 0.8-0.9, rolling and name-rolling haircuts, blends, Student-t(3) and normal moves, and a persistent season error (AR(1), 0.8). The rule is conservative because the benchmark is the best of eight (revision 4.1: twenty) chosen after the fact. Revision 4.1: a blend with a 40-move history passed this revision 4 set up to 15% with large name effects (name SD 0.3); against the extended set long-history blends up to 80 moves pass at most 0.0%, and a 160-move blend 2.0% (residual risk; about 40 years of reports). A forecaster that knew each season's volatility level in advance (oracle season) passes the level comparison 12% of the time but the skill gate 0%: a season level is not skill |
+| Power (synthetic; tau = SD of the event-specific log-SD information, q = share of it we capture) | Revision 4.1 set (3,000 runs; revision 4 set in brackets): 27 names, tau 0.3, q 0.5 passes 42% [47%] at 12 seasons, 54% [59%] at 16, 65% [72%] at 20; tau 0.4, q 0.5: 78% [81%] at 16; tau 0.2, q 0.5: 25% [33%] at 16; 50 names, tau 0.3, q 0.5: 82% [86%] at 16; oracle name 30% [55%] at 16. Revision 4 figures (10,000 runs) for reference, 27 names: tau 0.3, q 0.5 passes 47% at 12 seasons, 60% at 16, 71% at 20; tau 0.4, q 0.5 passes 68% / 82% / 90%; tau 0.2, q 0.5 passes 25% / 33% / 40%. 50 names: tau 0.3, q 0.5 passes 74% at 12 seasons and 86% at 16. With Student-t(3) moves, tau 0.3, q 0.5 falls from 47% to 43% at 12 seasons. A forecaster that knew each name's persistent offset (oracle name) passes 42% at 12 seasons and is correctly classed as company-specific |
 | What the numbers mean | Only large event-specific information is detectable in under five years. tau 0.3 means the true event SD differs from the calibrated implied one by about 30% in log terms for reasons the option market misses, and capturing half of that is a strong claim. A small edge cannot be confirmed by this experiment at any practical length |
 | Revision 3 gate (withdrawn) | Raw comparison plus a premium check. Reproduced: with the true realised-to-implied ratio at 0.8, a fixed 0.8 haircut passed 62.7% of the time (review: 62.74%), a fixed 0.85 haircut 71.6% (70.88%), and with a true ratio of 0.9 a fixed 0.9 haircut 22.7% (22.18%) |
-| Why it drops to optional | It now takes about 4.5 years and only detects a large edge. It stays because it costs a few minutes per event once the archive exists, and it is the only test here of option-market information |
+| Why it drops to optional | It now takes about 4.5 years and only detects a large edge (revision 4.1: about 54% power for the reference case at 16 seasons; about 18 seasons would restore 60%; we keep 16). It stays because it costs a few minutes per event once the archive exists, and it is the only test here of option-market information |
 | Abandon | The E7-1 audit fails; no compliant data source (doc 07 §7); the 8-season futility stop; or no pass at season 18 |
 | Track A | No forecasts on Broadcom, Microsoft, Alphabet, Amazon or Meta before the principle 6 due dates |
 
@@ -172,7 +184,7 @@ concepts because they explain where option prices come from (doc 06).
 
 ---
 
-## Sequence and decision points (revision 4)
+## Sequence and decision points (revision 4; unchanged in revision 4.1)
 
 Revision 1 said "within about 12-18 months"; revision 2 put E7-2 at 12-15 months; revision 3 at
 about three years. Revision 4: E6-1 needs 36 cards from 12 drivers, written over about 12-15

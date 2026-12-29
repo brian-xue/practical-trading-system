@@ -16,6 +16,12 @@ replaces the E6-1 benchmark (new doc 13), redesigns the E7-2 skill gate, adds wh
 sizing and correlated-forecast gates, and restricts option data to sources whose terms allow
 storage: see `CORRECTIONS_2026-12-29_REV4.md`. Revision 3 copies of the changed documents are in
 `superseded/`; revision 3's calculation output is unchanged in `results/p6p7_calcs.json`.
+**Revision 4.1** (review of revision 4) adds pre-declared averages of benchmarks to E6-1 and
+20-, 40- and 80-move price-history blends to the E7-2 skill set, after each gap was reproduced;
+both cost power, and E6-1 now detects only a very large edge. It also aligns the hourly value of
+time and fixes the decision numbering: see `CORRECTIONS_2026-12-29_REV4_1.md`. Revision 4 copies of
+the changed documents are in `superseded/`; revision 4's output is unchanged in
+`results/p6p7_rev4.json`.
 
 **Part 2: AI-assisted research** (same day, separate commit). A new Phase 6 direction in `ai/`:
 whether AI agents widen the researchable universe, how human and AI judgement compare, an agent
@@ -25,8 +31,8 @@ Offline numbers: `scripts/p6_ai_costs.py` writes `results/p6_ai_costs.json` (no 
 
 **Result in one line.** No strategy here earns money today. Cheap forward experiments (a thesis
 journal scored against consensus, guidance and simple baselines, and an options-information
-archive) can show whether our short-term business forecasts beat simple benchmarks, if the effect
-is large: the journal's final score in about 24-27 months (early 2029 for a January 2027 start).
+archive) can show whether our short-term business forecasts beat simple benchmarks and averages of them, if
+the effect is very large (revision 4.1): the journal's final score in about 24-27 months (early 2029 for a January 2027 start).
 Earnings move forecasts are now optional and take about 4.5 years. Options are worth more to us as
 information than as an income source, and as instruments only in accounts of roughly $50k or more.
 
@@ -49,11 +55,13 @@ information than as an income source, and as instruments only in accounts of rou
 | `CORRECTIONS_2026-12-29_REV3.md` | the second review's findings on revision 2 and what changed |
 | `13_FORECAST_BENCHMARKS_REV4.md` | revision 4: three ledgers (business forecast, valuation, investment), horizon-matched benchmarks, data and scoring rules, reverse DCF as a family, dependence between forecasts |
 | `CORRECTIONS_2026-12-29_REV4.md` | the third review's findings, their reproduction and a before-and-after table |
+| `CORRECTIONS_2026-12-29_REV4_1.md` | revision 4.1: benchmark averages for E6-1, longer-history blends for E7-2, wording fixes, before and after |
+| `results/p6p7_rev41.json` | output of `scripts/p6p7_rev41.py` (E7-2 long-history blends and power on both benchmark sets; E6-1 benchmark averages with two and four benchmarks) |
 | `results/p6p7_rev4.json` | output of `scripts/p6p7_rev4.py` (reproduction, benchmark simulation, E7-2 scenarios, whole-contract sizing, dependence study) |
 | `ai/DECISION_MEMO_AI_2026-12-29.md` | Part 2: AI-assisted research in one page: findings, results against the proposed design, next experiments |
 | `ai/01_LITERATURE_REVIEW.md` ... `ai/09_ROADMAP_CHANGES.md` | Part 2: literature, opportunity universe, human-AI framework, architecture, routing, costs and hurdles, benchmark design, failure modes, roadmap changes |
 | `results/p6_ai_costs.json` | output of `scripts/p6_ai_costs.py` (prices, architecture costs, hurdles, value of information, audits, correlated agents, sample sizes, experiment costs) |
-| `superseded/` | revision 3 copies of docs 07, 08, 12, the memo and this README |
+| `superseded/` | revision 3 copies of docs 07, 08, 12, the memo and this README; revision 4 copies of docs 12, 13, the memo and this README; the first AI memo |
 | `results/p6p7_calcs.json` | output of `scripts/p6p7_calcs.py` revision 3 (reverse DCF, model-priced instrument sweep, straddles, put writing at model-fair prices, experiment gates including the E7-2 season gate, instrument claim counts, contract and cost tables) |
 | `results/p6p7_calcs_rev2.json` | revision 2 output, kept for the record |
 | `results/p6p7_calcs_rev1.json` | revision 1 output, kept for the record |
@@ -62,7 +70,8 @@ information than as an income source, and as instruments only in accounts of rou
 put-writing models) with tests in `tests/test_research_options_econ.py` and `tests/test_p6p7_gates.py`. Rerun the calculations
 with `uv run python scripts/p6p7_calcs.py` (about 12 seconds). Revision 4: `src/pts/research/e72_gate.py`,
 tests in `tests/test_p6p7_rev4.py`; `uv run python scripts/p6p7_rev4.py` (about 35 minutes; add
-`--quick` for a short check).
+`--quick` for a short check). Revision 4.1: `scripts/p6p7_rev41.py` (about 20 minutes; `--quick`
+for a short check), tests in `tests/test_p6p7_rev41.py`.
 
 **Evidence tags.** [E] published fact (checked or not re-checked, as stated), [C] calculation with
 stated assumptions, [A] assumption, [I] interpretation, [S] speculation. Case labels in doc 09:

@@ -11,6 +11,14 @@ Nothing here starts an experiment, changes a forward record, touches Track A or 
 forecasts, or moves money. No acceptance criterion was loosened: every gate below is at least as
 strict as before against luck, and two recommendations were weakened as a result.
 
+**Revision 4.1 note (2026-12-29, later review).** Two statements below were too strong and are
+qualified in `CORRECTIONS_2026-12-29_REV4_1.md`; the text here is left as written. (1) E7-2's
+"0% for every mechanical forecaster" held for blends with an 8-move history; a blend with a 40-move
+history passed the skill gate up to about 15% of the time when name effects are large, and the
+benchmark set now includes 20-, 40- and 80-move blends. (2) E6-1's best-single-benchmark test let a
+fixed average of two benchmarks pass up to about 10% of the time; the set now includes
+pre-declared averages. Both fixes cost power.
+
 ## 1. Reproduction
 
 | Finding (review) | Review's number | Ours | Method |

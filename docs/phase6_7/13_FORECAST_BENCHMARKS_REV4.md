@@ -1,4 +1,4 @@
-# 13 Forecast benchmarks, scoring and dependence (revision 4)
+# 13 Forecast benchmarks, scoring and dependence (revision 4.1)
 
 Phase 6/7 research round, revision 4, 2026-12-29. New in revision 4. It replaces the E6-1
 "closer than the price-implied number" comparison (docs 03, 05, 08 §4, 11 and 12, revisions 1-3)
@@ -6,6 +6,16 @@ and sets the scoring rules for E6-1, E6-2 and E7-2. Tags: [C] calculation, [A] a
 [I] interpretation. Numbers come from `scripts/p6p7_rev4.py`, written to
 `docs/phase6_7/results/p6p7_rev4.json` [C]; every one of them is a synthetic stress test on stated
 assumptions, not an estimate from market data.
+
+**Revision 4.1 (2026-12-29, review).** Revision 4 compared each forecast with the best *single*
+benchmark. A mechanical weighted average of two benchmarks whose errors are not perfectly
+correlated beats each of them, and it passed the 25-of-36 gate up to about 10% of the time
+(reproduced in §4a before any change). The benchmark set now includes pre-declared averages
+(row BC in §3). False pass for every mechanical average tried falls below 0.1%; the cost is power:
+a forecaster that knows half of the error left after the best fixed average now passes about 20%
+of the time instead of about 45%. Numbers in §4a come from `scripts/p6p7_rev41.py`, written to
+`docs/phase6_7/results/p6p7_rev41.json` [C]. Revision 4 of this document is kept in
+`superseded/13_FORECAST_BENCHMARKS_rev4.md`.
 
 ## 1. Why the revision 3 E6-1 comparison was underidentified
 
@@ -52,6 +62,7 @@ cheapest evidence that our information is better than the market's information.
 | BG | Management guidance midpoint for the period, if given | Press release or 8-K | Dropped for that card |
 | BH | Historical extrapolation: last fiscal year's growth applied to the last reported base (seasonal naive for quarterly quantities) | EDGAR | Always available for a listed company with two years of filings |
 | BS | Simple statistical baseline: the median growth of the company's own last 12 quarters, shrunk halfway to the sector median | EDGAR, Brian's chosen sector list | Always available |
+| BC | Revision 4.1: pre-declared averages of the benchmarks above: every pair at weights 0.25, 0.5 and 0.75, and the equal-weight mean of all available ones (with BA, BG, BH and BS that is 19 averages, 23 benchmarks in all) | Computed from the values above | Built from the benchmarks available on the card |
 
 **Information timestamp.** Every benchmark value is the last one public before the card's hash
 time, with its source and capture time on the card. A value published after the hash is never
@@ -62,7 +73,8 @@ used, even if it would have been available "the same day".
 error is smaller than the error of the **best benchmark on that card's set, chosen after the fact
 over all cards** (the benchmark with the lowest total error across the journal). Choosing the
 benchmark after the fact makes the test conservative: we must beat whichever simple rule happened
-to work best. A tie counts as a loss.
+to work best. A tie counts as a loss. Revision 4.1: "every benchmark" includes the BC averages,
+because a fixed average of public benchmarks is a mechanical forecast, not research.
 
 **Restatements.** The first reported figure is the outcome; later restatements are recorded but
 do not change the score.
@@ -90,6 +102,48 @@ A forecaster that just copies consensus passes the revision 3 test far more ofte
 the revision 4 benchmark set it does not pass, and the mechanical "consensus plus the usual beat"
 forecaster passes about as often as chance allows. A forecaster that knows something about the
 noise passes more often under both tests; under revision 4 only that knowledge counts.
+
+## 4a. Revision 4.1: averages of benchmarks
+
+**The gap, reproduced.** Two unbiased benchmarks with error SDs of 6 points (consensus-like) and 6
+or 8 points (history-like), at error correlation 0.3, 0.5 or 0.7; 36 cards, pass at 25. A
+forecaster that only averages the two, with fixed weights, passes against the best single
+benchmark [C, `e6_1_combinations`, 40,000 journals per row]:
+
+| Mechanical average | Correlation 0.3 | 0.5 | 0.7 | Against the revision 4.1 set (any correlation) |
+|---|---|---|---|---|
+| 75/25, both SDs 6 | 10.3% | 4.6% | 1.4% | 0.0% |
+| 75/25, SDs 6 and 8 | 9.7% | 3.4% | 0.5% | 0.0% |
+| Off-grid 60/40, both SDs 6 | 5.4% | 2.1% | 0.6% | at most <0.1% |
+| Variance-optimal weights, SDs 6 and 8 | 7.1% | 3.8% | 1.5% | at most <0.1% |
+
+This confirms the review's figures (up to about 10% at correlation 0.3, 3-5% at 0.5, under 1.5%
+at 0.7). The revision 4 claim that only knowledge of the noise passes was too strong.
+
+**With four benchmarks.** A closer model of the card: consensus (error SD 6), guidance (7,
+correlated 0.7 with consensus), historical extrapolation (8) and the statistical baseline (8,
+correlated 0.5 with each other, 0.3 with the first two) [A]. Cards are grouped three to a driver.
+Pass rates [C, `e6_1_four_benchmarks`; driver correlation 0 / 0.3, 40,000 journals]:
+
+| Forecaster | Revision 4: best single benchmark | Revision 4.1: singles and averages | Win rate, revision 4 / 4.1 |
+|---|---|---|---|
+| 0.6 BA + 0.4 BH (off the grid) | 3.0% / 2.9% | <0.1% / <0.1% | 54% / 44% |
+| mean of BA, BH and BS (not in the set) | 1.7% / 1.8% | <0.1% / <0.1% | 52% / 43% |
+| 0.5 BG + 0.5 BS (in the set) | 0.6% / 0.7% | 0.0% / 0.0% | 49% / 39% |
+| variance-optimal four-way average (true weights) | 7.4% / 7.1% | <0.1% / <0.1% | 57% / 47% |
+| informed q=0.25 | 20.6% / 19.9% | 5.0% / 5.1% | 62% / 55% |
+| informed q=0.5 | 44.8% / 44.2% | 21.0% / 20.2% | 67% / 62% |
+| informed q=0.75 | 82.8% / 81.4% | 61.1% / 60.4% | 75% / 70% |
+
+**What this changes.** Mechanical averages, including ones off the pre-declared grid and the
+variance-optimal one, pass less than 0.1% of the time against the revision 4.1 set. The price is
+power: the target is now the best average of public benchmarks, which is harder to beat than the
+best single one. The relation between win rate and pass rate in §6 is unchanged (80% power at a
+true 75% win rate), but a given amount of private information now buys a lower win rate. In this
+model a forecaster needs to know about three quarters of the error left after the best fixed
+average to reach about a 70% win rate and a 60% pass rate. Revision 4 said the journal detects a
+large edge; revision 4.1 makes that "a very large edge" [I]. The averages are fixed before the
+first card and are never re-weighted from the journal's own results.
 
 ## 5. Ledger B: reverse DCF as a family, not a number
 
@@ -148,6 +202,7 @@ driver; the agent's tagging is checked by Brian at hash time.
 driver) and keeps E6-2 descriptive until at least 20 calls from at least 7 drivers exist.
 
 **What 30-odd forecasts can and cannot show.** They can show a large edge (a true win rate around
-75% against the best simple benchmark) or the absence of one. They cannot show a small edge, they
+75% against the best simple benchmark or pre-declared average of benchmarks, revision 4.1) or the
+absence of one. They cannot show a small edge, they
 cannot estimate the correlation between forecasts, and they cannot show investment performance.
 Any conclusion beyond "large edge or not" needs more cards, which means more years.

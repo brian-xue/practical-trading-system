@@ -3,6 +3,10 @@
 Phase 6, Part 2 of the 2026-12-29 round. Desk research, offline cost modelling and synthetic
 calculations only. No paid API call, no subscription, no GCP change, no forward experiment started.
 
+**Revision 1.1 (2026-12-29, review).** Wording only: the time cost of X1 and X2 alone, and the
+hourly rate stated as an assumption. No number changed. The first version is in
+`../superseded/DECISION_MEMO_AI_2026-12-29_v1.md`.
+
 ## Bottom line
 
 **Tokens are cheap; evidence and Brian's time are not.** A sensible AI research pipeline for a
@@ -28,6 +32,8 @@ E6-1 journal**, the only measurement that speaks to investment value.
    $1.8-3.5; flagship for everything $48-181; daily multi-agent per stock $150-301.
 5. **The hurdle is time.** Three hours a week at $25 an hour needs 39% a year on a $10k account,
    15.6% on $25k and 3.9% on $100k. A $10 monthly API budget needs 1.2%, 0.48% and 0.12%.
+   ($25 an hour is our assumption, not Brian's figure; the main memo uses the same rate since
+   revision 4.1. At $50 an hour the time hurdles double.)
 6. **A flagship call on a real decision is cheap:** under $1 for a deep dive; it pays if it has a
    0.25% chance of changing a decision that avoids a 10% loss on $2,000. Keep flagships off routine
    volume, not off decisions.
@@ -58,7 +64,9 @@ E6-1 journal**, the only measurement that speaks to investment value.
 | 5 | X5 mid vs flagship on 100 escalated items | about $7.20 API, 2 hours | Whether L3 is enough for escalations |
 | 6 | X4 cross-provider diversity, 300 items | about $0.40 API | Whether more than one agent is ever worth it |
 
-Together about $12 in API calls and about 6-9 hours of Brian's time.
+Together about $12 in API calls and about 6-9 hours of Brian's time. The first two alone (X1 and
+X2) cost about $4.65 in API calls and about 3-4 hours. (Revision 4.1 note: an earlier report gave
+6-9 hours for the first two; that figure is for all six.)
 
 ## Decisions for Brian
 

@@ -1,0 +1,69 @@
+# Phase 6 and Phase 7 — Security selection and options research
+
+Branch `research/phase6-7-selection-options`, 2026-12-29. Desk research, small analytical
+calculations and source checks only: no market data downloaded, nothing fitted to historical
+returns, no paid data, no paper or live trading. The Phase 5 shadow system, the GCP deployment,
+the forward records (D-0, H-E2, Track A journal) and the sealed Track A forecasts are untouched.
+
+Start with `DECISION_MEMO_2026-12-29.md`. **Revision 2** (same day, after review) corrects the
+fair put price, the worst-month figure, the instrument-choice claims, the experiment gates, the
+timing and the source checks, and adds a Track A contamination rule: see
+`CORRECTIONS_2026-12-29.md`. **Revision 3** (second review) redesigns the E7-2 pass mark for
+shared earnings-season shocks, defines the option-implied forecast, and corrects the call-versus-stock
+sentence: see `CORRECTIONS_2026-12-29_REV3.md`. Earlier calculation outputs are kept as
+`results/p6p7_calcs_rev1.json` and `results/p6p7_calcs_rev2.json`. **Revision 4** (third review)
+replaces the E6-1 benchmark (new doc 13), redesigns the E7-2 skill gate, adds whole-contract
+sizing and correlated-forecast gates, and restricts option data to sources whose terms allow
+storage: see `CORRECTIONS_2026-12-29_REV4.md`. Revision 3 copies of the changed documents are in
+`superseded/`; revision 3's calculation output is unchanged in `results/p6p7_calcs.json`.
+
+**Part 2: AI-assisted research** (same day, separate commit). A new Phase 6 direction in `ai/`:
+whether AI agents widen the researchable universe, how human and AI judgement compare, an agent
+architecture, cost-aware routing, verified model prices, the return needed to pay for each design
+at $5k-$100k, a benchmark design and failure modes. Start with `ai/DECISION_MEMO_AI_2026-12-29.md`.
+Offline numbers: `scripts/p6_ai_costs.py` writes `results/p6_ai_costs.json` (no API calls).
+
+**Result in one line.** No strategy here earns money today. Cheap forward experiments (a thesis
+journal scored against consensus, guidance and simple baselines, and an options-information
+archive) can show whether our short-term business forecasts beat simple benchmarks, if the effect
+is large: the journal's final score in about 24-27 months (early 2029 for a January 2027 start).
+Earnings move forecasts are now optional and take about 4.5 years. Options are worth more to us as
+information than as an income source, and as instruments only in accounts of roughly $50k or more.
+
+| File | Contents |
+|---|---|
+| `DECISION_MEMO_2026-12-29.md` | five directions, three first experiments, reasoning, uncertainties, disagreements with earlier conclusions |
+| `01_EXISTING_RESEARCH_GAP_ANALYSIS.md` | what earlier stages tested, implementation versus hypothesis failures, never-investigated areas, exclusions reconsidered |
+| `02_SECURITY_SELECTION_OPPORTUNITY_MAP.md` | families A-F, four promising directions with all eleven fields, account-size feasibility, where competition is too strong |
+| `03_FUNDAMENTAL_VALUATION_FRAMEWORK.md` | what makes a stock worth buying; reading the price; scenarios; variant view; turnarounds; growth versus return |
+| `04_INDUSTRY_SUPPLY_CHAIN_FRAMEWORK.md` | value-chain mapping, bottlenecks, capital cycle, second-order effects, substitution, industry comparison, domain expertise |
+| `05_THESIS_LIFECYCLE_DECISION_FRAMEWORK.md` | thesis card, updating, position decisions, opportunity versus impairment, scoring (P4.5 integrated) |
+| `06_OPTIONS_STRATEGY_MECHANISM_MAP.md` | return sources, pricing concepts, strategy tables, high-win-rate tails, which strategies deserve work |
+| `07_OPTIONS_DATA_EXECUTION_FEASIBILITY.md` | free and paid option data, quality issues, contract size, costs, broker and tax rules |
+| `08_INSTRUMENT_SELECTION_FRAMEWORK.md` | forecast to instrument decision; stock, ETF, calls, spreads, protection, cash; timing; options as information |
+| `09_WORKED_CASE_STUDIES.md` | Arista 2024, Chipotle 2017, Tesla S&P inclusion 2020, Cisco 2000, three hypothetical option losses |
+| `10_SOURCE_LIBRARY.md` | academic and practitioner sources with links, dates, evidence quality and bias notes |
+| `11_FAILURE_MODES_ADVERSARIAL_REVIEW.md` | failure modes by direction, answers to the critical questions, the case against the whole programme |
+| `12_EXPERIMENTAL_ROADMAP.md` | E6-1 to E6-5 and E7-1 to E7-4 with designs, gates with false-pass rates and power, stopping rules, costs, timing and the Track A rule |
+| `CORRECTIONS_2026-12-29.md` | the eight review findings on revision 1 and what changed |
+| `CORRECTIONS_2026-12-29_REV3.md` | the second review's findings on revision 2 and what changed |
+| `13_FORECAST_BENCHMARKS_REV4.md` | revision 4: three ledgers (business forecast, valuation, investment), horizon-matched benchmarks, data and scoring rules, reverse DCF as a family, dependence between forecasts |
+| `CORRECTIONS_2026-12-29_REV4.md` | the third review's findings, their reproduction and a before-and-after table |
+| `results/p6p7_rev4.json` | output of `scripts/p6p7_rev4.py` (reproduction, benchmark simulation, E7-2 scenarios, whole-contract sizing, dependence study) |
+| `ai/DECISION_MEMO_AI_2026-12-29.md` | Part 2: AI-assisted research in one page: findings, results against the proposed design, next experiments |
+| `ai/01_LITERATURE_REVIEW.md` ... `ai/09_ROADMAP_CHANGES.md` | Part 2: literature, opportunity universe, human-AI framework, architecture, routing, costs and hurdles, benchmark design, failure modes, roadmap changes |
+| `results/p6_ai_costs.json` | output of `scripts/p6_ai_costs.py` (prices, architecture costs, hurdles, value of information, audits, correlated agents, sample sizes, experiment costs) |
+| `superseded/` | revision 3 copies of docs 07, 08, 12, the memo and this README |
+| `results/p6p7_calcs.json` | output of `scripts/p6p7_calcs.py` revision 3 (reverse DCF, model-priced instrument sweep, straddles, put writing at model-fair prices, experiment gates including the E7-2 season gate, instrument claim counts, contract and cost tables) |
+| `results/p6p7_calcs_rev2.json` | revision 2 output, kept for the record |
+| `results/p6p7_calcs_rev1.json` | revision 1 output, kept for the record |
+
+**Code.** `src/pts/research/options_econ.py` (Black-Scholes, reverse DCF, the instrument and
+put-writing models) with tests in `tests/test_research_options_econ.py` and `tests/test_p6p7_gates.py`. Rerun the calculations
+with `uv run python scripts/p6p7_calcs.py` (about 12 seconds). Revision 4: `src/pts/research/e72_gate.py`,
+tests in `tests/test_p6p7_rev4.py`; `uv run python scripts/p6p7_rev4.py` (about 35 minutes; add
+`--quick` for a short check).
+
+**Evidence tags.** [E] published fact (checked or not re-checked, as stated), [C] calculation with
+stated assumptions, [A] assumption, [I] interpretation, [S] speculation. Case labels in doc 09:
+PIT, RETRO, HINDSIGHT RISK, HYPO.

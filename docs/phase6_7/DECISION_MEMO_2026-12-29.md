@@ -28,6 +28,16 @@ $50k with a 1% tail budget, and the data sources are limited to ones whose terms
 Direction 4 is weakened and E7-2 drops to optional. Details and a before-and-after table:
 CORRECTIONS_2026-12-29_REV4.md. Revision 3's memo is kept in `superseded/`.
 
+**Revision 4.1 (2026-12-29, review of revision 4).** Two gaps in the benchmark sets, both
+reproduced before any change: (1) a fixed average of two public benchmarks passed E6-1 up to
+about 10% of the time, so pre-declared averages are now benchmarks; mechanical averages now pass
+below 0.1%, but a forecaster needs much more private information to pass, and **E6-1 now detects
+only a very large edge**; (2) a blend with a 40-move price history passed E7-2's skill gate up to
+about 15% of the time with large name effects, so blends with 20-, 40- and 80-move histories are
+now benchmarks; power at 16 seasons falls from 59% to 54%. The hourly value of time now
+matches the AI documents ($25, with $50 as a sensitivity) and the decision list is renumbered.
+Details: CORRECTIONS_2026-12-29_REV4_1.md. Revision 4's memo is kept in `superseded/`.
+
 ## Bottom line
 
 We found no strategy that earns money today. We found cheap forward experiments that can show
@@ -37,7 +47,9 @@ the start (early 2029). Revision 4: it is a test of business forecasts against c
 guidance, not of valuation or of returns, which 36 cards cannot test. Earnings move forecasts are
 now judged after 16 scored seasons, about 4.5 years (mid 2031), and only large event-specific
 information is detectable. The journal is a pilot: it can detect a large edge (about a 75% win
-rate against the best simple benchmark) but would miss a modest one most of the time. If the experiments
+rate against the best simple benchmark or pre-declared average of benchmarks) but would miss a
+modest one most of the time. Revision 4.1: reaching a 75% win rate against averages of benchmarks
+needs most of the information they miss, so in practice only a very large edge is detectable. If the experiments
 show nothing, the supported conclusion is to keep money in index funds and treat selection research
 as learning.
 
@@ -81,9 +93,11 @@ put selling) sell crash insurance at a modest premium and should not be pursued.
 1. **E6-1 with E6-2: forward thesis-card journal (36 cards from at least 12 drivers, at most 3
    per driver, over about 12-15 months).** Revision 4: scores whether our forecast of the next
    reported operating figure beats the best of consensus, bias-adjusted consensus, guidance,
-   historical extrapolation and a statistical baseline (doc 13). Pass at 25 or more of 36 (false
+   historical extrapolation, a statistical baseline and pre-declared averages of them (doc 13;
+   averages added in revision 4.1). Pass at 25 or more of 36 (false
    pass 4.3% or less up to a within-driver correlation of 0.3; power 80% at a true 75% win rate,
-   60% at 70%). Valuation views and card returns are recorded but not scored. E6-2 is descriptive
+   60% at 70%; revision 4.1: a forecaster that knows half of what the best fixed average misses
+   passes about 21%). Valuation views and card returns are recorded but not scored. E6-2 is descriptive
    until 20 differing calls from 7 drivers exist, then passes at 16 of 20. About 2-4 hours a week.
 2. **E7-1: options-information archive.** Two-week data audit from the Mac with a source whose
    terms allow storage (not Cboe's or Yahoo's pages), then daily snapshots for the card universe
@@ -91,9 +105,11 @@ put selling) sell crash insurance at a modest premium and should not be pursued.
 3. **E7-2 (revision 4: optional, long): earnings move forecasts versus implied moves.** Three
    separate questions: beating the raw implied move, beating calibrated haircuts (a volatility
    premium finding), and adding company- or event-specific information (the only skill gate).
-   Every mechanical haircut passes the skill gate 0% of the time in the synthetic tests. Judged
-   after 2 burn-in and 16 scored seasons (about 4.5 years); with 27 names it detects large
-   event-specific information about 60% of the time, with 50 names 86%. Kept because it costs
+   Every mechanical haircut passes the skill gate 0% of the time in the synthetic tests, and
+   blends with up to 80 earlier moves at most 0.0% (revision 4.1; a 40-move blend passed
+   revision 4's set up to 15%). Judged after 2 burn-in and 16 scored seasons (about 4.5
+   years); with 27 names it detects large event-specific information about 54% of the time
+   (revision 4: 59%), with 50 names 82% (86%). Kept because it costs
    minutes per event once the archive exists.
 
 E6-3, the 2027 spin-off cohort, is demoted to an optional descriptive record: revision 1's rule
@@ -132,8 +148,10 @@ figure he picks, and the sealed agent forecasts stay sealed (doc 12 principle 6)
   35-62%. Timing and implied volatility decide it.
 - **Costs dominate small option trades.** A straddle with a 5% half-spread needs the realised move
   to exceed the implied move by about 10.5% just to break even.
-- **Time is the binding cost below about $100k.** At an assumed $50 an hour, a 10-hour thesis costs
-  about $500; a 3% edge on a 5% position in a $25k account is worth about $38 a year.
+- **Time is the binding cost below about $100k.** At an assumed $25 an hour (our assumption, the
+  same rate as the AI documents; Brian has not given one), a 10-hour thesis costs about $250, or
+  $500 at $50 an hour; a 3% edge on a 5% position in a $25k account is worth about $38 a year.
+  (Revisions 1-4 used $50 here without saying why it differed from the AI documents.)
 
 ## Uncertainties
 
@@ -145,7 +163,8 @@ figure he picks, and the sealed agent forecasts stay sealed (doc 12 principle 6)
 - The academic claims are now checked against their abstracts or publisher pages, not the full
   papers; effect sizes in the papers' tables were not re-read (doc 10).
 - The experiments are underpowered for modest effects: a true 70% win rate passes E6-1 only about
-  60% of the time. E7-2 detects only large event-specific information, and its power numbers rest
+  60% of the time, and since revision 4.1 a 70% win rate against averages of benchmarks needs
+  about three quarters of the information they miss. E7-2 detects only large event-specific information, and its power numbers rest
   on a synthetic model of how forecasts and moves relate.
 - E6-1's benchmarks depend on free consensus figures, which may be missing for small companies;
   a card without consensus is scored against the other benchmarks (doc 13 §3).
@@ -177,7 +196,7 @@ figure he picks, and the sealed agent forecasts stay sealed (doc 12 principle 6)
 3. Whether E6-1 may reuse Track A's hash-chain format in a separate journal file.
 4. Account size and taxable versus retirement accounts (changes feasibility, doc 02 §4, doc 07 §4;
    revision 4: below about $50k, option instruments are not executable at a 1% tail budget).
-6. Revision 4: agreement to the E6-1 driver list (doc 13 §6), and which compliant data source the
+5. Revision 4: agreement to the E6-1 driver list (doc 13 §6), and which compliant data source the
    E7-1 audit should test first (doc 07 §7.3).
-5. Optional: whether he might ever want a sized short-volatility allocation (only then is E7-4 worth
+6. Optional: whether he might ever want a sized short-volatility allocation (only then is E7-4 worth
    doing).
