@@ -57,10 +57,12 @@ MANUAL_FIELDS = {
     "release": ["revenue_guidance_next_period", "guidance_revision"],
 }
 MANUAL_ASK = {
-    "largest_customer_share": "share of total revenue from the single largest customer, in percent",
-    "going_concern_language": "yes or no",
+    "largest_customer_share": "share of total revenue from the single largest customer, in percent "
+    "(unit percent)",
+    "going_concern_language": "yes or no (always found; no if the document has no such language)",
     "revenue_guidance_next_period": "the company's revenue guidance for its next reported period "
-    "(quarter or fiscal year, as the release states); give that period",
+    "(quarter or fiscal year, as the release states; midpoint if a range; unit USD, USD_thousands, "
+    "USD_millions or USD_billions); give that period as Q1FY2027 or FY2027",
     "guidance_revision": "raised, lowered, maintained, introduced or withdrawn, versus the prior guidance",
 }
 STATEMENT_HEAD = re.compile(r"statements? of (consolidated )?(operations|income|earnings)", re.I)

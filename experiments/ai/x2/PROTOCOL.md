@@ -1,6 +1,6 @@
 # X2: news and event triage
 
-Revision 5.1, 2026-12-30. Status: prepared, not run. A paid run needs the owner's approval, a spending cap and
+Revision 5.2, 2026-12-30. Status: prepared, not run. A paid run needs the owner's approval, a spending cap and
 `PTS_AI_EVAL_ALLOW_PAID=1`. Hashed into `protocol.lock` before the first model call.
 
 ## Question
@@ -19,7 +19,8 @@ catches beyond the rule. If it catches little beyond the rule, the rule stays an
   - Price anchor: every item filed on the session of, or the trading session before, a move of at
     least 3 standard deviations in the stock's return minus SPY's (rolling 250-session window, from
     the owner's own daily closes; "the session before" is counted on SPY's trading calendar, so a
-    Friday filing anchors a Monday move). The owner labels whether the item explains the move.
+    Friday filing anchors a Monday move). After every held-out item has a severity, the owner says
+    in a separate pass whether each anchor item explains its move (`cause.csv`).
   - Natural stream: a seeded sample of 600 other items, at most 20 per company.
 - Hard negatives: stream items the rule flags with no move after them ("covenant" in a routine
   refinancing, a scheduled CFO retirement, a lawsuit already disclosed). `make_gold.py` sets the
@@ -32,9 +33,21 @@ catches beyond the rule. If it catches little beyond the rule, the rule stays an
 ## Ground truth
 
 The owner labels every item 0 to 3 with the rubric in `prompts/system.txt` (0 routine, 1 minor,
-2 material, 3 critical) in `labels.csv`, a sheet that shows neither the rule's flag, the price move
-nor the item's source. `make_gold.py` refuses a blank held-out row (development rows may stay blank)
-and writes `gold.json`. A 20% random subset of the held-out set is relabelled two weeks later in
+2 material, 3 critical). `labels.csv` holds only the item id, severity, category and note, in a
+shuffled order. The item text sits in `items.jsonl` next to the rule's flag and the item's source,
+so the owner never opens that file: `label.py` shows one item at a time (position, item id, form,
+filing day, 8-K item numbers and the text, nothing else), saves each answer to the sheet as it is
+typed, and starts where it stopped. `label.py --export DIR` writes the same view as one text file
+per item for reading in an editor. Revision 5.1 described a blind sheet but gave no blind way to
+read the items; this tool is the fix.
+
+A second pass, `label.py --cause`, runs only once every held-out item has a severity. It shows the
+anchor items only, says that the stock moved, and asks whether the item is the cause; answers go to
+`cause.csv`, never to `labels.csv`, so the severity labels were made without knowing about the move.
+`make_gold.py` refuses a blank held-out row (development rows may stay blank), adds
+`is_cause_of_move` for anchor items from `cause.csv` (`n/a` for stream items) and writes
+`gold.json`. `is_cause_of_move` is reported next to the results; it is not part of any decision
+rule. A 20% random subset of the held-out set is relabelled two weeks later in
 `relabel.csv`, in a new order; `make_gold.py` writes Cohen's kappa (all four classes, and critical
 versus the rest) to `label_agreement.json`. The first pass is the gold; results are read as
 uncertain where kappa on the critical class is under 0.6.
@@ -60,7 +73,10 @@ it runs only if the owner approves a month for it.
 - Critical events the rule misses and the model catches (the incremental value).
 - False positives on gold-0 items and on hard negatives separately; flags per 100 items.
 - Missed-severity weight: 3 per missed critical event, 1 per missed material one.
-- Schema failures. Intervals are 90% bootstrap over filing days, since items on one day share news.
+- Schema failures. Intervals are 90% bootstrap over filing days, since items on one day share news. Since
+  revision 5.2 each bound is the more conservative of that bootstrap and the exact one-sided 95%
+  bound over filing days, so a perfect score on a few days no longer gives an interval of [1, 1].
+  The X2 decision rules are counts (critical misses, false-positive rates), so no rule changed.
 
 ## Decision rules (fixed now), on the held-out set
 
@@ -78,7 +94,10 @@ it runs only if the owner approves a month for it.
 From `scripts/p6_ai_costs_rev51.py` (700 items, about 1,800 input tokens each), typical / upper
 bound per run: Haiku $0.09 / $0.12, gpt-6-luna $0.18 / $0.23, Flash-Lite $0.64 / $1.95, Sonnet
 $1.79 / $2.31 (batch peak reservation $3.57), optional Gemini Flash $2.68 / $6.62. The scheduled
-four models are about $2.7 typical. Same monthly ledger and caps as X1.
+four models are about $2.7 typical. Same monthly ledger and caps as X1. No X2 model runs in month
+1, because the held-out labels have to exist and be sealed first; the schedule in
+`scripts/p6_ai_costs_rev52.py` puts the two Anthropic runs in month 3 with gpt-6-luna, and
+Flash-Lite in month 2 only if the labels are done by then.
 
 ## Owner effort
 
@@ -88,14 +107,27 @@ routine ones and longer for the rest, relabel about 100.
 
 ## Steps
 
-1. `build_dataset.py` (owner's machine), label `labels.csv`, `make_gold.py`; two weeks later,
-   `relabel.csv` and `make_gold.py` again (reports kappa only).
+1. `build_dataset.py` (owner's machine); `label.py` (severities, held-out first); `label.py
+   --cause`; `make_gold.py`. Two weeks later, `label.py --sheet relabel` and `make_gold.py` again
+   (reports kappa only).
 2. `freeze.py --exp x2 --data runs/ai/x2`.
 3. Dry runs with `--adapter mock-noisy` and the rule baseline.
 4. With approval: one model at a time, for example `run.py --exp x2 --data runs/ai/x2 --adapter
    anthropic --model claude-haiku-5-5 --batch --live --month-cap-usd 10 --cap-usd 1` (held-out split
    by default).
 5. Score on the held-out set, apply the rules, write the result note.
+
+## Changes from revision 5.1, with reasons
+
+1. `label.py` added: a blind way to read and label items, with an answer saved at each step and a
+   separate cause pass after the severities. Reason: labelling `labels.csv` meant opening
+   `items.jsonl`, which shows the rule's flag and the source, so the blind design could not be
+   followed.
+2. `labels.csv` has four columns (item id, severity, category, note); the builder had written five
+   values into a four-column header.
+3. X2 runs move out of month 1, since they wait on the labels.
+4. Intervals use the conservative bound shared with X1 (see Metrics). Reason: the bootstrap alone
+   gives [1, 1] whenever nothing is missed.
 
 ## Changes from revision 5, with reasons
 

@@ -18,6 +18,10 @@ spend + open reservations + that worst case would pass a cap, the call is refuse
 
 The ledger is append-only JSON lines and is reread on start; its sum is the month's spend.
 ``already_paid`` lets the runner refuse to pay twice for the same request.
+
+Revision 5.2: on start the ledger's open pending charges (a pending line with no later reconcile,
+refund or uncertain line for the same call) are loaded back, so a batch collected by a later run
+reconciles against the worst case already counted instead of adding its actual cost on top.
 """
 
 from __future__ import annotations
@@ -70,9 +74,14 @@ class Budget:
                 if not line.strip():
                     continue
                 r = json.loads(line)
-                self._net[r["call_id"]] = self._net.get(r["call_id"], 0.0) + r["usd"]
+                cid = r["call_id"]
+                self._net[cid] = self._net.get(cid, 0.0) + r["usd"]
+                if r.get("pending"):
+                    self._pending[cid] = float(r["usd"])
+                else:
+                    self._pending.pop(cid, None)  # reconciled, refunded or left as uncertain
                 if not r.get("pending") and not r.get("uncertain") and not r.get("refused"):
-                    self._settled.add(r["call_id"])
+                    self._settled.add(cid)
                 if _month(r.get("ts")) != now:
                     continue
                 self.spent_usd += r["usd"]
@@ -93,6 +102,14 @@ class Budget:
         if self._net.get(call_id, 0.0) <= 1e-12:
             return False
         return not (self.retry_uncertain and call_id not in self._settled)
+
+    def is_settled(self, call_id: str) -> bool:
+        """True once an actual cost has been recorded for this call."""
+        return call_id in self._settled
+
+    def is_pending(self, call_id: str) -> bool:
+        """True while the call's worst case is on the ledger as an open pending charge."""
+        return call_id in self._pending
 
     def reserve(self, call_id: str, task: str, worst_usd: float) -> None:
         if worst_usd > self.remaining_usd + 1e-12:

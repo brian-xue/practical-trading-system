@@ -1,13 +1,37 @@
-# P6 Part 2, doc 06: Model and infrastructure cost comparison (revision 5.1)
+# P6 Part 2, doc 06: Model and infrastructure cost comparison (revision 5.2)
 
-Phase 6, AI-assisted research direction. Revision 5.1, 2026-12-30. §0 restates the experiment costs
-as the code now runs them (`scripts/p6_ai_costs_rev51.py`, output
-`docs/phase6_7/results/p6_ai_costs_rev51.json`) and supersedes §7 and §8, which are kept below as
-revision 5 wrote them. §1 to §6 (prices, tiers, monthly pipeline estimates) are unchanged.
-Revision 5's script (`scripts/p6_ai_costs_rev5.py`) and output are kept. Revision 1
-(`scripts/p6_ai_costs.py`, kept unchanged) is in `../superseded/ai_06_COST_COMPARISON_v1.md`; its
-§4 (the return needed to pay for it) still holds and is not repeated here. No script makes an API
-call. This budget is a proposal, not spending approval.
+Phase 6, AI-assisted research direction. Revision 5.2, 2026-12-30. §0a restates the month schedule
+(`scripts/p6_ai_costs_rev52.py`, output `docs/phase6_7/results/p6_ai_costs_rev52.json`) and
+supersedes the schedule table in §0. The rest of §0 (revision 5.1: what the code charges per run)
+still holds. §7 and §8 are kept as revision 5 wrote them and are superseded by §0. §1 to §6 are
+unchanged. Revision 5.1's text of this document is in
+`../superseded/ai_06_COST_COMPARISON_rev5_1.md`; revision 5's in `ai_06_COST_COMPARISON_rev5.md`;
+revision 1 (`scripts/p6_ai_costs.py`, kept unchanged) in `../superseded/ai_06_COST_COMPARISON_v1.md`;
+its §4 (the return needed to pay for it) still holds and is not repeated here. No script makes an
+API call. This budget is a proposal, not spending approval.
+
+## 0a. Revision 5.2: month 1 is X1 only
+
+Revision 5.1 put X2 on Haiku in month 1, but X2 can run only after its held-out labels are sealed,
+and the decision that month 1 asks for is about X1. Month 1 is now X1 only, and X2 on Haiku moves to
+month 3 beside X2 on Sonnet, paid from the Anthropic credit left from month 1. The per-run prices are
+the same as revision 5.1; only the order changed.
+
+| Month | Work | Typical | Upper | Cash at upper |
+|---|---|---|---|---|
+| M1 | Anthropic: X1 Haiku and Sonnet (batch); needs the X1 labels first | $2.04 | $2.34 | $5.00 |
+| M2 | Google: X1 Flash-Lite and Flash, X2 Flash-Lite (standard price); X2 needs its labels first | $4.23 | $9.30 | $9.30 |
+| M3 | OpenAI: X1 and X2 gpt-6-luna, X1 gpt-6.1-terra, X6 quiz; X2 Haiku and Sonnet from the Anthropic credit left | $4.74 | $5.82 | $5.00 |
+| M4 | X1 Opus reference, once, and X6 summaries | $3.41 | $3.93 | $5.00 |
+
+Totals: $14.42 typical, $21.39 at the upper bound, $24.30 cash at the upper bound, the same as
+revision 5.1 within a cent. The highest month is still M2 at $9.30. Before any paid call: the free
+builds, Brian's labels and hand checks, `make_gold.py` (which now checks every label),
+`freeze.py`, and a one-item smoke run per provider with a cap of a few cents. X2 on Gemini Flash is
+still unscheduled (up to $6.6; it needs a month of its own).
+
+What X1 can show at about 48 companies also changed what month 1 buys: it is a screening stage
+that can drop a model tier, not adopt one (`../CORRECTIONS_2026-12-30_REV5_2.md`, item 1).
 
 ## 0. Revision 5.1: experiment costs as implemented
 
@@ -61,7 +85,7 @@ Totals for the scheduled runs: about $14.41 typical, $21.40 at the upper bound (
 with its margin). X1 alone is about $11.0 typical, up from $6.58, mostly because OpenAI and Google
 run at full price and the document count is near 88.
 
-### Schedule within $10 a month (a proposal, not spending approval)
+### Schedule within $10 a month (revision 5.1; superseded by §0a)
 
 One provider per month where it can, so each prepaid minimum is bought once. Cash is what is paid
 that month at the upper bound, prepaid purchases included (Anthropic $5 minimum, official; OpenAI

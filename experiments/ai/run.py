@@ -34,6 +34,7 @@ from freeze import verify  # noqa: E402
 from pts.ai_eval.adapters import (  # noqa: E402
     ADAPTERS,
     AnthropicBatch,
+    BatchNotCollected,
     MockAdapter,
     RecordedAdapter,
     Response,
@@ -107,9 +108,20 @@ def _x2_answer(it: dict, rng: random.Random, noisy: bool) -> str:
     return json.dumps({"severity": sev, "category": "mock", "reason": "mock", "quote": None})
 
 
+def _prefill(reqs, a, budget, path, state_path) -> int:
+    """One batch (or the collection of an earlier one); a batch that cannot be collected now stops
+    the run with the rerun instruction instead of a traceback."""
+    try:
+        return prefill_batch(reqs, AnthropicBatch(a.model, live=a.live), budget, path, state_path)
+    except BatchNotCollected as exc:
+        raise SystemExit(f"not collected yet: {exc}") from None
+
+
 class _ReplayOnly:
     """After a batch run: answers come only from the recording; a missing one scores as a schema
     failure instead of triggering a second, unbatched paid call."""
+
+    records = False  # never write a placeholder: a missing answer stays missing (revision 5.2)
 
     def __init__(self, model: str):
         self.model, self.missing = model, []
@@ -208,14 +220,12 @@ def main(argv=None):
                 if a.exp == "x1"
                 else [x2_request(it, system=sysmsg, template=tmpl) for it in items]
             )
-            sent = prefill_batch(
-                reqs,
-                AnthropicBatch(a.model, live=a.live),
-                budget,
-                path,
-                out / f"{a.exp}_{a.model}_batch.json",
+            sent = _prefill(reqs, a, budget, path, out / f"{a.exp}_{a.model}_batch.json")
+            print(
+                f"batch: sent {sent} requests not already recorded"
+                if sent
+                else "batch: nothing new sent (an earlier batch was collected, or all were recorded)"
             )
-            print(f"batch: sent {sent} requests not already recorded")
             adapter = _ReplayOnly(a.model)
         else:
             adapter = provider_adapter(a.model, live=a.live)
@@ -233,9 +243,9 @@ def main(argv=None):
         cluster = {**(cluster or {}), **{r[0]: (cluster or {}).get(r[0][:-3], r[0][:-3]) for r in reps}}
         by_id.update({r[0]: (r[1], r[2]) for r in reps})
         if paid and a.batch:
-            prefill_batch(
+            _prefill(
                 x1_requests(reps, system=sysmsg, template=tmpl),
-                AnthropicBatch(a.model, live=a.live),
+                a,
                 budget,
                 path,
                 out / f"{a.exp}_{a.model}_batch_r2.json",

@@ -1,6 +1,6 @@
 # AI experiments X1, X2, X6 (prepared, not run)
 
-Phase 6/7 revision 5.1, 2026-12-30. These three experiments test whether a language model adds
+Phase 6/7 revision 5.2, 2026-12-30. These three experiments test whether a language model adds
 measurable value to the research process before any agent system is built. Nothing here has made
 a paid API call. Every paid run needs the owner's explicit approval, an API key that the owner
 sets in their own shell, a sealed protocol and a monthly spending cap.
@@ -11,8 +11,9 @@ sets in their own shell, a sealed protocol and a monthly spending cap.
 | X2 | Does a model catch critical events that 8-K item codes and keyword rules miss, at an acceptable false-positive rate? | `x2/PROTOCOL.md` | about $2.7 ($4.6) for four models; Gemini Flash optional, +$2.7 ($6.6) | 3-4 h |
 | X6 | Does an AI summary save the owner reading time without losing comprehension, accuracy, risks noticed or forecast quality? | `x6/PROTOCOL.md` | about $0.75 ($0.95) | about 7.5 h (lite 5.5 h) |
 
-Costs come from `scripts/p6_ai_costs_rev51.py` (output
-`docs/phase6_7/results/p6_ai_costs_rev51.json`), with the prices in `src/pts/ai_eval/prices.py`.
+Per-run costs come from `scripts/p6_ai_costs_rev51.py` (output
+`docs/phase6_7/results/p6_ai_costs_rev51.json`) and the month-by-month schedule from
+`scripts/p6_ai_costs_rev52.py` (output `docs/phase6_7/results/p6_ai_costs_rev52.json`), with the prices in `src/pts/ai_eval/prices.py`.
 "Upper" assumes every answer runs to its output cap. They are estimates, not quotes; the ledger
 records the actual cost of each call.
 
@@ -37,15 +38,22 @@ refused (a 4xx), it is refunded in the ledger and the adapter is fixed before go
   owner; SEC hosts are not reachable from the cloud sessions, so builders run on the owner's
   computer). `is_track_a` scans the whole text sent.
 - `x1/build_dataset.py`, `x1/make_gold.py`, `x2/build_dataset.py`, `x2/make_gold.py`: datasets and
-  gold from the owner's labels (blank labels are refused).
+  gold from the owner's labels. `make_gold.py` checks every row (blank labels, units, periods,
+  values) and writes nothing while a problem remains.
+- `x2/label.py`: blind labelling. It shows one item's text at a time without the rule's flag or
+  the source, saves each answer, and runs the "did this item cause the move" pass only after the
+  severities are done.
 - `freeze.py`: hashes the protocol, prompts, rules, scorer, documents and gold into
   `protocol.lock`; `run.py` refuses a paid run if the lock is missing or does not verify.
 - `run.py`: runs X1 or X2 on `--synthetic` or `--data <dir>` with one adapter and scores it.
-- `x6/`: design, materials, summaries and quiz, reading sessions, scoring.
+- `x6/`: design, materials, summaries and quiz, reading sessions (each answer saved as typed),
+  a blind grading sheet (`grade.py`), scoring.
 - Library code: `src/pts/ai_eval/` (prices, budget, schemas, adapters, datasets, scoring, synthetic
   data, runner, deterministic baselines). Tests: `tests/test_ai_eval.py` (units) and
   `tests/test_ai_eval_e2e.py` (fixture filings through gold, freeze, loader, stubbed providers,
-  ledger and scoring, for X1, X2 and X6).
+  ledger and scoring, for X1, X2 and X6), and `tests/test_ai_eval_rev52.py` (the owner's steps
+  by hand with a model that reads the documents rather than copying the gold, interrupted batches,
+  label checks, blind labelling and grading).
 - Outputs go to `runs/ai/...`, which git ignores. Raw filings and model outputs are not committed.
 
 ## Spending controls
@@ -59,7 +67,10 @@ refused (a 4xx), it is refunded in the ledger and the adapter is fixed before go
 - A call already settled or uncertain is never sent again silently: answers are recorded and
   replayed, and an uncertain call is resent only with `--retry-uncertain`.
 - An Anthropic batch reserves the whole batch at once, so the caps must cover it (Sonnet X1 about
-  $3.66, Opus X1 about $6.07).
+  $3.66, Opus X1 about $6.07). If a run stops before the batch is collected, the same command
+  collects it on the next run and charges nothing new; the batch id is kept in
+  `out/<exp>_<model>_batch.json`. Answers are written as each result is read; a result line that
+  cannot be read goes to a side file and is charged as uncertain.
 - A paid adapter runs only with `--live`, `PTS_AI_EVAL_ALLOW_PAID=1`, the provider's key, a
   verified `protocol.lock` and `--month-cap-usd`.
 
@@ -87,15 +98,22 @@ uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1 --adapter anthrop
 
 ## Order of work once approved
 
-The four-month schedule in `docs/phase6_7/ai/06_COST_COMPARISON.md` keeps every month under $10 at
-the upper bound and one provider per month where it can, so a prepaid minimum is bought only once
-per provider:
+Free work comes first: the builders, the owner's labelling, `make_gold.py`, `freeze.py` and the
+regex and mock dry runs on the real data. The checklist is
+`docs/phase6_7/EXECUTION_CHECKLIST_REV5_2.md`. The four-month schedule
+(`scripts/p6_ai_costs_rev52.py`) keeps every month under $10 at the upper bound and one provider per
+month where it can:
 
-1. Month 1, Anthropic: X1 Haiku and Sonnet, X2 Haiku.
-2. Month 2, Google: X1 Flash-Lite and Flash, X2 Flash-Lite.
-3. Month 3, OpenAI: X1 and X2 gpt-6-luna, X1 gpt-6.1-terra, X6 quiz; X2 Sonnet from the Anthropic
-   credit left over.
+1. Month 1, Anthropic: X1 Haiku and Sonnet only, about $2.04 typical, $2.34 upper bound. X2 is not
+   in month 1, because its held-out labels must be finished and sealed first.
+2. Month 2, Google: X1 Flash-Lite and Flash, X2 Flash-Lite (if the X2 labels are sealed).
+3. Month 3, OpenAI: X1 and X2 gpt-6-luna, X1 gpt-6.1-terra, X6 quiz; X2 Haiku and Sonnet from the
+   Anthropic credit left over.
 4. Month 4: X1 Opus reference, X6 summaries.
+
+The X1 result for numeric fields is a screening result: about 48 companies can rule a tier out
+but cannot show a 0.98 floor, so adopting one for those fields needs a larger confirmation set
+(see `x1/PROTOCOL.md`).
 
 Each protocol states in advance what result would justify a cheaper model, an escalation to a
 stronger one, or dropping the AI component. The X6 reading sessions can start once its materials

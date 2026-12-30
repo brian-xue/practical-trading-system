@@ -236,7 +236,10 @@ change.
   `experiments/ai/`. Revision 5.1 (2026-12-30), as implemented: about $14.4 of tokens typical,
   $21.4 at the upper bound (batch for Anthropic only), about $19-24 of cash over four months, each
   under $10 at the upper bound; Brian about 13.5-15.5 hours (`EXECUTION_CHECKLIST_REV5_1.md`,
-  superseding revision 5's three-month, $20 schedule). Decides which tasks need expensive models. Needs an API key
+  superseding revision 5's three-month, $20 schedule). Revision 5.2 (2026-12-30): month 1 is X1 only
+  (about $2.04 typical, $2.34 at the upper bound; totals unchanged), after the free build and
+  Brian's labels; at about 48 companies X1 is a screening stage that can drop a model tier but not
+  adopt one at a 0.98 floor (`EXECUTION_CHECKLIST_REV5_2.md`, `CORRECTIONS_2026-12-30_REV5_2.md`). Decides which tasks need expensive models. Needs an API key
   and a monthly cap (suggested $10). Excludes the Track A names until 2027-02-28.
 - **E6-1 AI arms (X3).** A1 and A2 forecasts sealed before Brian's H1; H2 after; 30% of cards drawn
   at random for full review; cards tagged familiar, partly familiar or unfamiliar, with up to a third

@@ -9,6 +9,8 @@
 - If relabel.csv is filled, Cohen's kappa between the two passes is written to label_agreement.json
   (all four classes, and critical versus the rest). The first pass is the gold; disagreements are
   listed so they can be re-read, and any change is a logged correction, not a silent edit.
+- Revision 5.2: whether an anchored item caused its move comes from cause.csv (``label.py
+  --cause``, run after every severity is in), not from the first-pass sheet.
 """
 
 from __future__ import annotations
@@ -55,6 +57,12 @@ def main(argv=None):
     d = Path(a.data)
     items = [json.loads(x) for x in (d / "items.jsonl").read_text().splitlines() if x.strip()]
     labels = _labels(d / "labels.csv")
+    cause_p = d / "cause.csv"
+    causes = (
+        {k: v["is_cause_of_move(yes|no)"].strip() or None for k, v in _labels(cause_p).items()}
+        if cause_p.exists()
+        else {}
+    )
     gold, blank = {}, []
     for it in items:
         r = labels.get(it["item_id"])
@@ -66,7 +74,7 @@ def main(argv=None):
         gold[it["item_id"]] = {
             "severity": sev,
             "category": r["category"].strip() or None,
-            "is_cause_of_move": r["is_cause_of_move(yes|no|n/a)"].strip() or None,
+            "is_cause_of_move": causes.get(it["item_id"]) if it["source"] == "anchor" else "n/a",
             "hard_negative": bool(it["rule_flag"]) and it["source"] == "stream",
             "split": it["split"],
         }

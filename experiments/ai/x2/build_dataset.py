@@ -184,13 +184,16 @@ def main(argv=None):
     with (out / "items.jsonl").open("w") as fh:
         for r in rows:
             fh.write(json.dumps(r) + "\n")
-    # The labelling sheet shows the text only: no rule flag, no price move, no source column.
-    head = ["item_id", "severity(0-3)", "category", "is_cause_of_move(yes|no|n/a)", "note"]
+    # The labelling sheet holds ids only; read each item with label.py, which shows the text and
+    # never the rule flag, the source or the split (opening items.jsonl would show them). Whether
+    # an anchored item caused its move is a second pass (label.py --cause, cause.csv), run only
+    # after every severity is in, because it shows that a move happened.
+    head = ["item_id", "severity(0-3)", "category", "note"]
     with (out / "labels.csv").open("w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(head)
         for r in rows:
-            w.writerow([r["item_id"], "", "", "", ""])
+            w.writerow([r["item_id"], "", "", ""])
     held = [r["item_id"] for r in rows if r["split"] == "heldout"]
     relabel = sorted(rng.sample(held, k=max(1, len(held) // 5))) if held else []
     (out / "relabel_subset.json").write_text(json.dumps(relabel))
@@ -200,10 +203,11 @@ def main(argv=None):
         order = list(relabel)
         random.Random(a.seed + 2).shuffle(order)  # a new order, so the second pass is not a copy
         for iid in order:
-            w.writerow([iid, "", "", "", ""])
+            w.writerow([iid, "", "", ""])
     print(
         f"{len(rows)} items ({len(anchored)} price-anchored, {len(held)} held out); "
-        "fill labels.csv, later relabel.csv, then run make_gold.py"
+        "label with label.py (labels.csv), later label.py --sheet relabel, then label.py --cause, "
+        "then run make_gold.py"
     )
 
 

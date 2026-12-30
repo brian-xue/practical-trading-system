@@ -11,6 +11,12 @@ execution-ready packages for experiments X1, X2 and X6 in `experiments/ai/` (see
 would need to approve: `../EXECUTION_CHECKLIST_REV5.md`. Earlier versions of the changed documents
 are in `../superseded/` (suffix `_v1`, and `_v1_1` for the memo).
 
+**Revisions 5.1 and 5.2** (2026-12-30) make the X1, X2 and X6 packages runnable end to end and fix
+the faults found by walking them through Brian's own steps; doc 06 §0a and the memo are updated.
+The current checklist is `../EXECUTION_CHECKLIST_REV5_2.md`, the corrections
+`../CORRECTIONS_2026-12-29_REV5_1.md` and `../CORRECTIONS_2026-12-30_REV5_2.md`. Revision 5.1 copies
+are in `../superseded/` (suffix `_rev5_1`).
+
 Start with `DECISION_MEMO_AI_2026-12-29.md`.
 
 | File | Deliverable |

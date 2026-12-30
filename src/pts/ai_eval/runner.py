@@ -3,7 +3,11 @@ the recording without paying again.
 
 Revision 5.1: the output file is appended to, never truncated. An item already recorded in it is
 scored from the recording and not sent again, so a rerun after a crash pays only for what is
-missing. A deliberate repeat of an item needs a new item id (for example ``ITEM#r2``)."""
+missing. A deliberate repeat of an item needs a new item id (for example ``ITEM#r2``).
+
+Revision 5.2: a batch answer is appended (and flushed) the moment it is read, and an adapter that
+only replays a recording (``records = False``) never writes a placeholder for an answer it does
+not have, so a missing batch result stays missing and can be collected or resent later."""
 
 from __future__ import annotations
 
@@ -14,7 +18,7 @@ from pathlib import Path
 from .adapters import Request
 from .budget import Budget
 from .schemas import X2_SCHEMA, SchemaError, parse, x1_schema
-from .scoring import score_field, summarise_x1, summarise_x2
+from .scoring import score_field, summarise_x1, summarise_x2, x1_verdicts
 
 PROMPTS = Path(__file__).resolve().parents[3] / "experiments" / "ai"
 
@@ -53,6 +57,8 @@ def recorded(out_path: Path) -> dict[str, dict]:
     for line in out_path.read_text().splitlines():
         if line.strip():
             r = json.loads(line)
+            if str(r.get("model", "")).startswith("missing:"):
+                continue  # a placeholder written by revision 5.1 for an answer it did not have
             done[r["item_id"]] = r
     return done
 
@@ -62,6 +68,8 @@ def _call_or_replay(req: Request, adapter, budget, done: dict, fh) -> str:
         return done[req.item_id]["text"]
     resp = adapter.call(req, budget)
     rec = {"item_id": req.item_id, "text": resp.text, "model": resp.model, "usd": resp.usd}
+    if not getattr(adapter, "records", True):
+        return resp.text
     fh.write(json.dumps(rec) + "\n")
     fh.flush()
     done[req.item_id] = rec
@@ -84,32 +92,29 @@ def x1_requests(filings: list[tuple], *, system: str, template: str) -> list[Req
 
 
 def prefill_batch(reqs: list[Request], batch_runner, budget, out_path: Path, state_path: Path) -> int:
-    """Send the requests not yet recorded in ``out_path`` as one batch and append the answers, so
-    ``run_x1`` / ``run_x2`` then score them from the recording. Returns how many were sent."""
+    """Send the requests not yet recorded in ``out_path`` as one batch and append each answer as it
+    is read, so ``run_x1`` / ``run_x2`` then score them from the recording. If ``state_path`` holds a
+    batch an earlier run submitted but did not collect, that batch is collected instead and nothing
+    is sent. Returns how many requests were sent (0 for a collection)."""
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     done = recorded(out_path)
     todo = [r for r in reqs if r.item_id not in done]
-    if not todo:
+    resuming = getattr(batch_runner, "open_state", lambda p: None)(state_path) is not None
+    if not todo and not resuming:
         return 0
-    got = batch_runner.run(todo, budget, state_path)
     with out_path.open("a") as fh:
-        for r in todo:
-            if r.item_id in got:
-                resp = got[r.item_id]
-                fh.write(
-                    json.dumps(
-                        {
-                            "item_id": r.item_id,
-                            "text": resp.text,
-                            "model": resp.model,
-                            "usd": resp.usd,
-                            "batch": True,
-                        }
-                    )
-                    + "\n"
-                )
-    return len(todo)
+
+        def sink(item_id, resp):
+            if item_id in done:
+                return
+            rec = {"item_id": item_id, "text": resp.text, "model": resp.model, "usd": resp.usd, "batch": True}
+            fh.write(json.dumps(rec) + "\n")
+            fh.flush()
+            done[item_id] = rec
+
+        batch_runner.run(todo, budget, state_path, sink=sink)
+    return 0 if resuming else len(todo)
 
 
 def run_x1(
@@ -163,6 +168,10 @@ def run_x1(
         if r["verified"]:
             groups.setdefault(f"{r['source']}/{r['doc_kind']}", []).append(r)
     summary["by_source_and_document"] = {k: summarise_x1(v) for k, v in sorted(groups.items())}
+    # Revision 5.2: the protocol's floors applied in code, per group and field kind, with the
+    # conservative bounds; "not_shown" means the sample cannot tell, which is not a pass.
+    for g in summary["by_source_and_document"].values():
+        g["verdicts"] = x1_verdicts(g)
     summary["unverified_rows"] = sum(not r["verified"] for r in rows)
     return {"rows": rows, "summary": summary}
 

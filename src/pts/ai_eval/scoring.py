@@ -44,10 +44,29 @@ class GoldField:
 def _to_base(value, unit):
     if value is None or unit not in UNIT_SCALE:
         return None
-    try:
-        return float(str(value).replace(",", "")) * UNIT_SCALE[unit]
+    try:  # "$520", "12%" and "1,234" are read as numbers; the unit field carries the scale
+        return float(str(value).replace(",", "").replace("$", "").replace("%", "").strip()) * UNIT_SCALE[unit]
     except ValueError:
         return None
+
+
+PERIOD_RE = re.compile(r"^(Q[1-4]|H[12])?FY\d{4}(_GUIDANCE)?$")
+
+
+def norm_period(p) -> str:
+    """Canonical period label: no spaces, upper case, and without the "_guidance" suffix, which the
+    field already implies ("FY2027", "FY 2027" and "FY2027_guidance" are the same period)."""
+    s = re.sub(r"\s+", "", str(p or "")).upper()
+    return s[: -len("_GUIDANCE")] if s.endswith("_GUIDANCE") else s
+
+
+# Qualitative fields whose "no" means the language is absent: nothing can be quoted for it, so a
+# "no" needs no quote and an abstention ("not_stated") on such a field is read as "no".
+ABSENCE_MEANS_NO = {"going_concern_language"}
+
+
+def _absence_no(gold: GoldField) -> bool:
+    return gold.kind == "qualitative" and gold.field_id in ABSENCE_MEANS_NO and _norm(gold.value) == "no"
 
 
 def _norm(s):
@@ -55,7 +74,10 @@ def _norm(s):
 
 
 def score_field(gold: GoldField, pred: dict | None, document: str) -> dict:
-    """Outcome labels, mutually exclusive:
+    """Revision 5.2: periods compare as ``norm_period``; a "no" on going-concern language needs no
+    quote, and an abstention on it counts as "no" (``ABSENCE_MEANS_NO``).
+
+    Outcome labels, mutually exclusive:
     correct, wrong_value, wrong_unit, wrong_period, false_abstention, hallucination (value given for a
     not_stated field), correct_abstention, unsupported (right value but quote not in the document),
     schema_failure (no parseable output)."""
@@ -64,7 +86,9 @@ def score_field(gold: GoldField, pred: dict | None, document: str) -> dict:
     if gold.status == "not_stated":
         return {"outcome": "correct_abstention" if pred["status"] == "not_stated" else "hallucination"}
     if pred["status"] == "not_stated":
-        return {"outcome": "false_abstention"}
+        return {"outcome": "correct" if _absence_no(gold) else "false_abstention"}
+    if _absence_no(gold):  # the answer is "no": there is no sentence to quote
+        return {"outcome": "correct" if _norm(pred.get("value")) == "no" else "wrong_value"}
     quote_ok = bool(pred.get("quote")) and _norm(pred["quote"]) in _norm(document)
     if gold.quote_contains:
         quote_ok = quote_ok and _norm(gold.quote_contains) in _norm(pred["quote"])
@@ -80,12 +104,12 @@ def score_field(gold: GoldField, pred: dict | None, document: str) -> dict:
                 else "wrong_value"
             }
     elif gold.kind == "period":  # "Q3 FY2026" and "Q3FY2026" are the same label
-        if _norm(pred.get("value")).replace(" ", "") != _norm(gold.value).replace(" ", ""):
+        if norm_period(pred.get("value")) != norm_period(gold.value):
             return {"outcome": "wrong_value"}
     elif gold.kind in ("guidance_revision", "qualitative"):
         if _norm(pred.get("value")) != _norm(gold.value):
             return {"outcome": "wrong_value"}
-    if gold.period and _norm(pred.get("period")) != _norm(gold.period):
+    if gold.period and norm_period(pred.get("period")) != norm_period(gold.period):
         return {"outcome": "wrong_period"}
     return {"outcome": "correct" if quote_ok else "unsupported"}
 
@@ -93,11 +117,33 @@ def score_field(gold: GoldField, pred: dict | None, document: str) -> dict:
 GOOD = {"correct", "correct_abstention"}
 
 
+def exact_bounds(k: float, n: int, conf: float = 0.95) -> tuple[float, float]:
+    """One-sided Clopper-Pearson bounds for k successes in n trials (k may be fractional, as when
+    k = rate x number of clusters). Each bound alone holds at ``conf``; together they make a
+    two-sided interval at 2 x conf - 1 (90% for the default)."""
+    from scipy.stats import beta
+
+    if n <= 0:
+        return float("nan"), float("nan")
+    a = 1.0 - conf
+    lo = 0.0 if k <= 0 else float(beta.ppf(a, k, n - k + 1))
+    hi = 1.0 if k >= n else float(beta.ppf(conf, k + 1, n - k))
+    return lo, hi
+
+
 def cluster_bootstrap(
     groups: dict[str, list[int]], reps: int = 2000, seed: int = 0
 ) -> tuple[float, float, float]:
-    """Mean of 0/1 outcomes with a 90% interval that resamples whole clusters (filings or days)."""
+    """Mean of 0/1 outcomes with a 90% interval over whole clusters (filings or event days).
+
+    Each bound is the more conservative of (a) the percentile bootstrap that resamples clusters and
+    (b) the exact one-sided 95% Clopper-Pearson bound with n = the number of clusters and k = the
+    observed rate x n. The bootstrap alone gives [1, 1] for a perfect score and [0, 0] for zero
+    events whatever the sample size, so 5 of 5 would "pass" a 0.98 floor; the exact bound does not
+    let a small sample show more than it can (48 of 48 gives a lower bound of 0.939). Counting
+    clusters rather than fields is conservative when fields within a cluster agree."""
     keys = list(groups)
+    keys = [k for k in keys if len(groups[k])]
     if not keys:
         return (float("nan"),) * 3
     tot = np.array([sum(groups[k]) for k in keys], float)
@@ -105,7 +151,91 @@ def cluster_bootstrap(
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, len(keys), size=(reps, len(keys)))
     est = tot[idx].sum(1) / np.maximum(n[idx].sum(1), 1)
-    return float(tot.sum() / n.sum()), float(np.quantile(est, 0.05)), float(np.quantile(est, 0.95))
+    mean = float(tot.sum() / n.sum())
+    lo_x, hi_x = exact_bounds(mean * len(keys), len(keys))
+    lo = min(float(np.quantile(est, 0.05)), lo_x)
+    hi = max(float(np.quantile(est, 0.95)), hi_x)
+    return mean, lo, hi
+
+
+def min_clusters_to_show(floor: float, errors: int = 0, conf: float = 0.95) -> int:
+    """Smallest number of clusters for which ``errors`` failures still give an exact lower bound at
+    or above ``floor`` (for an upper-bound rule such as hallucination <= 2%, pass 1 - ceiling)."""
+    n = errors + 1
+    while exact_bounds(n - errors, n, conf)[0] < floor:
+        n += 1
+        if n > 100_000:
+            raise ValueError("floor cannot be shown")
+    return n
+
+
+# X1 decision floors (PROTOCOL.md, "Decision rules"); not weakened in revision 5.2.
+X1_FLOORS = {
+    "numeric": {"accuracy_lower": 0.98, "hallucination_upper": 0.02},
+    "period": {"accuracy_lower": 0.98, "hallucination_upper": 0.02},
+    "guidance_revision": {"accuracy_lower": 0.90, "hallucination_upper": 0.02},
+    "qualitative": {"accuracy_lower": 0.90, "hallucination_upper": 0.02},
+}
+
+
+def _verdict_low(est: tuple, floor: float) -> str:
+    m, lo, hi = est
+    if m != m:  # nan: no fields of this kind
+        return "no_data"
+    if lo >= floor:
+        return "meets"
+    if hi < floor:
+        return "fails"
+    return "not_shown"
+
+
+def _verdict_high(est: tuple, ceiling: float) -> str:
+    m, lo, hi = est
+    if m != m:
+        return "no_data"
+    if hi <= ceiling:
+        return "meets"
+    if lo > ceiling:
+        return "fails"
+    return "not_shown"
+
+
+def x1_verdicts(summary: dict, floors: dict | None = None) -> dict:
+    """Per field kind: does the accuracy floor hold, and the hallucination ceiling?
+
+    "meets": the conservative bound is on the right side; "fails": the whole interval is on the wrong
+    side; "not_shown": the interval straddles the line, so the sample cannot tell (with 48 companies
+    a 0.98 floor or a 2% ceiling is never "meets": see ``min_clusters_to_show``). A kind passes
+    only if both parts meet. "not_shown" is a screening result, not a pass."""
+    floors = floors or X1_FLOORS
+    out = {}
+    for kind, f in floors.items():
+        s = summary.get(kind)
+        if not isinstance(s, dict):
+            continue
+        acc = _verdict_low(tuple(s["accuracy_found"]), f["accuracy_lower"])
+        hal = _verdict_high(tuple(s["hallucination_rate_absent"]), f["hallucination_upper"])
+        parts = [v for v in (acc, hal) if v != "no_data"]
+        if not parts:
+            overall = "no_data"
+        elif "fails" in parts:
+            overall = "fails"
+        elif all(v == "meets" for v in parts):
+            overall = "passes"
+        else:
+            overall = "not_shown"
+        n = s.get("n_filings", 0)
+        out[kind] = {
+            "accuracy": acc,
+            "hallucination": hal,
+            "overall": overall,
+            "n_companies_or_documents": n,
+            "clusters_needed_with_zero_errors": min_clusters_to_show(f["accuracy_lower"]),
+            "clusters_needed_for_ceiling_with_zero_events": min_clusters_to_show(
+                1 - f["hallucination_upper"]
+            ),
+        }
+    return out
 
 
 def summarise_x1(rows: list[dict]) -> dict:

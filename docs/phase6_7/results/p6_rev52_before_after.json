@@ -1,0 +1,49 @@
+{
+ "note": "Same cases scored by the revision 5.1 code (a267cb4) and the revision 5.2 code. Intervals are [rate, lower, upper]. blank_unit_scoring still raises in the scorer; revision 5.2 stops a blank unit in make_gold.py, before gold is written and sealed.",
+ "before_rev5_1_a267cb4": {
+  "bootstrap_5_of_5": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bootstrap_48_of_48": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bootstrap_0_of_3": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "going_concern_no_null_quote": "unsupported",
+  "going_concern_not_stated": "false_abstention",
+  "guidance_period_FY2026_GUIDANCE": "wrong_period",
+  "guidance_value_with_dollar": "wrong_unit",
+  "blank_unit_scoring": "raises TypeError: must be real number, not NoneType",
+  "has_verdicts": false
+ },
+ "after_rev5_2": {
+  "bootstrap_5_of_5": [
+   1.0,
+   0.5492802716530589,
+   1.0
+  ],
+  "bootstrap_48_of_48": [
+   1.0,
+   0.9394965906511057,
+   1.0
+  ],
+  "bootstrap_0_of_3": [
+   0.0,
+   0.0,
+   0.6315968501359612
+  ],
+  "going_concern_no_null_quote": "correct",
+  "going_concern_not_stated": "correct",
+  "guidance_period_FY2026_GUIDANCE": "correct",
+  "guidance_value_with_dollar": "correct",
+  "blank_unit_scoring": "raises TypeError: must be real number, not NoneType",
+  "has_verdicts": true
+ }
+}

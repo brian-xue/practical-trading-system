@@ -353,13 +353,26 @@ def provider_adapter(model: str, *, live: bool, effort: str = "low"):
     return ADAPTERS[PRICES[model].provider](model, live=live, effort=effort)
 
 
+class BatchNotCollected(RuntimeError):
+    """The batch was submitted (and its worst case is on the ledger) but its results could not be
+    collected now. Rerunning the same command collects it; nothing is submitted twice."""
+
+
 class AnthropicBatch:
     """Message Batches API at half the list price. Every request is reserved and written to the
     ledger as pending *before* the batch is submitted; results reconcile each one. Requests that
-    error or expire are refunded (not billed). If polling stops early, the batch id is kept in
-    ``state_path`` and the pending charges stay counted until ``resume`` collects the results."""
+    error or expire are refunded (not billed).
+
+    Revision 5.2: the batch id, model, task and call ids are saved in ``state_path`` right after
+    submission. While that state is not marked collected, ``run`` does not submit anything: it
+    resumes polling and collecting that batch (still behind ``live``, PTS_AI_EVAL_ALLOW_PAID and the
+    key, but without a second reservation). A failed poll is retried a few times and then stops
+    with ``BatchNotCollected``; each answer is handed to ``sink`` as soon as it is read, so a crash
+    part-way loses nothing already read; an unreadable result keeps its worst case (uncertain) and
+    is written to ``<state>.unreadable.jsonl`` instead of stopping the run."""
 
     URL = "https://api.anthropic.com/v1/messages/batches"
+    POLL_RETRIES = 5
 
     def __init__(
         self,
@@ -372,8 +385,31 @@ class AnthropicBatch:
     ):
         self.inner = AnthropicAdapter(model, live=live, effort=effort)
         self.model, self.poll_seconds, self.max_polls = model, poll_seconds, max_polls
+        self.resumed = False
 
-    def run(self, reqs: list[Request], budget: Budget | None, state_path) -> dict[str, Response]:
+    @staticmethod
+    def open_state(state_path) -> dict | None:
+        """The saved state of a submitted batch whose results were not all collected, if any."""
+        from pathlib import Path
+
+        p = Path(state_path)
+        if not p.exists():
+            return None
+        st = json.loads(p.read_text())
+        return None if st.get("collected") else st
+
+    def run(
+        self,
+        reqs: list[Request],
+        budget: Budget | None,
+        state_path,
+        sink: Callable[[str, Response], None] | None = None,
+    ) -> dict[str, Response]:
+        from pathlib import Path
+
+        st = self.open_state(state_path)
+        if st is not None:
+            return self.resume(st, reqs, budget, state_path, sink)
         reqs = [Request(r.task, r.item_id, r.system, r.user, r.max_out, batch=True) for r in reqs]
         ids = {}
         try:
@@ -398,58 +434,146 @@ class AnthropicBatch:
                 for cid, r in ids.items():
                     budget.charge_uncertain(cid, r.task, {"model": self.model, "error": str(exc)[:200]})
             raise
-        from pathlib import Path
-
+        Path(state_path).parent.mkdir(parents=True, exist_ok=True)
         Path(state_path).write_text(
             json.dumps(
                 {
                     "batch_id": batch["id"],
                     "model": self.model,
+                    "tasks": {c: r.task for c, r in ids.items()},
                     "calls": {c: r.item_id for c, r in ids.items()},
+                    "collected": False,
                 }
             )
         )
-        return self.collect(batch["id"], ids, budget, key)
+        out = self.collect(batch["id"], ids, budget, key, sink=sink, state_path=state_path)
+        self._mark_collected(state_path)
+        return out
 
-    def collect(self, batch_id: str, ids: dict[str, Request], budget: Budget, key: str):
+    def resume(self, st: dict, reqs, budget, state_path, sink=None) -> dict[str, Response]:
+        """Collect a batch submitted by an earlier run. Pays nothing new and submits nothing."""
+        if st.get("model") != self.model:
+            raise LiveCallRefused(
+                f"{state_path} holds an uncollected batch for {st.get('model')}, not {self.model}"
+            )
+        if not self.inner.live or os.environ.get("PTS_AI_EVAL_ALLOW_PAID") != "1":
+            raise LiveCallRefused("collecting a batch needs live=True and PTS_AI_EVAL_ALLOW_PAID=1")
+        if budget is None:
+            raise LiveCallRefused("collecting a batch needs the Budget (ledger) it was charged to")
+        key = _key("ANTHROPIC_API_KEY")
+        by_item = {r.item_id: r for r in reqs}
+        tasks = st.get("tasks", {})
+        ids = {
+            cid: by_item.get(item) or Request(tasks.get(cid, "?"), item, "", "", 0, batch=True)
+            for cid, item in st["calls"].items()
+        }
+        self.resumed = True
+        out = self.collect(st["batch_id"], ids, budget, key, sink=sink, state_path=state_path)
+        self._mark_collected(state_path)
+        return out
+
+    @staticmethod
+    def _mark_collected(state_path) -> None:
+        from pathlib import Path
+
+        p = Path(state_path)
+        st = json.loads(p.read_text())
+        st["collected"] = True
+        p.write_text(json.dumps(st))
+
+    def _get(self, url: str, h: dict, batch_id: str) -> str:
+        for attempt in range(self.POLL_RETRIES):
+            try:
+                return TRANSPORT("GET", url, h, None)
+            except TransportError as exc:
+                if attempt == self.POLL_RETRIES - 1:
+                    raise BatchNotCollected(
+                        f"batch {batch_id}: {exc}. Its charges stay pending on the ledger; rerun the "
+                        "same command to collect it (nothing is submitted again)"
+                    ) from None
+                SLEEP(min(self.poll_seconds, 2.0**attempt * 5))
+        raise AssertionError("unreachable")
+
+    def collect(
+        self,
+        batch_id: str,
+        ids: dict[str, Request],
+        budget: Budget,
+        key: str,
+        *,
+        sink: Callable[[str, Response], None] | None = None,
+        state_path=None,
+    ):
         h = self.inner.headers(key)
         for _ in range(self.max_polls):
-            st = json.loads(TRANSPORT("GET", f"{self.URL}/{batch_id}", h, None))
+            st = json.loads(self._get(f"{self.URL}/{batch_id}", h, batch_id))
             if st.get("processing_status") == "ended":
                 break
             SLEEP(self.poll_seconds)
         else:
-            raise TimeoutError(f"batch {batch_id} not finished; pending charges stay on the ledger")
+            raise BatchNotCollected(
+                f"batch {batch_id} not finished; pending charges stay on the ledger; rerun the same "
+                "command later to collect it"
+            )
         out = {}
-        for line in TRANSPORT("GET", st["results_url"], h, None).splitlines():
+        for line in self._get(st["results_url"], h, batch_id).splitlines():
             if not line.strip():
                 continue
-            rec = json.loads(line)
-            cid, res = rec["custom_id"], rec["result"]
+            try:
+                rec = json.loads(line)
+                cid, res = rec["custom_id"], rec["result"]
+            except (ValueError, KeyError, TypeError):
+                self._unreadable(state_path, line, "unreadable result line")
+                continue
             r = ids.get(cid)
             if r is None:
                 continue
-            if res["type"] != "succeeded":
-                budget.release(cid, r.task, f"batch result {res['type']}")
+            if res.get("type") != "succeeded":
+                if budget.is_pending(cid):
+                    budget.release(cid, r.task, f"batch result {res.get('type')}")
                 continue
-            text, tin, tout, cr, cw, stop = AnthropicAdapter.parse(res["message"])
-            usd = call_cost(self.model, tin, tout, cache_read=cr, cache_write=cw, batch=True)
-            budget.settle(
-                cid,
-                r.task,
-                {
-                    "model": self.model,
-                    "item": r.item_id,
-                    "tok_in": tin,
-                    "tok_out": tout,
-                    "usd": round(usd, 6),
-                    "batch": True,
-                    "stop_reason": stop,
-                    **model_check(self.model, res["message"].get("model")),
-                },
-            )
-            out[r.item_id] = Response(text, tin, tout, cr, cw, usd, self.model, stop)
+            try:
+                text, tin, tout, cr, cw, stop = AnthropicAdapter.parse(res["message"])
+                usd = call_cost(self.model, tin, tout, cache_read=cr, cache_write=cw, batch=True)
+            except Exception as exc:  # answered but unreadable: assume it was billed
+                if budget.is_pending(cid):
+                    budget.charge_uncertain(
+                        cid,
+                        r.task,
+                        {"model": self.model, "item": r.item_id, "error": f"unreadable: {exc}"[:200]},
+                    )
+                self._unreadable(state_path, line, str(exc))
+                continue
+            resp = Response(text, tin, tout, cr, cw, usd, self.model, stop)
+            if sink is not None:  # write the answer first: a crash after this loses no answer
+                sink(r.item_id, resp)
+            if not budget.is_settled(cid):
+                budget.settle(
+                    cid,
+                    r.task,
+                    {
+                        "model": self.model,
+                        "item": r.item_id,
+                        "tok_in": tin,
+                        "tok_out": tout,
+                        "usd": round(usd, 6),
+                        "batch": True,
+                        "stop_reason": stop,
+                        **model_check(self.model, res["message"].get("model")),
+                    },
+                )
+            out[r.item_id] = resp
         return out
+
+    @staticmethod
+    def _unreadable(state_path, line: str, why: str) -> None:
+        if state_path is None:
+            return
+        from pathlib import Path
+
+        p = Path(str(state_path) + ".unreadable.jsonl")
+        with p.open("a") as fh:
+            fh.write(json.dumps({"why": why[:200], "line": line[:20000]}) + "\n")
 
 
 class RecordedAdapter:

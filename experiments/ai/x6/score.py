@@ -1,7 +1,9 @@
 """Score X6 from answers.jsonl, quiz.json and (owner-entered) grades.
 
-Short answers are graded by the owner against the key in grades.csv (doc_id, qid, correct 0/1)
-without seeing the condition column; a second pass by a model is allowed only as a check, never
+Short answers are graded by the owner against the key in grades.csv (doc_id, qid, correct 0/1),
+written by grade.py from a blind sheet (revision 5.2), so the condition is never shown; a grade
+missing for an answered question stops scoring with a list instead of shrinking the count. A
+second pass by a model is allowed only as a check, never
 as the grade. Outputs per condition: reading time (log scale, with the design's learning-effect
 correction), quiz accuracy, risks recalled out of the risk key, and the forecast Brier score.
 """
@@ -57,11 +59,31 @@ def main(argv=None):
     answers = [json.loads(x) for x in (d / "answers.jsonl").read_text().splitlines() if x.strip()]
     grades, rh, rn = {}, {}, {}
     with (d / "grades.csv").open() as fh:
-        for r in csv.DictReader(fh):
-            if r["qid"] == "RISKS":
-                rh[r["doc_id"]], rn[r["doc_id"]] = int(r["correct"]), int(r.get("of", 1) or 1)
-            else:
-                grades[(r["doc_id"], r["qid"])] = int(r["correct"])
+        rows = list(csv.DictReader(fh))
+    bad = [
+        f"{r['doc_id']} {r['qid']}: {r.get('correct')!r}"
+        for r in rows
+        if not str(r.get("correct", "")).strip().isdigit()
+    ]
+    have = {(r["doc_id"], r["qid"]) for r in rows}
+    bad += [
+        f"{x['doc_id']} {q}: no grade" for x in answers for q in x["answers"] if (x["doc_id"], q) not in have
+    ]
+    quiz = json.loads((d / "quiz.json").read_text()) if (d / "quiz.json").exists() else {}
+    bad += [
+        f"{x['doc_id']} RISKS: no grade"
+        for x in answers
+        if quiz.get(x["doc_id"], {}).get("risks") and (x["doc_id"], "RISKS") not in have
+    ]
+    if bad:
+        raise SystemExit(
+            f"grades.csv has {len(bad)} problems (grade.py --finish checks them):\n  " + "\n  ".join(bad)
+        )
+    for r in rows:
+        if r["qid"] == "RISKS":
+            rh[r["doc_id"]], rn[r["doc_id"]] = int(r["correct"]), int(r.get("of", 1) or 1)
+        else:
+            grades[(r["doc_id"], r["qid"])] = int(r["correct"])
     outcomes = json.loads((d / "outcomes.json").read_text()) if (d / "outcomes.json").exists() else {}
     print(json.dumps(summarise(plan, answers, grades, rh, rn, outcomes), indent=1))
 

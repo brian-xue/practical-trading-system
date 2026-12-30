@@ -1,6 +1,6 @@
 # X6: does an AI summary make the owner read filings faster without missing things?
 
-Revision 5.1, 2026-12-30. Status: prepared, not run. The owner runs the sessions; Claude does not take part in them and does
+Revision 5.2, 2026-12-30. Status: prepared, not run. The owner runs the sessions; Claude does not take part in them and does
 not see the answers before scoring. `assignment.json` and `quiz.json` are hashed into
 `protocol.lock` before session 1.
 
@@ -54,8 +54,13 @@ Recorded by `session.py` for each document:
   (`#r2`); if it still falls short, it is listed in `quiz_shortfall.json` and the owner writes the
   missing questions by hand before sealing. The owner checks the key before sealing, without
   seeing which documents are AI-condition.
-- Grading: the owner grades short answers against the key in `grades.csv` from a sheet without the
-  condition column.
+- Grading: `grade.py` writes `grading_sheet.csv`, one row per quiz answer and one per risk list,
+  each with an opaque row number, shuffled across documents, showing the question, the key and the
+  owner's answer, but no company, filing or condition. The owner fills `correct` (1 or 0; for a
+  risk row, how many key risks were named). `grade.py --finish` checks every row before writing
+  `grades.csv` from the hidden map. The owner read the documents, so memory can still hint at the
+  condition; the sheet removes the written cue. Revision 5.1 asked for a sheet without the
+  condition column but built none, and `answers.jsonl` stores the condition next to each answer.
 
 ## What 8 companies can and cannot show
 
@@ -85,7 +90,8 @@ Both go through the same monthly ledger and caps as X1 and X2, and every answer 
 ## Owner effort
 
 About 7.5 hours: 16 documents at about 20 minutes reading plus 8 minutes of questions, in 4
-sessions on different days, plus about 45 minutes checking the quiz key and 30 minutes grading.
+sessions on different days, plus about 45 minutes checking the quiz key and 30 minutes grading
+(about 176 sheet rows).
 Lite version about 5.5 hours.
 
 ## Steps
@@ -96,8 +102,24 @@ Lite version about 5.5 hours.
    (needs `PTS_AI_EVAL_ALLOW_PAID=1` and both providers' keys in the owner's shell). Owner checks the
    key.
 3. `freeze.py --exp x6 --data runs/ai/x6`.
-4. Four sessions with `session.py`, on separate days.
-5. Enter grades and outcomes, run `score.py`, apply the rules.
+4. Four sessions with `session.py`, on separate days. Each answer is saved as it is typed; if a
+   session stops mid-quiz, the same command resumes at the next question without timing the
+   reading again. A reading under one minute (a stray Enter) restarts the clock.
+5. `grade.py`, fill the sheet, `grade.py --finish`; add `outcomes.json`; run `score.py`, which
+   stops with a list if any answered question has no grade; apply the rules.
+
+## Changes from revision 5.1, with reasons
+
+Found by walking the steps by hand in the same way as the X1 and X2 review.
+
+1. Blind grading sheet (`grade.py`); see Materials. Reason: the sheet was promised but not built.
+2. `session.py` saves each answer as typed and resumes. Reason: revision 5.1 saved a document only
+   after its last answer, so a stop mid-quiz lost the reading time, and re-reading would spoil it.
+3. The forecast probability must be a number from 0 to 1, asked again otherwise, and a reading
+   under 60 seconds restarts the clock. Reason: a typo or a zero time crashed `score.py` at the end.
+4. `score.py` refuses a missing or non-numeric grade instead of quietly scoring fewer questions.
+
+No decision rule, threshold or design choice changed.
 
 ## Changes from revision 5, with reasons
 

@@ -51,6 +51,16 @@ uses the day-before snapshot and stays optional. (5) The AI documents are correc
 (`ai/DECISION_MEMO_AI_2026-12-29.md`). Details: CORRECTIONS_2026-12-29_REV5.md. Revision 4.1's memo
 is kept in `superseded/`.
 
+**Revisions 5.1 and 5.2 (2026-12-30, AI experiment packages only).** Phase 6 and 7 conclusions are
+unchanged. Revision 5.1 made X1, X2 and X6 runnable end to end against stubbed providers and
+restated their cost as implemented (CORRECTIONS_2026-12-29_REV5_1.md). Revision 5.2 fixes seven
+faults that a walk through Brian's own steps found, and four more in X6
+(CORRECTIONS_2026-12-30_REV5_2.md). The one that changes a decision: X1 at about 48 companies can
+drop a model tier but cannot show a 0.98 floor, so it is a screening stage unless Brian sets floors
+it can show before the lock. Month 1 is X1 only, about $2.04 typical. No provider has been called.
+Revision 5's memo is kept as `superseded/DECISION_MEMO_2026-12-29_rev5.md` and revision 5.1's as
+`superseded/DECISION_MEMO_2026-12-29_rev5_1.md`.
+
 ## Bottom line
 
 We found no strategy that earns money today. We found cheap forward experiments that can show
@@ -220,7 +230,8 @@ figure he picks, and the sealed agent forecasts stay sealed (doc 12 principle 6)
    before card 13; absolute (recommended) or squared error as the primary loss, decided before the
    first card (doc 14 §5, §7).
 7. Revision 5: the AI experiments X1, X2 and X6 and their spending cap
-   (revision 5.1: `EXECUTION_CHECKLIST_REV5_1.md`, which supersedes `EXECUTION_CHECKLIST_REV5.md`;
-   four months, each under $10 at the upper bound).
-6. Optional: whether he might ever want a sized short-volatility allocation (only then is E7-4 worth
+   (revision 5.2: `EXECUTION_CHECKLIST_REV5_2.md`, which supersedes the revision 5 and 5.1
+   checklists; four months, each under $10 at the upper bound; month 1 is X1 only, about $2.04
+   typical; X1's floors or a screening reading, decided before the lock).
+8. Optional: whether he might ever want a sized short-volatility allocation (only then is E7-4 worth
    doing).

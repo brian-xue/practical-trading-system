@@ -39,6 +39,15 @@ merging and hard negatives, and X6 paid generation. Tests run fixture filings th
 loader, stubbed providers, ledger and scoring. Costs are restated as implemented (doc 06 §0). See
 `CORRECTIONS_2026-12-29_REV5_1.md` and `EXECUTION_CHECKLIST_REV5_1.md`; revision 5 copies of the
 changed documents are in `superseded/`.
+**Revision 5.2** (2026-12-30) fixes seven faults found by walking Brian's own steps with a model
+that answers sensibly, and four more in X6: X1's pass rule could be met with no evidence (now an
+exact bound, with verdicts meets, fails, not shown or no data; about 48 companies make X1 a screening
+stage); an interrupted Anthropic batch can now be collected without paying twice; a correct "no" on
+going-concern language scores correct; `make_gold.py` checks every label before writing; periods
+and range guidance have a format; X2 labelling is blind (`experiments/ai/x2/label.py`); X6 grading
+is blind (`experiments/ai/x6/grade.py`) and an interrupted session resumes; month 1 is X1 only. See
+`CORRECTIONS_2026-12-30_REV5_2.md` and `EXECUTION_CHECKLIST_REV5_2.md`; revision 5.1 copies of the
+changed documents are in `superseded/` (suffix `_rev5_1`).
 
 **Part 2: AI-assisted research** (same day, separate commit). A new Phase 6 direction in `ai/`:
 whether AI agents widen the researchable universe, how human and AI judgement compare, an agent
@@ -78,7 +87,11 @@ information than as an income source, and as instruments only in accounts of rou
 | `14_E6_EVALUATION_REV5.md` | revision 5: the E6-1 and E6-2 rules (scaled loss, driver sign-flip test against every benchmark), the review's counterexample, scoring methods compared, end-to-end simulation, cards needed, limitations |
 | `CORRECTIONS_2026-12-29_REV5.md` | revision 5: each finding of the review of revision 4.1, its reproduction, what changed, before and after |
 | `EXECUTION_CHECKLIST_REV5.md` | revision 5 (superseded by revision 5.1): what X1, X2 and X6 need before they can run |
-| `EXECUTION_CHECKLIST_REV5_1.md` | revision 5.1: prerequisites, which models can run and each run's cost, the four-month schedule, Brian's hours, what each result decides, the decisions that need his yes |
+| `EXECUTION_CHECKLIST_REV5_2.md` | revision 5.2 (current): what changed, the order of work (free work first, month 1 X1 only), costs, schedule, Brian's hours, decision rules, the decisions that need his yes, known limits |
+| `CORRECTIONS_2026-12-30_REV5_2.md` | revision 5.2: the seven faults from the walk-through and four more in X6, each with before and after and the tests that fail on revision 5.1 |
+| `results/p6_ai_costs_rev52.json` | output of `scripts/p6_ai_costs_rev52.py` (revision 5.1 per-run costs, month 1 X1 only) |
+| `results/p6_rev52_before_after.json` | output of `scripts/p6_rev52_before_after.py` run on the revision 5.1 commit and on revision 5.2 (the same cases scored by each) |
+| `EXECUTION_CHECKLIST_REV5_1.md` | revision 5.1 (superseded by revision 5.2): prerequisites, which models can run and each run's cost, the four-month schedule, Brian's hours, what each result decides, the decisions that need his yes |
 | `CORRECTIONS_2026-12-29_REV5_1.md` | revision 5.1: each gap in the revision 5 packages, how it was confirmed, what changed, before and after |
 | `results/p6_ai_costs_rev51.json` | output of `scripts/p6_ai_costs_rev51.py` (experiment costs as implemented: per run typical, upper and batch peak; runnable models; four-month schedule) |
 | `results/p6p7_rev5.json` | output of `scripts/p6p7_rev5.py` (counterexample, E6-1 protocol simulation in 10 worlds, E6-2, agent-vote calibration, options annualisation, E7-2 final-protocol nulls) |
@@ -88,7 +101,7 @@ information than as an income source, and as instruments only in accounts of rou
 | `ai/DECISION_MEMO_AI_2026-12-29.md` | Part 2: AI-assisted research in one page: findings, results against the proposed design, next experiments |
 | `ai/01_LITERATURE_REVIEW.md` ... `ai/09_ROADMAP_CHANGES.md` | Part 2: literature, opportunity universe, human-AI framework, architecture, routing, costs and hurdles, benchmark design, failure modes, roadmap changes |
 | `results/p6_ai_costs.json` | output of `scripts/p6_ai_costs.py` (prices, architecture costs, hurdles, value of information, audits, correlated agents, sample sizes, experiment costs) |
-| `superseded/` | revision 3 copies of docs 07, 08, 12, the memo and this README; revision 4 copies of docs 07, 08, 12, 13, the memo and this README; revision 4.1 copies of docs 12, 13, the memo and this README; earlier AI documents |
+| `superseded/` | revision 3 copies of docs 07, 08, 12, the memo and this README; revision 4 copies of docs 07, 08, 12, 13, the memo and this README; revision 4.1 copies of docs 12, 13, the memo and this README; revision 5 and 5.1 copies (`_rev5`, `_rev5_1`); earlier AI documents |
 | `results/p6p7_calcs.json` | output of `scripts/p6p7_calcs.py` revision 3 (reverse DCF, model-priced instrument sweep, straddles, put writing at model-fair prices, experiment gates including the E7-2 season gate, instrument claim counts, contract and cost tables) |
 | `results/p6p7_calcs_rev2.json` | revision 2 output, kept for the record |
 | `results/p6p7_calcs_rev1.json` | revision 1 output, kept for the record |
@@ -103,8 +116,8 @@ and `src/pts/research/agent_votes.py`, tests in `tests/test_p6p7_rev5.py`;
 `uv run python scripts/p6p7_rev5.py` (about 30 minutes; `--quick` for a short check) and
 `uv run python scripts/p6_ai_costs_rev5.py` (seconds, no API calls). AI experiment harness:
 `src/pts/ai_eval/` and `experiments/ai/`, tests in `tests/test_ai_eval.py` and (revision 5.1)
-`tests/test_ai_eval_e2e.py`; `uv run python scripts/p6_ai_costs_rev51.py` restates the experiment
-costs. It refuses any paid call unless a live flag, an environment switch, a monthly cap and a
+`tests/test_ai_eval_e2e.py`, and (revision 5.2) `tests/test_ai_eval_rev52.py`;
+`uv run python scripts/p6_ai_costs_rev52.py` restates the experiment costs. It refuses any paid call unless a live flag, an environment switch, a monthly cap and a
 verified protocol lock are all present.
 
 **Evidence tags.** [E] published fact (checked or not re-checked, as stated), [C] calculation with
