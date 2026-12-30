@@ -87,7 +87,10 @@ def ticker_map() -> dict[str, str]:
     return {v["ticker"].upper(): f"{int(v['cik_str']):010d}" for v in data.values()}
 
 
-def pick_filing(cik: str, start: str, end: str, rng: random.Random):
+def pick_filing(cik: str, start: str, end: str, rng: random.Random, pin: str = ""):
+    """One seeded 10-Q or 10-K filed in [start, end] and its earnings release. ``pin`` (an accession
+    number, from a ``TICKER=ACCESSION`` line) takes that filing instead: the X1 pilot pins the
+    going-concern filing its sample procedure found, so the rare case is the document sent."""
     sub = get_json(f"https://data.sec.gov/submissions/CIK{cik}.json")["filings"]["recent"]
     items = sub.get("items", [""] * len(sub["form"]))
     rows = list(
@@ -101,6 +104,8 @@ def pick_filing(cik: str, start: str, end: str, rng: random.Random):
         )
     )
     periodic = [r for r in rows if r[0] in ("10-Q", "10-K") and start <= r[1] <= end]
+    if pin:
+        periodic = [r for r in rows if r[0] in ("10-Q", "10-K") and r[2] == pin]
     if not periodic:
         return None, None
     f = rng.choice(sorted(periodic))
@@ -229,14 +234,15 @@ def main(argv=None):
     primary, reserve = ticker_list(Path(a.tickers))
     items, gold, skipped = [], {}, []
     companies = 0
-    for t in [*primary, *reserve]:
+    for tok in [*primary, *reserve]:
         if companies >= a.target:
             break
+        t, _, pin = tok.partition("=")
         if is_track_a(t) or t not in tmap:
             skipped.append({"ticker": t, "reason": "track_a" if is_track_a(t) else "unknown"})
             continue
         cik = tmap[t]
-        f, rel = pick_filing(cik, a.start, a.end, rng)
+        f, rel = pick_filing(cik, a.start, a.end, rng, pin)
         if f is None:
             skipped.append({"ticker": t, "reason": "no_filing"})
             continue
@@ -274,7 +280,8 @@ def main(argv=None):
                     "chars_full": n_full,
                     "chars_sent": len(txt),
                     "cut": was_cut,
-                    "reserve": t in reserve,
+                    "reserve": tok in reserve,
+                    "pinned": bool(pin),
                 }
             )
             g = {}

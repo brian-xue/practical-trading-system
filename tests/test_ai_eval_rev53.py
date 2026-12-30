@@ -349,7 +349,10 @@ def test_guidance_revision_is_screening_only_at_x1_size():
     bad[-1] = {**bad[-1], "outcome": "hallucination"}  # 1 of 10 invented: a decidable fail
     assert x1_verdicts(summarise_x1(bad))["guidance_revision"]["overall"] == "fails"
     q = x1_verdicts(summarise_x1(_rows(30, kind="qualitative", absent=0)))["qualitative"]
-    assert q["decidable"] == "pass_possible" and q["overall"] == "passes"
+    # Revision 5.4 (review of 5.3): with no clusters to measure the hallucination ceiling, a kind
+    # is not_shown, never passes (5.3 read 30 correct and 0 absent as a pass).
+    assert q["overall"] == "not_shown" and q["hallucination"] == "no_data"
+    assert any("unmeasured" in w for w in q["screening_reason"])
 
 
 def test_protocol_no_longer_says_guidance_is_decided_on_x1_alone():

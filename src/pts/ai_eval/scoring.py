@@ -25,6 +25,19 @@ UNIT_SCALE = {
     "ratio": 1.0,
     "count": 1.0,
 }
+# Revision 5.4: each unit's dimension. A value converts only within its dimension, so 100
+# shares_millions is never 100 USD_millions although both scale by 1e6.
+UNIT_DIM = {
+    "USD": "currency",
+    "USD_thousands": "currency",
+    "USD_millions": "currency",
+    "USD_billions": "currency",
+    "percent": "percent",
+    "shares": "shares",
+    "shares_millions": "shares",
+    "ratio": "ratio",
+    "count": "count",
+}
 
 
 @dataclass(frozen=True)
@@ -73,45 +86,167 @@ def _norm(s):
     return re.sub(r"\s+", " ", str(s or "")).strip().lower()
 
 
-def score_field(gold: GoldField, pred: dict | None, document: str) -> dict:
-    """Revision 5.2: periods compare as ``norm_period``; a "no" on going-concern language needs no
-    quote, and an abstention on it counts as "no" (``ABSENCE_MEANS_NO``).
+_NUM_RE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
 
-    Outcome labels, mutually exclusive:
-    correct, wrong_value, wrong_unit, wrong_period, false_abstention, hallucination (value given for a
-    not_stated field), correct_abstention, unsupported (right value but quote not in the document),
-    schema_failure (no parseable output)."""
+
+def _numbers(text: str) -> list[float]:
+    """Numbers printed in a quote, thousands separators removed ("1,234.5" -> 1234.5)."""
+    t = re.sub(r"(?<=\d),(?=\d{3}\b)", "", str(text or ""))
+    return [float(m.group()) for m in _NUM_RE.finditer(t)]
+
+
+def _close(a: float, b: float, rel: float = 1e-6) -> bool:
+    return math.isclose(a, b, rel_tol=rel, abs_tol=1e-9)
+
+
+def quote_supports(gold: GoldField, pred: dict) -> tuple[bool, str]:
+    """Revision 5.4: does the quote carry the value it is offered for? (The quote must also be in
+    the document; ``score_field`` checks that.) Deterministic where it can be:
+
+    - numeric: the quote prints the predicted value as given (the prompt asks for "the number as
+      printed", at any power-of-1000 scale), or two numbers whose midpoint it is (a guidance range);
+    - period: the quote names the label itself or a year within one of the label's fiscal year
+      (a fiscal year ending in January is named after the earlier calendar year);
+    - going-concern "yes": the quote says "substantial doubt" or "going concern";
+    - guidance_revision: the quote uses a guidance word (a weak check, reported as such; the
+      human verification sample covers it).
+    Returns (supported, reason)."""
+    q = pred.get("quote") or ""
+    if gold.kind == "numeric":
+        try:
+            v = abs(float(str(pred.get("value")).replace(",", "").replace("$", "").replace("%", "")))
+        except ValueError:
+            return False, "value is not a number"
+        nums = _numbers(q)
+        # The same printed number at another scale also carries it ("1,234 million" for 1234000
+        # thousands): the unit check, not the quote check, decides whether the scale is right.
+        scaled = [x * 10.0**k for x in nums for k in (0, 3, -3, 6, -6, 9, -9)]
+        tol = max(1e-6, gold.tolerance)  # a printed "351" carries 351.49 within the field's tolerance
+        if any(_close(x, v, tol) for x in scaled):
+            return True, "value printed in quote"
+        if any(_close((a + b) / 2, v, tol) for i, a in enumerate(nums) for b in nums[i + 1 :]):
+            return True, "value is the midpoint of a range in quote"
+        return False, "quote does not print the value"
+    if gold.kind == "period":
+        lab = norm_period(pred.get("value"))
+        if lab and lab.lower() in _norm(q).replace(" ", ""):
+            return True, "label in quote"
+        m = re.search(r"FY(\d{4})", lab)
+        if m:
+            fy = int(m.group(1))
+            years = {int(y) for y in re.findall(r"(?<!\d)(?:19|20)\d{2}(?!\d)", q)}
+            if years & {fy - 1, fy, fy + 1}:
+                return True, "fiscal year named in quote"
+        return False, "quote does not name the period"
+    if gold.kind == "qualitative" and gold.field_id in ABSENCE_MEANS_NO:
+        ok = any(w in _norm(q) for w in ("substantial doubt", "going concern"))
+        return ok, "going-concern wording in quote" if ok else "quote lacks going-concern wording"
+    if gold.kind == "guidance_revision":
+        words = (
+            "guidance",
+            "outlook",
+            "expect",
+            "range",
+            "forecast",
+            "raise",
+            "lower",
+            "reaffirm",
+            "maintain",
+            "withdraw",
+            "introduc",
+            "updat",
+            "now anticipate",
+            "previously",
+        )
+        ok = any(w in _norm(q) for w in words)
+        return ok, "guidance wording in quote (weak check)" if ok else "quote lacks guidance wording"
+    return bool(q), "quote present"
+
+
+def answer_key(pred: dict | None) -> str:
+    """A normalised form of one answer, for run-to-run comparison of answers (not just outcomes)."""
     if pred is None:
-        return {"outcome": "schema_failure"}
+        return "schema_failure"
+    if pred.get("status") == "not_stated":
+        return "not_stated"
+    v = pred.get("value")
+    try:
+        v = f"{float(str(v).replace(',', '').replace('$', '').replace('%', '')):.10g}"
+    except ValueError:
+        v = _norm(v)
+    return f"{v}|{pred.get('unit')}|{norm_period(pred.get('period'))}"
+
+
+BINARY_LABELS = {"going_concern_language": ("yes", "no")}  # positive class first
+
+
+def _label_extra(gold: GoldField, pred: dict | None) -> dict:
+    """For a binary label (going concern), the gold and predicted labels, so the summary can count
+    true and false positives; an abstention on an absence-means-no field reads as "no"."""
+    if gold.field_id not in BINARY_LABELS or gold.status != "found":
+        return {}
+    if pred is None:
+        p = None
+    elif pred.get("status") == "not_stated":
+        p = "no" if gold.field_id in ABSENCE_MEANS_NO else None
+    else:
+        p = _norm(pred.get("value"))
+    return {"label_field": gold.field_id, "gold_label": _norm(gold.value), "pred_label": p}
+
+
+def score_field(gold: GoldField, pred: dict | None, document: str) -> dict:
+    """Outcome labels, mutually exclusive:
+    correct, wrong_value, wrong_unit, wrong_period, false_abstention, hallucination (value given for a
+    not_stated field), correct_abstention, unsupported (right value but the quote is not in the
+    document, or does not carry the value), schema_failure (no parseable output), gold_invalid (the
+    gold field itself is incomplete: an XBRL value without its period).
+
+    Revision 5.2: periods compare as ``norm_period``; a "no" on going-concern language needs no
+    quote, and an abstention on it counts as "no" (``ABSENCE_MEANS_NO``).
+    Revision 5.4: units must share a dimension (``UNIT_DIM``) before values are compared; an XBRL
+    value is always checked against its period, and an XBRL gold field without one is
+    ``gold_invalid`` (never scored correct); the quote must carry the value (``quote_supports``);
+    every result carries ``answer_key`` for run-to-run comparison, and binary labels carry the gold
+    and predicted label for positive-class recall."""
+    extra = {"answer_key": answer_key(pred), **_label_extra(gold, pred)}
+    if gold.source == "xbrl" and gold.status == "found" and gold.kind == "numeric" and not gold.period:
+        return {"outcome": "gold_invalid", "reason": "XBRL gold without its period", **extra}
+    if pred is None:
+        return {"outcome": "schema_failure", **extra}
     if gold.status == "not_stated":
-        return {"outcome": "correct_abstention" if pred["status"] == "not_stated" else "hallucination"}
+        out = "correct_abstention" if pred["status"] == "not_stated" else "hallucination"
+        return {"outcome": out, **extra}
     if pred["status"] == "not_stated":
-        return {"outcome": "correct" if _absence_no(gold) else "false_abstention"}
+        return {"outcome": "correct" if _absence_no(gold) else "false_abstention", **extra}
     if _absence_no(gold):  # the answer is "no": there is no sentence to quote
-        return {"outcome": "correct" if _norm(pred.get("value")) == "no" else "wrong_value"}
+        return {"outcome": "correct" if _norm(pred.get("value")) == "no" else "wrong_value", **extra}
     quote_ok = bool(pred.get("quote")) and _norm(pred["quote"]) in _norm(document)
+    why = "quote in document" if quote_ok else "quote missing or not in document"
     if gold.quote_contains:
         quote_ok = quote_ok and _norm(gold.quote_contains) in _norm(pred["quote"])
     if gold.kind == "numeric":
+        gdim, pdim = UNIT_DIM.get(gold.unit), UNIT_DIM.get(pred.get("unit"))
+        if pdim is None or pdim != gdim:
+            return {"outcome": "wrong_unit", "reason": f"unit dimension {pdim} vs {gdim}", **extra}
         g, p = _to_base(gold.value, gold.unit), _to_base(pred.get("value"), pred.get("unit"))
         if p is None:
-            return {"outcome": "wrong_unit"}
+            return {"outcome": "wrong_unit", **extra}
         if not math.isclose(p, g, rel_tol=gold.tolerance, abs_tol=1e-9):
             raw = _to_base(pred.get("value"), gold.unit)
-            return {
-                "outcome": "wrong_unit"
-                if raw is not None and math.isclose(raw, g, rel_tol=gold.tolerance)
-                else "wrong_value"
-            }
+            same_scale = raw is not None and math.isclose(raw, g, rel_tol=gold.tolerance)
+            out = "wrong_unit" if same_scale else "wrong_value"
+            return {"outcome": out, **extra}
     elif gold.kind == "period":  # "Q3 FY2026" and "Q3FY2026" are the same label
         if norm_period(pred.get("value")) != norm_period(gold.value):
-            return {"outcome": "wrong_value"}
+            return {"outcome": "wrong_value", **extra}
     elif gold.kind in ("guidance_revision", "qualitative"):
         if _norm(pred.get("value")) != _norm(gold.value):
-            return {"outcome": "wrong_value"}
+            return {"outcome": "wrong_value", **extra}
     if gold.period and norm_period(pred.get("period")) != norm_period(gold.period):
-        return {"outcome": "wrong_period"}
-    return {"outcome": "correct" if quote_ok else "unsupported"}
+        return {"outcome": "wrong_period", **extra}
+    if quote_ok:
+        quote_ok, why = quote_supports(gold, pred)
+    return {"outcome": "correct" if quote_ok else "unsupported", "reason": why, **extra}
 
 
 GOOD = {"correct", "correct_abstention"}
@@ -215,37 +350,64 @@ def x1_verdicts(summary: dict, floors: dict | None = None) -> dict:
     "fails": the point estimate is on the wrong side of the line; "meets": the conservative bound is
     on the right side; "not_shown": neither, so the sample cannot tell (with 48 companies a 0.98
     floor is never "meets", and a 2% ceiling needs 149 clusters without the field: see
-    ``min_clusters_to_show``). A kind passes only if both parts meet; "not_shown" is a screening
-    result, not a pass.
+    ``min_clusters_to_show``). A kind passes only if every required part meets; "not_shown" is a
+    screening result, not a pass.
 
-    Revision 5.3: a kind with any cut-off answer is "incomplete" (no verdict on the model until the
-    cut-off items are resent or excluded by the owner), and each kind says whether a pass is even
-    possible at this sample size ("decidable": "pass_possible" or "screening_only", with the
-    reason). A "fails" is always decidable; a pass may not be."""
+    Revision 5.3: a kind with any cut-off answer is "incomplete"; each kind says whether a pass is
+    possible at this sample size ("decidable").
+    Revision 5.4: every part is required. A part with nothing to measure (no clusters without the
+    field, so the hallucination ceiling is unmeasured; no positive examples of a rare label) makes
+    the kind "not_shown", never "passes". For a binary label such as going-concern language, where
+    the field is always answered, the ceiling is read on the gold negatives (false "yes") and a
+    third part, recall on the gold positives, must meet the accuracy floor; a classifier that never
+    says "yes" fails it. A kind with an incomplete gold field (``gold_invalid``) has no verdict."""
     floors = floors or X1_FLOORS
     out = {}
     for kind, f in floors.items():
         s = summary.get(kind)
         if not isinstance(s, dict):
             continue
+        labels = s.get("labels") or {}
         acc = _verdict_low(tuple(s["accuracy_found"]), f["accuracy_lower"])
-        hal = _verdict_high(tuple(s["hallucination_rate_absent"]), f["hallucination_upper"])
-        parts = [v for v in (acc, hal) if v != "no_data"]
-        if s.get("n_truncated_fields", 0):
+        hal_est = tuple(s["hallucination_rate_absent"])
+        na = s.get("n_absent_clusters", 0)
+        hal_source = "gold not_stated fields"
+        if na == 0 and labels:  # always-answered labels: false "yes" on gold "no"
+            neg = [lab for lab in labels.values() if lab["n_negative_clusters"]]
+            if neg:
+                hal_est = tuple(neg[0]["false_positive_rate"])
+                na = neg[0]["n_negative_clusters"]
+                hal_source = "gold negatives of " + ", ".join(labels)
+        hal = _verdict_high(hal_est, f["hallucination_upper"])
+        parts = {"accuracy": acc, "hallucination": hal}
+        missing = []
+        if acc == "no_data":
+            missing.append("no clusters where the field is stated, so accuracy is unmeasured")
+        if hal == "no_data":
+            missing.append("no clusters without the field, so the hallucination ceiling is unmeasured")
+        for name, lab in labels.items():
+            rv = _verdict_low(tuple(lab["recall"]), f["accuracy_lower"])
+            parts[f"recall:{name}"] = rv
+            if rv == "no_data":
+                missing.append(f"no positive examples of {name}, so its recall is unmeasured")
+        vals = list(parts.values())
+        if s.get("n_gold_invalid", 0):
+            overall = "gold_invalid"
+        elif s.get("n_truncated_fields", 0):
             overall = "incomplete"
-        elif not parts:
+        elif all(v == "no_data" for v in vals):
             overall = "no_data"
-        elif "fails" in parts:
+        elif "fails" in vals:
             overall = "fails"
-        elif all(v == "meets" for v in parts):
+        elif all(v == "meets" for v in vals):
             overall = "passes"
         else:
             overall = "not_shown"
         n = s.get("n_filings", 0)
-        nf, na = s.get("n_found_clusters", n), s.get("n_absent_clusters", 0)
+        nf = s.get("n_found_clusters", n)
         need_acc = min_clusters_to_show(f["accuracy_lower"])
         need_cei = min_clusters_to_show(1 - f["hallucination_upper"])
-        why = []
+        why = list(missing)
         if nf and not _can_show(nf, f["accuracy_lower"]):
             why.append(
                 f"accuracy floor {f['accuracy_lower']} needs {need_acc} clusters with the field; has {nf}"
@@ -255,9 +417,13 @@ def x1_verdicts(summary: dict, floors: dict | None = None) -> dict:
                 f"hallucination ceiling {f['hallucination_upper']} needs {need_cei} clusters without the "
                 f"field; has {na}"
             )
+        for name, lab in labels.items():
+            npos = lab["n_positive_clusters"]
+            if npos and not _can_show(npos, f["accuracy_lower"]):
+                why.append(f"recall on {name} needs {need_acc} positive clusters; has {npos}")
         out[kind] = {
-            "accuracy": acc,
-            "hallucination": hal,
+            **parts,
+            "hallucination_measured_on": hal_source,
             "overall": overall,
             "decidable": "screening_only" if why else "pass_possible",
             "screening_reason": why,
@@ -265,20 +431,71 @@ def x1_verdicts(summary: dict, floors: dict | None = None) -> dict:
             "n_found_clusters": nf,
             "n_absent_clusters": na,
             "n_truncated_fields": s.get("n_truncated_fields", 0),
+            "n_gold_invalid": s.get("n_gold_invalid", 0),
             "clusters_needed_with_zero_errors": need_acc,
             "clusters_needed_for_ceiling_with_zero_events": need_cei,
         }
     return out
 
 
+def _label_metrics(rows: list[dict]) -> dict:
+    """Confusion counts and rates for each binary label (positive class first in BINARY_LABELS),
+    clustered by filing. Recall is over gold positives, precision over predicted positives, the
+    false-positive rate over gold negatives. A schema failure counts as a miss on a positive and
+    as no false positive on a negative (it is counted separately as a schema failure)."""
+    out = {}
+    for name in sorted({r["label_field"] for r in rows if r.get("label_field")}):
+        pos_lab = BINARY_LABELS[name][0]
+        rs = [r for r in rows if r.get("label_field") == name]
+        pos = [r for r in rs if r["gold_label"] == pos_lab]
+        neg = [r for r in rs if r["gold_label"] != pos_lab]
+        said = [r for r in rs if r.get("pred_label") == pos_lab]
+
+        def grp(sub, ok):
+            g = defaultdict(list)
+            for r in sub:
+                g[r["filing_id"]].append(int(ok(r)))
+            return g
+
+        def is_pos(r, pos_lab=pos_lab):
+            return r.get("pred_label") == pos_lab
+
+        tp = sum(map(is_pos, pos))
+        fp = sum(map(is_pos, neg))
+        out[name] = {
+            "positive_class": pos_lab,
+            "n_positive": len(pos),
+            "n_negative": len(neg),
+            "n_positive_clusters": len({r["filing_id"] for r in pos}),
+            "n_negative_clusters": len({r["filing_id"] for r in neg}),
+            "tp": tp,
+            "fn": len(pos) - tp,
+            "fp": fp,
+            "tn": len(neg) - fp,
+            "recall": cluster_bootstrap(grp(pos, is_pos)),
+            "precision": tp / len(said) if said else float("nan"),
+            "false_positive_rate": cluster_bootstrap(grp(neg, is_pos)),
+            # Rare events: a total miss is visible as recall 0 of n, and the exact upper bound on
+            # recall shows how little a few positives can say.
+            "recall_exact_bounds": exact_bounds(tp, len(pos)) if pos else (float("nan"), float("nan")),
+        }
+    return out
+
+
 def summarise_x1(rows: list[dict]) -> dict:
-    """rows: one dict per (filing_id, field_id) with kind, gold_status and outcome."""
+    """rows: one dict per (filing_id, field_id) with kind, gold_status and outcome.
+
+    Revision 5.4: ``gold_invalid`` rows are counted and left out of every rate (the kind then has
+    no verdict); binary labels get confusion counts, positive-class recall and the false-positive
+    rate (``labels``)."""
     out = {}
     cut_items = sorted({r.get("item_id", r["filing_id"]) for r in rows if r["outcome"] == "truncated"})
-    all_rows, rows = rows, [r for r in rows if r["outcome"] != "truncated"]  # cut off: not the model's
+    all_rows = rows
+    rows = [r for r in rows if r["outcome"] not in ("truncated", "gold_invalid")]
     for kind in sorted({r["kind"] for r in all_rows}):
         rk = [r for r in rows if r["kind"] == kind]
         n_cut = sum(r["kind"] == kind and r["outcome"] == "truncated" for r in all_rows)
+        n_bad = sum(r["kind"] == kind and r["outcome"] == "gold_invalid" for r in all_rows)
         found = [r for r in rk if r["gold_status"] == "found"]
         absent = [r for r in rk if r["gold_status"] == "not_stated"]
 
@@ -294,6 +511,7 @@ def summarise_x1(rows: list[dict]) -> dict:
             "n_found_clusters": len({r["filing_id"] for r in found}),
             "n_absent_clusters": len({r["filing_id"] for r in absent}),
             "n_truncated_fields": n_cut,
+            "n_gold_invalid": n_bad,
             "accuracy_found": cluster_bootstrap(grp(found, lambda r: r["outcome"] == "correct")),
             "hallucination_rate_absent": cluster_bootstrap(
                 grp(absent, lambda r: r["outcome"] == "hallucination")
@@ -304,6 +522,7 @@ def summarise_x1(rows: list[dict]) -> dict:
             "unsupported_rate": cluster_bootstrap(grp(found, lambda r: r["outcome"] == "unsupported")),
             "schema_failure_rate": sum(r["outcome"] == "schema_failure" for r in rk) / max(len(rk), 1),
             "outcomes": {o: sum(r["outcome"] == o for r in rk) for o in sorted({r["outcome"] for r in rk})},
+            "labels": _label_metrics(rk),
         }
     filings = defaultdict(list)
     for r in rows:
@@ -311,6 +530,7 @@ def summarise_x1(rows: list[dict]) -> dict:
     out["filings_all_correct"] = sum(all(v) for v in filings.values()) / max(len(filings), 1)
     out["n_truncated_items"] = len(cut_items)
     out["truncated_items"] = cut_items  # resend with --resend-truncated, or exclude: owner's call
+    out["n_gold_invalid"] = sum(r["outcome"] == "gold_invalid" for r in all_rows)
     return out
 
 
@@ -341,6 +561,11 @@ def summarise_x2(rows: list[dict], *, critical: int = 3, flag_at: int = 2) -> di
     )
     rules_missed = [r for r in crit if not r["rule_flag"]]
     union = [r for r in crit if r["rule_flag"] or flag(r)]
+    caught_extra = sum(flag(r) for r in rules_missed)
+    # Revision 5.4 (review of 5.3): the decision rules limit the flags the model ADDS to the rule,
+    # not the model's own flag volume. A model that repeats 20 of the rule's flags and adds 3 new
+    # ones adds 3 per 100, not 23.
+    extra = [r for r in rows if flag(r) and not r["rule_flag"]]
     return {
         "n_items": len(rows),
         "n_critical": len(crit),
@@ -349,8 +574,12 @@ def summarise_x2(rows: list[dict], *, critical: int = 3, flag_at: int = 2) -> di
         "critical_recall_model": cluster_bootstrap(g(crit, flag)),
         "critical_recall_rules": cluster_bootstrap(g(crit, lambda r: r["rule_flag"])),
         "critical_recall_rules_or_model": len(union) / max(len(crit), 1),
-        "critical_missed_by_rules_caught_by_model": sum(flag(r) for r in rules_missed),
+        "critical_missed_by_rules_caught_by_model": caught_extra,
         "critical_missed_by_rules": len(rules_missed),
+        "critical_caught_rules_or_model": len(union),
+        "incremental_critical_recall": (caught_extra / len(rules_missed)) if rules_missed else None,
+        "extra_flags_beyond_rules": len(extra),
+        "extra_flags_per_100_items": 100 * len(extra) / max(len(rows), 1),
         "false_positive_rate_model": cluster_bootstrap(g(neg, flag)),
         "false_positive_rate_hard_negatives": cluster_bootstrap(g(hard, flag)),
         "flags_per_100_items": 100 * sum(flag(r) for r in rows) / max(len(rows), 1),
@@ -360,3 +589,65 @@ def summarise_x2(rows: list[dict], *, critical: int = 3, flag_at: int = 2) -> di
         "truncated_items": cut,
         "complete": not cut,
     }
+
+
+def x2_decision(summaries: dict[str, dict], cost_order: list[str]) -> dict:
+    """Revision 5.4: the X2 protocol's decision rules applied in code (x2/PROTOCOL.md, fixed before
+    any run). ``summaries`` maps a model to its ``summarise_x2`` result on the held-out set;
+    ``cost_order`` lists the models cheapest first. Counts only, as the protocol says.
+
+    - A model qualifies when it catches at least 3 critical events the rule misses, at least 25% of
+      them, and adds no more than 5 flags per 100 items beyond the rule.
+    - The cheapest qualifying model is chosen; a stronger qualifying model replaces it only when its
+      "rule or model" count is at least 2 events higher (within one event, the cheaper one stays).
+    - Abandon when the best model catches fewer than 2 critical events the rule misses, or needs
+      more than 10 extra flags per 100 items to catch its most.
+    - Otherwise no model is added and the rule stays (the AI component is not shown to help).
+    An incomplete summary (a cut-off answer not resent) gives no decision."""
+    order = [m for m in cost_order if m in summaries]
+    missing = [m for m in summaries if m not in order]
+    if missing:
+        raise ValueError(f"models without a cost rank: {missing}")
+    if not order:
+        return {"decision": "no_data", "reasons": ["no model summaries"]}
+    incomplete = [m for m in order if not summaries[m].get("complete", True)]
+    if incomplete:
+        return {"decision": "incomplete", "reasons": [f"cut-off answers not resent: {incomplete}"]}
+    per = {}
+    for m in order:
+        s = summaries[m]
+        inc, miss = s["critical_missed_by_rules_caught_by_model"], s["critical_missed_by_rules"]
+        share = inc / miss if miss else 0.0
+        extra = s["extra_flags_per_100_items"]
+        per[m] = {
+            "caught_beyond_rule": inc,
+            "share_of_rule_misses": share,
+            "extra_flags_per_100": extra,
+            "rule_or_model": s["critical_caught_rules_or_model"],
+            "qualifies": inc >= 3 and share >= 0.25 and extra <= 5,
+        }
+    best = max(order, key=lambda m: (per[m]["caught_beyond_rule"], -order.index(m)))
+    reasons = []
+    qual = [m for m in order if per[m]["qualifies"]]
+    if qual:
+        chosen = qual[0]
+        for m in qual[1:]:
+            gain = per[m]["rule_or_model"] - per[chosen]["rule_or_model"]
+            if gain >= 2:
+                reasons.append(f"{m} adds {gain} critical events beyond {chosen}: escalate")
+                chosen = m
+            else:
+                reasons.append(f"{m} is within one event of {chosen}: keep the cheaper")
+        return {"decision": "add", "model": chosen, "per_model": per, "reasons": reasons}
+    if per[best]["caught_beyond_rule"] < 2:
+        reasons.append(
+            f"best model {best} catches {per[best]['caught_beyond_rule']} events the rule misses (< 2)"
+        )
+        return {"decision": "abandon", "per_model": per, "reasons": reasons}
+    if per[best]["extra_flags_per_100"] > 10:
+        reasons.append(
+            f"best model {best} needs {per[best]['extra_flags_per_100']:.1f} extra flags per 100 (> 10)"
+        )
+        return {"decision": "abandon", "per_model": per, "reasons": reasons}
+    reasons.append("no model meets the add rule and the abandon rule does not apply; keep the rule")
+    return {"decision": "keep_rule_only", "per_model": per, "reasons": reasons}

@@ -71,18 +71,20 @@ def check_quiz(obj, doc: str) -> tuple[list[dict], list[dict]]:
 
 
 def paid(a, d: Path, plan: dict) -> None:
-    for m in (a.summary_model, a.quiz_model):
+    do_sum, do_quiz = a.stage in ("summaries", "both"), a.stage in ("quiz", "both")
+    for m in [a.summary_model] * do_sum + [a.quiz_model] * do_quiz:
         if m not in PRICES:
             raise SystemExit(f"{m} has no price in pts.ai_eval.prices")
-    if PRICES[a.summary_model].provider == PRICES[a.quiz_model].provider:
+    both = a.summary_model in PRICES and a.quiz_model in PRICES
+    if both and PRICES[a.summary_model].provider == PRICES[a.quiz_model].provider:
         raise SystemExit("the quiz model must come from a different provider than the summary model")
     if a.month_cap_usd is None:
         raise SystemExit("a paid run needs --month-cap-usd (the owner's monthly cap)")
     budget = Budget(
         a.month_cap_usd, default_ledger(), run_cap_usd=a.cap_usd, retry_uncertain=a.retry_uncertain
     )
-    summ = provider_adapter(a.summary_model, live=a.live)
-    quizzer = provider_adapter(a.quiz_model, live=a.live)
+    summ = provider_adapter(a.summary_model, live=a.live) if do_sum else None
+    quizzer = provider_adapter(a.quiz_model, live=a.live) if do_quiz else None
     prompt = (Path(__file__).parent / "materials" / "summary_prompt.txt").read_text()
     out = d / "x6_calls.jsonl"
     done = recorded(out)
@@ -92,7 +94,7 @@ def paid(a, d: Path, plan: dict) -> None:
         for doc in plan["documents"]:
             doc_id = f"{doc['ticker']}-{doc['filing']}"
             text = (d / "docs" / f"{doc_id}.txt").read_text()
-            if doc["condition"] == "ai":
+            if do_sum and doc["condition"] == "ai":
                 user = f'{prompt}\nReply as JSON: {{"summary": "..."}}\n\nFILING:\n{text}'
                 req = Request("X6", f"summary:{doc_id}", SUMMARY_SYSTEM, user, max_out=CAPS["X6_summary"])
                 rec = call_record(req, summ, budget, done, fh)
@@ -105,6 +107,8 @@ def paid(a, d: Path, plan: dict) -> None:
                 if not isinstance(obj, dict) or not obj.get("summary"):
                     raise SystemExit(f"summary for {doc_id} is not usable JSON; nothing written")
                 (d / "summaries" / f"{doc_id}.txt").write_text(obj["summary"])
+            if not do_quiz:
+                continue
             qs, rs, cut = [], [], False
             cap = CAPS["X6_quiz"]
             for attempt in (1, 2):  # one regeneration if quotes fail, then stop and report
@@ -130,7 +134,8 @@ def paid(a, d: Path, plan: dict) -> None:
                 "risks": rs[:6],
                 "forecast_question": FORECAST_Q,
             }
-    (d / "quiz.json").write_text(json.dumps(quiz, indent=1))
+    if do_quiz:
+        (d / "quiz.json").write_text(json.dumps(quiz, indent=1))
     if short:
         (d / "quiz_shortfall.json").write_text(json.dumps(short, indent=1))
         print(
@@ -152,6 +157,9 @@ def main(argv=None):
     ap.add_argument("--cap-usd", type=float)
     ap.add_argument("--live", action="store_true")
     ap.add_argument("--retry-uncertain", action="store_true")
+    # Revision 5.4: the summaries (one provider) and the quiz (another) can be made in separate runs,
+    # e.g. in different months; each stage is resumable and needs only its own model and key.
+    ap.add_argument("--stage", choices=["summaries", "quiz", "both"], default="both")
     a = ap.parse_args(argv)
     d = Path(a.data)
     plan = json.loads((d / "assignment.json").read_text())
@@ -163,7 +171,7 @@ def main(argv=None):
     quiz = {}
     for doc in plan["documents"]:
         doc_id = f"{doc['ticker']}-{doc['filing']}"
-        if doc["condition"] == "ai":
+        if a.stage != "quiz" and doc["condition"] == "ai":
             (d / "summaries" / f"{doc_id}.txt").write_text(f"[mock summary for {doc_id}]")
         quiz[doc_id] = {
             "questions": [
@@ -173,8 +181,9 @@ def main(argv=None):
             "risks": [{"text": "[mock risk]", "quote": ""}],
             "forecast_question": "Will revenue next quarter be above this quarter's?",
         }
-    (d / "quiz.json").write_text(json.dumps(quiz, indent=1))
-    print(f"mock materials for {len(quiz)} documents")
+    if a.stage != "summaries":
+        (d / "quiz.json").write_text(json.dumps(quiz, indent=1))
+    print(f"mock materials ({a.stage}) for {len(quiz)} documents")
 
 
 if __name__ == "__main__":

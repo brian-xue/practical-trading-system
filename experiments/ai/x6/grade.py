@@ -22,7 +22,11 @@ import argparse
 import csv
 import json
 import random
+import sys as _sys
 from pathlib import Path
+
+_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from freeze import require_materials
 
 SEED = 20270104
 SHEET = "grading_sheet.csv"
@@ -120,6 +124,7 @@ def main(argv=None):
     ap.add_argument("--data", default="runs/ai/x6")
     ap.add_argument("--finish", action="store_true")
     a = ap.parse_args(argv)
+    require_materials(Path(a.data))  # revision 5.4
     return finish(Path(a.data)) if a.finish else write_sheet(Path(a.data))
 
 

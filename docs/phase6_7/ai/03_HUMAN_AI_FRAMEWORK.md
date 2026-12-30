@@ -93,6 +93,14 @@ exploratory at every sample size below.
 
 ## 6. What the sample sizes can support
 
+> **Revision 5.4.** The table below came from a simulation that flipped an independent coin per
+> card instead of using the stratified 1:1 blocks of 4 in §3. Q3 is now tested by re-randomisation
+> under the actual design (`pts.research.e6_bounded.rerandomization_p`), which is valid whatever the
+> dependence between cards. Its power is a little higher than the coin calculation (for example
+> 24.8% against 21.3% at 144 cards, time benefit 0.1, adoption 0.5) and its false-pass rate stays
+> near 5%. Figures: `results/p6p7_rev54_stats.json`; summary: doc 14 §12.6. The conclusion is
+> unchanged: the comparison is descriptive at the planned size.
+
 Simulated power at one-sided 5% (two-sided for Q1), cards in driver clusters of 3 with within-
 cluster correlation 0.3, Brian and the AI with error correlation 0.4:
 

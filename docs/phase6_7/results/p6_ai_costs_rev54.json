@@ -1,0 +1,371 @@
+{
+ "revision": "5.4",
+ "date": "2026-12-30",
+ "caps": {
+  "X1": 4000,
+  "X2": 1000,
+  "X6_summary": 3000,
+  "X6_quiz": 6000
+ },
+ "resend_cap_max": 16000,
+ "max_attempts": 3,
+ "resend_items_per_run": {
+  "X1": 5,
+  "X2": 10
+ },
+ "per_run_usd": {
+  "X1": {
+   "claude-haiku-5-5": {
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "batch": true,
+    "typical_usd": 0.117,
+    "upper_usd": 0.256,
+    "resend_caps": [
+     8000,
+     16000
+    ],
+    "resend_reserve_usd": 0.078,
+    "regeneration_upper_usd": 0,
+    "peak_batch_reservation_usd": 0.249,
+    "largest_single_reservation_usd": 0.012,
+    "rev53_upper_usd": 0.207
+   },
+   "gpt-6-luna": {
+    "model": "gpt-6-luna",
+    "provider": "openai",
+    "batch": false,
+    "typical_usd": 0.234,
+    "upper_usd": 0.434,
+    "resend_caps": [
+     8000,
+     16000
+    ],
+    "resend_reserve_usd": 0.078,
+    "regeneration_upper_usd": 0,
+    "peak_batch_reservation_usd": 0.0,
+    "largest_single_reservation_usd": 0.012,
+    "rev53_upper_usd": 0.385
+   },
+   "gemini-3.5-flash-lite": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google",
+    "batch": false,
+    "typical_usd": 0.883,
+    "upper_usd": 1.845,
+    "resend_caps": [
+     8000,
+     16000
+    ],
+    "resend_reserve_usd": 0.355,
+    "regeneration_upper_usd": 0,
+    "peak_batch_reservation_usd": 0.0,
+    "largest_single_reservation_usd": 0.131,
+    "rev53_upper_usd": 1.618
+   },
+   "gemini-3.8-flash": {
+    "model": "gemini-3.8-flash",
+    "provider": "google",
+    "batch": false,
+    "typical_usd": 3.509,
+    "upper_usd": 6.507,
+    "resend_caps": [
+     8000,
+     16000
+    ],
+    "resend_reserve_usd": 1.177,
+    "regeneration_upper_usd": 0,
+    "peak_batch_reservation_usd": 0.0,
+    "largest_single_reservation_usd": 0.415,
+    "rev53_upper_usd": 5.768
+   },
+   "claude-sonnet-5-6": {
+    "model": "claude-sonnet-5-6",
+    "provider": "anthropic",
+    "batch": true,
+    "typical_usd": 2.339,
+    "upper_usd": 5.123,
+    "resend_caps": [
+     8000,
+     16000
+    ],
+    "resend_reserve_usd": 1.57,
+    "regeneration_upper_usd": 0,
+    "peak_batch_reservation_usd": 4.986,
+    "largest_single_reservation_usd": 0.234,
+    "rev53_upper_usd": 4.138
+   },
+   "gpt-6.1-terra": {
+    "model": "gpt-6.1-terra",
+    "provider": "openai",
+    "batch": false,
+    "typical_usd": 2.339,
+    "upper_usd": 4.338,
+    "resend_caps": [
+     8000,
+     16000
+    ],
+    "resend_reserve_usd": 0.785,
+    "regeneration_upper_usd": 0,
+    "peak_batch_reservation_usd": 0.0,
+    "largest_single_reservation_usd": 0.117,
+    "rev53_upper_usd": 3.845
+   },
+   "claude-opus-5-6": {
+    "model": "claude-opus-5-6",
+    "provider": "anthropic",
+    "batch": true,
+    "typical_usd": 3.88,
+    "upper_usd": 9.036,
+    "resend_caps": [
+     8000,
+     16000
+    ],
+    "resend_reserve_usd": 3.14,
+    "regeneration_upper_usd": 0,
+    "peak_batch_reservation_usd": 8.272,
+    "largest_single_reservation_usd": 0.468,
+    "rev53_upper_usd": 7.066
+   }
+  },
+  "X2": {
+   "claude-haiku-5-5": {
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "batch": true,
+    "typical_usd": 0.133,
+    "upper_usd": 0.272,
+    "resend_caps": [
+     2000,
+     4000
+    ],
+    "resend_reserve_usd": 0.034,
+    "regeneration_upper_usd": 0,
+    "peak_batch_reservation_usd": 0.301,
+    "largest_single_reservation_usd": 0.002,
+    "rev53_upper_usd": 0.25
+   },
+   "gpt-6-luna": {
+    "model": "gpt-6-luna",
+    "provider": "openai",
+    "batch": false,
+    "typical_usd": 0.266,
+    "upper_usd": 0.51,
+    "resend_caps": [
+     2000,
+     4000
+    ],
+    "resend_reserve_usd": 0.034,
+    "regeneration_upper_usd": 0,
+    "peak_batch_reservation_usd": 0.0,
+    "largest_single_reservation_usd": 0.002,
+    "rev53_upper_usd": 0.488
+   },
+   "gemini-3.5-flash-lite": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google",
+    "batch": false,
+    "typical_usd": 1.078,
+    "upper_usd": 2.289,
+    "resend_caps": [
+     2000,
+     4000
+    ],
+    "resend_reserve_usd": 0.161,
+    "regeneration_upper_usd": 0,
+    "peak_batch_reservation_usd": 0.0,
+    "largest_single_reservation_usd": 0.031,
+    "rev53_upper_usd": 2.183
+   },
+   "claude-sonnet-5-6": {
+    "model": "claude-sonnet-5-6",
+    "provider": "anthropic",
+    "batch": true,
+    "typical_usd": 2.66,
+    "upper_usd": 5.432,
+    "resend_caps": [
+     2000,
+     4000
+    ],
+    "resend_reserve_usd": 0.672,
+    "regeneration_upper_usd": 0,
+    "peak_batch_reservation_usd": 6.02,
+    "largest_single_reservation_usd": 0.047,
+    "rev53_upper_usd": 4.996
+   }
+  },
+  "X6": {
+   "summaries:claude-sonnet-5-6": {
+    "model": "claude-sonnet-5-6",
+    "provider": "anthropic",
+    "batch": false,
+    "typical_usd": 0.23,
+    "upper_usd": 0.358,
+    "resend_caps": [
+     6000,
+     12000
+    ],
+    "resend_reserve_usd": 0.0,
+    "regeneration_upper_usd": 0,
+    "peak_batch_reservation_usd": 0.0,
+    "largest_single_reservation_usd": 0.15,
+    "rev53_upper_usd": 0.358
+   },
+   "quiz:gpt-6.1-terra": {
+    "model": "gpt-6.1-terra",
+    "provider": "openai",
+    "batch": false,
+    "typical_usd": 0.715,
+    "upper_usd": 1.675,
+    "resend_caps": [
+     12000,
+     16000
+    ],
+    "resend_reserve_usd": 0.0,
+    "regeneration_upper_usd": 1.078,
+    "peak_batch_reservation_usd": 0.0,
+    "largest_single_reservation_usd": 0.095,
+    "rev53_upper_usd": 1.195
+   }
+  }
+ },
+ "schedule": [
+  {
+   "month": "M1",
+   "work": "X1 only, on Haiku and Sonnet (Anthropic, batch); needs the X1 labels first",
+   "typical_token_usd": 2.46,
+   "upper_token_usd": 5.38,
+   "by_provider_typical_usd": {
+    "anthropic": 2.46,
+    "openai": 0,
+    "google": 0
+   },
+   "by_provider_upper_usd": {
+    "anthropic": 5.38,
+    "openai": 0,
+    "google": 0
+   },
+   "cash_paid_upper_usd": 10.0,
+   "prepaid_credit_left_at_upper_usd": {
+    "anthropic": 4.62,
+    "openai": 0.0,
+    "google": 0.0
+   },
+   "peak_batch_reservation_usd": 4.99,
+   "peak_reservation_usd": 5.22,
+   "within_limit": true
+  },
+  {
+   "month": "M2",
+   "work": "X1 on Gemini Flash-Lite and Gemini Flash (Google, standard price)",
+   "typical_token_usd": 4.39,
+   "upper_token_usd": 8.35,
+   "by_provider_typical_usd": {
+    "anthropic": 0,
+    "openai": 0,
+    "google": 4.39
+   },
+   "by_provider_upper_usd": {
+    "anthropic": 0,
+    "openai": 0,
+    "google": 8.35
+   },
+   "cash_paid_upper_usd": 8.35,
+   "prepaid_credit_left_at_upper_usd": {
+    "anthropic": 4.62,
+    "openai": 0.0,
+    "google": 0.0
+   },
+   "peak_batch_reservation_usd": 0.0,
+   "peak_reservation_usd": 0.41,
+   "within_limit": true
+  },
+  {
+   "month": "M3",
+   "work": "X1 and X2 on gpt-6-luna, X1 on gpt-6.1-terra, X6 quiz (OpenAI); X2 on Haiku (Anthropic credit left); X2 needs the X2 labels first",
+   "typical_token_usd": 3.69,
+   "upper_token_usd": 7.23,
+   "by_provider_typical_usd": {
+    "anthropic": 0.13,
+    "openai": 3.55,
+    "google": 0
+   },
+   "by_provider_upper_usd": {
+    "anthropic": 0.27,
+    "openai": 6.96,
+    "google": 0
+   },
+   "cash_paid_upper_usd": 10.0,
+   "prepaid_credit_left_at_upper_usd": {
+    "anthropic": 4.35,
+    "openai": 3.04,
+    "google": 0.0
+   },
+   "peak_batch_reservation_usd": 0.3,
+   "peak_reservation_usd": 0.42,
+   "within_limit": true
+  },
+  {
+   "month": "M4",
+   "work": "X2 on Sonnet (Anthropic) and on Gemini Flash-Lite (Google)",
+   "typical_token_usd": 3.74,
+   "upper_token_usd": 7.72,
+   "by_provider_typical_usd": {
+    "anthropic": 2.66,
+    "openai": 0,
+    "google": 1.08
+   },
+   "by_provider_upper_usd": {
+    "anthropic": 5.43,
+    "openai": 0,
+    "google": 2.29
+   },
+   "cash_paid_upper_usd": 7.29,
+   "prepaid_credit_left_at_upper_usd": {
+    "anthropic": 3.92,
+    "openai": 3.04,
+    "google": 0.0
+   },
+   "peak_batch_reservation_usd": 6.02,
+   "peak_reservation_usd": 6.07,
+   "within_limit": true
+  },
+  {
+   "month": "M5",
+   "work": "X1 Opus reference, once, and X6 summaries (Anthropic)",
+   "typical_token_usd": 4.11,
+   "upper_token_usd": 9.39,
+   "by_provider_typical_usd": {
+    "anthropic": 4.11,
+    "openai": 0,
+    "google": 0
+   },
+   "by_provider_upper_usd": {
+    "anthropic": 9.39,
+    "openai": 0,
+    "google": 0
+   },
+   "cash_paid_upper_usd": 10.0,
+   "prepaid_credit_left_at_upper_usd": {
+    "anthropic": 4.52,
+    "openai": 3.04,
+    "google": 0.0
+   },
+   "peak_batch_reservation_usd": 8.27,
+   "peak_reservation_usd": 8.74,
+   "within_limit": true
+  }
+ ],
+ "totals": {
+  "typical_token_usd": 18.39,
+  "upper_token_usd": 38.07,
+  "cash_paid_upper_usd": 45.64
+ },
+ "rev53_totals": {
+  "typical_token_usd": 18.39,
+  "upper_token_usd": 32.49,
+  "cash_paid_upper_usd": 39.57
+ },
+ "assumptions": "as revision 5.3 (see p6_ai_costs_rev53.json); upper adds the second resend and the X6 quiz regeneration at twice the cap",
+ "never_called": "No provider has been called. Every figure is an estimate from list prices."
+}

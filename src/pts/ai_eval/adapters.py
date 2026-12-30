@@ -132,6 +132,27 @@ def call_id_for(model: str, req: Request) -> str:
 _call_id = call_id_for  # earlier name, kept for the revision 5 tests
 
 
+class StaleRecord(RuntimeError):
+    """A saved answer does not belong to this request (other document, prompt, model or settings)."""
+
+
+def binding_for(model: str | None, req: Request, effort: str | None = None) -> str:
+    """Revision 5.4 (review of 5.3): what a saved answer is an answer to. Two document versions with
+    one item id replayed the first answer for both. A record now carries this hash of the model,
+    the effort setting, the task, the item id, the system prompt and the full user message (which
+    holds the document); a replay whose hash differs is refused. The cap and the attempt are left
+    out on purpose: a resend of a cut-off answer is the same question with more room."""
+    key = [model, effort, req.task, req.item_id, req.system, req.user]
+    return hashlib.sha256(json.dumps(key).encode()).hexdigest()[:24]
+
+
+def adapter_binding(adapter, req: Request) -> str:
+    own = getattr(adapter, "binding_for_request", None)  # a replay adapter answers for its record
+    if own is not None:
+        return own(req)
+    return binding_for(getattr(adapter, "model", None), req, getattr(adapter, "effort", None))
+
+
 class MockAdapter:
     """Returns canned output from ``responder(request)``; token counts are approximated so the
     cost path is exercised, priced at the ``as_model`` list price but never billed."""
@@ -616,17 +637,37 @@ class AnthropicBatch:
 
 
 class RecordedAdapter:
-    """Replays saved outputs (JSON lines with item_id and text) so scoring can be rerun for free."""
+    """Replays saved outputs (JSON lines with item_id and text) so scoring can be rerun for free.
+    Revision 5.4: a saved line with a ``binding`` is replayed only for the request it answered (same
+    model, prompts and document, at the effort it was recorded with; pass ``effort`` to require one);
+    a line without one is replayed only with ``allow_unbound=True`` (records written before 5.4)."""
 
-    def __init__(self, path: str, model: str):
-        self.model = model
+    def __init__(self, path: str, model: str, *, effort: str | None = None, allow_unbound: bool = False):
+        self.model, self.effort, self.allow_unbound = model, effort, allow_unbound
         self._out = {}
         with open(path) as fh:
             for line in fh:
                 if line.strip():
                     r = json.loads(line)
-                    self._out[r["item_id"]] = (r["text"], r.get("stop"))  # later lines win
+                    self._out[r["item_id"]] = r  # later lines win
+
+    def binding_for_request(self, req: Request) -> str:
+        r = self._out.get(req.item_id)
+        if r is None:
+            raise KeyError(req.item_id)
+        bound = r.get("binding")
+        if bound is None:
+            if not self.allow_unbound:
+                raise StaleRecord(f"{req.item_id}: saved answer has no binding; pass allow_unbound to replay")
+            return binding_for(self.model, req, self.effort)
+        effort = self.effort if self.effort is not None else r.get("effort")
+        if bound != binding_for(self.model, req, effort):
+            raise StaleRecord(
+                f"{req.item_id}: saved answer is for another document, prompt, model or setting"
+            )
+        return bound
 
     def call(self, req: Request, budget: Budget | None = None) -> Response:
-        text, stop = self._out[req.item_id]
-        return Response(text, 0, 0, model=f"recorded:{self.model}", stop=stop)
+        self.binding_for_request(req)
+        r = self._out[req.item_id]
+        return Response(r["text"], 0, 0, model=f"recorded:{self.model}", stop=r.get("stop"))

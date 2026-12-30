@@ -82,8 +82,9 @@ documents) is weaker still and only checks that the procedure works.
 
 ## Cost
 
-From `scripts/p6_ai_costs_rev53.py`: summaries about $0.23 typical, $0.36 at most (8 calls, Sonnet,
-no batch, cap 3,000 tokens); quiz about $0.72 typical, $1.20 at most (16 documents, up to 2 calls
+From `scripts/p6_ai_costs_rev54.py`: summaries about $0.23 typical, $0.36 at most (8 calls, Sonnet,
+no batch, cap 3,000 tokens); quiz about $0.72 typical, $1.68 at most (revision 5.4 counts the
+one permitted regeneration of every quiz at twice the cap) (16 documents, up to 2 calls
 each, gpt-6.1-terra, cap 6,000 tokens). The caps cover thinking (revision 5.3; revision 5.2's 1,500
 and 3,000 could cut answers off). A cut-off summary is never used: the script stops and writes
 nothing, and raising the cap is the owner's decision. A cut-off quiz is regenerated once at twice
@@ -102,16 +103,33 @@ Lite version about 5.5 hours.
 ## Steps
 
 1. `design.py`, then `build_materials.py` on the owner's machine (SEC hosts).
-2. Dry run: `make_summaries_and_quiz.py --data runs/ai/x6 --mock`. With approval:
-   `make_summaries_and_quiz.py --data runs/ai/x6 --live --month-cap-usd 10 --cap-usd 1.5`
-   (needs `PTS_AI_EVAL_ALLOW_PAID=1` and both providers' keys in the owner's shell). Owner checks the
+2. `freeze.py --exp x6 --data runs/ai/x6` (stage `protocol`: design, assignment, prompts, documents).
+3. Dry run: `make_summaries_and_quiz.py --data runs/ai/x6 --mock`. With approval, the two stages run
+   separately, each in its own month (revision 5.4): `--stage quiz` (OpenAI, month 3) and
+   `--stage summaries` (Anthropic, month 5), each with `--live --month-cap-usd 10 --cap-usd 2`
+   (needs `PTS_AI_EVAL_ALLOW_PAID=1` and that provider's key in the owner's shell). Owner checks the
    key.
-3. `freeze.py --exp x6 --data runs/ai/x6`.
-4. Four sessions with `session.py`, on separate days. Each answer is saved as it is typed; if a
+4. Once both exist: `freeze.py --exp x6 --data runs/ai/x6 --stage materials` writes
+   `materials.lock` over the quiz and its key, the summaries, the assignment, the documents, the
+   prompt and the X6 code.
+   `session.py`, `grade.py` and `score.py` check every file against it and stop on any change or a
+   missing seal (revision 5.4).
+5. Four sessions with `session.py`, on separate days. Each answer is saved as it is typed; if a
    session stops mid-quiz, the same command resumes at the next question without timing the
    reading again. A reading under one minute (a stray Enter) restarts the clock.
-5. `grade.py`, fill the sheet, `grade.py --finish`; add `outcomes.json`; run `score.py`, which
+6. `grade.py`, fill the sheet, `grade.py --finish`; add `outcomes.json`; run `score.py`, which
    stops with a list if any answered question has no grade; apply the rules.
+
+## Changes in revision 5.4, with reasons
+
+1. Quiz and summary generation ran in one invocation, so the month-3 quiz could not run without the
+   month-5 summaries. `--stage summaries|quiz|both` now runs either alone.
+2. The seal covered only the protocol files, so a quiz, summary or assignment changed after
+   generation was never detected. A second seal (`--stage materials`) covers them and is checked
+   before sessions, grading and scoring.
+3. Recorded answers are bound to the document, prompt, model, effort and cap (`StaleRecord` on a
+   mismatch), so a changed document cannot replay an old summary.
+4. The quiz upper bound counts its regeneration ($1.20 -> $1.68). No decision rule changed.
 
 ## Changes from revision 5.2, with reasons
 

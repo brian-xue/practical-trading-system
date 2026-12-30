@@ -560,6 +560,8 @@ def _x6_setup(tmp_path):
     (tmp_path / "assignment.json").write_text(json.dumps(plan))
     mk = _load(AI / "x6" / "make_summaries_and_quiz.py", "rev52_x6_make")
     mk.main(["--data", str(tmp_path), "--mock"])
+    # Revision 5.4: sessions, grading and scoring need the sealed X6 materials.
+    _load(AI / "freeze.py", "rev52_x6_freeze").seal_materials(tmp_path)
     return plan
 
 

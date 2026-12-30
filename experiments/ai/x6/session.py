@@ -21,8 +21,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys as _sys
 import time
 from pathlib import Path
+
+_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from freeze import require_materials
 
 
 def ask(prompt: str) -> str:
@@ -79,6 +83,7 @@ def main(argv=None):
     ap.add_argument("--session", type=int, required=True)
     a = ap.parse_args(argv)
     d = Path(a.data)
+    require_materials(d)  # revision 5.4: the quiz, summaries and assignment must match their seal
     plan = json.loads((d / "assignment.json").read_text())
     quiz = json.loads((d / "quiz.json").read_text())  # sealed by freeze.py before the first session
     done = set()

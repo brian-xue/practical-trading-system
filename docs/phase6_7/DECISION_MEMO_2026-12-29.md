@@ -73,6 +73,19 @@ $4.34 at the upper bound, $5 cash; totals $18.39 typical, $32.49 upper, $39.57 c
 verdicts are provisional until the month 5 Opus reference. No provider has been called. Revision
 5.2's memo is kept as `superseded/DECISION_MEMO_2026-12-29_rev5_2.md`.
 
+**Revision 5.4 (2026-12-30).** An independent review of revision 5.3 was reproduced; every finding
+held (`CORRECTIONS_2026-12-30_REV5_4.md`). X1 scoring now checks unit dimension, fiscal period and
+quotes, and a missing population or a going-concern field without positives cannot pass. The
+spending ledger is locked across processes and upper bounds count every permitted resend (five
+months $18.39 typical, $38.07 at most, $45.64 cash). E6-1's sign-flip test assumes symmetric card
+differences and can pass a no-edge forecaster far above 5% under skewed losses; it is now
+descriptive. Tests with a guaranteed level need about 200+ cards, and at 36 cards no valid test
+can reach useful power, so 36 cards stay a learning journal; no threshold changed (doc 14 §12). A
+small X1 pilot now comes before the five-month plan: 14 companies, about $1.23 typical and $3.33 at
+most, 2-3 days, exploratory only (`../../experiments/ai/x1_pilot/PILOT.md`,
+`EXECUTION_CHECKLIST_REV5_4.md`). Revision 5.3's memo is kept as
+`superseded/DECISION_MEMO_2026-12-29_rev5_3.md`.
+
 ## Bottom line
 
 We found no strategy that earns money today. We found cheap forward experiments that can show
@@ -242,7 +255,8 @@ figure he picks, and the sealed agent forecasts stay sealed (doc 12 principle 6)
    before card 13; absolute (recommended) or squared error as the primary loss, decided before the
    first card (doc 14 §5, §7).
 7. Revision 5: the AI experiments X1, X2 and X6 and their spending cap
-   (revision 5.3: `EXECUTION_CHECKLIST_REV5_3.md`, which supersedes the earlier checklists; five
+   (revision 5.4: run the X1 pilot first, `EXECUTION_CHECKLIST_REV5_4.md`;
+   revision 5.3: `EXECUTION_CHECKLIST_REV5_3.md`, which supersedes the earlier checklists; five
    months, each under $10 at the upper bound; month 1 is X1 on Haiku and Sonnet, about $2.46
    typical and $4.34 at most, after Brian's free build and labelling on his Mac, about 3 hours;
    X1's floors or a screening reading, decided before the lock; month 1 to 4 results provisional

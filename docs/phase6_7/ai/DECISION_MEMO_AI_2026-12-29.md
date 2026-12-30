@@ -16,7 +16,21 @@ $39.6 cash over five months, no month above $10 even at the upper bound; month 1
 typical, $4.34 at most, $5 cash. Month 1 to 4 results are provisional until the month 5 Opus
 reference. The revision 5.2 text of this memo is in
 `../superseded/DECISION_MEMO_AI_2026-12-29_rev5_2.md`; the current checklist is
-`../EXECUTION_CHECKLIST_REV5_3.md`.
+`../EXECUTION_CHECKLIST_REV5_3.md` (superseded by revision 5.4 below).
+
+**Revision 5.4 (2026-12-30).** An independent review of revision 5.3 was reproduced and every
+finding held (`../CORRECTIONS_2026-12-30_REV5_4.md`). Scoring checks unit dimension, the XBRL fiscal
+period and that a quote prints its value; going concern gets recall, so answering `no` everywhere
+fails; a missing population gives `not_shown`, not a pass; agreement leaves out cut-off pairs and
+splits consistent errors from consistent answers. The ledger is locked across processes; upper
+bounds count both permitted resends and the quiz regeneration ($38.1 at most, $45.6 cash, typical
+unchanged). X2 decisions run in code; X6 stages run separately under a second seal; recorded answers
+are bound to document, prompt, model, effort and cap. **A small X1 pilot comes first**
+(`../../../experiments/ai/x1_pilot/PILOT.md`): 14 companies across industries and familiarity,
+deterministic XBRL gold with about 50 manual labels and 10 spot checks, the rule baseline, Haiku and
+Gemini Flash-Lite, Sonnet, and Opus on the 8 hardest documents; about $1.23 typical, $3.33 at most,
+2-3 days and 2.5-3 hours of Brian's time. It is exploratory and kept apart from the confirmatory
+sample. The current checklist is `../EXECUTION_CHECKLIST_REV5_4.md`.
 
 **Revision 5.2 (2026-12-30).** A review walked the packages through Brian's own steps with a model
 that answers sensibly and found seven faults; each was reproduced and fixed, and X6 had four more of
@@ -126,10 +140,13 @@ Ultra or Team plan the Anthropic part is covered by its monthly API credit.
 
 ## Decisions for Brian
 
+0. Revision 5.4: run the X1 pilot first (a $5 cap, Anthropic $5 prepayment, Google post-paid;
+   about $1.23 typical, $3.33 at most; optional gemini-3.8-flash arm to $5.06)? The five-month plan
+   below would follow only if the pilot says a larger study is worth it.
 1. Prepare X1 month 1? A yes commits Brian to three steps, each of which he can stop at: the free
    build and his labelling on his Mac (about 3 hours; SEC pages are not reachable from the cloud),
    then the lock with his choice of floors (decision 2), then the paid month 1 run on Haiku and
-   Sonnet (about $2.46 typical, $4.34 at most, $5 prepayment) with an API key he sets on his own
+   Sonnet (about $2.46 typical, $5.38 at most in revision 5.4, $5 prepayment) with an API key he sets on his own
    machine and caps he chooses. Month 1 results are provisional until the month 5 Opus reference.
    Each later month is its own approval. The execution checklist lists what each step needs.
 2. Keep X1's floors and read X1 as a screening stage (the default), or set floors that about 48
@@ -143,7 +160,7 @@ The Track A rule stands: no agent views on the Case 02 and 03 names before his s
 (2027-01-25 and 2027-02-28).
 
 Documents: 01 literature review, 02 universe reassessment, 03 human-AI framework (revision 5), 04
-architecture (§4 revision 5), 05 routing, 06 costs (revision 5.3), 07 benchmark design, 08 failure
+architecture (§4 revision 5), 05 routing, 06 costs (revision 5.4), 07 benchmark design, 08 failure
 modes, 09 roadmap changes; experiment packages in `experiments/ai/`. Numbers from
 `scripts/p6_ai_costs_rev53.py` and `results/p6_ai_costs_rev53.json` (revision 5, 5.1 and 5.2 scripts kept); the revision 1 script and JSON
 are kept unchanged.

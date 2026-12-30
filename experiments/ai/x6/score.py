@@ -14,8 +14,12 @@ import argparse
 import csv
 import json
 import sys
+import sys as _sys
 from collections import defaultdict
 from pathlib import Path
+
+_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from freeze import require_materials
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from design import estimate
@@ -55,6 +59,7 @@ def main(argv=None):
     ap.add_argument("--data", default="runs/ai/x6")
     a = ap.parse_args(argv)
     d = Path(a.data)
+    require_materials(d)  # revision 5.4
     plan = json.loads((d / "assignment.json").read_text())
     answers = [json.loads(x) for x in (d / "answers.jsonl").read_text().splitlines() if x.strip()]
     grades, rh, rn = {}, {}, {}

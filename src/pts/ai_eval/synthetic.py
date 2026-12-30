@@ -86,10 +86,15 @@ def x1_filing(i: int, seed: int = 0) -> tuple[str, str, list[GoldField]]:
         )
     doc = "\n".join(lines)
     gold = [
-        GoldField("revenue", "numeric", "found", rev / scale, unit, period, quote_contains="Total revenue"),
-        GoldField("net_income", "numeric", "found", ni / scale, unit, period),
+        # Revision 5.4: gold is the number as printed (rounded at the printed scale), so an answer
+        # copied from the table scores as the prompt asks; before, small unrounded figures made a
+        # faithful copy miss the 0.5% tolerance.
+        GoldField(
+            "revenue", "numeric", "found", round(rev / scale), unit, period, quote_contains="Total revenue"
+        ),
+        GoldField("net_income", "numeric", "found", round(ni / scale), unit, period),
         GoldField("diluted_eps", "numeric", "found", eps, "USD", period, tolerance=0.01),
-        GoldField("operating_cash_flow", "numeric", "found", ocf / scale, unit, period),
+        GoldField("operating_cash_flow", "numeric", "found", round(ocf / scale), unit, period),
         GoldField("shares_outstanding", "numeric", "found", sh, "shares"),
         GoldField("fiscal_period", "period", "found", period),
         GoldField(

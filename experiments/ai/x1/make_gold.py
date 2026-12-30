@@ -117,6 +117,14 @@ def label_agreement(d: Path) -> dict | None:
     return {"rows": len(second), "agree": len(second) - len(diff), "disagreements": diff}
 
 
+def xbrl_period(fact: dict) -> str | None:
+    """The fiscal period label (Q1FY2026, FY2026) of an XBRL fact from its fy/fp, or None."""
+    fy, fp = fact.get("fy"), fact.get("fp")
+    if not fy or not fp:
+        return None
+    return f"FY{fy}" if fp == "FY" else f"{fp}FY{fy}"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="runs/ai/x1")
@@ -131,11 +139,17 @@ def main(argv=None):
     unverified = sorted({r["field_id"] for r in audit_rows if r["matches(yes|no)"].strip().lower() == "no"})
 
     gold: dict[str, list[dict]] = {}
-    not_in_text = []
+    not_in_text, no_period = [], []
     for did, fields in sorted(xb.items()):
         for f, v in sorted(fields.items()):
             if not v["in_text"]:
                 not_in_text.append({"doc_id": did, "field_id": f, "value": v["value"]})
+                continue
+            per = xbrl_period(v) if KIND.get(f, "numeric") == "numeric" else None
+            if KIND.get(f, "numeric") == "numeric" and per is None:
+                # Revision 5.4: an XBRL value is gold only with its fiscal period, so an answer from
+                # the wrong year cannot score correct; without fy/fp it is left out and listed.
+                no_period.append({"doc_id": did, "field_id": f, "value": v["value"]})
                 continue
             gold.setdefault(did, []).append(
                 {
@@ -144,7 +158,7 @@ def main(argv=None):
                     "status": "found",
                     "value": v["value"],
                     "unit": v["unit"],
-                    "period": None,
+                    "period": per,
                     "tolerance": 0.01 if f == "diluted_eps" else 0.005,
                     "quote_contains": None,
                     "ask": v.get("ask") or None,
@@ -199,6 +213,7 @@ def main(argv=None):
         json.dumps(
             {
                 "xbrl_not_in_text_sent": not_in_text,
+                "xbrl_without_period": no_period,
                 "xbrl_unverified_fields": unverified,
                 "label_self_agreement": agreement,
             },

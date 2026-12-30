@@ -1,0 +1,130 @@
+Reviewer's probe review_phase6_7_rev53.py, run unchanged on both versions (2026-12-30).
+Offline only: stub adapters, temporary files, no API call.
+Two probe sections cannot run as written on revision 5.4, by design:
+- 'Shared monthly budget' reads the ledger with json.loads(path.read_text()) as a single line and edits 'ts'.
+  Revision 5.4 writes one line per reserve and per dispatch marker, each with a 'month' field, so the
+  probe stops with JSONDecodeError after the concurrent-reservation check (which now refuses the second hold).
+  The month-boundary and cap cases are covered by tests/test_ai_eval_rev54.py instead.
+- 'Replay identity' and 'X6 stage separation' come after it in the probe and so did not run; the same cases
+  are test_stale_replay_is_refused, test_recorded_adapter_checks_binding and the three X6 tests.
+- 'Attribution, period and dimension checks': the probe's XBRL gold field carries no period, which revision 5.4
+  refuses as gold_invalid for every answer, the valid control included. With a period on the gold,
+  the quote, period and unit counterexamples score as errors (tests/test_ai_eval_rev54.py).
+- The E6-1 and E6-2 sections call the revision 5 sign-flip and McNemar tests, which are unchanged and now
+  descriptive only; the replacement bounded tests are in src/pts/research/e6_bounded.py.
+
+======================================================================
+BEFORE: commit a8f18c9 (revision 5.3)
+======================================================================
+
+Previous counterexamples
+{'totals_native': {'BA': 116.0, 'BB': 116.0, 'BG': 86.0, 'BH': 152.0, 'BS': 188.0}, 'rev4_wins_vs_selected': 25, 'rev4_pass': True, 'rev5_pass': False, 'rev5_p_vs_BA': 1.0, 'rev5_interim_futile': True}
+{'outcome': 10.0, 'H1': 11.0, 'A2': 16.0, 'H2': 16.0, 'old_F1_holds': True, 'rev5_H2_minus_H1_loss': 5.0, 'rev5_H2_minus_A2_loss': 0.0, 'rev5_reading': 'H2 is worse than H1 by 5 pp and ties A2: no AI-assistance gain, no human gain'}
+
+E6-1, skewed differences with equal expected absolute loss
+  36 cards: no-shock path passes=True, probability of this path=28.242954%.
+  Full-sample BA p-values for 0,1,2 rare drivers: [2.44140625e-04 4.97314453e-01 7.49755859e-01]
+  72 cards: no-shock path passes=True, probability of this path=7.976644%.
+
+E6-2, 7 independent fair signs with 3 perfectly linked calls each
+  21 calls, passes in 29/128 sign patterns = 22.6562%
+
+X1, required ceiling with no negative examples
+  40 stated, 0 absent: {'accuracy': 'meets', 'hallucination': 'no_data', 'overall': 'passes', 'decidable': 'pass_possible'}
+  An unmeasured mandatory hallucination ceiling cannot support a pass.
+
+X1, attribution, period and dimension checks on an XBRL-style gold field
+  valid control {'outcome': 'correct'}
+  {'quote': 'Acme sells widgets.'} {'outcome': 'correct'}
+  {'period': 'FY1999'} {'outcome': 'correct'}
+  {'unit': 'shares_millions'} {'outcome': 'correct'}
+
+X1, a constant negative classifier on a rare label
+  True positives 0/1, accuracy and per-kind floor verdict (0.9791666666666666, 0.9049413753758644, 1.0) passes
+  This is the per-kind screen only. A separate flagship comparison is still required.
+
+X1, a cut-off repeat
+  Agreement should have 0 eligible pairs: {'fields': 10, 'same_outcome': 0, 'agreement': 0.0}
+
+X2, model flags versus extra flags after existing rules
+  model flags per 100=26.0, extra per 100=3, meets 5 extra flags rule=True
+  model flags per 100=26.0, extra per 100=23, meets 5 extra flags rule=False
+
+Cost scenarios at repository prices, not invoices or hard maxima
+  Base schedule: [('M1', 4.34), ('M2', 7.39), ('M3', 6.16), ('M4', 7.18), ('M5', 7.42)]
+  X1 Sonnet: scheduled upper 4.138, further retry +0.985 USD
+  X6 quizzes: scheduled upper 1.195, all first answers cut off then full second caps 1.675 USD
+
+Shared monthly budget, offline bookkeeping only
+  Total after two independent 6 USD reservations under the same 10 USD cap: 12.0
+  New month after previous month's 8 USD hold settles at 2 USD: -6.0 spent, 16.0 available
+  Remaining monthly authority must never exceed the approved cap.
+
+Replay identity, in a temporary file
+  Two document versions, same identifier, observed answers: ['version A', 'version A']
+
+X6 stage separation and sealing, stubbed adapters only
+  One material-building invocation issues: ['summary:TEST-1', 'quiz:TEST-1']
+  Sealed paths: ['assignment.json', 'docs/', 'protocol', 'schemas', 'scoring']
+  Mismatches detected after changing quiz and summary: []
+
+======================================================================
+AFTER: revision 5.4 working tree
+======================================================================
+
+Previous counterexamples
+{'totals_native': {'BA': 116.0, 'BB': 116.0, 'BG': 86.0, 'BH': 152.0, 'BS': 188.0}, 'rev4_wins_vs_selected': 25, 'rev4_pass': True, 'rev5_pass': False, 'rev5_p_vs_BA': 1.0, 'rev5_interim_futile': True}
+{'outcome': 10.0, 'H1': 11.0, 'A2': 16.0, 'H2': 16.0, 'old_F1_holds': True, 'rev5_H2_minus_H1_loss': 5.0, 'rev5_H2_minus_A2_loss': 0.0, 'rev5_reading': 'H2 is worse than H1 by 5 pp and ties A2: no AI-assistance gain, no human gain'}
+
+E6-1, skewed differences with equal expected absolute loss
+  36 cards: no-shock path passes=True, probability of this path=28.242954%.
+  Full-sample BA p-values for 0,1,2 rare drivers: [2.44140625e-04 4.97314453e-01 7.49755859e-01]
+  72 cards: no-shock path passes=True, probability of this path=7.976644%.
+
+E6-2, 7 independent fair signs with 3 perfectly linked calls each
+  21 calls, passes in 29/128 sign patterns = 22.6562%
+
+X1, required ceiling with no negative examples
+  40 stated, 0 absent: {'accuracy': 'meets', 'hallucination': 'no_data', 'overall': 'not_shown', 'decidable': 'screening_only'}
+  An unmeasured mandatory hallucination ceiling cannot support a pass.
+
+X1, attribution, period and dimension checks on an XBRL-style gold field
+  valid control {'outcome': 'gold_invalid', 'reason': 'XBRL gold without its period', 'answer_key': '100|USD_millions|FY2026'}
+  {'quote': 'Acme sells widgets.'} {'outcome': 'gold_invalid', 'reason': 'XBRL gold without its period', 'answer_key': '100|USD_millions|FY2026'}
+  {'period': 'FY1999'} {'outcome': 'gold_invalid', 'reason': 'XBRL gold without its period', 'answer_key': '100|USD_millions|FY1999'}
+  {'unit': 'shares_millions'} {'outcome': 'gold_invalid', 'reason': 'XBRL gold without its period', 'answer_key': '100|shares_millions|FY2026'}
+
+X1, a constant negative classifier on a rare label
+  True positives 0/1, accuracy and per-kind floor verdict (0.9791666666666666, 0.9049413753758644, 1.0) fails
+  This is the per-kind screen only. A separate flagship comparison is still required.
+
+X1, a cut-off repeat
+  Agreement should have 0 eligible pairs: {'eligible_pairs': 0, 'excluded_cut_off_or_invalid': 10, 'same_answer': 0, 'same_answer_correct': 0, 'same_answer_error': 0, 'same_outcome_different_answers': 0, 'different_outcome': 0, 'agreement': None, 'agreement_correct': None}
+
+X2, model flags versus extra flags after existing rules
+  model flags per 100=26.0, extra per 100=3, meets 5 extra flags rule=True
+  model flags per 100=26.0, extra per 100=23, meets 5 extra flags rule=False
+
+Cost scenarios at repository prices, not invoices or hard maxima
+  Base schedule: [('M1', 4.34), ('M2', 7.39), ('M3', 6.16), ('M4', 7.18), ('M5', 7.42)]
+  X1 Sonnet: scheduled upper 4.138, further retry +0.985 USD
+  X6 quizzes: scheduled upper 1.195, all first answers cut off then full second caps 1.675 USD
+
+Shared monthly budget, offline bookkeeping only
+  Concurrent second reservation refused: call worker2 could cost $6.0000; $4.0000 left under the caps (month $10.00, run None)
+  Total after two independent 6 USD reservations under the same 10 USD cap: 6.0
+Traceback (most recent call last):
+  File "review_phase6_7_rev53.py", line 258, in <module>
+    main()
+    ~~~~^^
+  File "review_phase6_7_rev53.py", line 250, in main
+    ledger(d)
+    ~~~~~~^^^
+  File "review_phase6_7_rev53.py", line 151, in ledger
+    held = json.loads(path.read_text())
+  File "python3.13/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "python3.13/json/decoder.py", line 348, in decode
+    raise JSONDecodeError("Extra data", s, end)
+json.decoder.JSONDecodeError: Extra data: line 2 column 1 (char 130)

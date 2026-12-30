@@ -1,0 +1,291 @@
+"""Compare every method in the X1 pilot from the saved answers, at no cost (run after the runs).
+
+  uv run python experiments/ai/x1_pilot/compare.py --data runs/ai/x1_pilot \
+      --hard-data runs/ai/x1_pilot_hard --runs runs/ai/out_pilot
+
+Revision 5.4 (2026-12-30). The pilot is exploratory: this script describes, it decides nothing. With
+about 14 companies every interval is wide, so no line here is a pass, a fail or evidence that a model
+is fit for production. It replays each saved answer file (``x1_<model>.jsonl`` from a paid run,
+``x1_regex_<model>.jsonl`` from the rule baseline) through the same scorer the confirmatory study
+uses; a saved answer is replayed only for the document and prompt it answered (revision 5.4 binding),
+so an answer from another dataset cannot be scored here. It writes pilot_report.json and
+pilot_report.md next to the runs:
+
+- per method: correct share with an exact 95% interval, by gold source and document kind, by
+  difficult case (cases.json), outcome counts (wrong value, unit, period, unsupported quote, false
+  abstention, invented value), truncated answers, going-concern recall, cost from the saved records;
+- XBRL coverage: how many of the asked fields XBRL can answer at all (the deterministic baseline);
+- systematic errors: a (field, outcome) pair seen at least twice for a method, and fields every
+  model got wrong, which point at the gold or the prompt before they point at the models;
+- the flagship subset: every method on the same hard documents as the flagship;
+- the small-model question: on routine fields (XBRL-tagged, periodic reports), does a cheap model make
+  at most one error more than the mid-tier model and no unit or period error? The answer is a
+  "worth confirming" flag for the larger study, never a verdict.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[2] / "src"))
+
+from pts.ai_eval.adapters import PRICES, RecordedAdapter  # noqa: E402
+from pts.ai_eval.datasets import load_x1  # noqa: E402
+from pts.ai_eval.runner import load_prompt, run_x1  # noqa: E402
+from pts.ai_eval.scoring import exact_bounds  # noqa: E402
+
+GOOD = {"correct", "correct_abstention"}
+SKIP = {"truncated", "gold_invalid"}
+ERRORS = (
+    "wrong_value",
+    "wrong_unit",
+    "wrong_period",
+    "unsupported",
+    "false_abstention",
+    "hallucination",
+    "schema_failure",
+)
+CHEAP = ("claude-haiku-5-5", "gemini-3.5-flash-lite", "gpt-6-luna")
+MID = "claude-sonnet-5-6"
+FLAGSHIP = "claude-opus-5-6"
+FILE = re.compile(r"^x1_(regex_)?(.+)\.jsonl$")
+
+
+def methods(runs: Path) -> list[tuple[str, str, Path]]:
+    """(method name, model used for the binding, file) for every saved answer file."""
+    out = []
+    for p in sorted(Path(runs).glob("x1_*.jsonl")):
+        m = FILE.match(p.name)
+        if not m or p.name.endswith("_cost_log.jsonl") or m.group(2) not in PRICES:
+            continue  # mock runs and logs are not methods
+        out.append(("regex" if m.group(1) else m.group(2), m.group(2), p))
+    return out
+
+
+def replay(data: Path, model: str, path: Path) -> list[dict]:
+    items, cluster = load_x1(Path(data))
+    sysmsg, tmpl = load_prompt("x1", "system.txt"), load_prompt("x1", "user.txt")
+    with tempfile.TemporaryDirectory() as tmp:
+        res = run_x1(
+            items,
+            RecordedAdapter(str(path), model),
+            None,
+            Path(tmp) / "replay.jsonl",
+            system=sysmsg,
+            template=tmpl,
+            cluster=cluster,
+        )
+    return res["rows"]
+
+
+def share(rows: list[dict]) -> dict:
+    rs = [r for r in rows if r["outcome"] not in SKIP]
+    k = sum(r["outcome"] in GOOD for r in rs)
+    lo, hi = exact_bounds(k, len(rs), conf=0.975) if rs else (float("nan"), float("nan"))
+    return {
+        "n": len(rs),
+        "correct": k,
+        "share": round(k / len(rs), 3) if rs else None,
+        "interval95": [round(lo, 3), round(hi, 3)] if rs else None,
+    }
+
+
+def going_concern(rows: list[dict]) -> dict:
+    gc = [r for r in rows if r["field_id"] == "going_concern_language" and r["outcome"] not in SKIP]
+    pos = [r for r in gc if str(r.get("gold_label")).lower() == "yes"]
+    neg = [r for r in gc if str(r.get("gold_label")).lower() == "no"]
+    return {
+        "positives": len(pos),
+        "recall": round(sum(r["outcome"] == "correct" for r in pos) / len(pos), 3) if pos else None,
+        "negatives": len(neg),
+        "false_positives": sum(str(r.get("pred_label")).lower() == "yes" for r in neg),
+    }
+
+
+def describe(rows: list[dict], cases: dict) -> dict:
+    out = {"all": share(rows), "outcomes": dict(Counter(r["outcome"] for r in rows))}
+    out["by_group"] = {}
+    for g in sorted({f"{r['source']}/{r['doc_kind']}" for r in rows}):
+        out["by_group"][g] = share([r for r in rows if f"{r['source']}/{r['doc_kind']}" == g])
+    tags = sorted({t for ts in cases.values() for t in ts})
+    out["by_case"] = {t: share([r for r in rows if t in cases.get(r["item_id"], [])]) for t in tags}
+    errs = Counter((r["field_id"], r["outcome"]) for r in rows if r["outcome"] in ERRORS)
+    out["systematic"] = [
+        {"field": f, "outcome": o, "count": n} for (f, o), n in sorted(errs.items()) if n >= 2
+    ]
+    out["going_concern"] = going_concern(rows)
+    out["truncated_items"] = sorted({r["item_id"] for r in rows if r["outcome"] == "truncated"})
+    return out
+
+
+def cost(path: Path) -> float:
+    return round(sum(json.loads(x).get("usd") or 0.0 for x in path.read_text().splitlines() if x.strip()), 4)
+
+
+def routine(rows: list[dict]) -> list[dict]:
+    return [
+        r for r in rows if r["source"] == "xbrl" and r["doc_kind"] == "periodic" and r["outcome"] not in SKIP
+    ]
+
+
+def small_model_screen(by_method: dict[str, list[dict]]) -> dict:
+    if MID not in by_method:
+        return {"note": f"no {MID} run; the screen needs the mid-tier model"}
+    mid_err = sum(r["outcome"] not in GOOD for r in routine(by_method[MID]))
+    out = {}
+    for m in CHEAP:
+        if m not in by_method:
+            continue
+        rr = routine(by_method[m])
+        err = sum(r["outcome"] not in GOOD for r in rr)
+        hard = sum(r["outcome"] in ("wrong_unit", "wrong_period") for r in rr)
+        man = [r for r in by_method[m] if r["source"] == "manual" and r["outcome"] not in SKIP]
+        mman = [r for r in by_method[MID] if r["source"] == "manual" and r["outcome"] not in SKIP]
+        out[m] = {
+            "routine_fields": len(rr),
+            "routine_errors": err,
+            "mid_tier_routine_errors": mid_err,
+            "unit_or_period_errors": hard,
+            "worth_confirming_for_routine_fields": bool(rr) and err <= mid_err + 1 and hard == 0,
+            "manual_field_errors": sum(r["outcome"] not in GOOD for r in man),
+            "mid_tier_manual_field_errors": sum(r["outcome"] not in GOOD for r in mman),
+        }
+    return out
+
+
+def xbrl_coverage(data: Path) -> dict:
+    gold = json.loads((Path(data) / "gold.json").read_text())
+    rows = [r for rs in gold.values() for r in rs]
+    gx = (
+        json.loads((Path(data) / "gold_xbrl.json").read_text())
+        if (Path(data) / "gold_xbrl.json").exists()
+        else {}
+    )
+    not_in_text = sum(not v.get("in_text") for g in gx.values() for v in g.values())
+    n_xbrl = sum(r.get("source") == "xbrl" for r in rows)
+    return {
+        "fields_scored": len(rows),
+        "answered_by_xbrl": n_xbrl,
+        "need_text_reading": len(rows) - n_xbrl,
+        "xbrl_values_not_in_text_sent": not_in_text,
+    }
+
+
+def report(data: Path, runs: Path, hard: Path | None = None) -> dict:
+    data, runs = Path(data), Path(runs)
+    cases = json.loads((data / "cases.json").read_text())["docs"] if (data / "cases.json").exists() else {}
+    hard_ids = (
+        set(json.loads((hard / "cases.json").read_text())["docs"])
+        if hard and (hard / "cases.json").exists()
+        else set()
+    )
+    by_method, out = {}, {"exploratory": True, "methods": {}}
+    for name, model, path in methods(runs):
+        src = hard if (name == FLAGSHIP and hard) else data
+        rows = replay(src, model, path)
+        by_method[name] = rows
+        d = describe(rows, cases)
+        d["cost_usd"] = cost(path)
+        d["data"] = str(src)
+        summ = path.with_suffix(".summary.json")
+        if summ.exists():
+            d["run_to_run"] = json.loads(summ.read_text()).get("run_to_run")
+        out["methods"][name] = d
+    out["xbrl_coverage"] = xbrl_coverage(data)
+    llm = [m for m in by_method if m != "regex"]
+    wrong = Counter()
+    for m in llm:
+        for r in by_method[m]:
+            if r["outcome"] not in GOOD | SKIP:
+                wrong[(r["item_id"], r["field_id"])] += 1
+    out["every_model_wrong"] = [
+        {"item": i, "field": f} for (i, f), n in sorted(wrong.items()) if llm and n == len(llm)
+    ]
+    if hard_ids:
+        out["flagship_subset"] = {
+            m: share([r for r in rows if r["item_id"] in hard_ids]) for m, rows in sorted(by_method.items())
+        }
+    out["small_model_screen"] = small_model_screen(by_method)
+    out["untested_cases"] = json.loads((data / "cases.json").read_text()).get("untested", []) if cases else []
+    return out
+
+
+def markdown(rep: dict) -> str:
+    lines = [
+        "# X1 pilot report (exploratory)",
+        "",
+        "About 14 companies: every interval below is wide. Nothing here is a pass, a fail or a sign of "
+        "production readiness; it points at errors to fix and questions for the larger study.",
+        "",
+        "| Method | Correct | 95% interval | Truncated | Cost (USD) |",
+        "|---|---|---|---|---|",
+    ]
+    for m, d in rep["methods"].items():
+        a = d["all"]
+        iv = f"{a['interval95'][0]:.2f} to {a['interval95'][1]:.2f}" if a["interval95"] else "n/a"
+        lines.append(
+            f"| {m} | {a['correct']} of {a['n']} | {iv} | {len(d['truncated_items'])} | {d['cost_usd']:.4f} |"
+        )
+    c = rep["xbrl_coverage"]
+    lines += [
+        "",
+        f"XBRL answers {c['answered_by_xbrl']} of {c['fields_scored']} scored fields; "
+        f"{c['need_text_reading']} need reading the text.",
+        "",
+    ]
+    for m, d in rep["methods"].items():
+        lines.append(f"## {m}")
+        lines.append(
+            "By case: " + ", ".join(f"{t} {v['correct']}/{v['n']}" for t, v in d["by_case"].items() if v["n"])
+        )
+        lines.append(
+            "Errors: " + ", ".join(f"{k} {v}" for k, v in sorted(d["outcomes"].items()) if k in ERRORS)
+        )
+        if d["systematic"]:
+            lines.append(
+                "Repeated: "
+                + ", ".join(f"{s['field']} {s['outcome']} x{s['count']}" for s in d["systematic"])
+            )
+        gc = d["going_concern"]
+        lines.append(
+            f"Going concern: {gc['positives']} positive(s), recall {gc['recall']}, "
+            f"{gc['false_positives']} false positive(s) of {gc['negatives']}"
+        )
+        lines.append("")
+    if rep.get("every_model_wrong"):
+        lines.append(
+            "Every model wrong (check the gold first): "
+            + ", ".join(f"{x['item']} {x['field']}" for x in rep["every_model_wrong"])
+        )
+    if rep.get("untested_cases"):
+        lines.append("Difficult cases the sample did not reach: " + ", ".join(rep["untested_cases"]))
+    lines.append("")
+    lines.append("Small-model screen (routine fields; worth confirming, not a verdict):")
+    for m, s in rep["small_model_screen"].items():
+        lines.append(f"- {m}: {s}")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="runs/ai/x1_pilot")
+    ap.add_argument("--hard-data", default="runs/ai/x1_pilot_hard")
+    ap.add_argument("--runs", default="runs/ai/out_pilot")
+    a = ap.parse_args(argv)
+    hard = Path(a.hard_data) if Path(a.hard_data).exists() else None
+    rep = report(Path(a.data), Path(a.runs), hard)
+    (Path(a.runs) / "pilot_report.json").write_text(json.dumps(rep, indent=1, default=str))
+    (Path(a.runs) / "pilot_report.md").write_text(markdown(rep))
+    print(markdown(rep))
+    return rep
+
+
+if __name__ == "__main__":
+    main()

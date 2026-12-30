@@ -106,6 +106,14 @@ run-to-run agreement.
 - false_abstention: "not stated" for a field the document states.
 - hallucination: a value for a field the document does not state.
 - correct_abstention, schema_failure.
+- Revision 5.4 outcomes, checked before any value comparison: `wrong_unit` (the answer's unit has
+  another dimension than the gold's: currency, shares, ratio or count; checked before scale);
+  `wrong_period` (the gold carries a fiscal period and the answer names another); `unsupported`
+  (the quote is not in the document, or does not print the value, name the period or carry the
+  going-concern wording it is offered for; the guidance check is weak and reported as such);
+  `gold_invalid` (XBRL gold without its fiscal period, or another gold defect: left out of every
+  rate and listed, never scored `correct`). `make_gold.py` writes the XBRL period of every tagged
+  field.
 
 Reported per field kind, and again per gold source and document kind (`by_source_and_document`:
 xbrl/periodic, xbrl/release, manual/periodic, manual/release, with unverified XBRL fields left
@@ -160,9 +168,15 @@ For each field kind separately, on the real set:
     that state none. About 40 releases are split between the two, so a pass is impossible at this
     size; X1 can only drop a tier (a `fails` on either check). The ceiling is not loosened to make a
     pass possible.
-  - qualitative (going_concern_language, which is always found): `pass_possible` at 29 or more
-    companies, since it has no hallucination check.
-- So X1 is a screening stage for every field kind except qualitative: a tier is dropped there when
+  - qualitative (going_concern_language, which is always found): revision 5.4 adds positive-class
+    recall as a required part. Confusion counts, recall on the companies whose filing has the
+    language, the false-positive rate on those whose filing does not, and exact bounds are reported.
+    Recall must meet the 0.90 floor, so a model that always answers `no` fails on recall however high
+    its accuracy. With fewer positive companies than the floor needs (29 with no miss) the field
+    kind is `screening_only`; with no positive at all its recall part is `no_data` and the kind is
+    `not_shown`. At about 48 companies with a few going-concern filings, this field kind is also
+    screening only.
+- So X1 is a screening stage for every field kind: a tier is dropped there when
   it `fails`, and a tier that reaches `not_shown` is a candidate, not adopted. Adopting a tier for
   those field kinds needs a confirmation set large enough to reach `meets` (about 150 companies,
   and about 150 releases without guidance for guidance_revision), which is a separate step with its
@@ -173,6 +187,12 @@ For each field kind separately, on the real set:
   then every month 1 to 4 verdict is provisional: a tier can be dropped (a `fails` stands) but not
   adopted.
 - Results on an unverified XBRL field (see the audit above) are not used for a decision.
+- Run-to-run agreement (revision 5.4) leaves out pairs where either answer was cut off or the gold
+  is invalid, and counts them. It reports the same correct answer, the same wrong answer and the
+  same outcome with different answers separately, so a consistent error is not read as reliability.
+  Agreement on correct answers is the figure used below.
+- A required part with no data (no absent fields for the hallucination ceiling, no positives for
+  recall) makes the kind `not_shown`, never `passes` (revision 5.4).
 - A run-to-run agreement below 0.95 on a field kind is reported next to its accuracy, and that tier
   is not adopted for the field kind even if it passes the floor.
 - The flagship is a reference, not a candidate for routine use, unless it is the only tier that
@@ -194,18 +214,25 @@ For each field kind separately, on the real set:
   If more than N items qualify it sends nothing: many cut-off answers mean the cap is wrong, which
   is the owner's decision. The checklist proposes N = 5 for X1 and 10 for X2. Repeat items
   (`#r2`) are not resent; a cut-off repeat is left out of the agreement measure.
-- Estimate: `scripts/p6_ai_costs_rev53.py` (output `docs/phase6_7/results/p6_ai_costs_rev53.json`),
-  which replaces the revision 5.1 and 5.2 cost scripts (kept as records). Typical output now counts
+- Estimate: `scripts/p6_ai_costs_rev54.py` (output `docs/phase6_7/results/p6_ai_costs_rev54.json`),
+  which replaces the upper bounds of the revision 5.3 script (kept as a record, with 5.1 and 5.2).
+  Revision 5.4 counts both permitted resends of each cut-off answer in the reserve (8,000 then
+  16,000 tokens). Typical output now counts
   thinking at low effort [A]; the upper bound is every call at its whole cap plus the resend
   reserve. List prices in `src/pts/ai_eval/prices.py`, batch for Anthropic only, no prompt caching,
-  1.2x for the repeat subset (Opus once). Typical / upper bound per X1 run: Haiku $0.12 / $0.21,
-  Sonnet $2.34 / $4.14, Opus $3.88 / $7.07; the other models are in the JSON. Month 1 (X1 on Haiku
-  and Sonnet) is about $2.46 typical, $4.34 upper bound, $5 cash (Anthropic's minimum prepayment).
+  1.2x for the repeat subset (Opus once). Typical / upper bound per X1 run: Haiku $0.12 / $0.26,
+  Sonnet $2.34 / $5.12, Opus $3.88 / $9.04; the other models are in the JSON. Month 1 (X1 on Haiku
+  and Sonnet) is about $2.46 typical, $5.38 upper bound, $10 prepaid at the upper bound (credit assumed bought in
+  $5 steps).
 - One shared ledger (`runs/ai/spend_ledger.jsonl`, or `PTS_AI_LEDGER`) covers X1, X2 and X6. Each
   call reserves its worst case and writes a pending line before it is sent; the run stops before a
   call that could pass the run cap (`--cap-usd`) or the month's cap (`--month-cap-usd`). A timeout or
   server error keeps the worst case counted; a refused request (4xx) is refunded. A rerun replays
-  recorded answers and pays nothing.
+  recorded answers and pays nothing. Revision 5.4: every reserve, dispatch marker and settle is
+  written under an exclusive file lock, so concurrent processes cannot both use the same room; a
+  hold stays counted across a crash or restart; a settle or refund counts in the month of its hold;
+  the room never exceeds either cap. A recorded answer is bound to hashes of the document and the
+  prompt, the model, the effort and the cap, and a mismatch raises `StaleRecord`.
 - An Anthropic batch reserves the whole batch at once at its caps, so the caps must cover it: about
   $4.99 for Sonnet and $8.27 for Opus at the revision 5.3 caps (Haiku well under $1). The month cap
   of $10 covers each; the run cap for Sonnet must be at least $5.

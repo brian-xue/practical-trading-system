@@ -71,7 +71,12 @@ for it.
 `summarise_x2` in `src/pts/ai_eval/scoring.py`. A model flags an item at severity 2 or more.
 
 - Critical recall (gold severity 3) for the model, for the rule, and for "rule or model".
-- Critical events the rule misses and the model catches (the incremental value).
+- Critical events the rule misses and the model catches (the incremental value). Revision 5.4
+  computes the decision quantities directly: `critical_missed_by_rules`,
+  `critical_missed_by_rules_caught_by_model`, `incremental_critical_recall` (that count over the
+  rule's misses), `critical_caught_rules_or_model`, and `extra_flags_beyond_rules` /
+  `extra_flags_per_100_items` (flags on items the rule does not flag). Before revision 5.4 the
+  extra-flag figure in the rules below had no code behind it.
 - False positives on gold-0 items and on hard negatives separately; flags per 100 items.
 - Missed-severity weight: 3 per missed critical event, 1 per missed material one.
 - Schema failures. Intervals are 90% bootstrap over filing days, since items on one day share news. Since
@@ -87,6 +92,11 @@ for it.
 - Escalate to a stronger model only when it adds at least 2 critical events beyond the cheaper one.
 - Abandon the AI component if the best model catches fewer than 2 critical events the rule misses,
   or needs more than 10 flags per 100 items to do so. Keep the rule either way.
+- Revision 5.4: these rules are applied in code by `x2_decision` in `scoring.py`, run with
+  `experiments/ai/x2/decide.py runs/ai/out/x2_*.summary.json` (free; reads files only). It ranks the
+  models cheapest first by list price, gives `add`, `abandon` or `keep_rule_only` with the reason,
+  and gives no decision while any summary is incomplete. "No more than 5 flags per 100 items" is
+  read as extra flags beyond the rule.
 - The held-out set has perhaps 15 to 40 critical events. These rules are about counts of events,
   so they say how many events the model would have caught, not a precise rate.
 
@@ -99,9 +109,10 @@ until it is resent (`run.py ... --resend-truncated 10`, without `--batch`: only 
 twice the cap, at most twice each, nothing sent if more than 10 qualify) or the owner accepts the
 gap.
 
-From `scripts/p6_ai_costs_rev53.py` (700 items, about 1,800 input tokens each), typical / upper
-bound per run: Haiku $0.13 / $0.25, gpt-6-luna $0.27 / $0.49, Flash-Lite $1.08 / $2.18, Sonnet
-$2.66 / $5.00 (batch peak reservation $6.02); Gemini Flash optional and unscheduled. The scheduled
+From `scripts/p6_ai_costs_rev54.py` (700 items, about 1,800 input tokens each; the upper bound
+counts both permitted resends in the reserve), typical / upper bound per run: Haiku $0.13 / $0.27,
+gpt-6-luna $0.27 / $0.51, Flash-Lite $1.08 / $2.29, Sonnet $2.66 / $5.43 (batch peak reservation
+$6.02); Gemini Flash optional and unscheduled. The scheduled
 four models are about $4.1 typical. Same monthly ledger and caps as X1. No X2 model runs in month
 1, because the held-out labels have to exist and be sealed first; the schedule puts gpt-6-luna and
 Haiku in month 3 and Sonnet and Flash-Lite in month 4.
@@ -123,6 +134,14 @@ routine ones and longer for the rest, relabel about 100.
    anthropic --model claude-haiku-5-5 --batch --live --month-cap-usd 10 --cap-usd 1` (held-out split
    by default).
 5. Score on the held-out set, apply the rules, write the result note.
+
+## Changes in revision 5.4, with reasons
+
+1. The decision rules had no code, and the extra-flag figure was not computed. `summarise_x2` now
+   reports the incremental quantities and `decide.py` applies the rules. No rule changed.
+2. Recorded answers are bound to the item text, prompt, model, effort and cap (`StaleRecord` on a
+   mismatch), and the ledger is locked across processes, as for X1.
+3. Upper bounds restated with both permitted resends.
 
 ## Changes from revision 5.2, with reasons
 

@@ -1,0 +1,543 @@
+{
+ "labels": {
+  "guaranteed": "follows by proof from independence across drivers and bounds fixed at sealing",
+  "assumption": "the sign-flip test needs each driver's mean differential to be symmetric about 0",
+  "empirical": "simulation of the stated worlds; Monte Carlo SE about sqrt(p(1-p)/reps)"
+ },
+ "interim": "two thirds of the planned cards (24 of 36, 48 of 72, 64 of 96), futility only",
+ "e61_counterexample": {
+  "36 cards": {
+   "true_expected_differential_vs_BA": 0.0,
+   "exact_false_pass": {
+    "signflip": 0.28243,
+    "hoeffding": 0.0,
+    "betting": 0.0
+   },
+   "no_rare_outcome_path_passes": {
+    "signflip": true,
+    "hoeffding": false,
+    "betting": false
+   },
+   "probability_of_no_rare_outcome": 0.28243,
+   "label": "exact enumeration of the stated world"
+  },
+  "72 cards": {
+   "true_expected_differential_vs_BA": 0.0,
+   "exact_false_pass": {
+    "signflip": 0.079766,
+    "hoeffding": 0.0,
+    "betting": 0.0
+   },
+   "no_rare_outcome_path_passes": {
+    "signflip": true,
+    "hoeffding": false,
+    "betting": false
+   },
+   "probability_of_no_rare_outcome": 0.079766,
+   "label": "exact enumeration of the stated world"
+  },
+  "96 cards": {
+   "true_expected_differential_vs_BA": 0.0,
+   "exact_false_pass": {
+    "signflip": 0.156423,
+    "hoeffding": 0.0,
+    "betting": 0.0
+   },
+   "no_rare_outcome_path_passes": {
+    "signflip": true,
+    "hoeffding": false,
+    "betting": false
+   },
+   "probability_of_no_rare_outcome": 0.034337,
+   "label": "exact enumeration of the stated world"
+  }
+ },
+ "e62_counterexample": {
+  "calls": 21,
+  "drivers": 7,
+  "nominal_alpha": 0.05,
+  "rev5_mcnemar": 0.2265625,
+  "rev54_hoeffding": 0.0078125,
+  "rev54_betting": 0.0078125,
+  "label": "exact enumeration of the stated world"
+ },
+ "reps": 2000,
+ "e61_skewed": [
+  {
+   "world": "skewed null, independent drivers",
+   "cards": 36,
+   "signflip": 0.289,
+   "hoeffding": 0.0,
+   "betting": 0.0
+  },
+  {
+   "world": "skewed null, common factor 0.5 across drivers",
+   "cards": 36,
+   "signflip": 0.581,
+   "hoeffding": 0.0,
+   "betting": 0.0
+  },
+  {
+   "world": "skewed, forecast 1 pp better",
+   "cards": 36,
+   "signflip": 0.2805,
+   "hoeffding": 0.0,
+   "betting": 0.0
+  },
+  {
+   "world": "skewed, forecast 2 pp better",
+   "cards": 36,
+   "signflip": 0.663,
+   "hoeffding": 0.0,
+   "betting": 0.0315
+  },
+  {
+   "world": "skewed null, independent drivers",
+   "cards": 72,
+   "signflip": 0.1175,
+   "hoeffding": 0.0,
+   "betting": 0.0
+  },
+  {
+   "world": "skewed null, common factor 0.5 across drivers",
+   "cards": 72,
+   "signflip": 0.4765,
+   "hoeffding": 0.0,
+   "betting": 0.0
+  },
+  {
+   "world": "skewed, forecast 1 pp better",
+   "cards": 72,
+   "signflip": 0.535,
+   "hoeffding": 0.0,
+   "betting": 0.0745
+  },
+  {
+   "world": "skewed, forecast 2 pp better",
+   "cards": 72,
+   "signflip": 0.8485,
+   "hoeffding": 0.0,
+   "betting": 0.322
+  },
+  {
+   "world": "skewed null, independent drivers",
+   "cards": 96,
+   "signflip": 0.1415,
+   "hoeffding": 0.0,
+   "betting": 0.0
+  },
+  {
+   "world": "skewed null, common factor 0.5 across drivers",
+   "cards": 96,
+   "signflip": 0.562,
+   "hoeffding": 0.0,
+   "betting": 0.0
+  },
+  {
+   "world": "skewed, forecast 1 pp better",
+   "cards": 96,
+   "signflip": 0.593,
+   "hoeffding": 0.0,
+   "betting": 0.1255
+  },
+  {
+   "world": "skewed, forecast 2 pp better",
+   "cards": 96,
+   "signflip": 0.925,
+   "hoeffding": 0.017,
+   "betting": 0.5785
+  }
+ ],
+ "e61_symmetric_family": [
+  {
+   "world": "base, 36 cards",
+   "cards": 36,
+   "signflip_worst_null": 0.0,
+   "signflip_power_q=0.1": 0.0035,
+   "signflip_power_q=0.2": 0.0305,
+   "signflip_power_q=0.3": 0.0705,
+   "signflip_power_q=0.5": 0.304,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q=0.1": 0.0,
+   "hoeffding_power_q=0.2": 0.0,
+   "hoeffding_power_q=0.3": 0.0,
+   "hoeffding_power_q=0.5": 0.0,
+   "betting_worst_null": 0.0,
+   "betting_power_q=0.1": 0.0,
+   "betting_power_q=0.2": 0.0,
+   "betting_power_q=0.3": 0.0,
+   "betting_power_q=0.5": 0.0
+  },
+  {
+   "world": "t4 tails, 36 cards",
+   "cards": 36,
+   "signflip_worst_null": 0.0,
+   "signflip_power_q=0.1": 0.002,
+   "signflip_power_q=0.2": 0.014,
+   "signflip_power_q=0.3": 0.055,
+   "signflip_power_q=0.5": 0.245,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q=0.1": 0.0,
+   "hoeffding_power_q=0.2": 0.0,
+   "hoeffding_power_q=0.3": 0.0,
+   "hoeffding_power_q=0.5": 0.0,
+   "betting_worst_null": 0.0,
+   "betting_power_q=0.1": 0.0,
+   "betting_power_q=0.2": 0.0,
+   "betting_power_q=0.3": 0.0,
+   "betting_power_q=0.5": 0.0
+  },
+  {
+   "world": "within-driver correlation 0.8, 36 cards",
+   "cards": 36,
+   "signflip_worst_null": 0.0005,
+   "signflip_power_q=0.1": 0.0015,
+   "signflip_power_q=0.2": 0.0115,
+   "signflip_power_q=0.3": 0.033,
+   "signflip_power_q=0.5": 0.16,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q=0.1": 0.0,
+   "hoeffding_power_q=0.2": 0.0,
+   "hoeffding_power_q=0.3": 0.0,
+   "hoeffding_power_q=0.5": 0.0,
+   "betting_worst_null": 0.0,
+   "betting_power_q=0.1": 0.0,
+   "betting_power_q=0.2": 0.0,
+   "betting_power_q=0.3": 0.0,
+   "betting_power_q=0.5": 0.0
+  },
+  {
+   "world": "base, 72 cards",
+   "cards": 72,
+   "signflip_worst_null": 0.0005,
+   "signflip_power_q=0.1": 0.033,
+   "signflip_power_q=0.2": 0.142,
+   "signflip_power_q=0.3": 0.3215,
+   "signflip_power_q=0.5": 0.7635,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q=0.1": 0.0,
+   "hoeffding_power_q=0.2": 0.0,
+   "hoeffding_power_q=0.3": 0.0,
+   "hoeffding_power_q=0.5": 0.009,
+   "betting_worst_null": 0.0,
+   "betting_power_q=0.1": 0.0,
+   "betting_power_q=0.2": 0.0,
+   "betting_power_q=0.3": 0.0,
+   "betting_power_q=0.5": 0.006
+  },
+  {
+   "world": "t4 tails, 72 cards",
+   "cards": 72,
+   "signflip_worst_null": 0.0,
+   "signflip_power_q=0.1": 0.0215,
+   "signflip_power_q=0.2": 0.0965,
+   "signflip_power_q=0.3": 0.2695,
+   "signflip_power_q=0.5": 0.681,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q=0.1": 0.0,
+   "hoeffding_power_q=0.2": 0.0,
+   "hoeffding_power_q=0.3": 0.0,
+   "hoeffding_power_q=0.5": 0.007,
+   "betting_worst_null": 0.0,
+   "betting_power_q=0.1": 0.0,
+   "betting_power_q=0.2": 0.0,
+   "betting_power_q=0.3": 0.0,
+   "betting_power_q=0.5": 0.002
+  },
+  {
+   "world": "within-driver correlation 0.8, 72 cards",
+   "cards": 72,
+   "signflip_worst_null": 0.0005,
+   "signflip_power_q=0.1": 0.018,
+   "signflip_power_q=0.2": 0.073,
+   "signflip_power_q=0.3": 0.194,
+   "signflip_power_q=0.5": 0.5475,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q=0.1": 0.0,
+   "hoeffding_power_q=0.2": 0.0,
+   "hoeffding_power_q=0.3": 0.0005,
+   "hoeffding_power_q=0.5": 0.0105,
+   "betting_worst_null": 0.0,
+   "betting_power_q=0.1": 0.0,
+   "betting_power_q=0.2": 0.0,
+   "betting_power_q=0.3": 0.0,
+   "betting_power_q=0.5": 0.0005
+  },
+  {
+   "world": "base, 96 cards",
+   "cards": 96,
+   "signflip_worst_null": 0.0005,
+   "signflip_power_q=0.1": 0.0615,
+   "signflip_power_q=0.2": 0.2525,
+   "signflip_power_q=0.3": 0.5375,
+   "signflip_power_q=0.5": 0.917,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q=0.1": 0.0,
+   "hoeffding_power_q=0.2": 0.0,
+   "hoeffding_power_q=0.3": 0.002,
+   "hoeffding_power_q=0.5": 0.065,
+   "betting_worst_null": 0.0,
+   "betting_power_q=0.1": 0.0,
+   "betting_power_q=0.2": 0.0,
+   "betting_power_q=0.3": 0.0085,
+   "betting_power_q=0.5": 0.1015
+  },
+  {
+   "world": "t4 tails, 96 cards",
+   "cards": 96,
+   "signflip_worst_null": 0.0,
+   "signflip_power_q=0.1": 0.038,
+   "signflip_power_q=0.2": 0.191,
+   "signflip_power_q=0.3": 0.394,
+   "signflip_power_q=0.5": 0.827,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q=0.1": 0.0,
+   "hoeffding_power_q=0.2": 0.0,
+   "hoeffding_power_q=0.3": 0.0005,
+   "hoeffding_power_q=0.5": 0.0495,
+   "betting_worst_null": 0.0,
+   "betting_power_q=0.1": 0.0,
+   "betting_power_q=0.2": 0.0,
+   "betting_power_q=0.3": 0.0005,
+   "betting_power_q=0.5": 0.0285
+  },
+  {
+   "world": "within-driver correlation 0.8, 96 cards",
+   "cards": 96,
+   "signflip_worst_null": 0.0,
+   "signflip_power_q=0.1": 0.028,
+   "signflip_power_q=0.2": 0.143,
+   "signflip_power_q=0.3": 0.32,
+   "signflip_power_q=0.5": 0.7405,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q=0.1": 0.0,
+   "hoeffding_power_q=0.2": 0.0,
+   "hoeffding_power_q=0.3": 0.0055,
+   "hoeffding_power_q=0.5": 0.06,
+   "betting_worst_null": 0.0,
+   "betting_power_q=0.1": 0.0,
+   "betting_power_q=0.2": 0.0,
+   "betting_power_q=0.3": 0.003,
+   "betting_power_q=0.5": 0.039
+  },
+  {
+   "world": "base, 192 cards",
+   "cards": 192,
+   "signflip_worst_null": 0.004,
+   "signflip_power_q=0.1": 0.305,
+   "signflip_power_q=0.2": 0.7145,
+   "signflip_power_q=0.3": 0.932,
+   "signflip_power_q=0.5": 0.9995,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q=0.1": 0.0005,
+   "hoeffding_power_q=0.2": 0.016,
+   "hoeffding_power_q=0.3": 0.128,
+   "hoeffding_power_q=0.5": 0.7215,
+   "betting_worst_null": 0.0,
+   "betting_power_q=0.1": 0.014,
+   "betting_power_q=0.2": 0.1285,
+   "betting_power_q=0.3": 0.425,
+   "betting_power_q=0.5": 0.924
+  },
+  {
+   "world": "base, 300 cards",
+   "cards": 300,
+   "signflip_worst_null": 0.0105,
+   "signflip_power_q=0.1": 0.5135,
+   "signflip_power_q=0.2": 0.924,
+   "signflip_power_q=0.3": 0.996,
+   "signflip_power_q=0.5": 1.0,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q=0.1": 0.007,
+   "hoeffding_power_q=0.2": 0.149,
+   "hoeffding_power_q=0.3": 0.5335,
+   "hoeffding_power_q=0.5": 0.991,
+   "betting_worst_null": 0.0,
+   "betting_power_q=0.1": 0.096,
+   "betting_power_q=0.2": 0.5445,
+   "betting_power_q=0.3": 0.897,
+   "betting_power_q=0.5": 1.0
+  }
+ ],
+ "e62": [
+  {
+   "cards": 60,
+   "drivers": 15,
+   "within_driver_rho": 0.6,
+   "rev5_mcnemar_worst_null": 0.0085,
+   "rev5_mcnemar_power_q0.5": 0.3085,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q0.5": 0.0,
+   "betting_worst_null": 0.0,
+   "betting_power_q0.5": 0.0
+  },
+  {
+   "cards": 72,
+   "drivers": 24,
+   "within_driver_rho": 0.6,
+   "rev5_mcnemar_worst_null": 0.0115,
+   "rev5_mcnemar_power_q0.5": 0.4425,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q0.5": 0.0,
+   "betting_worst_null": 0.0,
+   "betting_power_q0.5": 0.0155
+  },
+  {
+   "cards": 96,
+   "drivers": 32,
+   "within_driver_rho": 0.6,
+   "rev5_mcnemar_worst_null": 0.0075,
+   "rev5_mcnemar_power_q0.5": 0.624,
+   "hoeffding_worst_null": 0.0,
+   "hoeffding_power_q0.5": 0.0,
+   "betting_worst_null": 0.0,
+   "betting_power_q0.5": 0.078
+  }
+ ],
+ "human_ai_reps": 600,
+ "human_ai": [
+  {
+   "items": 36,
+   "time_benefit": 0.1,
+   "adoption": 0.5,
+   "power_AI_beyond_time_design_test": 0.1083,
+   "power_AI_beyond_time_rev5_calc": 0.0783,
+   "false_pass_design_test_no_effect": 0.0533,
+   "true_mean_loss": {
+    "H1": 0.796,
+    "H1prime": 0.716,
+    "H2": 0.655,
+    "A2": 0.806
+   }
+  },
+  {
+   "items": 36,
+   "time_benefit": 0.0,
+   "adoption": 0.5,
+   "power_AI_beyond_time_design_test": 0.2333,
+   "power_AI_beyond_time_rev5_calc": 0.2317,
+   "false_pass_design_test_no_effect": 0.0,
+   "true_mean_loss": {
+    "H1": 0.791,
+    "H1prime": 0.791,
+    "H2": 0.677,
+    "A2": 0.788
+   }
+  },
+  {
+   "items": 36,
+   "time_benefit": 0.1,
+   "adoption": 0.3,
+   "power_AI_beyond_time_design_test": 0.185,
+   "power_AI_beyond_time_rev5_calc": 0.1067,
+   "false_pass_design_test_no_effect": 0.0533,
+   "true_mean_loss": {
+    "H1": 0.803,
+    "H1prime": 0.723,
+    "H2": 0.654,
+    "A2": 0.795
+   }
+  },
+  {
+   "items": 72,
+   "time_benefit": 0.1,
+   "adoption": 0.5,
+   "power_AI_beyond_time_design_test": 0.1667,
+   "power_AI_beyond_time_rev5_calc": 0.1383,
+   "false_pass_design_test_no_effect": 0.0417,
+   "true_mean_loss": {
+    "H1": 0.798,
+    "H1prime": 0.718,
+    "H2": 0.663,
+    "A2": 0.822
+   }
+  },
+  {
+   "items": 72,
+   "time_benefit": 0.0,
+   "adoption": 0.5,
+   "power_AI_beyond_time_design_test": 0.3067,
+   "power_AI_beyond_time_rev5_calc": 0.2833,
+   "false_pass_design_test_no_effect": 0.0,
+   "true_mean_loss": {
+    "H1": 0.798,
+    "H1prime": 0.798,
+    "H2": 0.699,
+    "A2": 0.819
+   }
+  },
+  {
+   "items": 72,
+   "time_benefit": 0.1,
+   "adoption": 0.3,
+   "power_AI_beyond_time_design_test": 0.2017,
+   "power_AI_beyond_time_rev5_calc": 0.15,
+   "false_pass_design_test_no_effect": 0.04,
+   "true_mean_loss": {
+    "H1": 0.8,
+    "H1prime": 0.72,
+    "H2": 0.663,
+    "A2": 0.818
+   }
+  },
+  {
+   "items": 144,
+   "time_benefit": 0.1,
+   "adoption": 0.5,
+   "power_AI_beyond_time_design_test": 0.2483,
+   "power_AI_beyond_time_rev5_calc": 0.2133,
+   "false_pass_design_test_no_effect": 0.06,
+   "true_mean_loss": {
+    "H1": 0.797,
+    "H1prime": 0.717,
+    "H2": 0.657,
+    "A2": 0.808
+   }
+  },
+  {
+   "items": 144,
+   "time_benefit": 0.0,
+   "adoption": 0.5,
+   "power_AI_beyond_time_design_test": 0.5433,
+   "power_AI_beyond_time_rev5_calc": 0.525,
+   "false_pass_design_test_no_effect": 0.0,
+   "true_mean_loss": {
+    "H1": 0.796,
+    "H1prime": 0.796,
+    "H2": 0.691,
+    "A2": 0.808
+   }
+  },
+  {
+   "items": 144,
+   "time_benefit": 0.1,
+   "adoption": 0.3,
+   "power_AI_beyond_time_design_test": 0.3633,
+   "power_AI_beyond_time_rev5_calc": 0.2833,
+   "false_pass_design_test_no_effect": 0.0667,
+   "true_mean_loss": {
+    "H1": 0.798,
+    "H1prime": 0.718,
+    "H2": 0.662,
+    "A2": 0.81
+   }
+  }
+ ],
+ "mc_se_at_5pct": 0.0049,
+ "world_defaults": {
+  "n_drivers": 12,
+  "per_driver": 3,
+  "frac_margin": 0.3333333333333333,
+  "scale_log_median": 5.0,
+  "scale_margin_median": 1.5,
+  "scale_dispersion": 0.5,
+  "scale_misspec": 0.0,
+  "driver_rho": 0.3,
+  "tails_df": 0.0,
+  "p_miss_bg": 0.35,
+  "p_miss_ba": 0.1,
+  "p_bb_short": 0.2,
+  "beat_bias": 0.3,
+  "guide_bias": 0.5
+ }
+}

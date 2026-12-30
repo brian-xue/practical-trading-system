@@ -64,8 +64,10 @@ def test_budget_rebuilds_spend_from_its_log(tmp_path):
     b.settle("a", "X1", {"usd": 0.3, "model": "m"})
     b2 = Budget(1.0, log)  # a restarted run cannot forget what it spent
     assert math.isclose(b2.spent_usd, 0.3) and math.isclose(b2.by_task["X1"], 0.3)
-    rec = json.loads(log.read_text().splitlines()[0])
-    assert {"ts", "call_id", "task", "usd", "model"} <= set(rec)
+    lines = [json.loads(x) for x in log.read_text().splitlines()]
+    # Revision 5.4: the reservation is on the ledger first (pending), then the reconcile line.
+    assert lines[0]["pending"] and lines[0]["usd"] == 0.3
+    assert {"ts", "month", "call_id", "task", "usd", "model"} <= set(lines[-1])
 
 
 def test_budget_release_drops_reservation(tmp_path):
@@ -125,7 +127,8 @@ def test_mock_spends_nothing_but_logs_would_cost(tmp_path):
 def test_recorded_adapter_replays(tmp_path):
     p = tmp_path / "out.jsonl"
     p.write_text(json.dumps({"item_id": "f1", "text": "hello", "model": "m"}) + "\n")
-    assert RecordedAdapter(str(p), "m").call(_req()).text == "hello"
+    # revision 5.4: a line saved without a binding replays only on request
+    assert RecordedAdapter(str(p), "m", allow_unbound=True).call(_req()).text == "hello"
 
 
 # ---------------------------------------------------------------- prices

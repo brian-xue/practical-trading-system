@@ -1,18 +1,56 @@
-# P6 Part 2, doc 06: Model and infrastructure cost comparison (revision 5.3)
+# P6 Part 2, doc 06: Model and infrastructure cost comparison (revision 5.4)
 
-Phase 6, AI-assisted research direction. Revision 5.3, 2026-12-30. §0b restates every per-run cost
-and the month schedule for output caps that leave room for the models' thinking
-(`scripts/p6_ai_costs_rev53.py`, output `docs/phase6_7/results/p6_ai_costs_rev53.json`); it
-supersedes the cost and schedule tables in §0 and §0a. The rest of §0 (which models can run, batch
-only for Anthropic, no caching) still holds. §7 and §8 are kept as revision 5 wrote them and are
-superseded. §1 to §6 are unchanged. Revision 5.2's text of this document is in
-`../superseded/ai_06_COST_COMPARISON_rev5_2.md`; revision 5.1's in
-`../superseded/ai_06_COST_COMPARISON_rev5_1.md`; revision 5's in `ai_06_COST_COMPARISON_rev5.md`;
-revision 1 (`scripts/p6_ai_costs.py`, kept unchanged) in `../superseded/ai_06_COST_COMPARISON_v1.md`;
-its §4 (the return needed to pay for it) still holds and is not repeated here. No script makes an
-API call. This budget is a proposal, not spending approval.
+Phase 6, AI-assisted research direction. Revision 5.4, 2026-12-30. §0c adds the X1 pilot's cost and
+restates the five-month upper bounds (`scripts/p6_ai_costs_rev54.py`, output
+`docs/phase6_7/results/p6_ai_costs_rev54.json`); it supersedes the upper bounds and the schedule in
+§0b, whose typical costs still hold. §0 to §0a, §1 to §6 and the superseded §7 and §8 are as before.
+Revision 5.3's text of this document is in `../superseded/ai_06_COST_COMPARISON_rev5_3.md`, and the
+older revisions are listed there. No script makes an API call. This budget is a proposal, not
+spending approval.
 
-## 0b. Revision 5.3: caps that leave room for thinking
+## 0c. Revision 5.4: the pilot first, and upper bounds that count every permitted retry
+
+**The X1 pilot** (`scripts/x1_pilot_costs.py`, output `../results/x1_pilot_costs.json`; procedure in
+`experiments/ai/x1_pilot/PILOT.md`). About 14 companies, list prices, Anthropic batch.
+
+| Arm | Typical | Upper |
+|---|---|---|
+| claude-haiku-5-5 (batch, 25% repeated) | $0.04 | $0.09 |
+| gemini-3.5-flash-lite (25% repeated) | $0.27 | $0.59 |
+| claude-sonnet-5-6 (batch) | $0.56 | $1.47 |
+| claude-opus-5-6 (batch, 8 hard documents) | $0.37 | $1.18 |
+| **Base total** | **$1.23** | **$3.33** |
+| gemini-3.8-flash (optional) | $0.83 | $1.73 |
+
+With the optional arm the upper bound is $5.06. Cash at most about $5.59: Anthropic's $5 prepayment
+(what is left stays as credit) and Google billed after use.
+
+**Five-month upper bounds.** The revision 5.3 reserve counted one resend per cut-off item; the code
+permits two (at twice and four times the cap, at most 16,000 tokens), and an X6 quiz can be
+regenerated once. Revision 5.4 counts all of them. Typical costs and the caps are unchanged.
+
+| Per run, upper | Rev 5.3 | Rev 5.4 |
+|---|---|---|
+| X1 Haiku | $0.21 | $0.26 |
+| X1 Sonnet | $4.14 | $5.12 |
+| X1 Opus | $7.07 | $9.04 |
+| X2 Sonnet | $5.00 | $5.43 |
+| X6 quiz | $1.20 | $1.68 |
+
+| Month | Typical | Upper | Cash at upper | Largest reservation |
+|---|---|---|---|---|
+| M1 | $2.46 | $5.38 | $10.00 | $5.22 |
+| M2 | $4.39 | $8.35 | $8.35 | $0.41 |
+| M3 | $3.69 | $7.23 | $10.00 | $0.42 |
+| M4 | $3.74 | $7.72 | $7.29 | $6.07 |
+| M5 | $4.11 | $9.39 | $10.00 | $8.74 |
+| Total | $18.39 | $38.07 | $45.64 | |
+
+Every month stays within $10 at the upper bound, cash and largest reservation included. Cash counts
+prepayments in $5 steps, so some credit is left over. The ledger now takes a file lock for each
+reserve and settle, so concurrent runs on one machine cannot overspend a cap.
+
+## 0b. Revision 5.3: caps that leave room for thinking (upper bounds superseded by §0c)
 
 Haiku 5.5, Sonnet 5.6 and Opus 5.6 think by default (the adapter sends effort low), and on every
 provider the output cap includes thinking: Anthropic `max_tokens`, OpenAI `max_output_tokens`

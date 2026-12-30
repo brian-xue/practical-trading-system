@@ -25,8 +25,14 @@ benchmark at once (an intersection-union test):
   cards and on at least 8 drivers. The set holds the five single rules, their pre-declared averages,
   the mean of whatever rules exist on a card, and a guidance-else-consensus fallback, so mixing
   rules card by card is itself a member of the set.
-* **Interim.** After 24 cards (8 drivers): stop for futility if any eligible benchmark's statistic
-  is at or below zero. No early pass.
+* **Interim.** After two thirds of the planned cards (``interim_cards``: 24 of 36, 48 of 72): stop
+  for futility if any eligible benchmark's statistic is at or below zero. No early pass. (Revision
+  5.4: the code always used two thirds; one document said 24 cards for every journal size.)
+
+Revision 5.4: the sign-flip test assumes each driver's mean differential is symmetric about zero
+under the null. Equal expected loss does not imply that (the review's skewed counterexample passes
+28% of 36-card journals), so the sign-flip test is kept only as a descriptive statistic. The
+confirmatory tests, which need no symmetry, are in ``pts.research.e6_bounded``.
 
 ``old_rule_pass`` keeps the revision 4 / 4.1 rule so the counterexample stays reproducible.
 Nothing here reads data or touches a journal.
@@ -46,6 +52,11 @@ PAIR_WEIGHTS = (0.25, 0.5, 0.75)
 PAIR_MEMBERS = ("BA", "BG", "BH", "BS")
 MIN_COVERAGE = 0.5
 MIN_DRIVERS = 8
+
+
+def interim_cards(n_planned: int) -> int:
+    """The single interim point for code and documents: two thirds of the planned cards."""
+    return round(2 * n_planned / 3)
 
 
 @dataclass(frozen=True)
@@ -188,8 +199,11 @@ def evaluate(
     }
 
 
-def interim_futile(f_err, bench, scale, driver, *, names=SINGLES, n_interim: int = 24) -> np.ndarray:
-    """Futility at the interim: any eligible benchmark with statistic <= 0 on the first cards."""
+def interim_futile(f_err, bench, scale, driver, *, names=SINGLES, n_interim: int | None = None) -> np.ndarray:
+    """Futility at the interim: any eligible benchmark with statistic <= 0 on the first cards.
+    ``n_interim`` defaults to ``interim_cards`` of the journal's length (24 of 36, 48 of 72)."""
+    if n_interim is None:
+        n_interim = interim_cards(f_err.shape[-1])
     sl = slice(0, n_interim)
     sc = scale[..., sl] if np.ndim(scale) > 1 else scale[sl]
     r = evaluate(f_err[..., sl], bench[..., sl], sc, driver[sl], names=names, alpha=1.0)
@@ -202,8 +216,7 @@ def protocol_pass(f_err, bench, scale, driver, *, names=SINGLES, alpha=0.05, int
     final = evaluate(f_err, bench, scale, driver, names=names, alpha=alpha)["pass"]
     if not interim:
         return final
-    n_int = round(2 * f_err.shape[-1] / 3)
-    return final & ~interim_futile(f_err, bench, scale, driver, names=names, n_interim=n_int)
+    return final & ~interim_futile(f_err, bench, scale, driver, names=names)
 
 
 def iut_pmax(f_err, bench, scale, driver, *, names=SINGLES, loss="abs") -> np.ndarray:

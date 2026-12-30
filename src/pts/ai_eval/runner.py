@@ -14,7 +14,12 @@ off by the cap (``adapters.is_truncated``) is scored as ``truncated``, never as 
 is counted in the summary; a group or field kind with a cut-off answer has no verdict
 ("incomplete"). ``resend_truncated`` resends only cut-off answers, deliberately and capped: at most
 ``max_items`` per run, each at twice its previous cap (never above ``RESEND_CAP_MAX``), at most two
-resends per item, through the same budget guards; the later record wins."""
+resends per item, through the same budget guards; the later record wins.
+
+Revision 5.4: each record carries a ``binding`` (adapters.binding_for: model, effort, task, item id,
+system prompt and the full user message with the document). A saved answer is reused only when the
+binding matches; otherwise ``StaleRecord`` is raised, so a changed document, prompt, model or
+setting under an old item id never replays the old answer."""
 
 from __future__ import annotations
 
@@ -23,7 +28,15 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
-from .adapters import CAPS, MAX_ATTEMPTS, RESEND_CAP_MAX, Request, is_truncated
+from .adapters import (
+    CAPS,
+    MAX_ATTEMPTS,
+    RESEND_CAP_MAX,
+    Request,
+    StaleRecord,
+    adapter_binding,
+    is_truncated,
+)
 from .budget import Budget
 from .schemas import X2_SCHEMA, SchemaError, parse, x1_schema
 from .scoring import score_field, summarise_x1, summarise_x2, x1_verdicts
@@ -71,9 +84,11 @@ def recorded(out_path: Path) -> dict[str, dict]:
     return done
 
 
-def _record(req: Request, resp) -> dict:
+def _record(req: Request, resp, binding: str | None = None, effort: str | None = None) -> dict:
     return {
         "item_id": req.item_id,
+        "binding": binding,
+        "effort": effort,
         "text": resp.text,
         "model": resp.model,
         "usd": resp.usd,
@@ -86,10 +101,17 @@ def _record(req: Request, resp) -> dict:
 def call_record(req: Request, adapter, budget, done: dict, fh) -> dict:
     """The saved record for ``req`` (text, stop, cap, attempt), calling the adapter only if the item
     is not recorded yet."""
+    want = adapter_binding(adapter, req)
     if req.item_id in done:
-        return done[req.item_id]
+        rec = done[req.item_id]
+        if rec.get("binding") != want:  # revision 5.4: never replay a stale or unbound answer
+            raise StaleRecord(
+                f"{req.item_id}: the saved answer was for another document, prompt, model or setting "
+                f"(or was saved before revision 5.4); write to a new output file or a new item id"
+            )
+        return rec
     resp = adapter.call(req, budget)
-    rec = _record(req, resp)
+    rec = _record(req, resp, want, getattr(adapter, "effort", None))
     if not getattr(adapter, "records", True):
         return rec
     fh.write(json.dumps(rec) + "\n")
@@ -139,7 +161,7 @@ def resend_truncated(reqs: list[Request], adapter, budget, out_path: Path, *, ma
     with out_path.open("a") as fh:
         for r in todo:
             resp = adapter.call(r, budget)
-            rec = _record(r, resp)
+            rec = _record(r, resp, adapter_binding(adapter, r), getattr(adapter, "effort", None))
             if getattr(adapter, "records", True):
                 fh.write(json.dumps(rec) + "\n")
                 fh.flush()
@@ -172,6 +194,8 @@ def prefill_batch(reqs: list[Request], batch_runner, budget, out_path: Path, sta
     done = recorded(out_path)
     todo = [r for r in reqs if r.item_id not in done]
     caps = {r.item_id: (r.max_out, r.attempt) for r in reqs}
+    inner = getattr(batch_runner, "inner", batch_runner)
+    binds = {r.item_id: adapter_binding(inner, r) for r in reqs}
     resuming = getattr(batch_runner, "open_state", lambda p: None)(state_path) is not None
     if not todo and not resuming:
         return 0
@@ -183,6 +207,8 @@ def prefill_batch(reqs: list[Request], batch_runner, budget, out_path: Path, sta
             cap, attempt = caps.get(item_id, (None, 1))
             rec = {
                 "item_id": item_id,
+                "binding": binds.get(item_id),
+                "effort": getattr(inner, "effort", None),
                 "text": resp.text,
                 "model": resp.model,
                 "usd": resp.usd,

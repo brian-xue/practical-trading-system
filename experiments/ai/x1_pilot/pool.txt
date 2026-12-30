@@ -1,0 +1,47 @@
+# X1 pilot candidate pool (revision 5.4, 2026-12-30). One ticker per line: TICKER familiarity.
+# familiarity: f = familiar to the owner (networking, semis outside AI accelerators, hardware),
+#              p = partly familiar (software, payments, industrial tech), u = unfamiliar.
+# The owner may edit the familiarity column before the sample is drawn; after that the pool is
+# frozen with the sample manifest. Industry and fiscal year end are read from SEC, not from here.
+# None of these is in experiments/ai/x1/sample_tickers.txt (primary or reserve), a Track A company
+# or an AI-infrastructure supplier; select_sample.py refuses the pool otherwise.
+AKAM f
+CALX f
+VIAV f
+SWKS f
+QRVO f
+SLAB f
+LSCC f
+CRUS f
+ZBRA f
+DGII f
+NTCT f
+ADTN f
+ADSK p
+PTC p
+FICO p
+WEX p
+JKHY p
+BR p
+DOV p
+XYL p
+FAST p
+SNA p
+TYL p
+MANH p
+AFL u
+MKL u
+L u
+NTRS u
+STT u
+KIM u
+REG u
+EXR u
+BMRN u
+NBIX u
+CPB u
+CAG u
+CHD u
+CLX u
+DVN u
+APA u

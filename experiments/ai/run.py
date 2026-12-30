@@ -58,16 +58,53 @@ from pts.ai_eval.runner import (  # noqa: E402
     x1_requests,
     x2_request,
 )
-from pts.ai_eval.scoring import GoldField  # noqa: E402
+from pts.ai_eval.scoring import GOOD, GoldField, quote_supports  # noqa: E402
 from pts.ai_eval.synthetic import x1_filing, x2_items  # noqa: E402
 
 
 def run_to_run(first: list[dict], second: list[dict]) -> dict:
-    """Share of repeated fields whose outcome is the same in both runs (scored, not compared by text)."""
-    a = {(r["item_id"], r["field_id"]): r["outcome"] for r in first}
-    pairs = [(a[(r["item_id"][:-3], r["field_id"])], r["outcome"]) for r in second]
-    same = sum(x == y for x, y in pairs)
-    return {"fields": len(pairs), "same_outcome": same, "agreement": same / len(pairs) if pairs else None}
+    """Run-to-run agreement on repeated fields (revision 5.4).
+
+    A pair is eligible only when neither answer was cut off by the cap and neither gold field is
+    incomplete; cut-off answers are counted, never compared. Agreement is on the answer itself
+    (status, value, unit and period, normalised: ``answer_key``), not on the outcome label, and it
+    is split so a reproducible error is not read as reliability:
+    - same_answer_correct: both answers identical and correct;
+    - same_answer_error: both identical and wrong (a consistent error);
+    - same_outcome_different_answers: both scored the same way (say, wrong_value) but with
+      different answers (a consistently classified error, not a consistent answer);
+    - different_outcome: the two runs were scored differently."""
+    skip = {"truncated", "gold_invalid"}
+    a = {(r["item_id"], r["field_id"]): r for r in first}
+    pairs, n_cut = [], 0
+    for r in second:
+        x = a.get((r["item_id"][:-3], r["field_id"]))
+        if x is None:
+            continue
+        if x["outcome"] in skip or r["outcome"] in skip:
+            n_cut += 1
+            continue
+        pairs.append((x, r))
+
+    def key(r):
+        return r.get("answer_key", r["outcome"])
+
+    same_ans = [(x, y) for x, y in pairs if key(x) == key(y)]
+    good = [(x, y) for x, y in same_ans if x["outcome"] in GOOD]
+    n = len(pairs)
+    return {
+        "eligible_pairs": n,
+        "excluded_cut_off_or_invalid": n_cut,
+        "same_answer": len(same_ans),
+        "same_answer_correct": len(good),
+        "same_answer_error": len(same_ans) - len(good),
+        "same_outcome_different_answers": sum(
+            x["outcome"] == y["outcome"] and key(x) != key(y) for x, y in pairs
+        ),
+        "different_outcome": sum(x["outcome"] != y["outcome"] for x, y in pairs),
+        "agreement": len(same_ans) / n if n else None,
+        "agreement_correct": len(good) / n if n else None,
+    }
 
 
 def _x1_answer(gold: list[GoldField], doc: str, rng: random.Random, noisy: bool) -> str:
@@ -75,8 +112,15 @@ def _x1_answer(gold: list[GoldField], doc: str, rng: random.Random, noisy: bool)
     fields = {}
     for g in gold:
         lines = [ln for ln in doc.splitlines() if ln.strip()]
+        probe = {"status": "found", "value": g.value, "unit": g.unit, "period": g.period}
         quote = next(
-            (ln for ln in lines if g.quote_contains and g.quote_contains in ln), lines[min(3, len(lines) - 1)]
+            (
+                ln
+                for ln in lines
+                if (not g.quote_contains or g.quote_contains in ln)
+                and quote_supports(g, {**probe, "quote": ln})[0]
+            ),
+            lines[min(3, len(lines) - 1)],
         )
         rec = {
             "status": g.status,
@@ -129,8 +173,10 @@ class _ReplayOnly:
 
     records = False  # never write a placeholder: a missing answer stays missing (revision 5.2)
 
-    def __init__(self, model: str):
-        self.model, self.missing = model, []
+    def __init__(self, model: str, effort: str = "low"):
+        # the effort is part of each record's binding (revision 5.4); "low" is what the paid
+        # adapters and the batch use here, so the batch answers match
+        self.model, self.effort, self.missing = model, effort, []
 
     def call(self, req, budget=None):
         self.missing.append(req.item_id)

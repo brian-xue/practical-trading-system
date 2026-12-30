@@ -56,6 +56,18 @@ guidance_revision is screening only at X1's size, its 2% ceiling unchanged; and 
 what a yes to X1 month 1 commits Brian to. Costs restated over five months (month 1 about $2.46
 typical, $4.34 at most). See `CORRECTIONS_2026-12-30_REV5_3.md` and `EXECUTION_CHECKLIST_REV5_3.md`;
 revision 5.2 copies of the changed documents are in `superseded/` (suffix `_rev5_2`).
+**Revision 5.4** (2026-12-30) answers an independent review of revision 5.3; every finding was
+reproduced and confirmed. X1 scoring checks unit dimension, the XBRL fiscal period and that a quote
+carries its value; a missing population or a going-concern field with no positives can no longer
+pass, and going concern gets recall; repeatability leaves out cut-off pairs and splits consistent
+errors from consistent answers. The spending ledger is locked across processes and settles in the
+hold's month, and upper bounds count every permitted resend (five months $18.39 typical, $38.07 at
+most). For E6, the sign-flip test assumes symmetry and is now descriptive; bounded tests with a
+guaranteed level need about 200+ cards (doc 14 §12); the interim is futility only at two thirds.
+X2 decisions run in code, X6 stages run separately under a second seal, recorded answers are bound
+to their inputs. A small X1 pilot (`../../experiments/ai/x1_pilot/PILOT.md`, about $1.23 typical,
+$3.33 at most, 2-3 days) now comes first. See `CORRECTIONS_2026-12-30_REV5_4.md` and
+`EXECUTION_CHECKLIST_REV5_4.md`.
 
 **Part 2: AI-assisted research** (same day, separate commit). A new Phase 6 direction in `ai/`:
 whether AI agents widen the researchable universe, how human and AI judgement compare, an agent
@@ -95,7 +107,12 @@ information than as an income source, and as instruments only in accounts of rou
 | `14_E6_EVALUATION_REV5.md` | revision 5: the E6-1 and E6-2 rules (scaled loss, driver sign-flip test against every benchmark), the review's counterexample, scoring methods compared, end-to-end simulation, cards needed, limitations |
 | `CORRECTIONS_2026-12-29_REV5.md` | revision 5: each finding of the review of revision 4.1, its reproduction, what changed, before and after |
 | `EXECUTION_CHECKLIST_REV5.md` | revision 5 (superseded by revision 5.1): what X1, X2 and X6 need before they can run |
-| `EXECUTION_CHECKLIST_REV5_3.md` | revision 5.3 (current): what changed, the order of work on Brian's Mac, per-run costs with thinking-sized caps and the batch reservations, the five-month schedule, Brian's hours, one decision rule for every floor, what a yes to month 1 commits him to, known limits |
+| `EXECUTION_CHECKLIST_REV5_4.md` | revision 5.4 (current): what changed, the X1 pilot first, the five-month plan with restated upper bounds, Brian's hours, the decision rules, the decisions that need him, known limits |
+| `CORRECTIONS_2026-12-30_REV5_4.md` | revision 5.4: each review finding with before and after evidence and the tests that fail on revision 5.3 |
+| `results/p6p7_rev54_review_probe_before_after.txt` | the reviewer's probe run unchanged on revision 5.3 and on revision 5.4 |
+| `results/p6_ai_costs_rev54.json`, `results/x1_pilot_costs.json` | outputs of `scripts/p6_ai_costs_rev54.py` and `scripts/x1_pilot_costs.py` |
+| `results/p6p7_rev54_stats.json` | output of `scripts/p6p7_rev54_stats.py` (E6 counterexamples, level and power of the bounded tests, human-AI design power) |
+| `EXECUTION_CHECKLIST_REV5_3.md` | revision 5.3 (superseded by revision 5.4): what changed, the order of work on Brian's Mac, per-run costs with thinking-sized caps and the batch reservations, the five-month schedule, Brian's hours, one decision rule for every floor, what a yes to month 1 commits him to, known limits |
 | `CORRECTIONS_2026-12-30_REV5_3.md` | revision 5.3: the four gaps found before the X1 lock, each with before and after and the tests that fail on revision 5.2 |
 | `results/p6_ai_costs_rev53.json` | output of `scripts/p6_ai_costs_rev53.py` (caps, per-run typical, upper and batch peak, five-month schedule) |
 | `results/p6_rev53_before_after.json` | output of `scripts/p6_rev53_before_after.py` run on the revision 5.2 commit and on revision 5.3 |
@@ -128,7 +145,7 @@ and `src/pts/research/agent_votes.py`, tests in `tests/test_p6p7_rev5.py`;
 `uv run python scripts/p6p7_rev5.py` (about 30 minutes; `--quick` for a short check) and
 `uv run python scripts/p6_ai_costs_rev5.py` (seconds, no API calls). AI experiment harness:
 `src/pts/ai_eval/` and `experiments/ai/`, tests in `tests/test_ai_eval.py` and (revision 5.1)
-`tests/test_ai_eval_e2e.py`, (revision 5.2) `tests/test_ai_eval_rev52.py` and (revision 5.3) `tests/test_ai_eval_rev53.py`;
+`tests/test_ai_eval_e2e.py`, (revision 5.2) `tests/test_ai_eval_rev52.py` and (revision 5.3) `tests/test_ai_eval_rev53.py`, (revision 5.4) `tests/test_ai_eval_rev54.py`, `tests/test_e6_bounded_rev54.py` and `tests/test_x1_pilot.py`;
 `uv run python scripts/p6_ai_costs_rev53.py` restates the experiment costs. It refuses any paid call unless a live flag, an environment switch, a monthly cap and a
 verified protocol lock are all present.
 

@@ -1,4 +1,10 @@
-# 14 E6-1 and E6-2 evaluation (revision 5)
+# 14 E6-1 and E6-2 evaluation (revision 5, amended in revision 5.4)
+
+> **Revision 5.4 (2026-12-30).** The review of revision 5.3 found that the sign-flip test behind
+> §3 assumes something the protocol never stated, and that E6-2's McNemar test ignores drivers.
+> Both findings are correct. §12 gives the evidence and the replacement tests. Until Brian
+> chooses between the options in §12.5, the sign-flip p-value is descriptive only, and 36 cards
+> remain a learning journal.
 
 Phase 6/7, revision 5, 2026-12-29. This document replaces the scoring rule of doc 13 §3 (the
 'wins against the best benchmark, 25 of 36' gate) and the E6-2 gate of doc 12. Doc 13's three
@@ -36,7 +42,7 @@ larger than BG's, and the forecast is BA. The finding is correct. Two things cau
    different member through.
 
 Revision 5 on the same journal: p = 1 against BA (a copy ties on every card),
-so it fails; the interim look at 24 cards already stops it for futility (yes).
+so it fails; the interim look (two thirds of the cards, 24 of 36) already stops it for futility (yes).
 This case is a regression test (`test_review_counterexample_old_rule_passes_new_rule_fails`).
 
 **Does revision 4.1 escape it?** The review's journal is against revision 4 (single rules only).
@@ -86,8 +92,8 @@ For forecast f and benchmark b on card i with declared scale s_i:
   eligible the journal cannot pass (`test_no_eligible_benchmark_cannot_pass`). Because each
   component test has size 0.05 and all must reject, the false-pass rate is at most 0.05 against
   whichever benchmark is truly best, without a multiplicity correction.
-- **Interim.** After 24 resolved cards (8 drivers): stop for futility if any eligible benchmark's
-  statistic is zero or below. No early pass, so the interim cannot raise the false-pass rate.
+- **Interim.** After two thirds of the planned cards (24 of 36, 48 of 72, 64 of 96): stop for
+  futility if any eligible benchmark's statistic is zero or below. No early pass, so the interim cannot raise the false-pass rate.
 - **Missing outcomes.** A void card (company acquired, quantity no longer reported) is dropped
   from every comparison and reported; it is never a win or a loss.
 
@@ -203,7 +209,9 @@ Power of the revision 5 rule by journal size and significance level (base world 
 | 96 (32) | 0.05 | 6.3% | 27.3% | 51.7% | 92.1% | 0.4% |
 | 96 (32) | 0.1 | 17.4% | 45.2% | 70.5% | 96.3% | 0.4% |
 
-The interim look in the larger journals stays at 24 cards. With more than 16 drivers the sign-flip
+The interim look is at two thirds of the planned cards (48 of 72, 64 of 96). Revision 5.4: an
+earlier version of this sentence said 24 cards for every size; the simulation code always used two
+thirds, so no number in this document changes. With more than 16 drivers the sign-flip
 test uses 4,096 random flips instead of full enumeration.
 
 ## 7. What this means for E6-1
@@ -291,3 +299,111 @@ across units; one huge card cannot dominate; low-coverage benchmarks are not eli
 benchmark means no pass; the averages are in the set; the sign flip is exact; the win-count IUT
 fails a copy; the convex guard fails an in-sample combination; an E6-2 copy of history cannot pass;
 E6-2 needs enough differing calls.
+
+## 12. Revision 5.4: what the tests guarantee, assume and only measure
+
+Code: `src/pts/research/e6_bounded.py`. Simulation: `scripts/p6p7_rev54_stats.py` (2,000 journals
+per world and size; 600 for the human-AI design) writes `results/p6p7_rev54_stats.json`. Tests:
+`tests/test_e6_bounded_rev54.py`. Every figure below is read from that JSON file; the Monte Carlo
+standard error of a rate near 5% is about 0.5 points.
+
+### 12.1 The two counterexamples, reproduced exactly
+
+**E6-1, asymmetric loss.** Forecast 10, BA 19, the other rules 20 to 23 (pp). Each driver's outcome
+is 14 with probability 0.9 and 19 otherwise, the same on its three cards. Then E|10 − Y| = 4.5 =
+E|19 − Y|: the forecast is no better than BA. Exact enumeration over the number of rare drivers:
+
+| Cards | P(no rare outcome) | Sign-flip false pass | Hoeffding | Betting |
+|---|---|---|---|---|
+| 36 | 0.282 | 0.282 | 0 | 0 |
+| 72 | 0.080 | 0.080 | 0 | 0 |
+| 96 | 0.034 | 0.156 | 0 | 0 |
+
+The sign-flip test passes whenever no rare outcome occurs, because it assumes each driver's mean
+differential is symmetric about zero under the null. Equal expected loss does not imply symmetry.
+The finding is correct.
+
+**E6-2, linked calls.** 7 drivers of 3 perfectly linked calls, the outcome side a fair coin per
+driver, forecast and rules equally good in expectation. Exact over all 128 patterns: the revision 5
+McNemar test passes 22.7% at a nominal 5%; the driver-level Hoeffding and betting tests pass 0.8%.
+The finding is correct.
+
+### 12.2 Three kinds of claim
+
+| Kind | Claim | Rests on |
+|---|---|---|
+| **Guaranteed (proof)** | Hoeffding and betting tests have false-pass rate at most 5% against every eligible benchmark | Drivers independent; each card's bound c_i = abs(x_f − x_b)/s_i fixed at sealing (triangle inequality), so no shape, skew or tail assumption |
+| **Guaranteed (proof)** | The futility-only interim at two thirds of the cards never raises the false-pass rate | It can only remove passes |
+| **Guaranteed (proof)** | Intersection-union over benchmarks needs no multiplicity correction | Every component must reject |
+| **Assumption** | The sign-flip test is valid | Each driver's mean differential symmetric about 0 under the null. Not implied by the protocol; fails in 12.1 |
+| **Assumption** | Drivers are independent | Distinct economic drivers chosen at sealing. A common shock breaks it |
+| **Empirical** | How much a common shock matters; power in every world below | Simulation of stated worlds only |
+
+### 12.3 False-pass rates and power (simulated)
+
+Skewed worlds (the 12.1 structure with noise; drivers independent unless stated):
+
+| World | Cards | Sign-flip | Hoeffding | Betting |
+|---|---|---|---|---|
+| Skewed null | 36 | 28.9% | 0 | 0 |
+| Skewed null | 96 | 14.2% | 0 | 0 |
+| Skewed null, common factor 0.5 | 36 | 58.1% | 0 | 0 |
+| Skewed null, common factor 0.5 | 96 | 56.2% | 0 | 0 |
+| Forecast 2 pp better | 36 | 66.3% | 0 | 3.2% |
+| Forecast 2 pp better | 72 | 84.9% | 0 | 32.2% |
+| Forecast 2 pp better | 96 | 92.5% | 1.7% | 57.9% |
+
+Symmetric worlds (revision 5 family; worst null over the copies and mixtures; power for an
+informed forecaster removing half the error left by the best benchmark, q = 0.5):
+
+| World | Cards | Sign-flip worst null | Sign-flip power | Hoeffding power | Betting power |
+|---|---|---|---|---|---|
+| Base | 36 | 0 | 30.4% | 0 | 0 |
+| t4 tails | 36 | 0 | 24.5% | 0 | 0 |
+| Within-driver correlation 0.8 | 36 | 0.05% | 16.0% | 0 | 0 |
+| Base | 72 | 0.05% | 76.4% | 0.9% | 0.6% |
+| Base | 96 | 0.05% | 91.7% | 6.5% | 10.2% |
+| t4 tails | 96 | 0 | 82.7% | 5.0% | 2.9% |
+| Within-driver correlation 0.8 | 96 | 0 | 74.1% | 6.0% | 3.9% |
+| Base | 192 | 0.4% | 100% | 72.2% | 92.4% |
+| Base | 300 | 1.1% | 100% | 99.1% | 100% |
+
+E6-2 (driver-level, within-driver correlation 0.6): the revision 5 McNemar test stays near 1% on
+these nulls (it fails only when links are near perfect, 12.1), while the bounded tests reach 7.8%
+power at 96 cards at most.
+
+### 12.4 What follows
+
+- **No test of any kind can do much better at 36 cards.** On the no-rare path of 12.1 the data are
+  identical to those of a forecaster who is 9 pp better on every card. A test with false-pass rate
+  at most 5% in the null world must pass that path with probability at most 0.05 / 0.282 = 0.177,
+  so its power against that clearly better forecaster is at most 17.7%. This is a proof about the
+  design, not a property of the chosen statistic.
+- **36 cards stay a descriptive learning journal**, as in revision 5. Nothing in revision 5.4 makes
+  a confirmatory claim possible at that size.
+- **The bounded tests are valid without symmetry but need far larger journals**: they reach useful
+  power only around 192 to 300 cards (years at the planned pace).
+- **Thresholds are unchanged** (5%, every eligible benchmark, the same eligibility). None was
+  loosened to recover power.
+
+### 12.5 Decision for Brian (not taken here)
+
+(a) Keep the sign-flip test as the reported statistic, state symmetry as an explicit assumption,
+and add a pre-registered skew check (report the share of drivers whose differential distribution is
+visibly one-sided). Usable power at 72 to 96 cards, but no guarantee under skew.
+
+(b) Make the bounded betting test the confirmatory rule. Guaranteed under driver independence,
+but a confirmatory result needs about 200 or more cards.
+
+Either way E6-1 at 36 cards is reported descriptively, with both statistics shown.
+
+### 12.6 Human-AI design (doc ai/03)
+
+The revision 5 power calculation flipped an independent coin per item. The actual design assigns
+1:1 in permuted blocks of 4 within each familiarity stratum. Revision 5.4 tests "the AI review
+improves more than the time-matched review" by re-randomisation under that design
+(`rerandomization_p`), which is valid at any level whatever the dependence between items, because
+the only randomness it uses is the assignment's own. Power for the AI effect beyond the time
+benefit (time benefit 0.1, adoption 0.5): 10.8% at 36 items, 16.7% at 72, 24.8% at 144 (the old
+calculation gave 7.8%, 13.8%, 21.3%). False pass with no AI effect: 0 to 6.7% across the nine rows (Monte Carlo SE
+about 0.9 points at 600 runs; a design-based test is exact by construction). The human-AI comparison stays descriptive at the planned size.

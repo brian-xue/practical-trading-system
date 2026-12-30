@@ -17,6 +17,7 @@ from pts.ai_eval import adapters
 from pts.ai_eval.adapters import LiveCallRefused, TransportError
 from pts.ai_eval.budget import Budget, BudgetExceeded
 from pts.ai_eval.prices import call_cost
+from pts.ai_eval.scoring import GoldField, quote_supports
 
 ROOT = Path(__file__).resolve().parents[1]
 AI = ROOT / "experiments" / "ai"
@@ -207,6 +208,8 @@ def test_x1_builder_selection_track_a_and_gold(x1_data):
     assert per["revenue"]["ask"] == "for the period from 2026-01-01 to 2026-03-31"
     assert per["cash_and_equivalents"]["ask"] == "as of 2026-03-31"
     assert per["fiscal_period"]["value"] == "Q1FY2026"
+    assert per["revenue"]["period"] == "Q1FY2026"  # revision 5.4: XBRL gold carries its period
+    assert audit["xbrl_without_period"] == []
     assert "operating_cash_flow" not in per  # tagged in XBRL, absent from the text sent
     assert {
         "doc_id": "AAA-2026-05-05-periodic",
@@ -271,13 +274,11 @@ def _gold_answer(user: str, gold_by_doc: dict, docs: dict) -> str:
                 "quote": None,
             }
         else:
-            fields[g["field_id"]] = {
-                "status": "found",
-                "value": g["value"],
-                "unit": g["unit"],
-                "period": g["period"],
-                "quote": docs[did][:40],
-            }
+            rec = {"status": "found", "value": g["value"], "unit": g["unit"], "period": g["period"]}
+            gf = GoldField(**{k: g[k] for k in ("field_id", "kind", "status", "value", "unit", "period")})
+            lines = [ln.strip() for ln in docs[did].splitlines() if ln.strip()]
+            quote = next((ln for ln in lines if quote_supports(gf, {**rec, "quote": ln})[0]), docs[did][:40])
+            fields[g["field_id"]] = {**rec, "quote": quote}
     return json.dumps({"fields": fields})
 
 
@@ -382,7 +383,10 @@ def paid_env(tmp_path, monkeypatch):
 
 
 def _ledger(path: Path) -> list[dict]:
-    return [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+    """Ledger lines that carry money. Revision 5.4 adds a zero-dollar `dispatched` marker after each
+    reservation; it changes no amount, so these tests leave it out."""
+    rows = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+    return [r for r in rows if not r.get("dispatched")]
 
 
 def _x1_answerer(d: Path):
@@ -874,7 +878,7 @@ def test_x1_repeat_share_measures_run_to_run_agreement(x1_data, paid_env, tmp_pa
     n_docs = len(json.loads((x1_data / "items.json").read_text()))
     assert len(stub.calls) == n_docs + round(n_docs * 0.5)
     rr = res["summary"]["run_to_run"]
-    assert rr["agreement"] == 1.0 and rr["fields"] > 0
+    assert rr["agreement"] == 1.0 and rr["eligible_pairs"] > 0
     assert res["summary"]["numeric"]["n_filings"] == 3  # repeats are scored apart, not pooled
 
 
