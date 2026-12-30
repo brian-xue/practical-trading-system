@@ -11,12 +11,16 @@ uses; a saved answer is replayed only for the document and prompt it answered (r
 so an answer from another dataset cannot be scored here. It writes pilot_report.json and
 pilot_report.md next to the runs:
 
-- per method: correct share with an exact 95% interval, by gold source and document kind, by
+- per method: correct share with a 90% interval clustered by company (the confirmatory scorer's
+  ``cluster_bootstrap``: fields of one company are not independent), by gold source and document kind, by
   difficult case (cases.json), outcome counts (wrong value, unit, period, unsupported quote, false
   abstention, invented value), truncated answers, going-concern recall, cost from the saved records;
 - XBRL coverage: how many of the asked fields XBRL can answer at all (the deterministic baseline);
-- systematic errors: a (field, outcome) pair seen at least twice for a method, and fields every
-  model got wrong, which point at the gold or the prompt before they point at the models;
+- systematic errors: a (field, outcome) pair seen at least twice for a method, and fields that every
+  model which answered them got wrong (at least two models), which point at the gold or the prompt
+  before they point at the models;
+- unverified gold: XBRL fields the owner's audit disputed (``verified: false``) are left out of every
+  share, error count and screen, and counted and listed instead, as the confirmatory scorer does;
 - the flagship subset: every method on the same hard documents as the flagship;
 - the small-model question: on routine fields (XBRL-tagged, periodic reports), does a cheap model make
   at most one error more than the mid-tier model and no unit or period error? The answer is a
@@ -39,7 +43,7 @@ sys.path.insert(0, str(HERE.parents[2] / "src"))
 from pts.ai_eval.adapters import PRICES, RecordedAdapter  # noqa: E402
 from pts.ai_eval.datasets import load_x1  # noqa: E402
 from pts.ai_eval.runner import load_prompt, run_x1  # noqa: E402
-from pts.ai_eval.scoring import exact_bounds  # noqa: E402
+from pts.ai_eval.scoring import cluster_bootstrap  # noqa: E402
 
 GOOD = {"correct", "correct_abstention"}
 SKIP = {"truncated", "gold_invalid"}
@@ -86,14 +90,20 @@ def replay(data: Path, model: str, path: Path) -> list[dict]:
 
 
 def share(rows: list[dict]) -> dict:
+    """Correct share with the confirmatory scorer's 90% interval over whole companies (rows carry the
+    company as ``filing_id``), so ten fields of one company count as one cluster, not ten trials."""
     rs = [r for r in rows if r["outcome"] not in SKIP]
     k = sum(r["outcome"] in GOOD for r in rs)
-    lo, hi = exact_bounds(k, len(rs), conf=0.975) if rs else (float("nan"), float("nan"))
+    groups: dict[str, list[int]] = {}
+    for r in rs:
+        groups.setdefault(str(r.get("filing_id", r["item_id"])), []).append(int(r["outcome"] in GOOD))
+    _m, lo, hi = cluster_bootstrap(groups) if rs else (None, None, None)
     return {
         "n": len(rs),
         "correct": k,
+        "companies": len(groups),
         "share": round(k / len(rs), 3) if rs else None,
-        "interval95": [round(lo, 3), round(hi, 3)] if rs else None,
+        "interval90_by_company": [round(lo, 3), round(hi, 3)] if rs else None,
     }
 
 
@@ -187,11 +197,16 @@ def report(data: Path, runs: Path, hard: Path | None = None) -> dict:
         else set()
     )
     by_method, out = {}, {"exploratory": True, "methods": {}}
+    unverified: set[tuple[str, str]] = set()
     for name, model, path in methods(runs):
         src = hard if (name == FLAGSHIP and hard) else data
-        rows = replay(src, model, path)
+        replayed = replay(src, model, path)
+        # Disputed XBRL gold is reported, not scored: it would count a right answer as wrong.
+        rows = [r for r in replayed if r.get("verified", True)]
+        unverified |= {(r["item_id"], r["field_id"]) for r in replayed if not r.get("verified", True)}
         by_method[name] = rows
         d = describe(rows, cases)
+        d["unverified_gold_rows"] = len(replayed) - len(rows)
         d["cost_usd"] = cost(path)
         d["data"] = str(src)
         summ = path.with_suffix(".summary.json")
@@ -199,15 +214,8 @@ def report(data: Path, runs: Path, hard: Path | None = None) -> dict:
             d["run_to_run"] = json.loads(summ.read_text()).get("run_to_run")
         out["methods"][name] = d
     out["xbrl_coverage"] = xbrl_coverage(data)
-    llm = [m for m in by_method if m != "regex"]
-    wrong = Counter()
-    for m in llm:
-        for r in by_method[m]:
-            if r["outcome"] not in GOOD | SKIP:
-                wrong[(r["item_id"], r["field_id"])] += 1
-    out["every_model_wrong"] = [
-        {"item": i, "field": f} for (i, f), n in sorted(wrong.items()) if llm and n == len(llm)
-    ]
+    out["unverified_gold"] = [{"item": i, "field": f} for i, f in sorted(unverified)]
+    out["every_model_wrong"] = every_model_wrong(by_method)
     if hard_ids:
         out["flagship_subset"] = {
             m: share([r for r in rows if r["item_id"] in hard_ids]) for m, rows in sorted(by_method.items())
@@ -217,6 +225,27 @@ def report(data: Path, runs: Path, hard: Path | None = None) -> dict:
     return out
 
 
+def every_model_wrong(by_method: dict[str, list[dict]]) -> list[dict]:
+    """Rows that every model which answered them got wrong, where at least two models answered. The
+    flagship sees only the hard documents, so the count is per row, over the models that scored it
+    (a truncated or invalid-gold row is not an answer); the rule baseline is not a model."""
+    answered, wrong = Counter(), Counter()
+    for m, rows in by_method.items():
+        if m == "regex":
+            continue
+        for r in rows:
+            if r["outcome"] in SKIP:
+                continue
+            key = (r["item_id"], r["field_id"])
+            answered[key] += 1
+            wrong[key] += r["outcome"] not in GOOD
+    return [
+        {"item": i, "field": f, "models": answered[(i, f)]}
+        for (i, f) in sorted(answered)
+        if answered[(i, f)] >= 2 and wrong[(i, f)] == answered[(i, f)]
+    ]
+
+
 def markdown(rep: dict) -> str:
     lines = [
         "# X1 pilot report (exploratory)",
@@ -224,14 +253,18 @@ def markdown(rep: dict) -> str:
         "About 14 companies: every interval below is wide. Nothing here is a pass, a fail or a sign of "
         "production readiness; it points at errors to fix and questions for the larger study.",
         "",
-        "| Method | Correct | 95% interval | Truncated | Cost (USD) |",
-        "|---|---|---|---|---|",
+        "Intervals are 90%, clustered by company (fields of one company are not independent).",
+        "",
+        "| Method | Correct | Companies | 90% interval | Truncated | Unverified gold left out | Cost (USD) |",
+        "|---|---|---|---|---|---|---|",
     ]
     for m, d in rep["methods"].items():
         a = d["all"]
-        iv = f"{a['interval95'][0]:.2f} to {a['interval95'][1]:.2f}" if a["interval95"] else "n/a"
+        iv = a["interval90_by_company"]
+        iv = f"{iv[0]:.2f} to {iv[1]:.2f}" if iv else "n/a"
         lines.append(
-            f"| {m} | {a['correct']} of {a['n']} | {iv} | {len(d['truncated_items'])} | {d['cost_usd']:.4f} |"
+            f"| {m} | {a['correct']} of {a['n']} | {a['companies']} | {iv} | {len(d['truncated_items'])} "
+            f"| {d['unverified_gold_rows']} | {d['cost_usd']:.4f} |"
         )
     c = rep["xbrl_coverage"]
     lines += [
@@ -261,8 +294,13 @@ def markdown(rep: dict) -> str:
         lines.append("")
     if rep.get("every_model_wrong"):
         lines.append(
-            "Every model wrong (check the gold first): "
-            + ", ".join(f"{x['item']} {x['field']}" for x in rep["every_model_wrong"])
+            "Every model that answered got it wrong (check the gold first): "
+            + ", ".join(f"{x['item']} {x['field']} ({x['models']} models)" for x in rep["every_model_wrong"])
+        )
+    if rep.get("unverified_gold"):
+        lines.append(
+            "Unverified gold, left out of every figure above: "
+            + ", ".join(f"{x['item']} {x['field']}" for x in rep["unverified_gold"])
         )
     if rep.get("untested_cases"):
         lines.append("Difficult cases the sample did not reach: " + ", ".join(rep["untested_cases"]))

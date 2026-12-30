@@ -43,6 +43,22 @@ sys.path.insert(0, str(HERE.parent / "x1"))
 
 from common_edgar import TRACK_A_EXCLUDED  # noqa: E402
 
+
+def _x1_build_dataset():
+    """x1/build_dataset.py, loaded by its path. A plain ``import build_dataset`` takes whichever
+    build_dataset is already in sys.modules or first on the path, and x2 has one too (a test run
+    that imported x2's first made the pilot read x2's ticker list)."""
+    import importlib.util
+
+    name = "x1_build_dataset_for_pilot"
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, HERE.parent / "x1" / "build_dataset.py")
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+    return sys.modules[name]
+
+
 SEED = 20270115  # not the confirmatory seed (20270104)
 PER_STRATUM = 4
 N_GOING_CONCERN = 2
@@ -72,9 +88,7 @@ def read_pool(path: Path) -> list[tuple[str, str]]:
 
 
 def confirmatory_tickers() -> set[str]:
-    from build_dataset import ticker_list
-
-    primary, reserve = ticker_list(HERE.parent / "x1" / "sample_tickers.txt")
+    primary, reserve = _x1_build_dataset().ticker_list(HERE.parent / "x1" / "sample_tickers.txt")
     return {t.partition("=")[0] for t in primary + reserve}
 
 
@@ -113,10 +127,9 @@ def sic_division(sic) -> str:
 
 
 def fetch_meta(tickers: list[str]) -> dict[str, dict]:
-    from build_dataset import ticker_map
     from common_edgar import get_json
 
-    tmap = ticker_map()
+    tmap = _x1_build_dataset().ticker_map()
     out = {}
     for t in tickers:
         if t not in tmap:

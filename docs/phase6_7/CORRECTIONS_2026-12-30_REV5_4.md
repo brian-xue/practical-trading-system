@@ -141,3 +141,29 @@ Full text: doc 14 §12. Summary:
 
 The accuracy floors, hallucination ceilings, alpha, the benchmark set, the X1 lock procedure and
 the Track A restrictions. Revision 5.3 records and results are kept.
+
+## Addendum: second review of the pilot scripts (2026-12-30)
+
+A review of commit c8b9b42 found five faults in the pilot scripts. Each is fixed, with a test in
+`tests/test_x1_pilot.py` that fails on c8b9b42:
+
+1. **Rows every model got wrong.** `compare.py` required every model to have answered a row,
+   counting the flagship, which answers only the 8 hard documents, so a row that the three other
+   models all missed on any other document was never listed. A row is now listed when every model
+   that scored it got it wrong and at least two models scored it (truncated and invalid-gold rows
+   are not answers; the rule baseline is not a model).
+2. **Unverified gold.** `compare.py` scored XBRL fields that the owner's spot audit disputes
+   (`verified: false`). They are now left out of every share, error count, the going-concern
+   figures and the small-model screen, as in the confirmatory scorer, and counted
+   (`unverified_gold_rows`) and listed (`unverified_gold`) instead.
+3. **Intervals.** The "exact 95% interval" treated every field as an independent trial. The report
+   now uses the confirmatory scorer's `cluster_bootstrap` over companies (90%, the more conservative
+   of the cluster bootstrap and the exact bound with n = companies), labelled as such.
+4. **Stop at the cap.** `run.py` now turns `BudgetExceeded` into one line, `stopped at the cap: ...`,
+   with exit code 1, so the step 9 smoke runs end with a message, not a traceback. The answers
+   recorded before the stop are kept.
+5. **Module order.** `select_sample.py` imported `build_dataset` by name and could pick up
+   `x2/build_dataset.py` when a test or session had loaded it first. It now loads
+   `x1/build_dataset.py` by its path.
+
+No threshold, cost figure, sample rule or confirmatory script changed.

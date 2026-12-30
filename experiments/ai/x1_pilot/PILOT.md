@@ -19,7 +19,9 @@ labelling time. It looks for four things:
 
 What it cannot show:
 
-- About 14 companies give about 50 to 90 scored fields. Every interval is wide.
+- About 14 companies give about 50 to 90 scored fields. Every interval is wide. The report's intervals are 90%
+  and clustered by company, as in the confirmatory scorer, because fields of one company are not
+  independent: with 14 companies they are as wide as 14 trials, not 50 to 90.
 - No field kind can reach the confirmatory floors at this size.
 - With about 2 going-concern positives, recall is an anecdote and not a rate.
 
@@ -135,7 +137,7 @@ own XBRL facts, with the period checked (revision 5.4). Two kinds of check stay 
 |---|---|---|
 | Manual labels (largest customer and going concern per report; guidance and revision per release) | About 50 rows | About 1 h |
 | Spot audit of XBRL values against the document text | 10 values | About 15 min |
-| Gold review where every model is wrong (the report lists these rows first, because a common error usually means the gold or the prompt is wrong) | | About 15 min |
+| Gold review where every model that answered a row is wrong, with at least two models (the report lists these rows first, because a common error usually means the gold or the prompt is wrong; the flagship answers only the hard documents, so a row counts the models that scored it) | | About 15 min |
 | Reading the report and deciding | | About 1 h |
 
 In total that is about 2.5 to 3 hours of his time.
@@ -179,7 +181,8 @@ runs. Google bills after use. Together that is about $5.59 at most.
 | A pinned filing has no earnings release | Fewer releases than costed | Expected for distressed issuers; the cost table already assumes about 0.8 releases per company |
 | Answers cut off at the cap | `truncated_items` in the summary | Resend up to the limit above; above that, nothing is sent, and the cap is a decision |
 | A saved answer replayed against a changed document or prompt | `StaleRecord` | Never edit sealed files; rebuild and reseal instead |
-| Every model wrong on the same row | `every_model_wrong` in the report | Check the gold first |
+| Every model that answered a row got it wrong (at least two) | `every_model_wrong` in the report | Check the gold first |
+| XBRL gold that the spot audit disputes | `unverified_gold` in the report | Left out of every share, error count and screen; fix the gold or leave the field out |
 | A batch left open after a crash | The ledger shows it pending | Run the same command again; it collects the batch and charges nothing new |
 
 ## 8. How to read the result
@@ -231,8 +234,9 @@ acceptance tests.
    the keys in his own shell only and sets `PTS_AI_EVAL_ALLOW_PAID=1`.
 9. **Paid runs, each with `--live --month-cap-usd 5 --out runs/ai/out_pilot`:**
    - a smoke run per provider first: the Haiku and Flash-Lite commands below without `--batch`
-     and with `--cap-usd 0.01` (Haiku) or `--cap-usd 0.06` (Flash-Lite). Each stops with a cap
-     message after one or two calls. Those answers are kept, so the full run doesn't pay for it again;
+     and with `--cap-usd 0.01` (Haiku) or `--cap-usd 0.06` (Flash-Lite). Each stops after one or
+     two calls with one line that starts `stopped at the cap:` and exit code 1; that is the expected
+     result, not a crash. Those answers are kept, so the full run doesn't pay for it again;
    - `--adapter anthropic --model claude-haiku-5-5 --batch --repeat-share 0.25 --data runs/ai/x1_pilot`
    - `--adapter anthropic --model claude-sonnet-5-6 --batch --data runs/ai/x1_pilot`
    - `--adapter anthropic --model claude-opus-5-6 --batch --data runs/ai/x1_pilot_hard`

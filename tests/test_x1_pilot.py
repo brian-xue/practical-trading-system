@@ -297,7 +297,7 @@ def test_comparison_report_end_to_end(tmp_path):
     assert rep["exploratory"] is True
     assert set(rep["methods"]) == {"claude-sonnet-5-6", "claude-haiku-5-5", "gemini-3.5-flash-lite"}
     son = rep["methods"]["claude-sonnet-5-6"]
-    assert son["all"]["correct"] == son["all"]["n"] and son["all"]["interval95"][1] == 1.0
+    assert son["all"]["correct"] == son["all"]["n"] and son["all"]["interval90_by_company"][1] == 1.0
     flash = rep["methods"]["gemini-3.5-flash-lite"]
     assert flash["outcomes"].get("wrong_unit", 0) >= 2
     assert any(s["outcome"] == "wrong_unit" for s in flash["systematic"])
@@ -352,3 +352,142 @@ def test_pilot_upper_cost_is_under_five_dollars(tmp_path, monkeypatch):
         "claude-sonnet-5-6",
         "claude-opus-5-6",
     }
+
+
+# ---------------------------------------------------------------- second review of revision 5.4
+
+
+def _wrong_everywhere(data: Path, item: str, field: str):
+    good = _perfect(data)
+
+    def f(req):
+        ans = json.loads(good(req))
+        if req.item_id == item and field in ans["fields"]:
+            v = ans["fields"][field]
+            if isinstance(v.get("value"), (int, float)):
+                v["value"] = v["value"] * 3 + 7
+        return json.dumps(ans)
+
+    return f
+
+
+def _numeric_field(data: Path, item: str) -> str:
+    gold = json.loads((data / "gold.json").read_text())[item]
+    return next(
+        g["field_id"]
+        for g in gold
+        if g["kind"] == "numeric" and g["status"] == "found" and g.get("source") == "xbrl"
+    )
+
+
+def test_every_model_wrong_counts_only_the_models_that_answered(tmp_path):
+    """The flagship sees only the hard documents: a row the other three all miss must still be listed
+    (before the fix, n == len(llm) counted Opus too and the list came out empty)."""
+    data = _dataset(tmp_path / "d")
+    (data / "sample_manifest.json").write_text(
+        json.dumps({"picks": [{"ticker": "T5", "case": "going_concern"}]})
+    )
+    tags.tag(data)
+    hard = tmp_path / "hard"
+    chosen = sub.make(data, hard, 2)
+    item = next(d for d in json.loads((data / "gold.json").read_text()) if d not in chosen)
+    field = _numeric_field(data, item)
+    runs = tmp_path / "runs"
+    for m in ("claude-haiku-5-5", "gemini-3.5-flash-lite", "claude-sonnet-5-6"):
+        _record(data, runs, m, _wrong_everywhere(data, item, field))
+    _record(hard, runs, "claude-opus-5-6", _perfect(hard))
+    rep = cmp_.report(data, runs, hard)
+    assert {"item": item, "field": field, "models": 3} in rep["every_model_wrong"]
+    assert f"{item} {field} (3 models)" in cmp_.markdown(rep)
+
+
+def test_every_model_wrong_needs_two_models_and_ignores_the_rule_baseline():
+    def row(item, outcome):
+        return {"item_id": item, "field_id": "revenue", "outcome": outcome}
+
+    one = {"claude-haiku-5-5": [row("A", "wrong_value")], "regex": [row("A", "wrong_value")]}
+    assert cmp_.every_model_wrong(one) == []  # one model is not "every model"
+    mixed = {
+        "claude-haiku-5-5": [row("A", "wrong_value"), row("B", "wrong_unit")],
+        "claude-sonnet-5-6": [row("A", "correct"), row("B", "wrong_value")],
+        "claude-opus-5-6": [row("B", "truncated")],  # a cut-off answer is not an answer
+    }
+    assert cmp_.every_model_wrong(mixed) == [{"item": "B", "field": "revenue", "models": 2}]
+
+
+def test_unverified_gold_is_left_out_and_counted(tmp_path):
+    """A field the owner's audit disputed (verified: false) is not scored: a model that disagrees
+    with disputed gold would otherwise show as wrong in the shares, errors and the screen."""
+    data = _dataset(tmp_path / "d")
+    gold = json.loads((data / "gold.json").read_text())
+    item = sorted(gold)[0]
+    field = _numeric_field(data, item)
+    for doc in gold.values():
+        for g in doc:
+            if g["field_id"] == field:
+                g["verified"] = False
+    (data / "gold.json").write_text(json.dumps(gold))
+    n_unv = sum(g["field_id"] == field for doc in gold.values() for g in doc)
+    runs = tmp_path / "runs"
+    _record(data, runs, "claude-sonnet-5-6", _perfect(data))
+    for m in ("claude-haiku-5-5", "gemini-3.5-flash-lite"):
+        _record(data, runs, m, _wrong_everywhere(data, item, field))
+    rep = cmp_.report(data, runs)
+    for m, d in rep["methods"].items():
+        assert d["unverified_gold_rows"] == n_unv, m
+        assert d["all"]["correct"] == d["all"]["n"], m  # the disputed row is not scored
+        assert d["outcomes"].get("wrong_value", 0) == 0, m
+        assert not d["systematic"], m
+    assert {"item": item, "field": field} in rep["unverified_gold"]
+    assert rep["every_model_wrong"] == []
+    assert rep["small_model_screen"]["claude-haiku-5-5"]["routine_errors"] == 0
+    assert "Unverified gold, left out" in cmp_.markdown(rep)
+
+
+def test_interval_is_clustered_by_company_not_by_field(tmp_path):
+    """Fields of one company are not independent: with 6 companies the lower bound for a perfect
+    score is the 6-cluster bound, far below what about 60 independent fields would give."""
+    from pts.ai_eval.scoring import exact_bounds
+
+    data = _dataset(tmp_path / "d")
+    runs = tmp_path / "runs"
+    _record(data, runs, "claude-sonnet-5-6", _perfect(data))
+    a = cmp_.report(data, runs)["methods"]["claude-sonnet-5-6"]["all"]
+    assert a["companies"] == 6 and a["n"] > 6
+    lo = a["interval90_by_company"][0]
+    assert lo == pytest.approx(round(exact_bounds(6, 6)[0], 3))
+    assert lo < exact_bounds(a["n"], a["n"], conf=0.975)[0] - 0.2  # the old field-level bound
+    assert "clustered by company" in cmp_.markdown(cmp_.report(data, runs))
+
+
+def test_cap_stop_is_one_line_and_keeps_recorded_answers(tmp_path, monkeypatch):
+    """The step 9 smoke runs stop at the run cap: one line, exit code 1, no traceback."""
+    from pts.ai_eval import runner
+    from pts.ai_eval.budget import BudgetExceeded
+
+    run = _load(PILOT.parent / "run.py", "x1_pilot_run_cap")
+
+    def stop(*a, **k):
+        raise BudgetExceeded("call X1-abc could cost $0.0042; $0.0001 left under the caps")
+
+    monkeypatch.setattr(run, "run_x1", stop)
+    monkeypatch.setattr(runner, "run_x1", stop)
+    with pytest.raises(SystemExit) as e:
+        run.main(["--exp", "x1", "--synthetic", "--n", "2", "--out", str(tmp_path / "o")])
+    msg = str(e.value.code)
+    assert msg.startswith("stopped at the cap: call X1-abc") and "\n" not in msg
+    assert e.value.__suppress_context__  # no chained traceback
+
+
+def test_select_sample_reads_x1s_ticker_list_even_when_x2s_module_is_loaded(monkeypatch):
+    """Reproduces the order bug: once x2/build_dataset.py is imported as build_dataset, a plain
+    import in select_sample.py picked it up. The pilot now loads x1's module by its path."""
+    spec = importlib.util.spec_from_file_location("build_dataset", PILOT.parent / "x2" / "build_dataset.py")
+    x2 = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, "build_dataset", x2)
+    spec.loader.exec_module(x2)
+    monkeypatch.delitem(sys.modules, "x1_build_dataset_for_pilot", raising=False)
+    fresh = _load(PILOT / "select_sample.py", "x1_pilot_select_fresh")
+    primary, reserve = bd.ticker_list(PILOT.parent / "x1" / "sample_tickers.txt")
+    assert fresh.confirmatory_tickers() == {t.partition("=")[0] for t in primary + reserve}
+    assert sys.modules["x1_build_dataset_for_pilot"].__file__.endswith("x1/build_dataset.py")

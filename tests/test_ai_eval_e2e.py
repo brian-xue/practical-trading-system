@@ -742,7 +742,9 @@ def test_monthly_cap_spans_experiments(x1_data, x2_data, paid_env, tmp_path, mon
     spent = Budget(1, paid_env).spent_usd
     assert spent > 0
     monkeypatch.setattr(adapters, "TRANSPORT", Stub("anthropic", _x2_answerer(x2_data)))
-    with pytest.raises(BudgetExceeded):  # a different experiment and output folder, same month
+    # A different experiment and output folder, same month. Revision 5.4 (second review): the stop
+    # at the cap is one line, not a traceback.
+    with pytest.raises(SystemExit, match=r"^stopped at the cap: call .* left under the caps"):
         RUN.main(
             [
                 "--exp",

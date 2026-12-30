@@ -46,7 +46,7 @@ from pts.ai_eval.adapters import (  # noqa: E402
     provider_adapter,
 )
 from pts.ai_eval.baselines import regex_x1  # noqa: E402
-from pts.ai_eval.budget import Budget, default_ledger  # noqa: E402
+from pts.ai_eval.budget import Budget, BudgetExceeded, default_ledger  # noqa: E402
 from pts.ai_eval.datasets import load_x1, load_x2  # noqa: E402
 from pts.ai_eval.prices import PRICES  # noqa: E402
 from pts.ai_eval.runner import (  # noqa: E402
@@ -184,6 +184,15 @@ class _ReplayOnly:
 
 
 def main(argv=None):
+    """A run that reaches its cap stops with one line, not a traceback (the smoke runs are meant to
+    stop there). Every answer recorded before the stop is kept, so a rerun does not pay for it again."""
+    try:
+        return _main(argv)
+    except BudgetExceeded as e:
+        raise SystemExit(f"stopped at the cap: {e}; answers recorded so far are kept") from None
+
+
+def _main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--exp", choices=["x1", "x2"], required=True)
     ap.add_argument("--synthetic", action="store_true")
