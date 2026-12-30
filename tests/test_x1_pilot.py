@@ -36,6 +36,7 @@ tags = _load(PILOT / "tag_cases.py", "x1_pilot_tags")
 sub = _load(PILOT / "make_subset.py", "x1_pilot_subset")
 cmp_ = _load(PILOT / "compare.py", "x1_pilot_compare")
 bd = _load(PILOT.parent / "x1" / "build_dataset.py", "x1_build_dataset_pilot")
+_freeze = _load(PILOT.parent / "freeze.py", "x1_pilot_freeze_t")
 
 
 # ---------------------------------------------------------------- sample selection
@@ -115,6 +116,7 @@ def test_selection_runs_offline_from_caches(tmp_path):
     meta = _fake_meta(pool, gc)
     (tmp_path / "meta.json").write_text(json.dumps(meta))
     (tmp_path / "gc_hits.json").write_text(json.dumps(gc))
+    (tmp_path / "ticker_map.json").write_text(json.dumps({}))
     out = sel.main(["--out", str(tmp_path)])
     text = (tmp_path / "pilot_tickers.txt").read_text()
     primary, reserve = bd.ticker_list(tmp_path / "pilot_tickers.txt")
@@ -231,6 +233,18 @@ def _perfect(data: Path):
     return lambda req: run._x1_answer(by[req.item_id][1], by[req.item_id][0], random.Random(0), False)
 
 
+def _seal(folder: Path) -> None:
+    if not (folder / "protocol.lock").exists():
+        (folder / "protocol.lock").write_text(json.dumps(_freeze.lock("x1", folder)))
+
+
+def _report(data: Path, runs: Path, hard: Path | None = None) -> dict:
+    """The comparison report on sealed data, as PILOT.md runs it (seal first, then report)."""
+    for f in [data] + ([hard] if hard else []):
+        _seal(f)
+    return cmp_.report(data, runs, hard)
+
+
 def _unit_slip(data: Path):
     good = _perfect(data)
 
@@ -293,7 +307,7 @@ def test_comparison_report_end_to_end(tmp_path):
     _record(data, runs, "claude-haiku-5-5", _perfect(data))
     _record(data, runs, "gemini-3.5-flash-lite", _unit_slip(data))
     _record(data, runs, "claude-haiku-5-5", _perfect(data), name="x1_mock-perfect_claude-haiku-5-5.jsonl")
-    rep = cmp_.report(data, runs)
+    rep = _report(data, runs)
     assert rep["exploratory"] is True
     assert set(rep["methods"]) == {"claude-sonnet-5-6", "claude-haiku-5-5", "gemini-3.5-flash-lite"}
     son = rep["methods"]["claude-sonnet-5-6"]
@@ -316,7 +330,7 @@ def test_comparison_refuses_answers_recorded_for_another_document(tmp_path):
     p = data / "docs" / "C00-periodic.txt"
     p.write_text(p.read_text() + "\nA restated line.")
     with pytest.raises(StaleRecord):
-        cmp_.report(data, runs)
+        _report(data, runs)
 
 
 def test_flagship_is_scored_on_its_subset(tmp_path):
@@ -330,7 +344,7 @@ def test_flagship_is_scored_on_its_subset(tmp_path):
     runs = tmp_path / "runs"
     _record(data, runs, "claude-sonnet-5-6", _perfect(data))
     _record(hard, runs, "claude-opus-5-6", _perfect(hard))
-    rep = cmp_.report(data, runs, hard)
+    rep = _report(data, runs, hard)
     assert rep["methods"]["claude-opus-5-6"]["data"] == str(hard)
     assert set(rep["flagship_subset"]) == {"claude-sonnet-5-6", "claude-opus-5-6"}
     n_hard = sum(len(json.loads((hard / "gold.json").read_text())[d]) for d in chosen)
@@ -346,6 +360,13 @@ def test_pilot_upper_cost_is_under_five_dollars(tmp_path, monkeypatch):
     r = costs.main()
     assert r["totals"]["upper_token_usd"] < 5.0 and r["totals"]["upper_within_target"]
     assert r["totals"]["typical_token_usd"] < r["totals"]["upper_token_usd"]
+    # revision 5.5: Google is prepaid too, so cash is two $5 minimums, and the four amounts are apart
+    t = r["totals"]
+    assert t["cash_paid_upper_usd"] == 10.0
+    for prov in ("anthropic", "google"):
+        assert 0 <= t["credit_left_at_upper_usd"][prov] <= t["credit_left_at_typical_usd"][prov] <= 5.0
+    assert set(r["four_amounts"]) == {"token_spend", "prepaid_cash", "credit_left", "enforced_caps"}
+    assert r["five_month_plan_cash_with_google_prepay_usd"] >= 45.64
     assert {a["model"] for a in r["arms"]} == {
         "claude-haiku-5-5",
         "gemini-3.5-flash-lite",
@@ -396,7 +417,7 @@ def test_every_model_wrong_counts_only_the_models_that_answered(tmp_path):
     for m in ("claude-haiku-5-5", "gemini-3.5-flash-lite", "claude-sonnet-5-6"):
         _record(data, runs, m, _wrong_everywhere(data, item, field))
     _record(hard, runs, "claude-opus-5-6", _perfect(hard))
-    rep = cmp_.report(data, runs, hard)
+    rep = _report(data, runs, hard)
     assert {"item": item, "field": field, "models": 3} in rep["every_model_wrong"]
     assert f"{item} {field} (3 models)" in cmp_.markdown(rep)
 
@@ -432,7 +453,7 @@ def test_unverified_gold_is_left_out_and_counted(tmp_path):
     _record(data, runs, "claude-sonnet-5-6", _perfect(data))
     for m in ("claude-haiku-5-5", "gemini-3.5-flash-lite"):
         _record(data, runs, m, _wrong_everywhere(data, item, field))
-    rep = cmp_.report(data, runs)
+    rep = _report(data, runs)
     for m, d in rep["methods"].items():
         assert d["unverified_gold_rows"] == n_unv, m
         assert d["all"]["correct"] == d["all"]["n"], m  # the disputed row is not scored
@@ -452,12 +473,12 @@ def test_interval_is_clustered_by_company_not_by_field(tmp_path):
     data = _dataset(tmp_path / "d")
     runs = tmp_path / "runs"
     _record(data, runs, "claude-sonnet-5-6", _perfect(data))
-    a = cmp_.report(data, runs)["methods"]["claude-sonnet-5-6"]["all"]
+    a = _report(data, runs)["methods"]["claude-sonnet-5-6"]["all"]
     assert a["companies"] == 6 and a["n"] > 6
     lo = a["interval90_by_company"][0]
     assert lo == pytest.approx(round(exact_bounds(6, 6)[0], 3))
     assert lo < exact_bounds(a["n"], a["n"], conf=0.975)[0] - 0.2  # the old field-level bound
-    assert "clustered by company" in cmp_.markdown(cmp_.report(data, runs))
+    assert "clustered by company" in cmp_.markdown(_report(data, runs))
 
 
 def test_cap_stop_is_one_line_and_keeps_recorded_answers(tmp_path, monkeypatch):

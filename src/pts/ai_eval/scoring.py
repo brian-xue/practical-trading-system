@@ -99,33 +99,161 @@ def _close(a: float, b: float, rel: float = 1e-6) -> bool:
     return math.isclose(a, b, rel_tol=rel, abs_tol=1e-9)
 
 
+# Revision 5.5: what a printed number is. A number is read with its sign (a minus sign or
+# accounting parentheses make it negative), with the word after it, and as a year when it is a bare
+# four-digit 1900-2100 with no currency sign: "fiscal 2026" does not carry a value of 2,026.
+_PRINTED_RE = re.compile(
+    r"(?P<paren>\()?\s*(?P<minus>[-\u2212])?\s*(?P<cur>\$)?\s*"
+    r"(?P<num>(?<![\w.])\d{1,3}(?:,\d{3})+(?:\.\d+)?|(?<![\w.,])\d+(?:\.\d+)?)"
+    r"(?![\d,]\d)\s*(?P<close>\))?\s*(?P<word>%|[A-Za-z]+)?"
+)
+# Words after a number that make it something other than money or a share count.
+COUNT_WORDS = {
+    "people",
+    "employees",
+    "persons",
+    "staff",
+    "customers",
+    "clients",
+    "stores",
+    "locations",
+    "sites",
+    "offices",
+    "units",
+    "days",
+    "weeks",
+    "months",
+    "years",
+    "quarters",
+    "basis",
+    "bps",
+    "times",
+    "x",
+    "patients",
+    "users",
+    "subscribers",
+    "members",
+    "countries",
+    "states",
+}
+SHARE_WORDS = {"shares", "share"}
+SCALE_WORDS = {"thousand", "million", "billion", "mn", "bn", "k", "m", "b"}
+NEGATIVE_WORDS = ("loss", "used in", "decrease", "decline", "deficit", "negative", "outflow")
+# Fields whose gold is a guidance range's midpoint when the company gives a range.
+GUIDANCE_FIELDS = {"revenue_guidance_next_period"}
+_RANGE_RE = re.compile(
+    r"(?:between\s+)?\$?\s*(?P<a>\d[\d,]*(?:\.\d+)?)\s*(?:thousand|million|billion)?\s*"
+    r"(?:to|-|\u2013|\u2014|and)\s*\$?\s*(?P<b>\d[\d,]*(?:\.\d+)?)",
+    re.I,
+)
+GUIDANCE_WORDS = ("guidance", "outlook", "expect", "anticipate", "forecast", "project", "range")
+
+
+def _printed(text: str) -> list[dict]:
+    """Each number printed in ``text`` with its sign, the word after it, and whether it is a year."""
+    out = []
+    for m in _PRINTED_RE.finditer(str(text or "")):
+        raw = m.group("num")
+        v = float(raw.replace(",", ""))
+        before = str(text)[: m.start("minus")].rstrip()[-1:] if m.group("minus") else ""
+        minus = bool(m.group("minus")) and not (before.isdigit() or before in ")%")  # "95-105" is a range
+        neg = minus or bool(m.group("paren") and m.group("close"))
+        word = (m.group("word") or "").lower()
+        year = bool(re.fullmatch(r"(19|20)\d{2}", raw)) and not m.group("cur")
+        out.append({"value": -v if neg else v, "abs": v, "neg": neg, "word": word, "year": year})
+    return out
+
+
+def _kind_ok(n: dict, unit: str | None) -> bool:
+    """A printed number may carry a value of ``unit`` only if nothing printed with it says it is
+    another kind of quantity (a percentage, a head count, a period of time, a share count)."""
+    dim = UNIT_DIM.get(unit)
+    word = n["word"]
+    if n["year"]:
+        return False
+    if word in ("%", "percent"):
+        return dim == "percent"
+    if word in COUNT_WORDS:
+        return dim == "count"
+    if word in SHARE_WORDS:
+        return dim == "shares"
+    return dim != "percent" or word in ("%", "percent")
+
+
+def _sign_ok(n: dict, value: float, quote: str) -> bool:
+    """The printed sign matches the value: a positive value is not carried by "(100)" or "-100",
+    and a negative one only by a signed number or a quote that says loss, outflow or decrease."""
+    if value >= 0:
+        return not n["neg"]
+    return n["neg"] or any(w in _norm(quote) for w in NEGATIVE_WORDS)
+
+
+def _genuine_range(gold: GoldField, quote: str, value: float, tol: float, unit: str | None = None) -> bool:
+    """Revision 5.5: a midpoint carries a value only for a guidance field, and only from a range the
+    quote states ("$95 million to $105 million", "between 1.2 and 1.3 billion", "95-105"): low below
+    high, and both ends amounts of the answer's kind (not years, percentages, head counts or share
+    counts). Any two numbers in a sentence no longer make a range. The guidance words may stand
+    outside the quoted range ("We expect revenue of" before it), so they are not required in it."""
+    if gold.field_id not in GUIDANCE_FIELDS:
+        return False
+    for m in _RANGE_RE.finditer(quote):
+        a, b = (float(x.replace(",", "")) for x in (m.group("a"), m.group("b")))
+        text = m.group(0).lower()
+        if not a < b or (" and " in text and not text.lstrip().startswith("between")):
+            continue  # "80 and 120" is two numbers; "between 80 and 120" is a range
+        ends = _printed(quote[m.start() : m.end() + 24])[:2]
+        if len(ends) < 2 or not all(_kind_ok(n, unit) and not n["neg"] for n in ends):
+            continue  # "1,200 to 1,300 employees" is a range of the wrong kind
+        mid = (a + b) / 2
+        if any(_close(mid * 10.0**k, value, tol) for k in (0, 3, -3, 6, -6, 9, -9)):
+            return True
+    return False
+
+
 def quote_supports(gold: GoldField, pred: dict) -> tuple[bool, str]:
     """Revision 5.4: does the quote carry the value it is offered for? (The quote must also be in
     the document; ``score_field`` checks that.) Deterministic where it can be:
 
     - numeric: the quote prints the predicted value as given (the prompt asks for "the number as
-      printed", at any power-of-1000 scale), or two numbers whose midpoint it is (a guidance range);
+      printed", at any power-of-1000 scale) with the same sign, not as a year, a percentage, a
+      head count or another kind of quantity; for a guidance field only, the midpoint of a range
+      the quote states, both ends of the same kind (revision 5.5; before, any two numbers in it);
     - period: the quote names the label itself or a year within one of the label's fiscal year
       (a fiscal year ending in January is named after the earlier calendar year);
     - going-concern "yes": the quote says "substantial doubt" or "going concern";
     - guidance_revision: the quote uses a guidance word (a weak check, reported as such; the
       human verification sample covers it).
+    What this cannot establish (revision 5.5): that the number printed is the quantity the field
+    names. "Revenue was 100" and "R&D was 100" both carry 100; only the field's wording in the
+    prompt, the document check and the human verification sample guard that. Nor can it tell a
+    current-period figure from a comparative printed in the same quote, or a GAAP figure from an
+    adjusted one; the period field and the gold's own context carry those.
     Returns (supported, reason)."""
     q = pred.get("quote") or ""
     if gold.kind == "numeric":
         try:
-            v = abs(float(str(pred.get("value")).replace(",", "").replace("$", "").replace("%", "")))
+            signed = float(str(pred.get("value")).replace(",", "").replace("$", "").replace("%", ""))
         except ValueError:
             return False, "value is not a number"
-        nums = _numbers(q)
+        v = abs(signed)
+        tol = max(1e-6, gold.tolerance)  # a printed "351" carries 351.49 within the field's tolerance
+        unit = pred.get("unit")
         # The same printed number at another scale also carries it ("1,234 million" for 1234000
         # thousands): the unit check, not the quote check, decides whether the scale is right.
-        scaled = [x * 10.0**k for x in nums for k in (0, 3, -3, 6, -6, 9, -9)]
-        tol = max(1e-6, gold.tolerance)  # a printed "351" carries 351.49 within the field's tolerance
-        if any(_close(x, v, tol) for x in scaled):
+        opposite = False
+        for n in _printed(q):
+            if not any(_close(n["abs"] * 10.0**k, v, tol) for k in (0, 3, -3, 6, -6, 9, -9)):
+                continue
+            if not _kind_ok(n, unit):
+                continue
+            if not _sign_ok(n, signed, q):
+                opposite = True
+                continue
             return True, "value printed in quote"
-        if any(_close((a + b) / 2, v, tol) for i, a in enumerate(nums) for b in nums[i + 1 :]):
-            return True, "value is the midpoint of a range in quote"
+        if _genuine_range(gold, q, v, tol, unit):
+            return True, "value is the midpoint of a guidance range in quote"
+        if opposite:
+            return False, "quote prints the value with the opposite sign"
         return False, "quote does not print the value"
     if gold.kind == "period":
         lab = norm_period(pred.get("value"))
@@ -238,7 +366,9 @@ def score_field(gold: GoldField, pred: dict | None, document: str) -> dict:
             return {"outcome": out, **extra}
     elif gold.kind == "period":  # "Q3 FY2026" and "Q3FY2026" are the same label
         if norm_period(pred.get("value")) != norm_period(gold.value):
-            return {"outcome": "wrong_value", **extra}
+            # Revision 5.5: a wrong fiscal_period answer is a period error, so it reaches the
+            # period veto like any other answer from the wrong period.
+            return {"outcome": "wrong_period", "reason": "wrong fiscal period label", **extra}
     elif gold.kind in ("guidance_revision", "qualitative"):
         if _norm(pred.get("value")) != _norm(gold.value):
             return {"outcome": "wrong_value", **extra}

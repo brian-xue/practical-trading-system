@@ -23,8 +23,10 @@ pilot_report.md next to the runs:
   share, error count and screen, and counted and listed instead, as the confirmatory scorer does;
 - the flagship subset: every method on the same hard documents as the flagship;
 - the small-model question: on routine fields (XBRL-tagged, periodic reports), does a cheap model make
-  at most one error more than the mid-tier model and no unit or period error? The answer is a
-  "worth confirming" flag for the larger study, never a verdict.
+  at most one error more than the mid-tier model and no unit or period error? Revision 5.5: both are
+  counted on identical document-field pairs; the cheap model's cut-off and missing answers count as
+  errors, and pairs the mid-tier model could not answer are left out of both and counted. The answer
+  is a "worth confirming" flag for the larger study, never a verdict.
 """
 
 from __future__ import annotations
@@ -44,6 +46,49 @@ from pts.ai_eval.adapters import PRICES, RecordedAdapter  # noqa: E402
 from pts.ai_eval.datasets import load_x1  # noqa: E402
 from pts.ai_eval.runner import load_prompt, run_x1  # noqa: E402
 from pts.ai_eval.scoring import cluster_bootstrap  # noqa: E402
+
+
+def _load_freeze():
+    """experiments/ai/freeze.py, loaded by its path so no other module named freeze is picked up."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("x1_pilot_freeze", HERE.parent / "freeze.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def check_inputs(data: Path, hard: Path | None) -> None:
+    """Revision 5.5: refuse (SystemExit) a report on data whose seal no longer matches, and a
+    flagship subset that is not a faithful copy of the main data. Every hard document must be in
+    the main item list with the same entry, the same text and the same gold, so a shared
+    observation is the same observation in both folders."""
+    fr = _load_freeze()
+    for folder in [data] + ([hard] if hard else []):
+        bad = fr.verify("x1", Path(folder))
+        if bad:
+            raise SystemExit(f"{folder}: seal does not match ({', '.join(bad)}); no report written")
+    if not hard:
+        return
+    items = {i["doc_id"]: i for i in json.loads((data / "items.json").read_text())}
+    gold = json.loads((data / "gold.json").read_text())
+    h_gold = json.loads((hard / "gold.json").read_text())
+    problems = []
+    for it in json.loads((hard / "items.json").read_text()):
+        d = it["doc_id"]
+        if items.get(d) != it:
+            problems.append(f"{d}: item entry differs or is missing")
+            continue
+        if (hard / it["file"]).read_bytes() != (data / items[d]["file"]).read_bytes():
+            problems.append(f"{d}: document text differs")
+        if h_gold.get(d) != gold.get(d):
+            problems.append(f"{d}: gold differs")
+    extra = set(h_gold) - {i["doc_id"] for i in json.loads((hard / "items.json").read_text())}
+    if extra:
+        problems.append(f"gold for documents not in the subset: {sorted(extra)}")
+    if problems:
+        raise SystemExit("flagship subset does not match the main data: " + "; ".join(problems))
+
 
 GOOD = {"correct", "correct_abstention"}
 SKIP = {"truncated", "gold_invalid"}
@@ -145,27 +190,67 @@ def routine(rows: list[dict]) -> list[dict]:
     ]
 
 
+def _is_routine(r: dict) -> bool:
+    return r["source"] == "xbrl" and r["doc_kind"] == "periodic"
+
+
+def _paired(ref: list[dict], cand: list[dict], keep) -> dict:
+    """Revision 5.5: the two models on identical (document, field) pairs. The reference's scorable
+    answers define the pairs; a pair the reference could not answer is left out of both and counted.
+    On each pair the candidate either answered (scored), was cut off (truncated) or has no row
+    (missing); both count as errors for the candidate, because a field it did not answer is not a
+    field it got right. Rows the candidate has outside the reference's pairs are counted as
+    unmatched and never scored."""
+    ref_rows = {(r["item_id"], r["field_id"]): r for r in ref if keep(r) and r["outcome"] != "gold_invalid"}
+    cand_rows = {(r["item_id"], r["field_id"]): r for r in cand if keep(r) and r["outcome"] != "gold_invalid"}
+    pairs = sorted(k for k, r in ref_rows.items() if r["outcome"] not in SKIP)
+    ref_unanswered = sorted(k for k, r in ref_rows.items() if r["outcome"] in SKIP)
+    truncated = [k for k in pairs if k in cand_rows and cand_rows[k]["outcome"] in SKIP]
+    missing = [k for k in pairs if k not in cand_rows]
+    answered = [k for k in pairs if k in cand_rows and cand_rows[k]["outcome"] not in SKIP]
+    wrong_answered = [k for k in answered if cand_rows[k]["outcome"] not in GOOD]
+    return {
+        "pairs_compared": len(pairs),
+        "candidate_answered": len(answered),
+        "candidate_truncated": len(truncated),
+        "candidate_missing": len(missing),
+        "candidate_errors_when_answered": len(wrong_answered),
+        "candidate_errors": len(wrong_answered) + len(truncated) + len(missing),
+        "reference_errors": sum(ref_rows[k]["outcome"] not in GOOD for k in pairs),
+        "reference_errors_where_both_answered": sum(ref_rows[k]["outcome"] not in GOOD for k in answered),
+        "reference_unanswered_left_out": len(ref_unanswered),
+        "candidate_unmatched_rows": len(set(cand_rows) - set(ref_rows)),
+        "unit_or_period_errors": sum(
+            cand_rows[k]["outcome"] in ("wrong_unit", "wrong_period") for k in answered
+        ),
+    }
+
+
 def small_model_screen(by_method: dict[str, list[dict]]) -> dict:
+    """Does a cheap model make at most one error more than the mid-tier model on routine fields,
+    and no unit or period error? Revision 5.5: counted on identical document-field pairs, with the
+    cheap model's truncated and missing answers counted as errors, so a model cannot look as good by
+    answering fewer fields. The threshold (one error more, no unit or period error) is unchanged."""
     if MID not in by_method:
         return {"note": f"no {MID} run; the screen needs the mid-tier model"}
-    mid_err = sum(r["outcome"] not in GOOD for r in routine(by_method[MID]))
     out = {}
     for m in CHEAP:
         if m not in by_method:
             continue
-        rr = routine(by_method[m])
-        err = sum(r["outcome"] not in GOOD for r in rr)
-        hard = sum(r["outcome"] in ("wrong_unit", "wrong_period") for r in rr)
-        man = [r for r in by_method[m] if r["source"] == "manual" and r["outcome"] not in SKIP]
-        mman = [r for r in by_method[MID] if r["source"] == "manual" and r["outcome"] not in SKIP]
+        rt = _paired(by_method[MID], by_method[m], _is_routine)
+        man = _paired(by_method[MID], by_method[m], lambda r: r["source"] == "manual")
         out[m] = {
-            "routine_fields": len(rr),
-            "routine_errors": err,
-            "mid_tier_routine_errors": mid_err,
-            "unit_or_period_errors": hard,
-            "worth_confirming_for_routine_fields": bool(rr) and err <= mid_err + 1 and hard == 0,
-            "manual_field_errors": sum(r["outcome"] not in GOOD for r in man),
-            "mid_tier_manual_field_errors": sum(r["outcome"] not in GOOD for r in mman),
+            "routine_fields": rt["pairs_compared"],
+            "routine_errors": rt["candidate_errors"],
+            "mid_tier_routine_errors": rt["reference_errors"],
+            "unit_or_period_errors": rt["unit_or_period_errors"],
+            "worth_confirming_for_routine_fields": rt["pairs_compared"] > 0
+            and rt["candidate_errors"] <= rt["reference_errors"] + 1
+            and rt["unit_or_period_errors"] == 0,
+            "routine_coverage": rt,
+            "manual_field_errors": man["candidate_errors"],
+            "mid_tier_manual_field_errors": man["reference_errors"],
+            "manual_coverage": man,
         }
     return out
 
@@ -190,6 +275,8 @@ def xbrl_coverage(data: Path) -> dict:
 
 def report(data: Path, runs: Path, hard: Path | None = None) -> dict:
     data, runs = Path(data), Path(runs)
+    hard = Path(hard) if hard else None
+    check_inputs(data, hard)
     cases = json.loads((data / "cases.json").read_text())["docs"] if (data / "cases.json").exists() else {}
     hard_ids = (
         set(json.loads((hard / "cases.json").read_text())["docs"])

@@ -92,6 +92,22 @@ def confirmatory_tickers() -> set[str]:
     return {t.partition("=")[0] for t in primary + reserve}
 
 
+def cached_ticker_map(path: Path) -> dict[str, str]:
+    """SEC's ticker -> CIK map, read from ``path`` if present, else fetched once and written there."""
+    path = Path(path)
+    if path.exists():
+        return json.loads(path.read_text())
+    tmap = _x1_build_dataset().ticker_map()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(tmap, sort_keys=True))
+    return tmap
+
+
+def confirmatory_ciks(tmap: dict[str, str]) -> set[str]:
+    """CIKs of the confirmatory tickers, so another share class of a confirmatory issuer is kept out."""
+    return {tmap[t] for t in confirmatory_tickers() if t in tmap}
+
+
 def excluded() -> set[str]:
     return confirmatory_tickers() | set(TRACK_A_EXCLUDED) | set(AI_INFRA)
 
@@ -197,6 +213,11 @@ def _better(c: str, meta: dict, picked: list[str]) -> bool:
     return new_div or needs_fy
 
 
+def _cik(meta: dict, t: str, fallback=None):
+    c = meta.get(t, {}).get("cik") or fallback
+    return str(c).zfill(10) if c else None
+
+
 def select(
     pool: list[tuple[str, str]],
     meta: dict[str, dict],
@@ -205,12 +226,32 @@ def select(
     *,
     per_stratum: int = PER_STRATUM,
     n_gc: int = N_GOING_CONCERN,
+    exclude_ciks: frozenset[str] | set[str] = frozenset(),
 ) -> dict:
+    """Revision 5.5: one company is one issuer. Tickers of one issuer (share classes, warrants,
+    units) share a CIK, so candidates are de-duplicated by CIK, going-concern hits also by filing
+    accession, and a CIK of the confirmatory sample (``exclude_ciks``) is never picked. The quotas
+    are checked on the de-duplicated picks, and ``check_built`` checks them again on what
+    build_dataset.py actually kept after its own exclusions and reserve substitutions."""
     check_pool(pool)
+    blocked = {str(c).zfill(10) for c in exclude_ciks}
     rng = random.Random(seed)
+    dropped = []
+    first_of: dict[str, str] = {}
+    for t, _f in sorted(pool):
+        c = _cik(meta, t)
+        if not c:
+            continue
+        if c in blocked:
+            dropped.append({"ticker": t, "cik": c, "reason": "confirmatory_issuer"})
+        elif c in first_of:
+            dropped.append({"ticker": t, "cik": c, "reason": f"same_issuer_as_{first_of[c]}"})
+        else:
+            first_of[c] = t
+    usable = set(first_of.values())
     order = {}
     for s in STRATA:
-        cand = sorted(t for t, f in pool if f == s and meta.get(t, {}).get("cik"))
+        cand = sorted(t for t, f in pool if f == s and t in usable)
         rng.shuffle(cand)
         order[s] = cand
     picked: list[str] = []
@@ -225,11 +266,16 @@ def select(
     if len(divs) < MIN_DIVISIONS or len(non_dec) < MIN_NON_DECEMBER:
         raise SystemExit(f"quotas not met: divisions {divs}, non-December fiscal years {non_dec}")
     ex = excluded() | {t for t, _ in pool}
-    seen, gc_cand = set(), []
+    used_ciks = blocked | set(first_of)  # every pool issuer, picked or reserve, stays out of the hits
+    seen_cik, seen_acc, gc_cand = set(), set(), []
     for r in sorted(gc_rows, key=lambda r: (r["filed"] or "", r["accession"], r["ticker"])):
-        if r["ticker"] in ex or r["ticker"] in seen:
+        c = _cik(meta, r["ticker"], r.get("cik"))
+        if r["ticker"] in ex or not c or c in used_ciks or c in seen_cik or r["accession"] in seen_acc:
+            if c and c in seen_cik and r["ticker"] not in ex:
+                dropped.append({"ticker": r["ticker"], "cik": c, "reason": "same_issuer_going_concern"})
             continue
-        seen.add(r["ticker"])
+        seen_cik.add(c)
+        seen_acc.add(r["accession"])
         gc_cand.append(r)
     rng.shuffle(gc_cand)
     gc_pick = []
@@ -241,20 +287,23 @@ def select(
         if len(gc_pick) == n_gc:
             break
     if len(gc_pick) < n_gc:
-        raise SystemExit(f"only {len(gc_pick)} usable going-concern filings found; need {n_gc}")
+        raise SystemExit(
+            f"only {len(gc_pick)} usable going-concern filings from distinct issuers found; need {n_gc}"
+        )
     reserve = []
     for k in range(max(len(v) for v in order.values())):
         for s in STRATA:
             if k < len(order[s]) and order[s][k] not in picked:
                 reserve.append(order[s][k])
     fam = dict(pool)
-    return {
+    out = {
         "seed": seed,
         "primary": [f"{r['ticker']}={r['accession']}" for r in gc_pick] + picked,
         "reserve": reserve,
         "picks": [
             {
                 "ticker": t,
+                "cik": _cik(meta, t),
                 "familiarity": fam[t],
                 "division": sic_division(meta[t].get("sic")),
                 "fiscal_year_end": meta[t].get("fiscal_year_end"),
@@ -265,6 +314,7 @@ def select(
         + [
             {
                 "ticker": r["ticker"],
+                "cik": _cik(meta, r["ticker"], r.get("cik")),
                 "familiarity": "u",
                 "division": sic_division(meta[r["ticker"]].get("sic")),
                 "fiscal_year_end": meta[r["ticker"]].get("fiscal_year_end"),
@@ -276,7 +326,51 @@ def select(
         ],
         "coverage": {"divisions": divs, "non_december_fiscal_year": non_dec},
         "going_concern_candidates": len(gc_cand),
+        "dropped": dropped,
     }
+    ciks = [p["cik"] for p in out["picks"]] + [_cik(meta, t) for t in reserve]
+    assert len(ciks) == len(set(ciks)), "two picks share an issuer"
+    return out
+
+
+def check_built(sample_dir: Path, items: list[dict], meta: dict, exclude_ciks=frozenset()) -> dict:
+    """Revision 5.5: check the quotas and the separation again on the companies build_dataset.py
+    kept, after its own exclusions (Track A, no filing, text naming Track A) and reserve
+    substitutions. Refuses (SystemExit) a repeated issuer or filing, a confirmatory issuer, too few
+    going-concern filings, divisions or non-December fiscal years."""
+    manifest = json.loads((Path(sample_dir) / "sample_manifest.json").read_text())
+    gc_acc = {p["accession"] for p in manifest["picks"] if p["case"] == "going_concern"}
+    periodic = [i for i in items if i["kind"] == "periodic"]
+    blocked = {str(c).zfill(10) for c in exclude_ciks}
+    ciks = [i.get("cik") or _cik(meta, i["ticker"]) for i in periodic]
+    accs = [i["accession"] for i in periodic]
+    problems = []
+    if None in ciks:
+        problems.append("a kept company has no CIK")
+    if len(set(ciks)) < len(ciks):
+        problems.append(f"repeated issuer {sorted({c for c in ciks if ciks.count(c) > 1})}")
+    if len(set(accs)) < len(accs):
+        problems.append("repeated filing accession")
+    if set(ciks) & blocked:
+        problems.append(f"confirmatory issuer {sorted(set(ciks) & blocked)}")
+    if {i["ticker"] for i in periodic} & excluded():
+        problems.append("ticker on the confirmatory, Track A or AI-infra list")
+    n_gc = sum(i["accession"] in gc_acc for i in periodic)
+    routine = [i for i in periodic if i["accession"] not in gc_acc]
+    divs = sorted({sic_division(meta.get(i["ticker"], {}).get("sic")) for i in routine})
+    non_dec = sorted(
+        i["ticker"] for i in routine if meta.get(i["ticker"], {}).get("fiscal_year_end") not in (None, "1231")
+    )
+    rules = manifest.get("rules", {})
+    if n_gc < rules.get("n_going_concern", N_GOING_CONCERN):
+        problems.append(f"only {n_gc} going-concern filings kept")
+    if len(divs) < rules.get("min_divisions", MIN_DIVISIONS):
+        problems.append(f"divisions {divs}")
+    if len(non_dec) < rules.get("min_non_december", MIN_NON_DECEMBER):
+        problems.append(f"non-December fiscal years {non_dec}")
+    if problems:
+        raise SystemExit("built sample refused: " + "; ".join(problems))
+    return {"companies": len(periodic), "going_concern": n_gc, "divisions": divs, "non_december": non_dec}
 
 
 def _sha(obj) -> str:
@@ -317,8 +411,19 @@ def main(argv=None):
     ap.add_argument("--end", default="2026-06-30")
     ap.add_argument("--meta-cache", help="JSON of SEC metadata; read if present, else fetched and written")
     ap.add_argument("--gc-cache", help="JSON of going-concern search hits; read if present, else fetched")
+    ap.add_argument(
+        "--check-built",
+        action="store_true",
+        help="after build_dataset.py: check the kept companies against the quotas and the separation",
+    )
     a = ap.parse_args(argv)
     out = Path(a.out)
+    if a.check_built:
+        meta = json.loads((Path(a.meta_cache) if a.meta_cache else out / "meta.json").read_text())
+        items = json.loads((out / "items.json").read_text())
+        res = check_built(out, items, meta, confirmatory_ciks(cached_ticker_map(out / "ticker_map.json")))
+        print(f"built sample OK: {res}")
+        return res
     pool = read_pool(Path(a.pool))
     check_pool(pool)
     gc_path = Path(a.gc_cache) if a.gc_cache else out / "gc_hits.json"
@@ -336,12 +441,19 @@ def main(argv=None):
         meta.update(fetch_meta(missing[:200]))  # going-concern names past 200 are not needed
         meta_path.parent.mkdir(parents=True, exist_ok=True)
         meta_path.write_text(json.dumps(meta, indent=1, sort_keys=True))
-    sel = select(pool, meta, gc_rows, a.seed)
+    sel = select(
+        pool,
+        meta,
+        gc_rows,
+        a.seed,
+        exclude_ciks=confirmatory_ciks(cached_ticker_map(out / "ticker_map.json")),
+    )
     write(out, sel, Path(a.pool), meta, gc_rows, gc_query(a.start, a.end))
     print(
         f"{len(sel['primary'])} companies ({N_GOING_CONCERN} going-concern), divisions "
         f"{sel['coverage']['divisions']}, non-December fiscal years "
         f"{sel['coverage']['non_december_fiscal_year']}."
+        f" {len(sel['dropped'])} tickers dropped as a repeated or confirmatory issuer."
         f" Next: build_dataset.py --tickers {out / 'pilot_tickers.txt'} --out {out} "
         f"--target {len(sel['primary'])} --seed {a.seed}"
     )

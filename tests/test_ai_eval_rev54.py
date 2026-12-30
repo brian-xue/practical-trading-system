@@ -88,7 +88,10 @@ def test_quote_must_carry_the_value():
     gold = GoldField("revenue", "numeric", "found", 100_000_000, "USD", period="FY2026", source="xbrl")
     r = score_field(gold, _ans(quote="Acme sells widgets."), DOC)
     assert r["outcome"] == "unsupported" and "does not print" in r["reason"]
-    assert quote_supports(gold, {**BASE, "quote": "revenue of $95 million to $105 million"})[0]  # a range
+    # Revision 5.5: a range's midpoint carries only a guidance field, and only in guidance words.
+    assert not quote_supports(gold, {**BASE, "quote": "revenue of $95 million to $105 million"})[0]
+    guide = GoldField("revenue_guidance_next_period", "numeric", "found", 100_000_000, "USD", source="manual")
+    assert quote_supports(guide, {**BASE, "quote": "We expect revenue of $95 million to $105 million"})[0]
 
 
 def test_unit_dimension_is_checked_before_scale():

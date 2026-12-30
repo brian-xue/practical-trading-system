@@ -12,9 +12,14 @@ Revision 5.1 (2026-12-30). What it does, all reproducible from the seed and the 
    the financial statements are inside the text sent. Each document is its own model item.
 3. The whole text sent is scanned for Track A names. A company whose periodic document names one is
    dropped; a release that names one is dropped on its own. Reserve tickers (after "# reserve" in
-   the list) replace dropped companies in order until --target companies survive.
-4. Gold for tagged numeric fields comes from SEC XBRL companyfacts, matched on accession number;
-   the current period is the fact with the latest end date. A tagged value becomes gold for a
+   the list) replace dropped companies in order until --target companies survive. Revision 5.5: a
+   ticker whose CIK is already kept (another share class or a warrant) is skipped as same_issuer.
+4. Gold for tagged numeric fields comes from SEC XBRL companyfacts, matched on accession number.
+   Revision 5.5: every listed concept is searched and a fact counts only if its context is the
+   filing's own period (end date = SEC's reportDate; a year for a 10-K, a quarter for a 10-Q, year
+   to date for 10-Q cash flow). Ambiguous fields (several values for that context, or fy/fp that
+   disagree with the form and dates) are left out and listed in xbrl_unresolved.json, so a
+   prior-year comparative never carries this period's label. A tagged value becomes gold for a
    document only if it can be found in that document's text as sent (``value_in_text``); the rest
    are listed in gold_audit.json, so "found" never means "found somewhere the model was not shown".
    The prompt names the period wanted ("the period from S to E", or "as of E").
@@ -93,6 +98,7 @@ def pick_filing(cik: str, start: str, end: str, rng: random.Random, pin: str = "
     going-concern filing its sample procedure found, so the rare case is the document sent."""
     sub = get_json(f"https://data.sec.gov/submissions/CIK{cik}.json")["filings"]["recent"]
     items = sub.get("items", [""] * len(sub["form"]))
+    reports = sub.get("reportDate", [""] * len(sub["form"]))
     rows = list(
         zip(
             sub["form"],
@@ -100,6 +106,7 @@ def pick_filing(cik: str, start: str, end: str, rng: random.Random, pin: str = "
             sub["accessionNumber"],
             sub["primaryDocument"],
             items,
+            reports,
             strict=False,
         )
     )
@@ -109,8 +116,9 @@ def pick_filing(cik: str, start: str, end: str, rng: random.Random, pin: str = "
     if not periodic:
         return None, None
     f = rng.choice(sorted(periodic))
+    f = (f[0], f[1], f[2], f[3], f[5] or None)  # form, filed, accession, document, period end
     release = None
-    for form, date, acc, doc, its in rows:  # newest first
+    for form, date, acc, doc, its, _rep in rows:  # newest first
         if form == "8-K" and "2.02" in (its or "") and date <= f[1] and _days(date, f[1]) <= 10:
             release = (form, date, acc, doc)
             break
@@ -136,31 +144,133 @@ def exhibit_991(cik: str, acc: str) -> str | None:
     return None
 
 
-def xbrl_facts(cik: str, acc: str) -> dict:
+# Revision 5.5: durations, in days, that make a fact the current period's value for each kind of
+# filing. A 52/53-week year gives quarters of 91 or 98 days and years of 364 or 371 days.
+QUARTER_DAYS = (80, 100)
+ANNUAL_DAYS = (350, 380)
+YTD_FIELDS = {"operating_cash_flow"}  # a 10-Q cash-flow statement shows year to date only
+
+
+def _date(s: str):
+    from datetime import date
+
+    return date.fromisoformat(s)
+
+
+def _span(v: dict) -> int | None:
+    return (_date(v["end"]) - _date(v["start"])).days if v.get("start") else None
+
+
+def _period_end(facts: dict, acc: str, report_date: str | None) -> str | None:
+    """The filing's own period end: SEC's reportDate when known, else the latest end date of the
+    accession's us-gaap facts (comparatives always end earlier; dei cover-page facts are skipped)."""
+    if report_date:
+        return report_date
+    ends = [
+        v["end"]
+        for concept in facts.get("us-gaap", {}).values()
+        for vals in concept.get("units", {}).values()
+        for v in vals
+        if v.get("accn") == acc
+    ]
+    return max(ends) if ends else None
+
+
+def _fits(fid: str, v: dict, end: str, form: str, all_hits: list[dict]) -> bool:
+    """True when fact ``v`` is the current period's value for field ``fid``: same end date as the
+    filing and, for flows, the duration a 10-K (a year) or 10-Q (a quarter; year to date for cash
+    flow) reports. Shares outstanding is a cover-page count dated on or after the period end."""
+    if fid == "shares_outstanding":
+        return v["end"] >= end
+    if v["end"] != end:
+        return False
+    if fid in INSTANT:
+        return not v.get("start")
+    span = _span(v)
+    if span is None:
+        return False
+    if form == "10-K" or v.get("fp") == "FY":
+        return ANNUAL_DAYS[0] <= span <= ANNUAL_DAYS[1]
+    if fid in YTD_FIELDS:
+        longest = max((_span(h) or 0) for h in all_hits if h["end"] == end)
+        return span == longest and span < ANNUAL_DAYS[0]
+    return QUARTER_DAYS[0] <= span <= QUARTER_DAYS[1]
+
+
+def _label_ok(v: dict, form: str) -> bool:
+    """The filing's fy/fp agree with its form and its period end, including non-calendar years
+    (a fiscal year may end in the next calendar year, as at retailers that close in January)."""
+    fy, fp = v.get("fy"), v.get("fp")
+    if not fy or fp not in ("FY", "Q1", "Q2", "Q3", "Q4"):
+        return False
+    if (form == "10-K") != (fp == "FY"):
+        return False
+    year = _date(v["end"]).year
+    return year in ((fy, fy + 1) if fp == "FY" else (fy - 1, fy, fy + 1))
+
+
+def xbrl_select(cik: str, acc: str, report_date: str | None = None, form: str | None = None):
+    """Gold candidates for one filing and the fields left out, with the reason for each.
+
+    Revision 5.5. Every concept listed for a field is searched, not only the first one that has any
+    fact for the accession, because a filing tags last year's comparative under one concept and this
+    period under another. A fact counts only if its context is this filing's own period: its end
+    date is the period end and its duration is the one the form reports. Several distinct values for
+    that context (across concepts or repeated facts) are ambiguous and left out, as is a fact whose
+    fy/fp disagree with the form or the dates. Prior-year values therefore never carry this
+    period's label."""
     facts = get_json(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json")["facts"]
-    out = {}
+    end = _period_end(facts, acc, report_date)
+    out, unresolved = {}, []
+    if end is None:
+        return out, [{"field_id": "*", "reason": "no us-gaap facts for this accession"}]
     for fid, (concepts, unit) in XBRL_FIELDS.items():
+        found = []
         for c in concepts:
             for tax in ("us-gaap", "dei"):
                 vals = facts.get(tax, {}).get(c, {}).get("units", {}).get(unit, [])
-                hit = [v for v in vals if v.get("accn") == acc]
-                if hit:
-                    # The current period has the latest end date; prior-year comparatives carry the
-                    # same accession number, which is the trap X1 tests.
-                    v = max(hit, key=lambda v: (v["end"], v.get("start", "")))
-                    out[fid] = {
-                        "value": v["val"],
-                        "unit": "USD" if unit in ("USD", "USD/shares") else unit,
-                        "end": v["end"],
-                        "start": v.get("start"),
-                        "fy": v.get("fy"),
-                        "fp": v.get("fp"),
-                        "concept": f"{tax}:{c}",
-                    }
-                    break
-            if fid in out:
-                break
-    return out
+                hits = [v for v in vals if v.get("accn") == acc]
+                kind = form or (hits[0].get("form") if hits else "") or ""
+                found += [(f"{tax}:{c}", v) for v in hits if _fits(fid, v, end, kind, hits)]
+        if fid == "shares_outstanding" and found:
+            latest = max(v["end"] for _, v in found)
+            found = [(c, v) for c, v in found if v["end"] == latest]
+        if not found:
+            unresolved.append({"field_id": fid, "reason": f"no fact for the period ending {end}"})
+            continue
+        values = sorted({v["val"] for _, v in found})
+        if len(values) > 1:
+            unresolved.append(
+                {
+                    "field_id": fid,
+                    "reason": "ambiguous: several values for the current period",
+                    "candidates": sorted({f"{c}={v['val']}" for c, v in found}),
+                }
+            )
+            continue
+        concept, v = found[0]
+        kind = form or v.get("form") or ""
+        label_ok = fid == "shares_outstanding" or _label_ok(v, kind)
+        out[fid] = {
+            "value": v["val"],
+            "unit": "USD" if unit in ("USD", "USD/shares") else unit,
+            "end": v["end"],
+            "start": v.get("start"),
+            "fy": v.get("fy") if label_ok else None,
+            "fp": v.get("fp") if label_ok else None,
+            "concept": concept,
+            "period_end": end,
+        }
+        if not label_ok:
+            unresolved.append(
+                {"field_id": f"{fid}:period", "reason": "fy/fp disagree with the form or dates"}
+            )
+    return out, unresolved
+
+
+def xbrl_facts(cik: str, acc: str, report_date: str | None = None, form: str | None = None) -> dict:
+    """The selected facts of ``xbrl_select`` without the list of fields left out."""
+    return xbrl_select(cik, acc, report_date, form)[0]
 
 
 def fiscal_label(facts: dict) -> str | None:
@@ -232,8 +342,8 @@ def main(argv=None):
     (out / "docs").mkdir(parents=True, exist_ok=True)
     tmap = ticker_map()
     primary, reserve = ticker_list(Path(a.tickers))
-    items, gold, skipped = [], {}, []
-    companies = 0
+    items, gold, skipped, xbrl_left_out = [], {}, [], []
+    companies, seen_ciks = 0, set()
     for tok in [*primary, *reserve]:
         if companies >= a.target:
             break
@@ -242,6 +352,9 @@ def main(argv=None):
             skipped.append({"ticker": t, "reason": "track_a" if is_track_a(t) else "unknown"})
             continue
         cik = tmap[t]
+        if cik in seen_ciks:  # revision 5.5: another share class or warrant of a kept issuer
+            skipped.append({"ticker": t, "reason": "same_issuer"})
+            continue
         f, rel = pick_filing(cik, a.start, a.end, rng, pin)
         if f is None:
             skipped.append({"ticker": t, "reason": "no_filing"})
@@ -251,7 +364,9 @@ def main(argv=None):
         if is_track_a(t, text):
             skipped.append({"ticker": t, "reason": "names_track_a"})
             continue
-        facts = xbrl_facts(cik, f[2])
+        facts, unresolved = xbrl_select(cik, f[2], f[4], f[0])
+        if unresolved:
+            xbrl_left_out.append({"ticker": t, "accession": f[2], "fields": unresolved})
         cid = f"{t}-{f[1]}"
         docs = [("periodic", f, text, len(full), cut)]
         if rel:
@@ -264,6 +379,7 @@ def main(argv=None):
                 else:
                     docs.append(("release", rel, rtext, len(rfull), rcut))
         companies += 1
+        seen_ciks.add(cik)
         for kind, src, txt, n_full, was_cut in docs:
             did = f"{cid}-{kind}"
             (out / "docs" / f"{did}.txt").write_text(txt)
@@ -272,6 +388,7 @@ def main(argv=None):
                     "doc_id": did,
                     "company_id": cid,
                     "ticker": t,
+                    "cik": cik,
                     "kind": kind,
                     "form": src[0],
                     "filed": src[1],
@@ -328,11 +445,13 @@ def main(argv=None):
         for did, f in rows:
             w.writerow([did, f, MANUAL_ASK[f], "", "", "", "", ""])
     (out / "skipped.json").write_text(json.dumps(skipped, indent=1))
+    (out / "xbrl_unresolved.json").write_text(json.dumps(xbrl_left_out, indent=1))
     n_rel = sum(i["kind"] == "release" for i in items)
     n_res = sum(i["reserve"] for i in items if i["kind"] == "periodic")
     print(
         f"{companies} companies ({n_res} from the reserve), "
-        f"{len(items)} documents ({n_rel} releases), {len(skipped)} skipped. "
+        f"{len(items)} documents ({n_rel} releases), {len(skipped)} skipped, "
+        f"{sum(len(x['fields']) for x in xbrl_left_out)} XBRL fields left out (xbrl_unresolved.json). "
         "Next: fill labels.csv and xbrl_audit.csv, then run make_gold.py"
     )
 

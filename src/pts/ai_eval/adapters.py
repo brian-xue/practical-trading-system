@@ -502,6 +502,9 @@ class AnthropicBatch:
                     "model": self.model,
                     "tasks": {c: r.task for c, r in ids.items()},
                     "calls": {c: r.item_id for c, r in ids.items()},
+                    # revision 5.5: what each call asked, so a resume can tell a changed request
+                    "bindings": {c: binding_for(self.model, r, self.inner.effort) for c, r in ids.items()},
+                    "effort": self.inner.effort,
                     "collected": False,
                 }
             )
@@ -521,14 +524,30 @@ class AnthropicBatch:
         if budget is None:
             raise LiveCallRefused("collecting a batch needs the Budget (ledger) it was charged to")
         key = _key("ANTHROPIC_API_KEY")
-        by_item = {r.item_id: r for r in reqs}
-        tasks = st.get("tasks", {})
-        ids = {
-            cid: by_item.get(item) or Request(tasks.get(cid, "?"), item, "", "", 0, batch=True)
-            for cid, item in st["calls"].items()
-        }
+        by_item = {r.item_id: replace(r, batch=True) for r in reqs}
+        tasks, saved = st.get("tasks", {}), st.get("bindings")
+        ids, stale = {}, {}
+        for cid, item in st["calls"].items():
+            cur = by_item.get(item)
+            # Revision 5.5: the submitted call answers the current request only if the request is
+            # the same question: same call id (model, task, item, prompt, document, attempt) and,
+            # where the state saved it, the same binding (which adds the effort setting). Otherwise
+            # the answer is still collected and its charge settled (it was paid), but it is kept
+            # apart under its own binding and never handed to the sink for the changed request.
+            same = (
+                cur is not None
+                and call_id_for(self.model, cur) == cid
+                and (saved is None or saved.get(cid) == binding_for(self.model, cur, self.inner.effort))
+                and (st.get("effort") in (None, self.inner.effort))
+            )
+            if same:
+                ids[cid] = cur
+            else:
+                ids[cid] = Request(tasks.get(cid, "?"), item, "", "", 0, batch=True)
+                stale[cid] = (saved or {}).get(cid)
         self.resumed = True
-        out = self.collect(st["batch_id"], ids, budget, key, sink=sink, state_path=state_path)
+        self.superseded = sorted(st["calls"][c] for c in stale)
+        out = self.collect(st["batch_id"], ids, budget, key, sink=sink, state_path=state_path, stale=stale)
         self._mark_collected(state_path)
         return out
 
@@ -540,6 +559,27 @@ class AnthropicBatch:
         st = json.loads(p.read_text())
         st["collected"] = True
         p.write_text(json.dumps(st))
+
+    def _superseded(self, state_path, cid, item_id, binding, resp) -> None:
+        """Keep a collected answer to a request that changed after submission, under its own
+        binding, in ``<state>.superseded.jsonl``: it was paid for, but it answers the old question."""
+        from pathlib import Path
+
+        if state_path is None:
+            return
+        p = Path(str(state_path) + ".superseded.jsonl")
+        rec = {
+            "call_id": cid,
+            "item_id": item_id,
+            "binding": binding,
+            "model": resp.model,
+            "text": resp.text,
+            "usd": resp.usd,
+            "stop": resp.stop,
+            "batch": True,
+        }
+        with p.open("a") as fh:
+            fh.write(json.dumps(rec) + "\n")
 
     def _get(self, url: str, h: dict, batch_id: str) -> str:
         for attempt in range(self.POLL_RETRIES):
@@ -563,7 +603,9 @@ class AnthropicBatch:
         *,
         sink: Callable[[str, Response], None] | None = None,
         state_path=None,
+        stale: dict[str, str | None] | None = None,
     ):
+        stale = stale or {}
         h = self.inner.headers(key)
         for _ in range(self.max_polls):
             st = json.loads(self._get(f"{self.URL}/{batch_id}", h, batch_id))
@@ -605,7 +647,9 @@ class AnthropicBatch:
                 self._unreadable(state_path, line, str(exc))
                 continue
             resp = Response(text, tin, tout, cr, cw, usd, self.model, stop)
-            if sink is not None:  # write the answer first: a crash after this loses no answer
+            if cid in stale:  # revision 5.5: an answer to a request that has since changed
+                self._superseded(state_path, cid, r.item_id, stale[cid], resp)
+            elif sink is not None:  # write the answer first: a crash after this loses no answer
                 sink(r.item_id, resp)
             if not budget.is_settled(cid):
                 budget.settle(

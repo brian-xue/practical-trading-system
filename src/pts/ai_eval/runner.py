@@ -188,7 +188,10 @@ def prefill_batch(reqs: list[Request], batch_runner, budget, out_path: Path, sta
     """Send the requests not yet recorded in ``out_path`` as one batch and append each answer as it
     is read, so ``run_x1`` / ``run_x2`` then score them from the recording. If ``state_path`` holds a
     batch an earlier run submitted but did not collect, that batch is collected instead and nothing
-    is sent. Returns how many requests were sent (0 for a collection)."""
+    is sent (no second payment). Revision 5.5: an answer from that batch is recorded only for a
+    request that is still the same question (same call id and binding); an answer to a request that
+    has since changed is kept apart in ``<state>.superseded.jsonl`` and the changed request stays
+    unrecorded, so the next run sends it. Returns how many requests were sent (0 for a collection)."""
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     done = recorded(out_path)
@@ -222,6 +225,13 @@ def prefill_batch(reqs: list[Request], batch_runner, budget, out_path: Path, sta
             done[item_id] = rec
 
         batch_runner.run(todo, budget, state_path, sink=sink)
+    gone = getattr(batch_runner, "superseded", None)
+    if resuming and gone:
+        print(
+            f"{len(gone)} answer(s) collected from the earlier batch were for requests that have since "
+            f"changed ({', '.join(gone[:5])}); kept in {state_path}.superseded.jsonl, not recorded. "
+            "Rerun the same command to send the changed requests."
+        )
     return 0 if resuming else len(todo)
 
 

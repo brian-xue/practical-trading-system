@@ -1,5 +1,5 @@
 {
- "revision": "5.4",
+ "revision": "5.5",
  "date": "2026-12-30",
  "documents": {
   "periodic": 14,
@@ -114,11 +114,29 @@
   "typical_token_usd": 1.23,
   "upper_token_usd": 3.33,
   "upper_with_optional_usd": 5.06,
-  "cash_paid_upper_usd": 5.59,
+  "cash_paid_upper_usd": 10.0,
+  "credit_left_at_typical_usd": {
+   "anthropic": 4.04,
+   "google": 4.73
+  },
+  "credit_left_at_upper_usd": {
+   "anthropic": 2.27,
+   "google": 4.41
+  },
   "largest_reservation_usd": 1.81,
   "target_usd": 5.0,
   "upper_within_target": true
  },
- "cash_note": "Anthropic needs a $5 prepayment; whatever the pilot does not use stays as credit for later runs. Google bills after use. The cash figure is the prepayment plus Google's upper.",
+ "four_amounts": {
+  "token_spend": "the typical and upper token cost above, an estimate from list prices",
+  "prepaid_cash": "money paid to providers before any call: whole purchases of each provider's minimum, enough for its upper token cost",
+  "credit_left": "prepaid cash minus token spend; it stays with the provider, expires a year after purchase and is not refunded",
+  "enforced_caps": "the only cap this code enforces is the local ledger (--month-cap-usd, --cap-usd), checked before each call. Provider-side: an empty prepaid balance stops calls (Google returns HTTP 402, about 10 minutes behind); Google's project spend caps are experimental and can run about 10 minutes over; Tier 1 accounts have a $250 monthly cap. Welcome or free-trial GCP credits cannot pay for the Gemini API."
+ },
+ "sources": {
+  "google": "https://ai.google.dev/gemini-api/docs/billing (page updated 2026-09-28, read 2026-12-30)",
+  "anthropic": "https://support.claude.com/en/articles/8977456 (read 2026-12-30): credits expire a year after purchase and are not refunded; the API stops at a zero balance"
+ },
+ "five_month_plan_cash_with_google_prepay_usd": 50.0,
  "never_called": "No provider has been called. Every figure is an estimate from list prices."
 }
