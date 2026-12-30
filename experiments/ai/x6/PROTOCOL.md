@@ -1,6 +1,6 @@
 # X6: does an AI summary make the owner read filings faster without missing things?
 
-Revision 5.2, 2026-12-30. Status: prepared, not run. The owner runs the sessions; Claude does not take part in them and does
+Revision 5.3, 2026-12-30. Status: prepared, not run. The owner runs the sessions; Claude does not take part in them and does
 not see the answers before scoring. `assignment.json` and `quiz.json` are hashed into
 `protocol.lock` before session 1.
 
@@ -82,8 +82,13 @@ documents) is weaker still and only checks that the procedure works.
 
 ## Cost
 
-From `scripts/p6_ai_costs_rev51.py`: summaries about $0.19 typical, $0.24 at most (8 calls, Sonnet,
-no batch); quiz about $0.56 typical, $0.72 at most (16 documents, up to 2 calls each, gpt-6.1-terra).
+From `scripts/p6_ai_costs_rev53.py`: summaries about $0.23 typical, $0.36 at most (8 calls, Sonnet,
+no batch, cap 3,000 tokens); quiz about $0.72 typical, $1.20 at most (16 documents, up to 2 calls
+each, gpt-6.1-terra, cap 6,000 tokens). The caps cover thinking (revision 5.3; revision 5.2's 1,500
+and 3,000 could cut answers off). A cut-off summary is never used: the script stops and writes
+nothing, and raising the cap is the owner's decision. A cut-off quiz is regenerated once at twice
+the cap; if that is also short it is listed in `quiz_shortfall.json` with `cut_off`. The quiz runs in
+month 3 and the summaries in month 5, so the reading sessions start after month 5.
 Both go through the same monthly ledger and caps as X1 and X2, and every answer is recorded in
 `x6_calls.jsonl`, so a rerun replays it and pays nothing.
 
@@ -107,6 +112,13 @@ Lite version about 5.5 hours.
    reading again. A reading under one minute (a stray Enter) restarts the clock.
 5. `grade.py`, fill the sheet, `grade.py --finish`; add `outcomes.json`; run `score.py`, which
    stops with a list if any answered question has no grade; apply the rules.
+
+## Changes from revision 5.2, with reasons
+
+1. Output caps 1,500 / 3,000 -> 3,000 / 6,000 tokens, since the cap covers thinking. A cut-off
+   summary stops the script with nothing written; a cut-off quiz is regenerated once at twice the
+   cap and otherwise marked `cut_off` in the shortfall list. Costs restated; summaries move to
+   month 5.
 
 ## Changes from revision 5.1, with reasons
 

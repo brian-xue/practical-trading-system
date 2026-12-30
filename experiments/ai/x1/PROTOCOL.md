@@ -1,6 +1,6 @@
 # X1: financial document extraction
 
-Revision 5.2, 2026-12-30. Status: prepared, not run. A paid run needs the owner's approval, a
+Revision 5.3, 2026-12-30. Status: prepared, not run. A paid run needs the owner's approval, a
 monthly cap, `--live` and `PTS_AI_EVAL_ALLOW_PAID=1`. This file is hashed into `protocol.lock`
 before the first model call; any change after that breaks the lock and a paid run refuses to start.
 The changes from revisions 5 and 5.1, each with its reason, are listed at the end.
@@ -137,24 +137,41 @@ For each field kind separately, on the real set:
   if the stronger tier passes; a tier that fails in the same way does not count.
 - Abandon AI for a field kind that no tier passes.
 - Each floor gets one of four verdicts per tier and group (`x1_verdicts` in `scoring.py`, written
-  into the summary): `meets` (the conservative bound clears it), `fails` (the point estimate is on
-  the wrong side of it), `not_shown` (the point estimate clears it but the bound does not, so the
-  sample is too small to say) and `no_data`. Only `meets` counts as passing. `not_shown` is never
-  read as a pass.
+  into the summary). One rule, the same here, in the code and in the execution checklist
+  (revision 5.3): `fails` when the point estimate is on the wrong side of the floor or ceiling;
+  `meets` when the conservative bound clears it; `not_shown` when the point estimate clears it but
+  the bound does not (the sample is too small to say); `no_data`. Only `meets` counts as passing,
+  and `not_shown` is never read as a pass. Example: 45 of 48 right against 0.98 is 0.9375, so it
+  `fails`; 48 of 48 is 1.0 with a bound of 0.9395, so it is `not_shown`.
+- A group with any answer cut off by the output cap gets `incomplete`, not a verdict (see Cost and
+  limits). Cut-off answers are left out of every rate and listed in `truncated_items`; they are
+  resent deliberately (`--resend-truncated`) or the group stays undecided.
 - What this sample can show, from the exact bound (`min_clusters_to_show`): a 0.98 floor needs at
   least 149 companies with no error (236 with one); a 0.90 floor needs 29 with no error, 46 with one,
-  61 with two; a 2% hallucination ceiling needs at least 149 absent-field companies with no
-  hallucination. With about 48 periodic and 40 release companies, X1 can show a 0.90 floor
-  (at most one error in 48, none in 40) but can never show a 0.98 floor or the 2% ceiling. The
-  revision 5.1 sentence "a floor of 0.98 can be shown only if nearly every document is right" was
-  wrong: it cannot be shown at all.
-- So X1 is a screening stage for numeric, period and hallucination checks: a tier is dropped there
-  when it `fails`, and a tier that reaches `not_shown` is a candidate, not adopted. Adopting a tier
-  for those field kinds needs a confirmation set large enough to reach `meets` (about 150
-  companies), which is a separate step with its own owner approval and cost. Guidance and
-  qualitative fields can be decided on X1 alone. The floors are unchanged; this rule is stated
-  before the lock, and the owner may instead set floors that 48 companies can show (see the
-  execution checklist). Any such change is made before `freeze.py`, not after seeing results.
+  61 with two; a 2% hallucination ceiling needs at least 149 companies whose document does not state
+  the field, with no hallucination. The summary gives, per field kind, `n_found_clusters`,
+  `n_absent_clusters`, `decidable` (`pass_possible` or `screening_only`) and `screening_reason`
+  (the clusters needed against those available).
+- What X1 can decide, field kind by field kind, at about 48 periodic and 40 release companies:
+  - numeric and period: `screening_only`. A 0.98 floor needs 149 companies, so a pass cannot be
+    shown; a `fails` can.
+  - guidance_revision: `screening_only`. Its accuracy floor (0.90) needs at least 29 releases that
+    state guidance with no error (46 with one), and its hallucination ceiling needs 149 releases
+    that state none. About 40 releases are split between the two, so a pass is impossible at this
+    size; X1 can only drop a tier (a `fails` on either check). The ceiling is not loosened to make a
+    pass possible.
+  - qualitative (going_concern_language, which is always found): `pass_possible` at 29 or more
+    companies, since it has no hallucination check.
+- So X1 is a screening stage for every field kind except qualitative: a tier is dropped there when
+  it `fails`, and a tier that reaches `not_shown` is a candidate, not adopted. Adopting a tier for
+  those field kinds needs a confirmation set large enough to reach `meets` (about 150 companies,
+  and about 150 releases without guidance for guidance_revision), which is a separate step with its
+  own owner approval and cost. The floors and the ceiling are unchanged; this rule is stated before
+  the lock, and the owner may instead set floors that 48 companies can show (see the execution
+  checklist). Any such change is made before `freeze.py`, not after seeing results.
+- "Within 2 points of the flagship" needs the flagship run, which is month 5 in the schedule. Until
+  then every month 1 to 4 verdict is provisional: a tier can be dropped (a `fails` stands) but not
+  adopted.
 - Results on an unverified XBRL field (see the audit above) are not used for a decision.
 - A run-to-run agreement below 0.95 on a field kind is reported next to its accuracy, and that tier
   is not adopted for the field kind even if it passes the floor.
@@ -163,25 +180,40 @@ For each field kind separately, on the real set:
 
 ## Cost and limits
 
-- Estimate: per-run figures from `scripts/p6_ai_costs_rev51.py` (output
-  `docs/phase6_7/results/p6_ai_costs_rev51.json`); the month-by-month schedule from
-  `scripts/p6_ai_costs_rev52.py` (output `docs/phase6_7/results/p6_ai_costs_rev52.json`), where
-  month 1 is X1 only (Haiku and Sonnet, about $2.04 typical, $2.34 upper bound);
-  list prices in `src/pts/ai_eval/prices.py`, batch for Anthropic only, no prompt caching, 1.2x for
-  the repeat subset (Opus once). Typical / upper bound per run: Haiku $0.10 / $0.11, gpt-6-luna
-  $0.19 / $0.22, Flash-Lite $0.68 / $1.62, Gemini Flash $2.91 / $5.73, Sonnet $1.94 / $2.23,
-  gpt-6.1-terra $1.94 / $2.23, Opus $3.22 / $3.70. Upper bound = every answer at its output cap.
+- Output caps (revision 5.3, `adapters.CAPS`): X1 4,000 tokens, X2 1,000, X6 summary 3,000, X6 quiz
+  6,000. On all three providers the cap covers thinking as well as the answer: Anthropic's
+  `max_tokens` (Haiku 5.5, Sonnet 5.6 and Opus 5.6 think by default; the adapter asks for low
+  effort), OpenAI's `max_output_tokens` (includes reasoning) and Google's `maxOutputTokens`
+  (includes thought tokens, per Google's thinking guide read 2026-12-30). The 10-field X1 answer is
+  about 800 to 900 tokens, so revision 5.2's cap of 1,500 left little room for thinking.
+- A cut-off answer is recorded with its stop value (`stop`, plus `max_out` and `attempt`), scored as
+  `truncated` (never as a model failure), left out of every rate and listed in the summary
+  (`n_truncated_items`, `truncated_items`). A rerun replays it and sends nothing.
+- `--resend-truncated N` sends only the cut-off items, at twice the previous cap (at most 16,000),
+  as a new call (attempt 2, then 3; at most two resends per item), through the same budget guards.
+  If more than N items qualify it sends nothing: many cut-off answers mean the cap is wrong, which
+  is the owner's decision. The checklist proposes N = 5 for X1 and 10 for X2. Repeat items
+  (`#r2`) are not resent; a cut-off repeat is left out of the agreement measure.
+- Estimate: `scripts/p6_ai_costs_rev53.py` (output `docs/phase6_7/results/p6_ai_costs_rev53.json`),
+  which replaces the revision 5.1 and 5.2 cost scripts (kept as records). Typical output now counts
+  thinking at low effort [A]; the upper bound is every call at its whole cap plus the resend
+  reserve. List prices in `src/pts/ai_eval/prices.py`, batch for Anthropic only, no prompt caching,
+  1.2x for the repeat subset (Opus once). Typical / upper bound per X1 run: Haiku $0.12 / $0.21,
+  Sonnet $2.34 / $4.14, Opus $3.88 / $7.07; the other models are in the JSON. Month 1 (X1 on Haiku
+  and Sonnet) is about $2.46 typical, $4.34 upper bound, $5 cash (Anthropic's minimum prepayment).
 - One shared ledger (`runs/ai/spend_ledger.jsonl`, or `PTS_AI_LEDGER`) covers X1, X2 and X6. Each
   call reserves its worst case and writes a pending line before it is sent; the run stops before a
   call that could pass the run cap (`--cap-usd`) or the month's cap (`--month-cap-usd`). A timeout or
   server error keeps the worst case counted; a refused request (4xx) is refunded. A rerun replays
   recorded answers and pays nothing.
-- An Anthropic batch reserves the whole batch at once, so the caps must cover it: about $0.18 for
-  Haiku, $3.66 for Sonnet and $6.07 for Opus.
+- An Anthropic batch reserves the whole batch at once at its caps, so the caps must cover it: about
+  $4.99 for Sonnet and $8.27 for Opus at the revision 5.3 caps (Haiku well under $1). The month cap
+  of $10 covers each; the run cap for Sonnet must be at least $5.
 
 ## Owner effort
 
-About 3 to 4 hours: run the builder (15 minutes), label the manual fields (2 per document, about
+About 3 to 4 hours, on the owner's Mac (SEC pages are not reachable from the cloud sessions): run
+the builder (15 minutes), label the manual fields (2 per document, about
 88 documents, about 2 minutes each), check 15 XBRL values (20 minutes), relabel 10 documents a week
 later (20 minutes).
 
@@ -197,9 +229,29 @@ later (20 minutes).
    If the run stops before the batch is collected (network, laptop closed), run the same command
    again: it finds the open batch in `out/`, collects it and charges nothing new. Do not add
    `--retry-uncertain` for this; it is for answers already charged as uncertain.
+   If the summary lists cut-off answers, resend only those, at most 5, with the same command
+   without `--batch` plus `--resend-truncated 5`; if more than 5 are cut off, stop and decide on the
+   cap.
 5. A week later, fill `relabel.csv` and rerun `make_gold.py` only to report agreement (gold.json is
    already sealed; a changed label is a logged correction).
 6. Score, apply the decision rules above, write the result note.
+
+## Changes from revision 5.2, with reasons
+
+1. Output caps sized for thinking (X1 4,000, X2 1,000, X6 3,000 / 6,000): on all three providers
+   the cap covers thinking, and a cut-off answer scored every field as `schema_failure`, which read
+   as `fails`. Cut-off answers are now recorded with their stop value, scored `truncated`, left out
+   of the rates, make the group `incomplete`, and can be resent deliberately (`--resend-truncated`,
+   capped). Costs restated (`p6_ai_costs_rev53.py`): five months instead of four.
+2. One `fails` rule: this protocol said the point estimate on the wrong side fails; revision 5.2's
+   code needed the whole interval on the wrong side (45 of 48 against 0.98 read `not_shown`). The
+   code now follows the protocol; no floor or ceiling changed.
+3. guidance_revision cannot pass at X1's size (the 2% ceiling needs 149 releases without guidance;
+   the 0.90 floor needs 29 with it). It is now `screening_only` like numeric and period, and the
+   summary says so per field kind. Revision 5.2's sentence that guidance fields "can be decided on
+   X1 alone" is withdrawn. The ceiling is not loosened.
+4. Month 1 to 4 verdicts are provisional until the month 5 flagship run, since "within 2 points of
+   the flagship" cannot be applied before it.
 
 ## Changes from revision 5.1, with reasons
 

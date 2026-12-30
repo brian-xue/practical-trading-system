@@ -179,34 +179,49 @@ X1_FLOORS = {
 
 
 def _verdict_low(est: tuple, floor: float) -> str:
-    m, lo, hi = est
+    """Revision 5.3, one rule in the protocol, the code and the checklist: "fails" when the point
+    estimate is below the floor; "meets" when the conservative lower bound is at or above it;
+    otherwise "not_shown". (Revision 5.2's code needed the whole interval below the floor, which let
+    45 of 48 against 0.98 read as not_shown while the protocol said fails.)"""
+    m, lo, _hi = est
     if m != m:  # nan: no fields of this kind
         return "no_data"
+    if m < floor:
+        return "fails"
     if lo >= floor:
         return "meets"
-    if hi < floor:
-        return "fails"
     return "not_shown"
 
 
 def _verdict_high(est: tuple, ceiling: float) -> str:
-    m, lo, hi = est
+    """Mirror of ``_verdict_low`` for a ceiling: "fails" when the point estimate is above it."""
+    m, _lo, hi = est
     if m != m:
         return "no_data"
+    if m > ceiling:
+        return "fails"
     if hi <= ceiling:
         return "meets"
-    if lo > ceiling:
-        return "fails"
     return "not_shown"
+
+
+def _can_show(n: int, floor: float) -> bool:
+    return n >= min_clusters_to_show(floor)
 
 
 def x1_verdicts(summary: dict, floors: dict | None = None) -> dict:
     """Per field kind: does the accuracy floor hold, and the hallucination ceiling?
 
-    "meets": the conservative bound is on the right side; "fails": the whole interval is on the wrong
-    side; "not_shown": the interval straddles the line, so the sample cannot tell (with 48 companies
-    a 0.98 floor or a 2% ceiling is never "meets": see ``min_clusters_to_show``). A kind passes
-    only if both parts meet. "not_shown" is a screening result, not a pass."""
+    "fails": the point estimate is on the wrong side of the line; "meets": the conservative bound is
+    on the right side; "not_shown": neither, so the sample cannot tell (with 48 companies a 0.98
+    floor is never "meets", and a 2% ceiling needs 149 clusters without the field: see
+    ``min_clusters_to_show``). A kind passes only if both parts meet; "not_shown" is a screening
+    result, not a pass.
+
+    Revision 5.3: a kind with any cut-off answer is "incomplete" (no verdict on the model until the
+    cut-off items are resent or excluded by the owner), and each kind says whether a pass is even
+    possible at this sample size ("decidable": "pass_possible" or "screening_only", with the
+    reason). A "fails" is always decidable; a pass may not be."""
     floors = floors or X1_FLOORS
     out = {}
     for kind, f in floors.items():
@@ -216,7 +231,9 @@ def x1_verdicts(summary: dict, floors: dict | None = None) -> dict:
         acc = _verdict_low(tuple(s["accuracy_found"]), f["accuracy_lower"])
         hal = _verdict_high(tuple(s["hallucination_rate_absent"]), f["hallucination_upper"])
         parts = [v for v in (acc, hal) if v != "no_data"]
-        if not parts:
+        if s.get("n_truncated_fields", 0):
+            overall = "incomplete"
+        elif not parts:
             overall = "no_data"
         elif "fails" in parts:
             overall = "fails"
@@ -225,15 +242,31 @@ def x1_verdicts(summary: dict, floors: dict | None = None) -> dict:
         else:
             overall = "not_shown"
         n = s.get("n_filings", 0)
+        nf, na = s.get("n_found_clusters", n), s.get("n_absent_clusters", 0)
+        need_acc = min_clusters_to_show(f["accuracy_lower"])
+        need_cei = min_clusters_to_show(1 - f["hallucination_upper"])
+        why = []
+        if nf and not _can_show(nf, f["accuracy_lower"]):
+            why.append(
+                f"accuracy floor {f['accuracy_lower']} needs {need_acc} clusters with the field; has {nf}"
+            )
+        if na and not _can_show(na, 1 - f["hallucination_upper"]):
+            why.append(
+                f"hallucination ceiling {f['hallucination_upper']} needs {need_cei} clusters without the "
+                f"field; has {na}"
+            )
         out[kind] = {
             "accuracy": acc,
             "hallucination": hal,
             "overall": overall,
+            "decidable": "screening_only" if why else "pass_possible",
+            "screening_reason": why,
             "n_companies_or_documents": n,
-            "clusters_needed_with_zero_errors": min_clusters_to_show(f["accuracy_lower"]),
-            "clusters_needed_for_ceiling_with_zero_events": min_clusters_to_show(
-                1 - f["hallucination_upper"]
-            ),
+            "n_found_clusters": nf,
+            "n_absent_clusters": na,
+            "n_truncated_fields": s.get("n_truncated_fields", 0),
+            "clusters_needed_with_zero_errors": need_acc,
+            "clusters_needed_for_ceiling_with_zero_events": need_cei,
         }
     return out
 
@@ -241,8 +274,11 @@ def x1_verdicts(summary: dict, floors: dict | None = None) -> dict:
 def summarise_x1(rows: list[dict]) -> dict:
     """rows: one dict per (filing_id, field_id) with kind, gold_status and outcome."""
     out = {}
-    for kind in sorted({r["kind"] for r in rows}):
+    cut_items = sorted({r.get("item_id", r["filing_id"]) for r in rows if r["outcome"] == "truncated"})
+    all_rows, rows = rows, [r for r in rows if r["outcome"] != "truncated"]  # cut off: not the model's
+    for kind in sorted({r["kind"] for r in all_rows}):
         rk = [r for r in rows if r["kind"] == kind]
+        n_cut = sum(r["kind"] == kind and r["outcome"] == "truncated" for r in all_rows)
         found = [r for r in rk if r["gold_status"] == "found"]
         absent = [r for r in rk if r["gold_status"] == "not_stated"]
 
@@ -255,6 +291,9 @@ def summarise_x1(rows: list[dict]) -> dict:
         out[kind] = {
             "n_fields": len(rk),
             "n_filings": len({r["filing_id"] for r in rk}),
+            "n_found_clusters": len({r["filing_id"] for r in found}),
+            "n_absent_clusters": len({r["filing_id"] for r in absent}),
+            "n_truncated_fields": n_cut,
             "accuracy_found": cluster_bootstrap(grp(found, lambda r: r["outcome"] == "correct")),
             "hallucination_rate_absent": cluster_bootstrap(
                 grp(absent, lambda r: r["outcome"] == "hallucination")
@@ -270,6 +309,8 @@ def summarise_x1(rows: list[dict]) -> dict:
     for r in rows:
         filings[r["filing_id"]].append(r["outcome"] in GOOD)
     out["filings_all_correct"] = sum(all(v) for v in filings.values()) / max(len(filings), 1)
+    out["n_truncated_items"] = len(cut_items)
+    out["truncated_items"] = cut_items  # resend with --resend-truncated, or exclude: owner's call
     return out
 
 
@@ -277,7 +318,11 @@ def summarise_x2(rows: list[dict], *, critical: int = 3, flag_at: int = 2) -> di
     """rows: one dict per item with day, gold_severity, pred_severity (None = schema failure),
     rule_flag (deterministic baseline). Recall is over gold critical items; a model "flags" an
     item at pred_severity >= flag_at. Missed-severity weights a missed critical event 3, a missed
-    material one 1. Incremental value = critical events the model flags that the rules miss."""
+    material one 1. Incremental value = critical events the model flags that the rules miss.
+    Revision 5.3: items whose answer was cut off by the cap (``truncated``) are left out of every
+    rate and listed, and ``complete`` is False until they are resent or excluded."""
+    cut = sorted(r["item_id"] for r in rows if r.get("truncated"))
+    rows = [r for r in rows if not r.get("truncated")]
     crit = [r for r in rows if r["gold_severity"] >= critical]
     neg = [r for r in rows if r["gold_severity"] == 0]
     hard = [r for r in neg if r.get("hard_negative")]
@@ -311,4 +356,7 @@ def summarise_x2(rows: list[dict], *, critical: int = 3, flag_at: int = 2) -> di
         "flags_per_100_items": 100 * sum(flag(r) for r in rows) / max(len(rows), 1),
         "missed_severity_weight": missed_w,
         "schema_failure_rate": sum(r["pred_severity"] is None for r in rows) / max(len(rows), 1),
+        "n_truncated_items": len(cut),
+        "truncated_items": cut,
+        "complete": not cut,
     }

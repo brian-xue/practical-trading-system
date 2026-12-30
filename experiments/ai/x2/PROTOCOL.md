@@ -1,6 +1,6 @@
 # X2: news and event triage
 
-Revision 5.2, 2026-12-30. Status: prepared, not run. A paid run needs the owner's approval, a spending cap and
+Revision 5.3, 2026-12-30. Status: prepared, not run. A paid run needs the owner's approval, a spending cap and
 `PTS_AI_EVAL_ALLOW_PAID=1`. Hashed into `protocol.lock` before the first model call.
 
 ## Question
@@ -62,8 +62,9 @@ bookings below the outlook, a lender waiver, a regulator's letter, so the scorer
 Rule (`rules.yaml`, frozen before labelling and hashed into the lock), claude-haiku-5-5,
 gpt-6-luna, gemini-3.5-flash-lite, claude-sonnet-5-6. Same prompt and schema; batch mode for the
 Anthropic models (the only batch path built). gemini-3.8-flash is optional: it is not in the
-four-month schedule, because at full price its upper bound alone ($6.6) takes most of a $10 month;
-it runs only if the owner approves a month for it.
+five-month schedule, because at full price with thinking billed as output it is the most
+expensive X2 run and fits no month beside other work; it runs only if the owner approves a month
+for it.
 
 ## Scoring (fixed now)
 
@@ -91,13 +92,19 @@ it runs only if the owner approves a month for it.
 
 ## Cost and limits
 
-From `scripts/p6_ai_costs_rev51.py` (700 items, about 1,800 input tokens each), typical / upper
-bound per run: Haiku $0.09 / $0.12, gpt-6-luna $0.18 / $0.23, Flash-Lite $0.64 / $1.95, Sonnet
-$1.79 / $2.31 (batch peak reservation $3.57), optional Gemini Flash $2.68 / $6.62. The scheduled
-four models are about $2.7 typical. Same monthly ledger and caps as X1. No X2 model runs in month
-1, because the held-out labels have to exist and be sealed first; the schedule in
-`scripts/p6_ai_costs_rev52.py` puts the two Anthropic runs in month 3 with gpt-6-luna, and
-Flash-Lite in month 2 only if the labels are done by then.
+Output cap 1,000 tokens (revision 5.3; it covers thinking on all three providers, and revision
+5.2's 300 could cut answers off). A cut-off answer is recorded with its stop value, left out of the
+recall and false-positive rates and listed in `truncated_items`; the summary says `complete: false`
+until it is resent (`run.py ... --resend-truncated 10`, without `--batch`: only those items, at
+twice the cap, at most twice each, nothing sent if more than 10 qualify) or the owner accepts the
+gap.
+
+From `scripts/p6_ai_costs_rev53.py` (700 items, about 1,800 input tokens each), typical / upper
+bound per run: Haiku $0.13 / $0.25, gpt-6-luna $0.27 / $0.49, Flash-Lite $1.08 / $2.18, Sonnet
+$2.66 / $5.00 (batch peak reservation $6.02); Gemini Flash optional and unscheduled. The scheduled
+four models are about $4.1 typical. Same monthly ledger and caps as X1. No X2 model runs in month
+1, because the held-out labels have to exist and be sealed first; the schedule puts gpt-6-luna and
+Haiku in month 3 and Sonnet and Flash-Lite in month 4.
 
 ## Owner effort
 
@@ -116,6 +123,12 @@ routine ones and longer for the rest, relabel about 100.
    anthropic --model claude-haiku-5-5 --batch --live --month-cap-usd 10 --cap-usd 1` (held-out split
    by default).
 5. Score on the held-out set, apply the rules, write the result note.
+
+## Changes from revision 5.2, with reasons
+
+1. Output cap 300 -> 1,000 tokens, since the cap covers thinking; cut-off answers are recorded,
+   left out of the rates, listed, and resent only on purpose (capped). Costs restated
+   (`p6_ai_costs_rev53.py`); Sonnet and Flash-Lite move to month 4.
 
 ## Changes from revision 5.1, with reasons
 

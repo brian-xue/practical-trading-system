@@ -1,16 +1,65 @@
-# P6 Part 2, doc 06: Model and infrastructure cost comparison (revision 5.2)
+# P6 Part 2, doc 06: Model and infrastructure cost comparison (revision 5.3)
 
-Phase 6, AI-assisted research direction. Revision 5.2, 2026-12-30. §0a restates the month schedule
-(`scripts/p6_ai_costs_rev52.py`, output `docs/phase6_7/results/p6_ai_costs_rev52.json`) and
-supersedes the schedule table in §0. The rest of §0 (revision 5.1: what the code charges per run)
-still holds. §7 and §8 are kept as revision 5 wrote them and are superseded by §0. §1 to §6 are
-unchanged. Revision 5.1's text of this document is in
+Phase 6, AI-assisted research direction. Revision 5.3, 2026-12-30. §0b restates every per-run cost
+and the month schedule for output caps that leave room for the models' thinking
+(`scripts/p6_ai_costs_rev53.py`, output `docs/phase6_7/results/p6_ai_costs_rev53.json`); it
+supersedes the cost and schedule tables in §0 and §0a. The rest of §0 (which models can run, batch
+only for Anthropic, no caching) still holds. §7 and §8 are kept as revision 5 wrote them and are
+superseded. §1 to §6 are unchanged. Revision 5.2's text of this document is in
+`../superseded/ai_06_COST_COMPARISON_rev5_2.md`; revision 5.1's in
 `../superseded/ai_06_COST_COMPARISON_rev5_1.md`; revision 5's in `ai_06_COST_COMPARISON_rev5.md`;
 revision 1 (`scripts/p6_ai_costs.py`, kept unchanged) in `../superseded/ai_06_COST_COMPARISON_v1.md`;
 its §4 (the return needed to pay for it) still holds and is not repeated here. No script makes an
 API call. This budget is a proposal, not spending approval.
 
-## 0a. Revision 5.2: month 1 is X1 only
+## 0b. Revision 5.3: caps that leave room for thinking
+
+Haiku 5.5, Sonnet 5.6 and Opus 5.6 think by default (the adapter sends effort low), and on every
+provider the output cap includes thinking: Anthropic `max_tokens`, OpenAI `max_output_tokens`
+(reasoning included), Google `maxOutputTokens` (thought tokens included). Revision 5.2's caps
+(X1 1,500, X2 300) left too little room, and a cut-off answer would have scored as a model failure
+(`../CORRECTIONS_2026-12-30_REV5_3.md`).
+
+- Caps: X1 4,000, X2 1,000, X6 summary 3,000, X6 quiz 6,000. A resend of a cut-off item uses twice
+  the cap, at most 16,000, at standard price.
+- "Typical" now counts the answer plus thinking at low effort (an assumption; the first run's
+  ledger gives the real figures). "Upper" prices every call at its whole cap plus a resend reserve
+  of 5 items per X1 run and 10 per X2 run.
+- An Anthropic batch reserves all its requests at their caps at once: Sonnet X1 $4.99 (run cap at
+  least $5), Sonnet X2 $6.02, Opus X1 $8.27, Haiku runs under $0.31.
+
+| Run | Typical | Upper |
+|---|---|---|
+| X1 claude-haiku-5-5 (batch) | $0.12 | $0.21 |
+| X1 gpt-6-luna | $0.23 | $0.39 |
+| X1 gemini-3.5-flash-lite | $0.88 | $1.62 |
+| X1 gemini-3.8-flash | $3.51 | $5.77 |
+| X1 claude-sonnet-5-6 (batch) | $2.34 | $4.14 |
+| X1 gpt-6.1-terra | $2.34 | $3.85 |
+| X1 claude-opus-5-6 (batch, once) | $3.88 | $7.07 |
+| X2 claude-haiku-5-5 (batch) | $0.13 | $0.25 |
+| X2 gpt-6-luna | $0.27 | $0.49 |
+| X2 gemini-3.5-flash-lite | $1.08 | $2.18 |
+| X2 claude-sonnet-5-6 (batch) | $2.66 | $5.00 |
+| X6 summaries (claude-sonnet-5-6) | $0.23 | $0.36 |
+| X6 quiz (gpt-6.1-terra) | $0.72 | $1.20 |
+
+| Month | Work | Typical | Upper | Cash at upper |
+|---|---|---|---|---|
+| M1 | Anthropic: X1 Haiku and Sonnet | $2.46 | $4.34 | $5.00 |
+| M2 | Google: X1 Flash-Lite and Flash | $4.39 | $7.39 | $7.39 |
+| M3 | OpenAI: X1 and X2 gpt-6-luna, X1 gpt-6.1-terra, X6 quiz; X2 Haiku from the Anthropic credit | $3.69 | $6.16 | $10.00 |
+| M4 | X2 Sonnet (Anthropic) and X2 Flash-Lite (Google) | $3.74 | $7.18 | $7.18 |
+| M5 | X1 Opus reference and X6 summaries | $4.11 | $7.42 | $10.00 |
+| Total | | $18.39 | $32.49 | $39.57 |
+
+Revision 5.2's four months no longer fit $10 at the upper bound once the caps grew (its months 2 and
+3 would pass it), so X2 on Google moves to month 4 and the Opus reference to month 5. X2 on Gemini
+Flash stays optional and unscheduled. Experiment sums: X1 $13.30 typical ($23.03 upper), X2 $4.14
+($7.92), X6 $0.95 ($1.55). Cash assumes one $5 prepayment for each Anthropic and OpenAI month
+(OpenAI's minimum is assumed) and Google billed in arrears.
+
+## 0a. Revision 5.2: month 1 is X1 only (superseded by §0b)
 
 Revision 5.1 put X2 on Haiku in month 1, but X2 can run only after its held-out labels are sealed,
 and the decision that month 1 asks for is about X1. Month 1 is now X1 only, and X2 on Haiku moves to
@@ -33,7 +82,7 @@ still unscheduled (up to $6.6; it needs a month of its own).
 What X1 can show at about 48 companies also changed what month 1 buys: it is a screening stage
 that can drop a model tier, not adopt one (`../CORRECTIONS_2026-12-30_REV5_2.md`, item 1).
 
-## 0. Revision 5.1: experiment costs as implemented
+## 0. Revision 5.1: experiment costs as implemented (costs superseded by §0b)
 
 ### What changed and why
 

@@ -61,6 +61,18 @@ it can show before the lock. Month 1 is X1 only, about $2.04 typical. No provide
 Revision 5's memo is kept as `superseded/DECISION_MEMO_2026-12-29_rev5.md` and revision 5.1's as
 `superseded/DECISION_MEMO_2026-12-29_rev5_1.md`.
 
+**Revision 5.3 (2026-12-30, AI experiment packages only).** A check before the X1 lock found four
+gaps (CORRECTIONS_2026-12-30_REV5_3.md): answers cut off by the output cap, which also covers the
+models' thinking, would have scored as model failures; "fails" meant one thing in the protocol and
+another in the code; guidance_revision could never pass on X1; and the decision did not say what a
+yes commits Brian to. Caps are now sized for thinking, a cut-off answer is shown and never scored,
+and only those items can be resent, at a capped count. The protocol's rule (point estimate on the
+wrong side fails) now holds everywhere. guidance_revision is screening only at X1's size; its 2%
+ceiling is unchanged. Costs restated: five months instead of four, month 1 about $2.46 typical,
+$4.34 at the upper bound, $5 cash; totals $18.39 typical, $32.49 upper, $39.57 cash. Month 1 to 4
+verdicts are provisional until the month 5 Opus reference. No provider has been called. Revision
+5.2's memo is kept as `superseded/DECISION_MEMO_2026-12-29_rev5_2.md`.
+
 ## Bottom line
 
 We found no strategy that earns money today. We found cheap forward experiments that can show
@@ -230,8 +242,10 @@ figure he picks, and the sealed agent forecasts stay sealed (doc 12 principle 6)
    before card 13; absolute (recommended) or squared error as the primary loss, decided before the
    first card (doc 14 §5, §7).
 7. Revision 5: the AI experiments X1, X2 and X6 and their spending cap
-   (revision 5.2: `EXECUTION_CHECKLIST_REV5_2.md`, which supersedes the revision 5 and 5.1
-   checklists; four months, each under $10 at the upper bound; month 1 is X1 only, about $2.04
-   typical; X1's floors or a screening reading, decided before the lock).
+   (revision 5.3: `EXECUTION_CHECKLIST_REV5_3.md`, which supersedes the earlier checklists; five
+   months, each under $10 at the upper bound; month 1 is X1 on Haiku and Sonnet, about $2.46
+   typical and $4.34 at most, after Brian's free build and labelling on his Mac, about 3 hours;
+   X1's floors or a screening reading, decided before the lock; month 1 to 4 results provisional
+   until the month 5 Opus reference).
 8. Optional: whether he might ever want a sized short-volatility allocation (only then is E7-4 worth
    doing).

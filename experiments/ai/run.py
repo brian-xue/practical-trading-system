@@ -11,6 +11,11 @@ owner's own shell, a sealed protocol and a monthly cap):
   uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1 --adapter anthropic \
       --model claude-haiku-5-5 --batch --month-cap-usd 10 --cap-usd 2.00 --live
 
+Resend only answers cut off by the answer cap (revision 5.3; paid, the same approvals apply; nothing
+is sent if more than --resend-truncated items qualify; each resend doubles the item's cap once):
+  uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1 --adapter anthropic \
+      --model claude-haiku-5-5 --resend-truncated 5 --month-cap-usd 10 --cap-usd 0.50 --live
+
 Every paid call is written to one ledger shared by all runs (runs/ai/spend_ledger.jsonl), and
 --month-cap-usd caps that ledger's total for the calendar month (UTC) across X1, X2 and any other
 run. --cap-usd caps this run alone. Outputs are appended; an item already in the output file is
@@ -47,6 +52,7 @@ from pts.ai_eval.prices import PRICES  # noqa: E402
 from pts.ai_eval.runner import (  # noqa: E402
     load_prompt,
     prefill_batch,
+    resend_truncated,
     run_x1,
     run_x2,
     x1_requests,
@@ -159,6 +165,12 @@ def main(argv=None):
         default=0.0,
         help="X1: run this seeded share of documents a second time (id#r2) for run-to-run agreement",
     )
+    ap.add_argument(
+        "--resend-truncated",
+        type=int,
+        metavar="MAX_ITEMS",
+        help="paid: resend only answers cut off by the cap, at most MAX_ITEMS (else nothing is sent)",
+    )
     ap.add_argument("--out", default="runs/ai/out")
     ap.add_argument("--n", type=int, default=24)
     a = ap.parse_args(argv)
@@ -214,7 +226,22 @@ def main(argv=None):
             retry_uncertain=a.retry_uncertain,
         )
         path = out / f"{a.exp}_{a.model}.jsonl"
-        if a.batch:
+        if a.resend_truncated is not None:
+            if a.batch:
+                raise SystemExit("--resend-truncated sends single calls; leave out --batch")
+            reqs = (
+                x1_requests(items, system=sysmsg, template=tmpl)
+                if a.exp == "x1"
+                else [x2_request(it, system=sysmsg, template=tmpl) for it in items]
+            )
+            rs = resend_truncated(
+                reqs, provider_adapter(a.model, live=a.live), budget, path, max_items=a.resend_truncated
+            )
+            print(json.dumps({"resend_truncated": rs}, indent=1))
+            if rs.get("refused"):
+                raise SystemExit(rs["refused"])
+            adapter = _ReplayOnly(a.model)  # score from the recording; never pay for anything else
+        elif a.batch:
             reqs = (
                 x1_requests(items, system=sysmsg, template=tmpl)
                 if a.exp == "x1"

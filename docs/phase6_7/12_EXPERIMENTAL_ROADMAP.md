@@ -239,7 +239,12 @@ change.
   superseding revision 5's three-month, $20 schedule). Revision 5.2 (2026-12-30): month 1 is X1 only
   (about $2.04 typical, $2.34 at the upper bound; totals unchanged), after the free build and
   Brian's labels; at about 48 companies X1 is a screening stage that can drop a model tier but not
-  adopt one at a 0.98 floor (`EXECUTION_CHECKLIST_REV5_2.md`, `CORRECTIONS_2026-12-30_REV5_2.md`). Decides which tasks need expensive models. Needs an API key
+  adopt one at a 0.98 floor (`EXECUTION_CHECKLIST_REV5_2.md`, `CORRECTIONS_2026-12-30_REV5_2.md`). Revision 5.3 (2026-12-30): output caps sized for the
+  models' thinking, cut-off answers shown and resent rather than scored; restated at about $18.4
+  typical, $32.5 at the upper bound and $39.6 cash over five months, each under $10 at the upper
+  bound; month 1 about $2.46 typical, $4.34 at most, after Brian's build and labelling on his Mac;
+  guidance revisions screening only at X1's size; month 1 to 4 results provisional until the month 5
+  Opus reference (`EXECUTION_CHECKLIST_REV5_3.md`, `CORRECTIONS_2026-12-30_REV5_3.md`). Decides which tasks need expensive models. Needs an API key
   and a monthly cap (suggested $10). Excludes the Track A names until 2027-02-28.
 - **E6-1 AI arms (X3).** A1 and A2 forecasts sealed before Brian's H1; H2 after; 30% of cards drawn
   at random for full review; cards tagged familiar, partly familiar or unfamiliar, with up to a third

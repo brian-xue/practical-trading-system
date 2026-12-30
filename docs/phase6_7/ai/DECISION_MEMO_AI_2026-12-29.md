@@ -3,6 +3,21 @@
 Phase 6, Part 2 of the 2026-12-29 round. Desk research, offline cost modelling and synthetic
 calculations only. No paid API call, no subscription, no GCP change, no forward experiment started.
 
+**Revision 5.3 (2026-12-30).** A check before the X1 lock found four gaps
+(`../CORRECTIONS_2026-12-30_REV5_3.md`). Haiku 5.5, Sonnet 5.6 and Opus 5.6 think by default, and
+the output cap covers thinking on every provider; X1's 1,500-token cap would have cut answers off
+and scored them as model failures. Caps are now sized for thinking (X1 4,000, X2 1,000), a cut-off
+answer is shown, left out of the rates and marks the group `incomplete`, and `--resend-truncated N`
+resends only those items, at a capped count. "fails" now means the same in the protocol, the code
+and the checklist: the point estimate on the wrong side of the floor. guidance_revision is
+screening only at X1's size (its 2% ceiling needs 149 releases without guidance); the ceiling is
+unchanged. Costs restated with thinking counted: about $18.4 typical, $32.5 at the upper bound and
+$39.6 cash over five months, no month above $10 even at the upper bound; month 1 about $2.46
+typical, $4.34 at most, $5 cash. Month 1 to 4 results are provisional until the month 5 Opus
+reference. The revision 5.2 text of this memo is in
+`../superseded/DECISION_MEMO_AI_2026-12-29_rev5_2.md`; the current checklist is
+`../EXECUTION_CHECKLIST_REV5_3.md`.
+
 **Revision 5.2 (2026-12-30).** A review walked the packages through Brian's own steps with a model
 that answers sensibly and found seven faults; each was reproduced and fixed, and X6 had four more of
 the same kind (`../CORRECTIONS_2026-12-30_REV5_2.md`). The one that changes a decision: X1's pass
@@ -42,9 +57,9 @@ architecture is **rules plus one cheap model, escalating a few items to a mid-ti
 handful of deep dives a month to a flagship** (A3/A4). Choosing the model per stage is almost all
 of the saving; batching, caching, local filtering and reduced coverage together save about a
 dollar a month. The highest-value next step is **three prepared experiments, X1 extraction, X2
-triage and X6 reading time**, about $14.4 of tokens typical ($21.4 at most) spread over four months
-so no month passes $10 even at the upper bound (packages in `experiments/ai/`; revision 5.2). At
-about 48 companies X1 can rule a tier out, not in. AI arms inside the E6-1 journal
+triage and X6 reading time**, about $18.4 of tokens typical ($32.5 at most) spread over five months
+so no month passes $10 even at the upper bound (packages in `experiments/ai/`; revision 5.3). At
+about 48 companies X1 can rule a tier out, not in, for numbers, periods and guidance revisions. AI arms inside the E6-1 journal
 remain the only measurement that speaks to forecasting value, and they cannot reach a verdict below
 about 144 cards.
 
@@ -96,23 +111,27 @@ about 144 cards.
 
 | Order | Experiment | Token cost | Brian's time | What it decides |
 |---|---|---|---|---|
-| 1 | X1 filing extraction: XBRL vs Haiku, Gemini Flash-Lite, Gemini Flash, Sonnet, terra, luna, with Opus as a reference, 48 companies (about 88 documents) | about $11.0 ($15.8 at most) | about 3-4 h | Which model tiers to drop for numbers, periods or hallucination; a screening stage at this size (revision 5.2) |
-| 2 | X2 news and event triage: rules vs four models (Gemini Flash optional), about 700 items, critical events not visible from 8-K item codes or keywords included | about $2.7 ($4.6 at most) | about 3-4 h | Whether cheap triage can be trusted and where must-pass rules gate |
-| 3 | X6 reading time and comprehension, 8 companies, 16 filings, randomised and counterbalanced | about $0.75 ($0.95 at most) | about 7.5 h (lite 5.5 h) | Whether AI summaries save Brian time without missed risks |
+| 1 | X1 filing extraction: XBRL vs Haiku, Gemini Flash-Lite, Gemini Flash, Sonnet, terra, luna, with Opus as a reference, 48 companies (about 88 documents) | about $13.3 ($23.0 at most) | about 3-4 h, on his Mac | Which model tiers to drop for numbers, periods, guidance revisions or hallucination; a screening stage at this size (revision 5.3) |
+| 2 | X2 news and event triage: rules vs four models (Gemini Flash optional), about 700 items, critical events not visible from 8-K item codes or keywords included | about $4.1 ($7.9 at most) | about 3-4 h | Whether cheap triage can be trusted and where must-pass rules gate |
+| 3 | X6 reading time and comprehension, 8 companies, 16 filings, randomised and counterbalanced | about $0.95 ($1.55 at most) | about 7.5 h (lite 5.5 h) | Whether AI summaries save Brian time without missed risks |
 | later | X3 AI arms inside E6-1 | about $0.50 per card | in E6-1 | Forecast value by familiarity; exploratory below about 144 cards |
 | only if needed | X4 cross-provider diversity, X5 mid vs flagship on escalations | about $0.40 and $7.20 | about 2 h | Whether more agents or stronger models are ever worth it |
 
-Schedule under a $10 monthly cash limit (a proposal, not spending approval; revision 5.1, one
-provider per month; revision 5.2): month 1 X1 on Haiku and Sonnet ($2.04 typical, $5.00 cash),
-month 2 Google ($9.30 at the upper bound), month 3 OpenAI with X2 Haiku and Sonnet ($5.00), month 4 the Opus reference and X6 summaries ($5.00). Total
-$24.30 cash at the upper bound, about $19 typical. With a Claude Max,
+Schedule under a $10 monthly cash limit (a proposal, not spending approval; revision 5.3, one
+provider account per month): month 1 X1 on Haiku and Sonnet ($2.46 typical, $4.34 at most, $5.00
+cash), month 2 X1 on Google ($7.39 at most), month 3 OpenAI (X1, X2 luna, X6 quiz) and X2 Haiku
+($10.00 cash), month 4 X2 Sonnet and Flash-Lite ($7.18), month 5 the Opus reference and X6
+summaries ($10.00 cash). Total $39.57 cash at the upper bound, $18.39 typical. With a Claude Max,
 Ultra or Team plan the Anthropic part is covered by its monthly API credit.
 
 ## Decisions for Brian
 
-1. Approve X1 month 1 (X1 only, about $2.04 typical), then each later month, on the four-month
-   schedule, with an API key that Brian sets on his own machine and a monthly cap (we suggest $10)?
-   The free build and Brian's labels come first. The execution checklist lists what each step needs.
+1. Prepare X1 month 1? A yes commits Brian to three steps, each of which he can stop at: the free
+   build and his labelling on his Mac (about 3 hours; SEC pages are not reachable from the cloud),
+   then the lock with his choice of floors (decision 2), then the paid month 1 run on Haiku and
+   Sonnet (about $2.46 typical, $4.34 at most, $5 prepayment) with an API key he sets on his own
+   machine and caps he chooses. Month 1 results are provisional until the month 5 Opus reference.
+   Each later month is its own approval. The execution checklist lists what each step needs.
 2. Keep X1's floors and read X1 as a screening stage (the default), or set floors that about 48
    companies can show? This must be decided before `freeze.py` seals the protocol.
 3. Add AI arms and familiarity tags to E6-1 when it starts?
@@ -124,7 +143,7 @@ The Track A rule stands: no agent views on the Case 02 and 03 names before his s
 (2027-01-25 and 2027-02-28).
 
 Documents: 01 literature review, 02 universe reassessment, 03 human-AI framework (revision 5), 04
-architecture (§4 revision 5), 05 routing, 06 costs (revision 5.2), 07 benchmark design, 08 failure
+architecture (§4 revision 5), 05 routing, 06 costs (revision 5.3), 07 benchmark design, 08 failure
 modes, 09 roadmap changes; experiment packages in `experiments/ai/`. Numbers from
-`scripts/p6_ai_costs_rev52.py` and `results/p6_ai_costs_rev52.json` (revision 5 and 5.1 scripts kept); the revision 1 script and JSON
+`scripts/p6_ai_costs_rev53.py` and `results/p6_ai_costs_rev53.json` (revision 5, 5.1 and 5.2 scripts kept); the revision 1 script and JSON
 are kept unchanged.

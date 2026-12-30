@@ -1,0 +1,106 @@
+{
+ "before_rev5_2_dc47294": {
+  "numeric_45_of_48_vs_0.98": {
+   "accuracy": "not_shown",
+   "hallucination": "no_data",
+   "overall": "not_shown",
+   "decidable": "(not reported)",
+   "screening_reason": "(not reported)"
+  },
+  "guidance_42_of_48_vs_0.90": {
+   "accuracy": "not_shown",
+   "hallucination": "no_data",
+   "overall": "not_shown",
+   "decidable": "(not reported)",
+   "screening_reason": "(not reported)"
+  },
+  "numeric_1_of_40_absent_hallucinated_vs_2pct": {
+   "accuracy": "not_shown",
+   "hallucination": "not_shown",
+   "overall": "not_shown",
+   "decidable": "(not reported)",
+   "screening_reason": "(not reported)"
+  },
+  "guidance_30_stated_all_right_10_absent_none_invented": {
+   "accuracy": "meets",
+   "hallucination": "not_shown",
+   "overall": "not_shown",
+   "decidable": "(not reported)",
+   "screening_reason": "(not reported)"
+  },
+  "numeric_48_of_48": {
+   "accuracy": "not_shown",
+   "hallucination": "no_data",
+   "overall": "not_shown",
+   "decidable": "(not reported)",
+   "screening_reason": "(not reported)"
+  },
+  "x1_answer_cap_tokens": 1500,
+  "x2_answer_cap_tokens": 300,
+  "cut_off_item_outcomes": [
+   "schema_failure"
+  ],
+  "cut_off_numeric_schema_failure_rate": 0.3333333333333333,
+  "cut_off_listed_in_summary": "(not reported)",
+  "cut_off_record_keeps_stop": "(not recorded)",
+  "resend_available": false
+ },
+ "after_rev5_3": {
+  "numeric_45_of_48_vs_0.98": {
+   "accuracy": "fails",
+   "hallucination": "no_data",
+   "overall": "fails",
+   "decidable": "screening_only",
+   "screening_reason": [
+    "accuracy floor 0.98 needs 149 clusters with the field; has 48"
+   ]
+  },
+  "guidance_42_of_48_vs_0.90": {
+   "accuracy": "fails",
+   "hallucination": "no_data",
+   "overall": "fails",
+   "decidable": "pass_possible",
+   "screening_reason": []
+  },
+  "numeric_1_of_40_absent_hallucinated_vs_2pct": {
+   "accuracy": "not_shown",
+   "hallucination": "fails",
+   "overall": "fails",
+   "decidable": "screening_only",
+   "screening_reason": [
+    "accuracy floor 0.98 needs 149 clusters with the field; has 40",
+    "hallucination ceiling 0.02 needs 149 clusters without the field; has 40"
+   ]
+  },
+  "guidance_30_stated_all_right_10_absent_none_invented": {
+   "accuracy": "meets",
+   "hallucination": "not_shown",
+   "overall": "not_shown",
+   "decidable": "screening_only",
+   "screening_reason": [
+    "hallucination ceiling 0.02 needs 149 clusters without the field; has 10"
+   ]
+  },
+  "numeric_48_of_48": {
+   "accuracy": "not_shown",
+   "hallucination": "no_data",
+   "overall": "not_shown",
+   "decidable": "screening_only",
+   "screening_reason": [
+    "accuracy floor 0.98 needs 149 clusters with the field; has 48"
+   ]
+  },
+  "x1_answer_cap_tokens": 4000,
+  "x2_answer_cap_tokens": 1000,
+  "cut_off_item_outcomes": [
+   "truncated"
+  ],
+  "cut_off_numeric_schema_failure_rate": 0.0,
+  "cut_off_listed_in_summary": [
+   "c0-periodic"
+  ],
+  "cut_off_record_keeps_stop": "max_tokens",
+  "resend_available": true
+ },
+ "how": "scripts/p6_rev53_before_after.py run on a worktree at dc47294 and on this tree"
+}

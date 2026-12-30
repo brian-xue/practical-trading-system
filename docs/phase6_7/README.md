@@ -48,6 +48,14 @@ and range guidance have a format; X2 labelling is blind (`experiments/ai/x2/labe
 is blind (`experiments/ai/x6/grade.py`) and an interrupted session resumes; month 1 is X1 only. See
 `CORRECTIONS_2026-12-30_REV5_2.md` and `EXECUTION_CHECKLIST_REV5_2.md`; revision 5.1 copies of the
 changed documents are in `superseded/` (suffix `_rev5_1`).
+**Revision 5.3** (2026-12-30) fixes four gaps found before the X1 lock: output caps now leave room
+for the models' thinking (X1 4,000 tokens, X2 1,000), and an answer cut off at the cap is shown,
+never scored, with a capped resend of only those items (`--resend-truncated N`); "fails" means the
+point estimate on the wrong side of the floor in the protocol, the code and the checklist alike;
+guidance_revision is screening only at X1's size, its 2% ceiling unchanged; and the checklist says
+what a yes to X1 month 1 commits Brian to. Costs restated over five months (month 1 about $2.46
+typical, $4.34 at most). See `CORRECTIONS_2026-12-30_REV5_3.md` and `EXECUTION_CHECKLIST_REV5_3.md`;
+revision 5.2 copies of the changed documents are in `superseded/` (suffix `_rev5_2`).
 
 **Part 2: AI-assisted research** (same day, separate commit). A new Phase 6 direction in `ai/`:
 whether AI agents widen the researchable universe, how human and AI judgement compare, an agent
@@ -87,7 +95,11 @@ information than as an income source, and as instruments only in accounts of rou
 | `14_E6_EVALUATION_REV5.md` | revision 5: the E6-1 and E6-2 rules (scaled loss, driver sign-flip test against every benchmark), the review's counterexample, scoring methods compared, end-to-end simulation, cards needed, limitations |
 | `CORRECTIONS_2026-12-29_REV5.md` | revision 5: each finding of the review of revision 4.1, its reproduction, what changed, before and after |
 | `EXECUTION_CHECKLIST_REV5.md` | revision 5 (superseded by revision 5.1): what X1, X2 and X6 need before they can run |
-| `EXECUTION_CHECKLIST_REV5_2.md` | revision 5.2 (current): what changed, the order of work (free work first, month 1 X1 only), costs, schedule, Brian's hours, decision rules, the decisions that need his yes, known limits |
+| `EXECUTION_CHECKLIST_REV5_3.md` | revision 5.3 (current): what changed, the order of work on Brian's Mac, per-run costs with thinking-sized caps and the batch reservations, the five-month schedule, Brian's hours, one decision rule for every floor, what a yes to month 1 commits him to, known limits |
+| `CORRECTIONS_2026-12-30_REV5_3.md` | revision 5.3: the four gaps found before the X1 lock, each with before and after and the tests that fail on revision 5.2 |
+| `results/p6_ai_costs_rev53.json` | output of `scripts/p6_ai_costs_rev53.py` (caps, per-run typical, upper and batch peak, five-month schedule) |
+| `results/p6_rev53_before_after.json` | output of `scripts/p6_rev53_before_after.py` run on the revision 5.2 commit and on revision 5.3 |
+| `EXECUTION_CHECKLIST_REV5_2.md` | revision 5.2 (superseded by revision 5.3): what changed, the order of work (free work first, month 1 X1 only), costs, schedule, Brian's hours, decision rules, the decisions that need his yes, known limits |
 | `CORRECTIONS_2026-12-30_REV5_2.md` | revision 5.2: the seven faults from the walk-through and four more in X6, each with before and after and the tests that fail on revision 5.1 |
 | `results/p6_ai_costs_rev52.json` | output of `scripts/p6_ai_costs_rev52.py` (revision 5.1 per-run costs, month 1 X1 only) |
 | `results/p6_rev52_before_after.json` | output of `scripts/p6_rev52_before_after.py` run on the revision 5.1 commit and on revision 5.2 (the same cases scored by each) |
@@ -116,8 +128,8 @@ and `src/pts/research/agent_votes.py`, tests in `tests/test_p6p7_rev5.py`;
 `uv run python scripts/p6p7_rev5.py` (about 30 minutes; `--quick` for a short check) and
 `uv run python scripts/p6_ai_costs_rev5.py` (seconds, no API calls). AI experiment harness:
 `src/pts/ai_eval/` and `experiments/ai/`, tests in `tests/test_ai_eval.py` and (revision 5.1)
-`tests/test_ai_eval_e2e.py`, and (revision 5.2) `tests/test_ai_eval_rev52.py`;
-`uv run python scripts/p6_ai_costs_rev52.py` restates the experiment costs. It refuses any paid call unless a live flag, an environment switch, a monthly cap and a
+`tests/test_ai_eval_e2e.py`, (revision 5.2) `tests/test_ai_eval_rev52.py` and (revision 5.3) `tests/test_ai_eval_rev53.py`;
+`uv run python scripts/p6_ai_costs_rev53.py` restates the experiment costs. It refuses any paid call unless a live flag, an environment switch, a monthly cap and a
 verified protocol lock are all present.
 
 **Evidence tags.** [E] published fact (checked or not re-checked, as stated), [C] calculation with

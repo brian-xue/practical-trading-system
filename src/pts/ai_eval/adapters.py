@@ -29,7 +29,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .budget import Budget
 from .prices import PRICES, call_cost, worst_case_cost
@@ -43,6 +43,38 @@ class Request:
     user: str
     max_out: int = 1200
     batch: bool = False
+    attempt: int = 1  # revision 5.3: a resend of a cut-off answer is attempt 2 or 3 (a new call id)
+
+
+# Answer caps (``max_out``). Revision 5.3: on Claude Haiku 5.5 / Sonnet 5.6 / Opus 5.6, OpenAI
+# reasoning models and Gemini thinking models the cap covers thinking *and* the visible answer, and
+# thinking is on by default (Sonnet 5.6 cannot turn it off). The revision 5.2 caps (X1 1,500, X2 300)
+# left little or no room for thinking, so a cut-off answer would have scored as a model failure.
+# Each cap is the longest expected answer plus headroom for low-effort thinking; a cap only bounds
+# the worst case, typical spend follows the tokens actually produced.
+CAPS = {
+    "X1": 4000,  # 10 fields as JSON with verbatim quotes: about 700-1,200 answer tokens
+    "X2": 1000,  # one short JSON object: about 100-200 answer tokens
+    "X6_summary": 3000,  # summary of up to about 900 tokens
+    "X6_quiz": 6000,  # 10 questions + 3-6 risks with quotes: about 2,000-2,500 answer tokens
+}
+# A resend of a cut-off answer doubles the item's previous cap, never above this.
+RESEND_CAP_MAX = 16000
+MAX_ATTEMPTS = 3  # the first call and at most two capped resends
+
+# Stop values that mean the answer was cut off by the cap (or the context), not finished by the model.
+TRUNCATION_STOPS = frozenset(
+    {
+        "max_tokens",  # Anthropic
+        "model_context_window_exceeded",  # Anthropic
+        "incomplete:max_output_tokens",  # OpenAI Responses (adapter's own form)
+        "MAX_TOKENS",  # Gemini finishReason
+    }
+)
+
+
+def is_truncated(stop: str | None) -> bool:
+    return stop in TRUNCATION_STOPS
 
 
 @dataclass(frozen=True)
@@ -90,7 +122,10 @@ def approx_tokens(text: str) -> int:
 
 
 def call_id_for(model: str, req: Request) -> str:
-    h = hashlib.sha256(json.dumps([model, req.task, req.item_id, req.system, req.user]).encode()).hexdigest()
+    key = [model, req.task, req.item_id, req.system, req.user]
+    if req.attempt > 1:  # a resend is a new call; the first attempt keeps its revision 5 id
+        key.append(f"attempt:{req.attempt}")
+    h = hashlib.sha256(json.dumps(key).encode()).hexdigest()
     return h[:16]
 
 
@@ -101,12 +136,13 @@ class MockAdapter:
     """Returns canned output from ``responder(request)``; token counts are approximated so the
     cost path is exercised, priced at the ``as_model`` list price but never billed."""
 
-    def __init__(self, responder: Callable[[Request], str], as_model: str = "mock"):
+    def __init__(self, responder: Callable[[Request], str | tuple], as_model: str = "mock"):
         self.responder = responder
         self.model = as_model
 
     def call(self, req: Request, budget: Budget | None = None) -> Response:
-        text = self.responder(req)
+        out = self.responder(req)  # text, or (text, stop) to simulate a cut-off answer
+        text, stop = out if isinstance(out, tuple) else (out, None)
         ti, to = approx_tokens(req.system + req.user), approx_tokens(text)
         usd = call_cost(self.model, ti, to, batch=req.batch) if self.model in PRICES else 0.0
         cid = call_id_for(self.model, req)
@@ -124,11 +160,14 @@ class MockAdapter:
                     "would_cost_usd": round(usd, 6),
                 },
             )
-        return Response(text, ti, to, usd=0.0, model=f"mock:{self.model}")
+        return Response(text, ti, to, usd=0.0, model=f"mock:{self.model}", stop=stop)
 
 
 # Thinking and reasoning tokens are billed as output and can exceed the visible answer, so the
 # bound reserves this multiple of max_out for providers whose cap may not cover thinking.
+# Revision 5.3: Google's thinking guide (read 2026-12-30) says maxOutputTokens includes thought
+# tokens, so 3.0 is now only extra caution in the pre-call reservation; it is kept (a reservation
+# is a guard, and loosening it is not needed: Gemini runs one call at a time).
 THINKING_ALLOWANCE = {"anthropic": 1.0, "openai": 1.0, "google": 3.0}
 
 
@@ -410,7 +449,7 @@ class AnthropicBatch:
         st = self.open_state(state_path)
         if st is not None:
             return self.resume(st, reqs, budget, state_path, sink)
-        reqs = [Request(r.task, r.item_id, r.system, r.user, r.max_out, batch=True) for r in reqs]
+        reqs = [replace(r, batch=True) for r in reqs]  # keeps attempt (revision 5.3)
         ids = {}
         try:
             for r in reqs:
@@ -586,7 +625,8 @@ class RecordedAdapter:
             for line in fh:
                 if line.strip():
                     r = json.loads(line)
-                    self._out[r["item_id"]] = r["text"]
+                    self._out[r["item_id"]] = (r["text"], r.get("stop"))  # later lines win
 
     def call(self, req: Request, budget: Budget | None = None) -> Response:
-        return Response(self._out[req.item_id], 0, 0, model=f"recorded:{self.model}")
+        text, stop = self._out[req.item_id]
+        return Response(text, 0, 0, model=f"recorded:{self.model}", stop=stop)

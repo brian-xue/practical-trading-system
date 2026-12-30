@@ -7,15 +7,23 @@ missing. A deliberate repeat of an item needs a new item id (for example ``ITEM#
 
 Revision 5.2: a batch answer is appended (and flushed) the moment it is read, and an adapter that
 only replays a recording (``records = False``) never writes a placeholder for an answer it does
-not have, so a missing batch result stays missing and can be collected or resent later."""
+not have, so a missing batch result stays missing and can be collected or resent later.
+
+Revision 5.3: each record keeps the provider's stop value, the cap and the attempt. An answer cut
+off by the cap (``adapters.is_truncated``) is scored as ``truncated``, never as a model error, and
+is counted in the summary; a group or field kind with a cut-off answer has no verdict
+("incomplete"). ``resend_truncated`` resends only cut-off answers, deliberately and capped: at most
+``max_items`` per run, each at twice its previous cap (never above ``RESEND_CAP_MAX``), at most two
+resends per item, through the same budget guards; the later record wins."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 
-from .adapters import Request
+from .adapters import CAPS, MAX_ATTEMPTS, RESEND_CAP_MAX, Request, is_truncated
 from .budget import Budget
 from .schemas import X2_SCHEMA, SchemaError, parse, x1_schema
 from .scoring import score_field, summarise_x1, summarise_x2, x1_verdicts
@@ -45,7 +53,7 @@ def x1_request(
     asks = asks or {}
     lines = "\n".join(f"- {f}: {asks[f]}" if asks.get(f) else f"- {f}" for f in field_ids)
     user = template.replace("{FIELDS}", lines).replace("{DOCUMENT}", doc)
-    return Request("X1", item_id, system, user, max_out=1500, batch=batch)
+    return Request("X1", item_id, system, user, max_out=CAPS["X1"], batch=batch)
 
 
 def recorded(out_path: Path) -> dict[str, dict]:
@@ -63,21 +71,84 @@ def recorded(out_path: Path) -> dict[str, dict]:
     return done
 
 
-def _call_or_replay(req: Request, adapter, budget, done: dict, fh) -> str:
+def _record(req: Request, resp) -> dict:
+    return {
+        "item_id": req.item_id,
+        "text": resp.text,
+        "model": resp.model,
+        "usd": resp.usd,
+        "stop": resp.stop,
+        "max_out": req.max_out,
+        "attempt": req.attempt,
+    }
+
+
+def call_record(req: Request, adapter, budget, done: dict, fh) -> dict:
+    """The saved record for ``req`` (text, stop, cap, attempt), calling the adapter only if the item
+    is not recorded yet."""
     if req.item_id in done:
-        return done[req.item_id]["text"]
+        return done[req.item_id]
     resp = adapter.call(req, budget)
-    rec = {"item_id": req.item_id, "text": resp.text, "model": resp.model, "usd": resp.usd}
+    rec = _record(req, resp)
     if not getattr(adapter, "records", True):
-        return resp.text
+        return rec
     fh.write(json.dumps(rec) + "\n")
     fh.flush()
     done[req.item_id] = rec
-    return resp.text
+    return rec
+
+
+def _call_or_replay(req: Request, adapter, budget, done: dict, fh) -> str:
+    return call_record(req, adapter, budget, done, fh)["text"]
+
+
+def truncated_items(out_path: Path) -> list[str]:
+    """Items whose latest recorded answer was cut off by the cap."""
+    return sorted(i for i, r in recorded(out_path).items() if is_truncated(r.get("stop")))
+
+
+def resend_truncated(reqs: list[Request], adapter, budget, out_path: Path, *, max_items: int) -> dict:
+    """Resend only the requests whose latest recorded answer was cut off by the cap. Deliberate and
+    capped: nothing is sent if more than ``max_items`` qualify (many cut-off answers mean the cap
+    itself is wrong, which is the owner's decision, not a retry). Each resend doubles the previous
+    cap up to ``RESEND_CAP_MAX`` and is attempt 2 or 3 (a new call id, so the budget's paid-once
+    guard does not block it, and the reservation uses the new cap). Returns what was sent and what
+    was left, and why."""
+    out_path = Path(out_path)
+    done = recorded(out_path)
+    todo, left = [], {}
+    for r in reqs:
+        rec = done.get(r.item_id)
+        if rec is None or not is_truncated(rec.get("stop")):
+            continue
+        prev_cap, prev_try = int(rec.get("max_out") or r.max_out), int(rec.get("attempt") or 1)
+        if prev_try >= MAX_ATTEMPTS:
+            left[r.item_id] = f"already resent {prev_try - 1} times"
+        elif prev_cap >= RESEND_CAP_MAX:
+            left[r.item_id] = f"cap already {prev_cap}"
+        else:
+            new = replace(r, max_out=min(2 * prev_cap, RESEND_CAP_MAX), attempt=prev_try + 1, batch=False)
+            todo.append(new)
+    if len(todo) > max_items:
+        return {
+            "sent": [],
+            "refused": f"{len(todo)} cut-off answers qualify, more than max_items={max_items}; nothing sent",
+            "left": left,
+        }
+    sent = []
+    with out_path.open("a") as fh:
+        for r in todo:
+            resp = adapter.call(r, budget)
+            rec = _record(r, resp)
+            if getattr(adapter, "records", True):
+                fh.write(json.dumps(rec) + "\n")
+                fh.flush()
+            sent.append({"item_id": r.item_id, "max_out": r.max_out, "attempt": r.attempt, "stop": resp.stop})
+    return {"sent": sent, "left": left}
 
 
 def x2_request(it: dict, *, system: str, template: str) -> Request:
-    return Request("X2", it["item_id"], system, template.replace("{ITEM}", it["text"]), max_out=300)
+    return Request("X2", it["item_id"], system, template.replace("{ITEM}", it["text"]), max_out=CAPS["X2"])
 
 
 def x1_requests(filings: list[tuple], *, system: str, template: str) -> list[Request]:
@@ -100,6 +171,7 @@ def prefill_batch(reqs: list[Request], batch_runner, budget, out_path: Path, sta
     out_path.parent.mkdir(parents=True, exist_ok=True)
     done = recorded(out_path)
     todo = [r for r in reqs if r.item_id not in done]
+    caps = {r.item_id: (r.max_out, r.attempt) for r in reqs}
     resuming = getattr(batch_runner, "open_state", lambda p: None)(state_path) is not None
     if not todo and not resuming:
         return 0
@@ -108,7 +180,17 @@ def prefill_batch(reqs: list[Request], batch_runner, budget, out_path: Path, sta
         def sink(item_id, resp):
             if item_id in done:
                 return
-            rec = {"item_id": item_id, "text": resp.text, "model": resp.model, "usd": resp.usd, "batch": True}
+            cap, attempt = caps.get(item_id, (None, 1))
+            rec = {
+                "item_id": item_id,
+                "text": resp.text,
+                "model": resp.model,
+                "usd": resp.usd,
+                "stop": resp.stop,
+                "max_out": cap,
+                "attempt": attempt,
+                "batch": True,
+            }
             fh.write(json.dumps(rec) + "\n")
             fh.flush()
             done[item_id] = rec
@@ -141,12 +223,14 @@ def run_x1(
             asks = item[3] if len(item) > 3 else None
             ids = [g.field_id for g in gold]
             req = x1_request(fid, doc, ids, system=system, template=template, asks=asks)
-            text = _call_or_replay(req, adapter, budget, done, fh)
+            rec = call_record(req, adapter, budget, done, fh)
+            cut = is_truncated(rec.get("stop"))
             try:
-                fields = parse(text, x1_schema(ids))["fields"]
+                fields = {} if cut else parse(rec["text"], x1_schema(ids))["fields"]
             except SchemaError:
                 fields = {}
             for g in gold:
+                scored = {"outcome": "truncated"} if cut else score_field(g, fields.get(g.field_id), doc)
                 rows.append(
                     {
                         "filing_id": cluster.get(fid, fid),
@@ -157,7 +241,7 @@ def run_x1(
                         "source": g.source,
                         "verified": g.verified,
                         "doc_kind": _doc_kind(fid),
-                        **score_field(g, fields.get(g.field_id), doc),
+                        **scored,
                     }
                 )
     summary = summarise_x1(rows)
@@ -194,9 +278,10 @@ def run_x2(
     with out_path.open("a") as fh:
         for it in items:
             req = x2_request(it, system=system, template=template)
-            text = _call_or_replay(req, adapter, budget, done, fh)
+            rec = call_record(req, adapter, budget, done, fh)
+            cut = is_truncated(rec.get("stop"))
             try:
-                sev = parse(text, X2_SCHEMA)["severity"]
+                sev = None if cut else parse(rec["text"], X2_SCHEMA)["severity"]
             except SchemaError:
                 sev = None
             rows.append(
@@ -204,6 +289,7 @@ def run_x2(
                     **{k: it[k] for k in ("item_id", "day", "gold_severity", "rule_flag")},
                     "hard_negative": it.get("hard_negative", False),
                     "pred_severity": sev,
+                    "truncated": cut,
                 }
             )
     return {"rows": rows, "summary": summarise_x2(rows)}

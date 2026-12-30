@@ -26,10 +26,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src"))
 
-from pts.ai_eval.adapters import Request, provider_adapter  # noqa: E402
+from pts.ai_eval.adapters import CAPS, RESEND_CAP_MAX, Request, is_truncated, provider_adapter  # noqa: E402
 from pts.ai_eval.budget import Budget, default_ledger  # noqa: E402
 from pts.ai_eval.prices import PRICES  # noqa: E402
-from pts.ai_eval.runner import _call_or_replay, recorded  # noqa: E402
+from pts.ai_eval.runner import call_record, recorded  # noqa: E402
 
 QUIZ_SPEC = (
     "Write 10 short-answer questions about this filing for a reader who has just read it. Each must be "
@@ -94,12 +94,19 @@ def paid(a, d: Path, plan: dict) -> None:
             text = (d / "docs" / f"{doc_id}.txt").read_text()
             if doc["condition"] == "ai":
                 user = f'{prompt}\nReply as JSON: {{"summary": "..."}}\n\nFILING:\n{text}'
-                req = Request("X6", f"summary:{doc_id}", SUMMARY_SYSTEM, user, max_out=1500)
-                obj = _json(_call_or_replay(req, summ, budget, done, fh))
+                req = Request("X6", f"summary:{doc_id}", SUMMARY_SYSTEM, user, max_out=CAPS["X6_summary"])
+                rec = call_record(req, summ, budget, done, fh)
+                if is_truncated(rec.get("stop")):  # revision 5.3: a cut-off summary is never used
+                    raise SystemExit(
+                        f"summary for {doc_id} was cut off at the {req.max_out}-token cap; nothing written. "
+                        "Raise CAPS['X6_summary'] (the owner's decision) and rerun."
+                    )
+                obj = _json(rec["text"])
                 if not isinstance(obj, dict) or not obj.get("summary"):
                     raise SystemExit(f"summary for {doc_id} is not usable JSON; nothing written")
                 (d / "summaries" / f"{doc_id}.txt").write_text(obj["summary"])
-            qs, rs = [], []
+            qs, rs, cut = [], [], False
+            cap = CAPS["X6_quiz"]
             for attempt in (1, 2):  # one regeneration if quotes fail, then stop and report
                 suffix = "" if attempt == 1 else "#r2"
                 req = Request(
@@ -107,13 +114,17 @@ def paid(a, d: Path, plan: dict) -> None:
                     f"quiz:{doc_id}{suffix}",
                     QUIZ_SYSTEM,
                     f"{QUIZ_SPEC}\n\nFILING:\n{text}",
-                    max_out=3000,
+                    max_out=cap,
                 )
-                qs, rs = check_quiz(_json(_call_or_replay(req, quizzer, budget, done, fh)), text)
+                rec = call_record(req, quizzer, budget, done, fh)
+                cut = is_truncated(rec.get("stop"))
+                qs, rs = ([], []) if cut else check_quiz(_json(rec["text"]), text)
                 if len(qs) >= 10 and len(rs) >= 3:
                     break
+                if cut:  # revision 5.3: the regeneration of a cut-off quiz gets twice the cap
+                    cap = min(2 * cap, RESEND_CAP_MAX)
             if len(qs) < 10 or len(rs) < 3:
-                short.append({"doc_id": doc_id, "questions": len(qs), "risks": len(rs)})
+                short.append({"doc_id": doc_id, "questions": len(qs), "risks": len(rs), "cut_off": cut})
             quiz[doc_id] = {
                 "questions": [{**q, "id": f"Q{i}"} for i, q in enumerate(qs[:10], 1)],
                 "risks": rs[:6],
