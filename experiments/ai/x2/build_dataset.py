@@ -52,6 +52,11 @@ def rule_flag(text: str, items: str, rules: dict) -> bool:
     return bool(codes & set(rules["item_codes"])) or any(p in t for p in rules["phrases"])
 
 
+def trading_sessions(prices_csv: Path) -> list[str]:
+    with prices_csv.open() as fh:
+        return sorted({r["session"] for r in csv.DictReader(fh) if r["symbol"].upper() == "SPY"})
+
+
 def big_moves(prices_csv: Path, z: float = 3.0) -> dict[str, set[str]]:
     """Sessions with |stock return - SPY return| >= z rolling-250-session SDs, per symbol."""
     by = defaultdict(dict)
@@ -90,7 +95,7 @@ def main(argv=None):
     ap.add_argument("--tickers", required=True)
     ap.add_argument("--prices", required=True)
     ap.add_argument("--out", default="runs/ai/x2")
-    ap.add_argument("--start", default="2025-07-01")
+    ap.add_argument("--start", default="2025-01-01")  # as in PROTOCOL.md (was 2025-07-01)
     ap.add_argument("--end", default="2026-06-30")
     ap.add_argument("--split", default="2025-11-01")
     ap.add_argument("--stream", type=int, default=600)
@@ -104,7 +109,9 @@ def main(argv=None):
         v["ticker"].upper(): int(v["cik_str"])
         for v in get_json("https://www.sec.gov/files/company_tickers.json").values()
     }
-    sessions = sorted({d for s in moves.values() for d in s})
+    # Revision 5.1: "the session before a move" uses the trading calendar (SPY's sessions). It used
+    # the list of move sessions, so an item filed the day before a move was never anchored.
+    sessions = trading_sessions(Path(a.prices))
     cand = []
     tickers = [
         x.upper()
@@ -178,17 +185,26 @@ def main(argv=None):
         for r in rows:
             fh.write(json.dumps(r) + "\n")
     # The labelling sheet shows the text only: no rule flag, no price move, no source column.
-    with (out / "labels_template.csv").open("w", newline="") as fh:
+    head = ["item_id", "severity(0-3)", "category", "is_cause_of_move(yes|no|n/a)", "note"]
+    with (out / "labels.csv").open("w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["item_id", "severity(0-3)", "category", "is_cause_of_move(yes|no|n/a)", "note"])
+        w.writerow(head)
         for r in rows:
             w.writerow([r["item_id"], "", "", "", ""])
-    relabel = rng.sample(
-        [r["item_id"] for r in rows if r["split"] == "heldout"],
-        k=max(1, len([r for r in rows if r["split"] == "heldout"]) // 5),
+    held = [r["item_id"] for r in rows if r["split"] == "heldout"]
+    relabel = sorted(rng.sample(held, k=max(1, len(held) // 5))) if held else []
+    (out / "relabel_subset.json").write_text(json.dumps(relabel))
+    with (out / "relabel.csv").open("w", newline="") as fh:  # filled two weeks later, blind
+        w = csv.writer(fh)
+        w.writerow(head)
+        order = list(relabel)
+        random.Random(a.seed + 2).shuffle(order)  # a new order, so the second pass is not a copy
+        for iid in order:
+            w.writerow([iid, "", "", "", ""])
+    print(
+        f"{len(rows)} items ({len(anchored)} price-anchored, {len(held)} held out); "
+        "fill labels.csv, later relabel.csv, then run make_gold.py"
     )
-    (out / "relabel_subset.json").write_text(json.dumps(sorted(relabel)))
-    print(f"{len(rows)} items ({len(anchored)} price-anchored); label labels_template.csv, then freeze")
 
 
 if __name__ == "__main__":

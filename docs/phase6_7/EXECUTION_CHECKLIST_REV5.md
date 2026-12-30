@@ -1,5 +1,8 @@
 # Execution checklist, revision 5 (X1, X2, X6 and the E6/E7 decisions)
 
+> Superseded 2026-12-30 by `EXECUTION_CHECKLIST_REV5_1.md`. Kept as written; its costs assumed
+> batch prices at every provider and its "ready to run" was wrong (see `CORRECTIONS_2026-12-29_REV5_1.md`).
+
 2026-12-29. Nothing on this list has been started. Every item marked **Approval** waits for
 Brian's explicit yes; a yes to one item covers that item only. The $10 a month figure is a
 proposal, not spending approval.

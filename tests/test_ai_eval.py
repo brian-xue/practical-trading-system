@@ -420,7 +420,7 @@ def test_x6_score_and_mock_materials(tmp_path):
     (tmp_path / "assignment.json").write_text(json.dumps(plan))
     mk = _load(ROOT / "experiments" / "ai" / "x6" / "make_summaries_and_quiz.py", "x6_mk_t")
     with pytest.raises(SystemExit):
-        mk.main(["--data", str(tmp_path)])  # paid generation refused
+        mk.main(["--data", str(tmp_path)])  # paid generation refused without --live
     mk.main(["--data", str(tmp_path), "--mock"])
     quiz = json.loads((tmp_path / "quiz.json").read_text())
     assert len(quiz) == len(plan["documents"])

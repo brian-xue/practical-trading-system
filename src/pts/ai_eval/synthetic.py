@@ -18,7 +18,7 @@ X1_FIELDS = [
     ("operating_cash_flow", "numeric"),
     ("shares_outstanding", "numeric"),
     ("fiscal_period", "period"),
-    ("revenue_guidance_next_fy", "numeric"),
+    ("revenue_guidance_next_period", "numeric"),
     ("guidance_revision", "guidance_revision"),  # raised | lowered | maintained | introduced | withdrawn
     ("largest_customer_share", "numeric"),
     ("going_concern_language", "qualitative"),  # yes | no
@@ -93,7 +93,7 @@ def x1_filing(i: int, seed: int = 0) -> tuple[str, str, list[GoldField]]:
         GoldField("shares_outstanding", "numeric", "found", sh, "shares"),
         GoldField("fiscal_period", "period", "found", period),
         GoldField(
-            "revenue_guidance_next_fy",
+            "revenue_guidance_next_period",
             "numeric",
             "found" if has_guid else "not_stated",
             rev_g / 1e6 if has_guid else None,

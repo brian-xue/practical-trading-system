@@ -3,19 +3,26 @@
   SEC_USER_AGENT="Your Name you@example.com" uv run python experiments/ai/x1/build_dataset.py \
       --tickers experiments/ai/x1/sample_tickers.txt --out runs/ai/x1 --seed 20270104
 
-What it does, all reproducible from the seed and the ticker list:
+Revision 5.1 (2026-12-30). What it does, all reproducible from the seed and the ticker list:
 1. For each ticker it reads SEC's submissions index and draws one 10-Q or 10-K filed between
-   --start and --end (seeded), and, where one exists, the earnings release (8-K exhibit 99.1)
-   filed within 10 days before it.
-2. It converts both to text and keeps them as two documents per company (structured + narrative).
-3. Gold for tagged numeric fields comes from SEC XBRL companyfacts, matched on the filing's
-   accession number and period end. These are the "structured" fields.
-4. It writes labels_template.csv for the fields XBRL does not tag (guidance, guidance revision,
-   largest-customer share, going-concern language). The owner fills these in by reading the
-   documents BEFORE any model is run; then `make_gold.py` merges both into gold.json and
-   `../freeze.py` hashes it into protocol.lock.
-
-Track A companies are excluded at step 1 and any document that names them is dropped.
+   --start and --end (seeded), and, where one exists, the earnings release (8-K item 2.02,
+   exhibit 99.1) filed within 10 days before it.
+2. Each document is converted to text and cut to --max-chars with ``select_text``: the first third
+   of the budget from the start, the rest from the first income-statement heading after that, so
+   the financial statements are inside the text sent. Each document is its own model item.
+3. The whole text sent is scanned for Track A names. A company whose periodic document names one is
+   dropped; a release that names one is dropped on its own. Reserve tickers (after "# reserve" in
+   the list) replace dropped companies in order until --target companies survive.
+4. Gold for tagged numeric fields comes from SEC XBRL companyfacts, matched on accession number;
+   the current period is the fact with the latest end date. A tagged value becomes gold for a
+   document only if it can be found in that document's text as sent (``value_in_text``); the rest
+   are listed in gold_audit.json, so "found" never means "found somewhere the model was not shown".
+   The prompt names the period wanted ("the period from S to E", or "as of E").
+5. labels.csv lists the fields XBRL does not tag, per document; the owner fills it in before any
+   model run. xbrl_audit.csv lists 15 seeded XBRL gold values for the owner to check against the
+   document by hand (XBRL is the baseline as well as the gold, so an independent check is needed).
+   relabel.csv repeats the manual rows of 10 seeded documents for a second labelling a week later.
+Then `make_gold.py` writes gold.json and `../freeze.py --exp x1` seals it.
 """
 
 from __future__ import annotations
@@ -24,6 +31,7 @@ import argparse
 import csv
 import json
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -42,14 +50,34 @@ XBRL_FIELDS = {  # field_id -> (taxonomy concept candidates, unit)
     "total_debt_long_term": (["LongTermDebtNoncurrent", "LongTermDebt"], "USD"),
     "shares_outstanding": (["EntityCommonStockSharesOutstanding"], "shares"),
 }
-MANUAL_FIELDS = [
-    "fiscal_period",
-    "revenue_guidance_next_period",
-    "guidance_revision",
-    "largest_customer_share",
-    "going_concern_language",
-    "segment_with_largest_revenue_change",
-]
+INSTANT = {"cash_and_equivalents", "total_debt_long_term", "shares_outstanding"}
+# Fields the owner labels, by document kind. fiscal_period comes from XBRL fy/fp (periodic only).
+MANUAL_FIELDS = {
+    "periodic": ["largest_customer_share", "going_concern_language"],
+    "release": ["revenue_guidance_next_period", "guidance_revision"],
+}
+MANUAL_ASK = {
+    "largest_customer_share": "share of total revenue from the single largest customer, in percent",
+    "going_concern_language": "yes or no",
+    "revenue_guidance_next_period": "the company's revenue guidance for its next reported period "
+    "(quarter or fiscal year, as the release states); give that period",
+    "guidance_revision": "raised, lowered, maintained, introduced or withdrawn, versus the prior guidance",
+}
+STATEMENT_HEAD = re.compile(r"statements? of (consolidated )?(operations|income|earnings)", re.I)
+
+
+def ticker_list(path: Path) -> tuple[list[str], list[str]]:
+    primary, reserve = [], []
+    cur = primary
+    for line in Path(path).read_text().splitlines():
+        s = line.strip()
+        if s.lower().startswith("# reserve"):
+            cur = reserve
+            continue
+        if not s or s.startswith("#"):
+            continue
+        cur.extend(t.upper() for t in s.split())
+    return primary, reserve
 
 
 def ticker_map() -> dict[str, str]:
@@ -101,7 +129,7 @@ def exhibit_991(cik: str, acc: str) -> str | None:
     return None
 
 
-def xbrl_gold(cik: str, acc: str) -> dict:
+def xbrl_facts(cik: str, acc: str) -> dict:
     facts = get_json(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json")["facts"]
     out = {}
     for fid, (concepts, unit) in XBRL_FIELDS.items():
@@ -110,20 +138,75 @@ def xbrl_gold(cik: str, acc: str) -> dict:
                 vals = facts.get(tax, {}).get(c, {}).get("units", {}).get(unit, [])
                 hit = [v for v in vals if v.get("accn") == acc]
                 if hit:
-                    # The current period is the one with the latest end date; prior-year comparatives
-                    # are tagged with the same accession number, which is the trap X1 tests.
+                    # The current period has the latest end date; prior-year comparatives carry the
+                    # same accession number, which is the trap X1 tests.
                     v = max(hit, key=lambda v: (v["end"], v.get("start", "")))
                     out[fid] = {
                         "value": v["val"],
-                        "unit": "USD" if unit == "USD" else unit,
+                        "unit": "USD" if unit in ("USD", "USD/shares") else unit,
                         "end": v["end"],
                         "start": v.get("start"),
+                        "fy": v.get("fy"),
+                        "fp": v.get("fp"),
                         "concept": f"{tax}:{c}",
                     }
                     break
             if fid in out:
                 break
     return out
+
+
+def fiscal_label(facts: dict) -> str | None:
+    for f in ("revenue", "net_income", "diluted_eps"):
+        v = facts.get(f)
+        if v and v.get("fy") and v.get("fp"):
+            return f"FY{v['fy']}" if v["fp"] == "FY" else f"{v['fp']}FY{v['fy']}"
+    return None
+
+
+def select_text(text: str, max_chars: int) -> tuple[str, bool]:
+    """Whole text if it fits; otherwise the first third of the budget plus a window that starts at
+    the first income-statement heading after it (the table of contents names it earlier)."""
+    if len(text) <= max_chars:
+        return text, False
+    head_n = max_chars // 3
+    m = next((m for m in STATEMENT_HEAD.finditer(text) if m.start() >= head_n), None)
+    start = m.start() if m else head_n
+    sep = "\n[...]\n"
+    return text[:head_n] + sep + text[start : start + max_chars - head_n - len(sep)], True
+
+
+def renderings(value: float, field_id: str) -> list[str]:
+    """Ways a filing prints a value: whole units, thousands, millions, billions; commas; decimals."""
+    v = abs(float(value))
+    if field_id == "diluted_eps":
+        return [f"{v:.2f}"]
+    out = set()
+    for scale in (1, 1e3, 1e6, 1e9):
+        x = v / scale
+        if x < 1:
+            continue
+        if x >= 100:  # a short integer ("12") would match almost anything; it needs its scale word
+            out.add(f"{round(x):,}")
+        elif x == int(x) and scale > 1:
+            out.add(f"{int(x)} " + {1e3: "thousand", 1e6: "million", 1e9: "billion"}[scale])
+        if x < 1e4:
+            out.add(f"{x:,.1f}")
+            out.add(f"{x:,.2f}")
+    return sorted(out)
+
+
+def value_in_text(value: float, field_id: str, text: str) -> bool:
+    for r in renderings(value, field_id):
+        if re.search(rf"(?<![\d.,]){re.escape(r)}(?![\d]|,\d)", text):
+            return True
+    return False
+
+
+def _ask(fid: str, fact: dict) -> str:
+    if fid in INSTANT or not fact.get("start"):
+        return f"as of {fact['end']}"
+    return f"for the period from {fact['start']} to {fact['end']}"
 
 
 def main(argv=None):
@@ -134,55 +217,115 @@ def main(argv=None):
     ap.add_argument("--end", default="2026-06-30")
     ap.add_argument("--seed", type=int, default=20270104)
     ap.add_argument("--max-chars", type=int, default=72_000)  # about 18k tokens, as costed
+    ap.add_argument("--target", type=int, default=48)
+    ap.add_argument("--audit-n", type=int, default=15)
     a = ap.parse_args(argv)
     rng = random.Random(a.seed)
     out = Path(a.out)
     (out / "docs").mkdir(parents=True, exist_ok=True)
     tmap = ticker_map()
-    tickers = [
-        t.upper()
-        for line in Path(a.tickers).read_text().splitlines()
-        if line.strip() and not line.lstrip().startswith("#")
-        for t in line.split()
-    ]
+    primary, reserve = ticker_list(Path(a.tickers))
     items, gold, skipped = [], {}, []
-    for t in tickers:
+    companies = 0
+    for t in [*primary, *reserve]:
+        if companies >= a.target:
+            break
         if is_track_a(t) or t not in tmap:
-            skipped.append((t, "track_a" if is_track_a(t) else "unknown"))
+            skipped.append({"ticker": t, "reason": "track_a" if is_track_a(t) else "unknown"})
             continue
         cik = tmap[t]
         f, rel = pick_filing(cik, a.start, a.end, rng)
         if f is None:
-            skipped.append((t, "no_filing"))
+            skipped.append({"ticker": t, "reason": "no_filing"})
             continue
-        text = html_to_text(get(doc_url(cik, f[2], f[3])))[: a.max_chars]
+        full = html_to_text(get(doc_url(cik, f[2], f[3])))
+        text, cut = select_text(full, a.max_chars)
         if is_track_a(t, text):
-            skipped.append((t, "names_track_a"))
+            skipped.append({"ticker": t, "reason": "names_track_a"})
             continue
-        fid = f"{t}-{f[1]}"
-        (out / "docs" / f"{fid}-periodic.txt").write_text(text)
-        docs = [f"{fid}-periodic.txt"]
+        facts = xbrl_facts(cik, f[2])
+        cid = f"{t}-{f[1]}"
+        docs = [("periodic", f, text, len(full), cut)]
         if rel:
             u = exhibit_991(cik, rel[2])
             if u:
-                rtext = html_to_text(get(u))[: a.max_chars]
-                if not is_track_a(t, rtext):
-                    (out / "docs" / f"{fid}-release.txt").write_text(rtext)
-                    docs.append(f"{fid}-release.txt")
-        items.append(
-            {"filing_id": fid, "ticker": t, "form": f[0], "filed": f[1], "accession": f[2], "docs": docs}
-        )
-        gold[fid] = xbrl_gold(cik, f[2])
+                rfull = html_to_text(get(u))
+                rtext, rcut = select_text(rfull, a.max_chars)
+                if is_track_a(t, rtext):
+                    skipped.append({"ticker": t, "reason": "release_names_track_a"})
+                else:
+                    docs.append(("release", rel, rtext, len(rfull), rcut))
+        companies += 1
+        for kind, src, txt, n_full, was_cut in docs:
+            did = f"{cid}-{kind}"
+            (out / "docs" / f"{did}.txt").write_text(txt)
+            items.append(
+                {
+                    "doc_id": did,
+                    "company_id": cid,
+                    "ticker": t,
+                    "kind": kind,
+                    "form": src[0],
+                    "filed": src[1],
+                    "accession": src[2],
+                    "file": f"docs/{did}.txt",
+                    "chars_full": n_full,
+                    "chars_sent": len(txt),
+                    "cut": was_cut,
+                    "reserve": t in reserve,
+                }
+            )
+            g = {}
+            for fid, fact in facts.items():
+                g[fid] = {**fact, "ask": _ask(fid, fact), "in_text": value_in_text(fact["value"], fid, txt)}
+            if kind == "periodic":
+                lab = fiscal_label(facts)
+                if lab:
+                    g["fiscal_period"] = {
+                        "value": lab,
+                        "unit": None,
+                        "ask": "",
+                        "in_text": True,
+                        "concept": "xbrl:fy/fp",
+                    }
+            gold[did] = g
     (out / "items.json").write_text(json.dumps(items, indent=1))
     (out / "gold_xbrl.json").write_text(json.dumps(gold, indent=1, sort_keys=True))
-    with (out / "labels_template.csv").open("w", newline="") as fh:
+    with (out / "labels.csv").open("w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["filing_id", "field_id", "status(found|not_stated)", "value", "unit", "period", "quote"])
+        w.writerow(["doc_id", "field_id", "ask", "status", "value", "unit", "period", "quote"])
         for it in items:
-            for fld in MANUAL_FIELDS:
-                w.writerow([it["filing_id"], fld, "", "", "", "", ""])
-    (out / "skipped.json").write_text(json.dumps(skipped))
-    print(f"{len(items)} filings, {len(skipped)} skipped; fill labels_template.csv, then run freeze_gold.py")
+            for fld in MANUAL_FIELDS[it["kind"]]:
+                w.writerow([it["doc_id"], fld, MANUAL_ASK[fld], "", "", "", "", ""])
+    pool = sorted(
+        (did, fid, v)
+        for did, g in gold.items()
+        for fid, v in g.items()
+        if v["in_text"] and fid != "fiscal_period"
+    )
+    with (out / "xbrl_audit.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["doc_id", "field_id", "ask", "xbrl_value", "unit", "concept", "matches(yes|no)", "note"])
+        for did, fid, v in random.Random(a.seed + 1).sample(pool, min(a.audit_n, len(pool))):
+            w.writerow([did, fid, v["ask"], v["value"], v["unit"], v["concept"], "", ""])
+    # Self-agreement: the manual rows of 10 seeded documents, in shuffled order, labelled again a week
+    # later without looking at labels.csv. make_gold.py reports agreement once it is filled.
+    redo = sorted(random.Random(a.seed + 2).sample([i["doc_id"] for i in items], min(10, len(items))))
+    rows = [(it["doc_id"], f) for it in items if it["doc_id"] in redo for f in MANUAL_FIELDS[it["kind"]]]
+    random.Random(a.seed + 3).shuffle(rows)
+    with (out / "relabel.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["doc_id", "field_id", "ask", "status", "value", "unit", "period", "quote"])
+        for did, f in rows:
+            w.writerow([did, f, MANUAL_ASK[f], "", "", "", "", ""])
+    (out / "skipped.json").write_text(json.dumps(skipped, indent=1))
+    n_rel = sum(i["kind"] == "release" for i in items)
+    n_res = sum(i["reserve"] for i in items if i["kind"] == "periodic")
+    print(
+        f"{companies} companies ({n_res} from the reserve), "
+        f"{len(items)} documents ({n_rel} releases), {len(skipped)} skipped. "
+        "Next: fill labels.csv and xbrl_audit.csv, then run make_gold.py"
+    )
 
 
 if __name__ == "__main__":

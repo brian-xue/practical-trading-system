@@ -3,6 +3,14 @@
 Phase 6, Part 2 of the 2026-12-29 round. Desk research, offline cost modelling and synthetic
 calculations only. No paid API call, no subscription, no GCP change, no forward experiment started.
 
+**Revision 5.1 (2026-12-30).** The X1, X2 and X6 packages that revision 5 called ready were not
+runnable end to end; they now are, tested against stubbed providers, and their costs are restated as
+implemented: about $14.4 of tokens typical ($21.4 at the upper bound), about $19 to $24 of cash
+over four months, no month above $10 even at the upper bound. X1's "beat XBRL by 2 points" rule is
+withdrawn because it could never be met. See `../CORRECTIONS_2026-12-29_REV5_1.md` and
+`../EXECUTION_CHECKLIST_REV5_1.md`; the revision 5 text of this memo is in
+`../superseded/DECISION_MEMO_AI_2026-12-29_rev5.md`.
+
 **Revision 5 (2026-12-29, second review).** Four corrections, set out in
 `../CORRECTIONS_2026-12-29_REV5.md`: (1) the multi-agent figures used the copula's latent
 correlation as if it were the observed error correlation; (2) tiers were costed on different
@@ -22,8 +30,8 @@ architecture is **rules plus one cheap model, escalating a few items to a mid-ti
 handful of deep dives a month to a flagship** (A3/A4). Choosing the model per stage is almost all
 of the saving; batching, caching, local filtering and reduced coverage together save about a
 dollar a month. The highest-value next step is **three prepared experiments, X1 extraction, X2
-triage and X6 reading time**, about $16 of tokens ($20 cash with prepaid minimums) spread over three
-months so no month passes $7.50 (packages in `experiments/ai/`). AI arms inside the E6-1 journal
+triage and X6 reading time**, about $14.4 of tokens typical ($21.4 at most) spread over four months
+so no month passes $10 even at the upper bound (packages in `experiments/ai/`; revision 5.1). AI arms inside the E6-1 journal
 remain the only measurement that speaks to forecasting value, and they cannot reach a verdict below
 about 144 cards.
 
@@ -75,20 +83,21 @@ about 144 cards.
 
 | Order | Experiment | Token cost | Brian's time | What it decides |
 |---|---|---|---|---|
-| 1 | X1 filing extraction: rules and XBRL vs Haiku, Gemini Flash-Lite, Gemini Flash, Sonnet, terra, luna, with Opus as a reference, 48 filings | about $6.58 | about 2.5-3.5 h | Which extraction fields can stay on a small model, per field type |
-| 2 | X2 news and event triage: rules vs four models, about 700 items, critical events not visible from 8-K item codes or keywords included | about $3.20 | about 3-4 h | Whether cheap triage can be trusted and where must-pass rules gate |
-| 3 | X6 reading time and comprehension, 8 companies, 16 filings, randomised and counterbalanced | about $0.29 | about 7.5 h (lite 5.5 h) | Whether AI summaries save Brian time without missed risks |
+| 1 | X1 filing extraction: XBRL vs Haiku, Gemini Flash-Lite, Gemini Flash, Sonnet, terra, luna, with Opus as a reference, 48 companies (about 88 documents) | about $11.0 ($15.8 at most) | about 3-4 h | Which extraction fields can stay on a small model, per field type |
+| 2 | X2 news and event triage: rules vs four models (Gemini Flash optional), about 700 items, critical events not visible from 8-K item codes or keywords included | about $2.7 ($4.6 at most) | about 3-4 h | Whether cheap triage can be trusted and where must-pass rules gate |
+| 3 | X6 reading time and comprehension, 8 companies, 16 filings, randomised and counterbalanced | about $0.75 ($0.95 at most) | about 7.5 h (lite 5.5 h) | Whether AI summaries save Brian time without missed risks |
 | later | X3 AI arms inside E6-1 | about $0.50 per card | in E6-1 | Forecast value by familiarity; exploratory below about 144 cards |
 | only if needed | X4 cross-provider diversity, X5 mid vs flagship on escalations | about $0.40 and $7.20 | about 2 h | Whether more agents or stronger models are ever worth it |
 
-Schedule under a $10 monthly cash limit (a proposal, not spending approval): month 1 X1 on four
-models ($7.46 cash), month 2 X2 ($7.24), month 3 the Opus reference, OpenAI models and X6 materials
-($5.00). Total $19.70 cash, of which about $3.50 stays as unused prepaid credit. With a Claude Max,
+Schedule under a $10 monthly cash limit (a proposal, not spending approval; revision 5.1, one
+provider per month): month 1 Anthropic ($5.00 cash), month 2 Google ($9.30 at the upper bound),
+month 3 OpenAI and X2 Sonnet ($5.00), month 4 the Opus reference and X6 summaries ($5.00). Total
+$24.30 cash at the upper bound, about $19 typical. With a Claude Max,
 Ultra or Team plan the Anthropic part is covered by its monthly API credit.
 
 ## Decisions for Brian
 
-1. Approve X1, then X2 and X6, on the three-month schedule, with an API key that Brian sets on his
+1. Approve X1 month 1, then each later month, on the four-month schedule, with an API key that Brian sets on his
    own machine and a monthly cap (we suggest $10)? The execution checklist lists what each step
    needs.
 2. Add AI arms and familiarity tags to E6-1 when it starts?

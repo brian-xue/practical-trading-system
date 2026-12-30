@@ -7,3 +7,7 @@ ADBE INTU PAYX ADP  V MA FIS GPN  ROK EMR AME ITW
 # Unfamiliar (insurance, banks, REITs, biotech, consumer, energy):
 TRV ALL PGR CINF  FITB KEY HBAN RF  O PLD SPG PSA  VRTX REGN BIIB INCY
 KO PEP CL KMB  XOM CVX COP EOG
+# reserve
+# Used in this order only when a company above is dropped (no filing, or its text names a Track A
+# company), until 48 companies survive. Industry balance of the survivors is reported.
+HON GD UNP CSX DE CAT MMM LMT  HSY GIS SJM MKC  CB AIG HIG WRB  MTB CFG ZION CMA  EQR AVB MAA ARE

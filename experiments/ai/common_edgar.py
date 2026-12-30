@@ -73,5 +73,7 @@ def html_to_text(raw: str) -> str:
 
 
 def is_track_a(ticker: str, text: str = "") -> bool:
-    """True if the item touches a Track A company. Such items are dropped, not just hidden."""
-    return ticker.upper() in TRACK_A_EXCLUDED or bool(TRACK_A_NAME_PATTERNS.search(text[:20000]))
+    """True if the item touches a Track A company. Such items are dropped, not just hidden.
+    Revision 5.1: the whole text is scanned (it scanned only the first 20,000 characters), so
+    callers pass exactly the text that would be sent to a model."""
+    return ticker.upper() in TRACK_A_EXCLUDED or bool(TRACK_A_NAME_PATTERNS.search(text))

@@ -37,6 +37,8 @@ class GoldField:
     period: str | None = None
     tolerance: float = 0.005  # relative, numeric only
     quote_contains: str | None = None  # a short span the supporting quote must contain
+    source: str = "manual"  # xbrl | manual (who supplied the gold value)
+    verified: bool = True  # False: an XBRL field the owner's audit disputed; not used for decisions
 
 
 def _to_base(value, unit):
@@ -77,7 +79,10 @@ def score_field(gold: GoldField, pred: dict | None, document: str) -> dict:
                 if raw is not None and math.isclose(raw, g, rel_tol=gold.tolerance)
                 else "wrong_value"
             }
-    elif gold.kind in ("period", "guidance_revision", "qualitative"):
+    elif gold.kind == "period":  # "Q3 FY2026" and "Q3FY2026" are the same label
+        if _norm(pred.get("value")).replace(" ", "") != _norm(gold.value).replace(" ", ""):
+            return {"outcome": "wrong_value"}
+    elif gold.kind in ("guidance_revision", "qualitative"):
         if _norm(pred.get("value")) != _norm(gold.value):
             return {"outcome": "wrong_value"}
     if gold.period and _norm(pred.get("period")) != _norm(gold.period):

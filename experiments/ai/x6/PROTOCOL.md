@@ -1,6 +1,6 @@
 # X6: does an AI summary make the owner read filings faster without missing things?
 
-Status: prepared, not run. The owner runs the sessions; Claude does not take part in them and does
+Revision 5.1, 2026-12-30. Status: prepared, not run. The owner runs the sessions; Claude does not take part in them and does
 not see the answers before scoring. `assignment.json` and `quiz.json` are hashed into
 `protocol.lock` before session 1.
 
@@ -48,8 +48,11 @@ Recorded by `session.py` for each document:
 - Summaries: claude-sonnet-5-6, one frozen prompt (`materials/summary_prompt.txt`), written only
   for the 8 AI-condition documents.
 - Quiz and risk key: gpt-6.1-terra, from a different provider so the summariser does not set the
-  test, each answer with a verbatim quote that is checked against the document; a question whose
-  quote is not found is dropped and regenerated. The owner checks the key before sealing, without
+  test (the script refuses a quiz model from the summary model's provider), each answer with a
+  verbatim quote that is checked against the document. Questions and risks whose quote is not found
+  are dropped. If fewer than 10 questions or 3 risks survive, the document is generated once more
+  (`#r2`); if it still falls short, it is listed in `quiz_shortfall.json` and the owner writes the
+  missing questions by hand before sealing. The owner checks the key before sealing, without
   seeing which documents are AI-condition.
 - Grading: the owner grades short answers against the key in `grades.csv` from a sheet without the
   condition column.
@@ -74,7 +77,10 @@ documents) is weaker still and only checks that the procedure works.
 
 ## Cost
 
-Summaries about $0.11 and quiz about $0.18 (month 3 of the $10 schedule).
+From `scripts/p6_ai_costs_rev51.py`: summaries about $0.19 typical, $0.24 at most (8 calls, Sonnet,
+no batch); quiz about $0.56 typical, $0.72 at most (16 documents, up to 2 calls each, gpt-6.1-terra).
+Both go through the same monthly ledger and caps as X1 and X2, and every answer is recorded in
+`x6_calls.jsonl`, so a rerun replays it and pays nothing.
 
 ## Owner effort
 
@@ -85,8 +91,21 @@ Lite version about 5.5 hours.
 ## Steps
 
 1. `design.py`, then `build_materials.py` on the owner's machine (SEC hosts).
-2. With approval: `make_summaries_and_quiz.py` (paid generation not yet wired; `--mock` for a dry
-   run). Owner checks the key.
+2. Dry run: `make_summaries_and_quiz.py --data runs/ai/x6 --mock`. With approval:
+   `make_summaries_and_quiz.py --data runs/ai/x6 --live --month-cap-usd 10 --cap-usd 1.5`
+   (needs `PTS_AI_EVAL_ALLOW_PAID=1` and both providers' keys in the owner's shell). Owner checks the
+   key.
 3. `freeze.py --exp x6 --data runs/ai/x6`.
 4. Four sessions with `session.py`, on separate days.
 5. Enter grades and outcomes, run `score.py`, apply the rules.
+
+## Changes from revision 5, with reasons
+
+1. Paid generation is wired (revision 5 refused every paid run, so the package was not runnable).
+   It uses the same adapters, ledger and caps as X1 and X2.
+2. The quiz model must be from a different provider than the summary model, enforced in code.
+   Reason: the protocol required it but nothing checked it.
+3. A fixed regeneration rule (one retry, then hand-written questions) replaces "dropped and
+   regenerated", which set no limit on retries and so no limit on cost.
+4. Cost restated at full price with the worst case: about $0.75 typical, $0.95 at most, from $0.29.
+   Reason: revision 5 assumed batch prices and a 1.5x margin for providers without a batch path here.

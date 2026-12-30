@@ -1,0 +1,258 @@
+{
+ "revision": "5.1",
+ "date": "2026-12-30",
+ "runnable_models": {
+  "claude-haiku-5-5": {
+   "provider": "anthropic",
+   "adapter": true,
+   "batch": true
+  },
+  "claude-sonnet-5-6": {
+   "provider": "anthropic",
+   "adapter": true,
+   "batch": true
+  },
+  "claude-opus-5-6": {
+   "provider": "anthropic",
+   "adapter": true,
+   "batch": true
+  },
+  "gpt-6-luna": {
+   "provider": "openai",
+   "adapter": true,
+   "batch": false
+  },
+  "gpt-6.1-terra": {
+   "provider": "openai",
+   "adapter": true,
+   "batch": false
+  },
+  "gemini-3.5-flash-lite": {
+   "provider": "google",
+   "adapter": true,
+   "batch": false
+  },
+  "gemini-3.8-flash": {
+   "provider": "google",
+   "adapter": true,
+   "batch": false
+  }
+ },
+ "not_runnable": {
+  "gpt-6.2-sol": "no price in pts.ai_eval.prices (run.py refuses unknown models)",
+  "gpt-6.3-astra": "no price in pts.ai_eval.prices",
+  "gemini-4-hydrogen": "no price in pts.ai_eval.prices",
+  "gemini-4-carbon": "no price in pts.ai_eval.prices",
+  "claude-fable-5-2": "reference only in revision 5; no price in pts.ai_eval.prices"
+ },
+ "per_run_usd": {
+  "X1": {
+   "claude-haiku-5-5": {
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "batch": true,
+    "typical_usd": 0.097,
+    "upper_usd": 0.111,
+    "peak_reservation_usd": 0.183
+   },
+   "gpt-6-luna": {
+    "model": "gpt-6-luna",
+    "provider": "openai",
+    "batch": false,
+    "typical_usd": 0.194,
+    "upper_usd": 0.223,
+    "peak_reservation_usd": 0.004
+   },
+   "gemini-3.5-flash-lite": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google",
+    "batch": false,
+    "typical_usd": 0.683,
+    "upper_usd": 1.622,
+    "peak_reservation_usd": 0.022
+   },
+   "gemini-3.8-flash": {
+    "model": "gemini-3.8-flash",
+    "provider": "google",
+    "batch": false,
+    "typical_usd": 2.908,
+    "upper_usd": 5.727,
+    "peak_reservation_usd": 0.089
+   },
+   "claude-sonnet-5-6": {
+    "model": "claude-sonnet-5-6",
+    "provider": "anthropic",
+    "batch": true,
+    "typical_usd": 1.939,
+    "upper_usd": 2.228,
+    "peak_reservation_usd": 3.661
+   },
+   "gpt-6.1-terra": {
+    "model": "gpt-6.1-terra",
+    "provider": "openai",
+    "batch": false,
+    "typical_usd": 1.939,
+    "upper_usd": 2.228,
+    "peak_reservation_usd": 0.044
+   },
+   "claude-opus-5-6": {
+    "model": "claude-opus-5-6",
+    "provider": "anthropic",
+    "batch": true,
+    "typical_usd": 3.216,
+    "upper_usd": 3.696,
+    "peak_reservation_usd": 6.072
+   }
+  },
+  "X2": {
+   "claude-haiku-5-5": {
+    "model": "claude-haiku-5-5",
+    "provider": "anthropic",
+    "batch": true,
+    "typical_usd": 0.089,
+    "upper_usd": 0.116,
+    "peak_reservation_usd": 0.179
+   },
+   "gpt-6-luna": {
+    "model": "gpt-6-luna",
+    "provider": "openai",
+    "batch": false,
+    "typical_usd": 0.179,
+    "upper_usd": 0.231,
+    "peak_reservation_usd": 0.001
+   },
+   "gemini-3.5-flash-lite": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google",
+    "batch": false,
+    "typical_usd": 0.64,
+    "upper_usd": 1.953,
+    "peak_reservation_usd": 0.003
+   },
+   "gemini-3.8-flash": {
+    "model": "gemini-3.8-flash",
+    "provider": "google",
+    "batch": false,
+    "typical_usd": 2.677,
+    "upper_usd": 6.615,
+    "peak_reservation_usd": 0.012
+   },
+   "claude-sonnet-5-6": {
+    "model": "claude-sonnet-5-6",
+    "provider": "anthropic",
+    "batch": true,
+    "typical_usd": 1.785,
+    "upper_usd": 2.31,
+    "peak_reservation_usd": 3.57
+   }
+  },
+  "X6": {
+   "summaries:claude-sonnet-5-6": {
+    "model": "claude-sonnet-5-6",
+    "provider": "anthropic",
+    "batch": false,
+    "typical_usd": 0.19,
+    "upper_usd": 0.238,
+    "peak_reservation_usd": 0.045
+   },
+   "quiz:gpt-6.1-terra": {
+    "model": "gpt-6.1-terra",
+    "provider": "openai",
+    "batch": false,
+    "typical_usd": 0.555,
+    "upper_usd": 0.715,
+    "peak_reservation_usd": 0.03
+   }
+  }
+ },
+ "schedule": [
+  {
+   "month": "M1",
+   "work": "X1 on Haiku and Sonnet; X2 on Haiku (Anthropic, batch)",
+   "typical_token_usd": 2.12,
+   "upper_token_usd": 2.46,
+   "by_provider_typical_usd": {
+    "anthropic": 2.12,
+    "openai": 0,
+    "google": 0
+   },
+   "cash_paid_upper_usd": 5.0,
+   "prepaid_credit_left_at_upper_usd": {
+    "anthropic": 2.54,
+    "openai": 0.0,
+    "google": 0.0
+   },
+   "within_limit": true
+  },
+  {
+   "month": "M2",
+   "work": "X1 on Gemini Flash-Lite and Gemini Flash; X2 on Gemini Flash-Lite (Google, standard price)",
+   "typical_token_usd": 4.23,
+   "upper_token_usd": 9.3,
+   "by_provider_typical_usd": {
+    "anthropic": 0,
+    "openai": 0,
+    "google": 4.23
+   },
+   "cash_paid_upper_usd": 9.3,
+   "prepaid_credit_left_at_upper_usd": {
+    "anthropic": 2.54,
+    "openai": 0.0,
+    "google": 0.0
+   },
+   "within_limit": true
+  },
+  {
+   "month": "M3",
+   "work": "X1 and X2 on gpt-6-luna, X1 on gpt-6.1-terra, X6 quiz (OpenAI); X2 on Sonnet from the Anthropic credit left",
+   "typical_token_usd": 4.65,
+   "upper_token_usd": 5.71,
+   "by_provider_typical_usd": {
+    "anthropic": 1.78,
+    "openai": 2.87,
+    "google": 0
+   },
+   "cash_paid_upper_usd": 5.0,
+   "prepaid_credit_left_at_upper_usd": {
+    "anthropic": 0.23,
+    "openai": 1.6,
+    "google": 0.0
+   },
+   "within_limit": true
+  },
+  {
+   "month": "M4",
+   "work": "X1 Opus reference, once, and X6 summaries (Anthropic)",
+   "typical_token_usd": 3.41,
+   "upper_token_usd": 3.93,
+   "by_provider_typical_usd": {
+    "anthropic": 3.41,
+    "openai": 0,
+    "google": 0
+   },
+   "cash_paid_upper_usd": 5.0,
+   "prepaid_credit_left_at_upper_usd": {
+    "anthropic": 1.3,
+    "openai": 1.6,
+    "google": 0.0
+   },
+   "within_limit": true
+  }
+ ],
+ "unscheduled": {
+  "X2 on gemini-3.8-flash": "typical about $2.7, upper about $6.6 (no batch, thinking billed as output); it fits no month beside other work, so it is optional and needs a month of its own"
+ },
+ "totals": {
+  "typical_token_usd": 14.41,
+  "upper_token_usd": 21.4,
+  "cash_paid_upper_usd": 24.3
+ },
+ "assumptions": {
+  "x1_documents": "48 periodic at about 18,000 tokens, 40 releases at about 7,000 [A]; a fifth twice (Opus once)",
+  "x2_items": "700 at about 1,800 tokens including the prompt [A]",
+  "typical_output": "billed output incl. thinking at low effort [A]; upper = the request cap (Gemini: 3 x cap, as the reservation assumes)",
+  "caching": "none (prompts under the 1,024-token minimum)",
+  "batch": "Anthropic Message Batches at 50%; OpenAI and Google at standard price",
+  "never_called": "No provider has been called. Request shapes follow the providers' documents and pass stubbed tests only; the first real call may still be refused (a 4xx is refunded)."
+ }
+}

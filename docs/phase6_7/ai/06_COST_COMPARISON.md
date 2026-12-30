@@ -1,10 +1,85 @@
-# P6 Part 2, doc 06: Model and infrastructure cost comparison (revision 5)
+# P6 Part 2, doc 06: Model and infrastructure cost comparison (revision 5.1)
 
-Phase 6, AI-assisted research direction. Revision 5, 2026-12-29. Offline calculation:
-`scripts/p6_ai_costs_rev5.py` writes `docs/phase6_7/results/p6_ai_costs_rev5.json`. The script
-makes no API calls. Revision 1 (`scripts/p6_ai_costs.py`, kept unchanged) is in
-`../superseded/ai_06_COST_COMPARISON_v1.md`; its §4 (the return needed to pay for it) still holds
-and is not repeated here.
+Phase 6, AI-assisted research direction. Revision 5.1, 2026-12-30. §0 restates the experiment costs
+as the code now runs them (`scripts/p6_ai_costs_rev51.py`, output
+`docs/phase6_7/results/p6_ai_costs_rev51.json`) and supersedes §7 and §8, which are kept below as
+revision 5 wrote them. §1 to §6 (prices, tiers, monthly pipeline estimates) are unchanged.
+Revision 5's script (`scripts/p6_ai_costs_rev5.py`) and output are kept. Revision 1
+(`scripts/p6_ai_costs.py`, kept unchanged) is in `../superseded/ai_06_COST_COMPARISON_v1.md`; its
+§4 (the return needed to pay for it) still holds and is not repeated here. No script makes an API
+call. This budget is a proposal, not spending approval.
+
+## 0. Revision 5.1: experiment costs as implemented
+
+### What changed and why
+
+1. **Batch only where it is built.** Revision 5 priced every provider at the 50% batch rate. Only
+   the Anthropic Message Batches path is implemented, so OpenAI and Google runs are priced at the
+   standard rate.
+2. **No caching.** Every X1, X2 and X6 prompt prefix is under the 1,024-token minimum or differs per
+   item, so revision 5's cached prefixes do not apply.
+3. **Upper bound instead of a 1.5x margin.** "Upper" prices every answer at its output cap
+   (X1 1,500 tokens, X2 300, X6 1,500 or 3,000), with Google's thinking allowance. The ledger
+   reserves this worst case before each call, so it is also what the caps must cover.
+4. **Workload as built.** X1 has about 88 documents (48 periodic at about 18,500 input tokens,
+   40 releases at about 7,500), not 48, and a fifth are sent twice (`--repeat-share 0.2`; Opus once).
+   X6 quiz allows one regeneration per document.
+5. **Batch peak reservation.** An Anthropic batch reserves all of its requests at once.
+
+### Which models can run
+
+| Provider | Models with an adapter | Batch | Not runnable here |
+|---|---|---|---|
+| Anthropic | claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6 | yes | claude-fable-5-2 (reference price only) |
+| OpenAI | gpt-6-luna, gpt-6.1-terra | no | gpt-6.2-sol, gpt-6.3-astra (no price entry; `run.py` refuses unknown models) |
+| Google | gemini-3.5-flash-lite, gemini-3.8-flash | no | gemini-4-hydrogen, gemini-4-carbon (no price entry) |
+
+No adapter has called a real API yet; they are tested against stubbed responses. The ledger records
+the model name each API returns and flags a mismatch (`model_mismatch`), so a routed or retired
+name (§3) shows up on the first call.
+
+### Cost per run (USD, list prices in `src/pts/ai_eval/prices.py`)
+
+| Run | Typical | Upper | Batch peak reservation |
+|---|---|---|---|
+| X1 claude-haiku-5-5 (batch) | 0.10 | 0.11 | 0.18 |
+| X1 gpt-6-luna | 0.19 | 0.22 | |
+| X1 gemini-3.5-flash-lite | 0.68 | 1.62 | |
+| X1 gemini-3.8-flash | 2.91 | 5.73 | |
+| X1 claude-sonnet-5-6 (batch) | 1.94 | 2.23 | 3.66 |
+| X1 gpt-6.1-terra | 1.94 | 2.23 | |
+| X1 claude-opus-5-6 (batch, once) | 3.22 | 3.70 | 6.07 |
+| X2 claude-haiku-5-5 (batch) | 0.09 | 0.12 | |
+| X2 gpt-6-luna | 0.18 | 0.23 | |
+| X2 gemini-3.5-flash-lite | 0.64 | 1.95 | |
+| X2 claude-sonnet-5-6 (batch) | 1.79 | 2.31 | 3.57 |
+| X2 gemini-3.8-flash (optional, not scheduled) | 2.68 | 6.62 | |
+| X6 summaries, claude-sonnet-5-6 | 0.19 | 0.24 | |
+| X6 quiz, gpt-6.1-terra | 0.56 | 0.72 | |
+
+Totals for the scheduled runs: about $14.41 typical, $21.40 at the upper bound (revision 5: $16.21
+with its margin). X1 alone is about $11.0 typical, up from $6.58, mostly because OpenAI and Google
+run at full price and the document count is near 88.
+
+### Schedule within $10 a month (a proposal, not spending approval)
+
+One provider per month where it can, so each prepaid minimum is bought once. Cash is what is paid
+that month at the upper bound, prepaid purchases included (Anthropic $5 minimum, official; OpenAI
+$5 assumed; Google bills in arrears).
+
+| Month | Work | Typical | Upper | Cash at upper |
+|---|---|---|---|---|
+| M1 | Anthropic: X1 Haiku and Sonnet, X2 Haiku | $2.12 | $2.46 | $5.00 |
+| M2 | Google: X1 Flash-Lite and Flash, X2 Flash-Lite | $4.23 | $9.30 | $9.30 |
+| M3 | OpenAI: X1 and X2 gpt-6-luna, X1 gpt-6.1-terra, X6 quiz; X2 Sonnet from the Anthropic credit left | $4.65 | $5.71 | $5.00 |
+| M4 | X1 Opus reference, X6 summaries | $3.41 | $3.93 | $5.00 |
+
+Highest month $9.30 at the upper bound; cash total $24.30 at the upper bound (about $19.2 typical),
+with about $1.30 Anthropic and $1.60 OpenAI credit left over. M2 is the tight month: run Gemini
+Flash last in it, so the month cap stops it rather than an earlier, cheaper run. The X2 Gemini
+Flash run, if wanted, needs a month of its own (up to $6.6). With a Claude plan that includes API
+credit, the Anthropic months cost no new cash.
+
 
 ## 1. What revision 1 got wrong
 
@@ -60,8 +135,9 @@ From 2027-01-01 the Flash price doubles ($0.75/$3.75 to $1.50/$7.50). On the rou
 that raises the monthly estimate from $3.62 to
 $3.84. Requests to retired model names are redirected by Google (3.5 Flash to
 3.6 Flash, 3.7 Flash to 3.8 Flash), so a pinned name can change model and price without a code
-change. The X1/X2 adapters log the model name returned by the API on every call, and a run whose
-returned name differs from the requested one is flagged in the cost log.
+change. The adapters record the model name returned by the API on every call in the ledger, and
+flag one that differs from the requested name (implemented in revision 5.1; revision 5 stated it
+before it existed).
 
 ## 4. Tiers on an identical workload (monthly USD)
 
@@ -139,7 +215,7 @@ cents and loses information, so it is not recommended.
 These are recurring costs of a pipeline that does not exist and is not approved
 (`recurring_is_not_approved`). Quality is unmeasured, which is what X1 and X2 are for.
 
-## 7. One-time experiment costs
+## 7. One-time experiment costs (revision 5; superseded by §0)
 
 | Experiment | Items | Batch, cached prefixes | No batch | Per model (batch) |
 |---|---|---|---|---|
@@ -152,7 +228,7 @@ Total one-time token cost of X1, X2 and X6: $16.21 with a 1.5x
 margin for retries and longer outputs; cash paid $19.70 because
 of the $5 prepaid minimums (unused credit stays in the account).
 
-## 8. Schedule that respects a $10 monthly budget (a proposal, not spending approval)
+## 8. Schedule that respects a $10 monthly budget (revision 5; superseded by §0)
 
 Revision 1 proposed running X1, X2, X4, X5 and X6 in one month for about $12, which breaks a $10
 cap. Revision 5 spreads the work over three months; each month's cash (prepaid purchases included)

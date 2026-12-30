@@ -31,6 +31,14 @@ design and the experiment schedule. It also prepares the first AI experiments (X
 `experiments/ai/`, none run. See `CORRECTIONS_2026-12-29_REV5.md` and
 `EXECUTION_CHECKLIST_REV5.md`. Revision 4.1 copies are in `superseded/`; revisions 4 and 4.1
 outputs are unchanged.
+**Revision 5.1** (2026-12-30) makes the X1, X2 and X6 packages runnable end to end, which
+revision 5 claimed and they were not: real-data loaders, OpenAI and Gemini adapters beside
+Anthropic, an Anthropic batch path, one crash-safe monthly spending ledger, X1 builder fixes
+(statements window, full-text Track A scan, XBRL gold only where it is in the text sent), X2 label
+merging and hard negatives, and X6 paid generation. Tests run fixture filings through gold, freeze,
+loader, stubbed providers, ledger and scoring. Costs are restated as implemented (doc 06 §0). See
+`CORRECTIONS_2026-12-29_REV5_1.md` and `EXECUTION_CHECKLIST_REV5_1.md`; revision 5 copies of the
+changed documents are in `superseded/`.
 
 **Part 2: AI-assisted research** (same day, separate commit). A new Phase 6 direction in `ai/`:
 whether AI agents widen the researchable universe, how human and AI judgement compare, an agent
@@ -69,7 +77,10 @@ information than as an income source, and as instruments only in accounts of rou
 | `CORRECTIONS_2026-12-29_REV4_1.md` | revision 4.1: benchmark averages for E6-1, longer-history blends for E7-2, wording fixes, before and after |
 | `14_E6_EVALUATION_REV5.md` | revision 5: the E6-1 and E6-2 rules (scaled loss, driver sign-flip test against every benchmark), the review's counterexample, scoring methods compared, end-to-end simulation, cards needed, limitations |
 | `CORRECTIONS_2026-12-29_REV5.md` | revision 5: each finding of the review of revision 4.1, its reproduction, what changed, before and after |
-| `EXECUTION_CHECKLIST_REV5.md` | revision 5: what X1, X2 and X6 need before they can run, expected API cost, Brian's hours, the decisions that need his yes |
+| `EXECUTION_CHECKLIST_REV5.md` | revision 5 (superseded by revision 5.1): what X1, X2 and X6 need before they can run |
+| `EXECUTION_CHECKLIST_REV5_1.md` | revision 5.1: prerequisites, which models can run and each run's cost, the four-month schedule, Brian's hours, what each result decides, the decisions that need his yes |
+| `CORRECTIONS_2026-12-29_REV5_1.md` | revision 5.1: each gap in the revision 5 packages, how it was confirmed, what changed, before and after |
+| `results/p6_ai_costs_rev51.json` | output of `scripts/p6_ai_costs_rev51.py` (experiment costs as implemented: per run typical, upper and batch peak; runnable models; four-month schedule) |
 | `results/p6p7_rev5.json` | output of `scripts/p6p7_rev5.py` (counterexample, E6-1 protocol simulation in 10 worlds, E6-2, agent-vote calibration, options annualisation, E7-2 final-protocol nulls) |
 | `results/p6_ai_costs_rev5.json` | output of `scripts/p6_ai_costs_rev5.py` (identical-workload tier comparison, savings by source, monthly costs with and without batch and cache, Gemini price change, experiment costs, $10 schedule) |
 | `results/p6p7_rev41.json` | output of `scripts/p6p7_rev41.py` (E7-2 long-history blends and power on both benchmark sets; E6-1 benchmark averages with two and four benchmarks) |
@@ -91,8 +102,10 @@ for a short check), tests in `tests/test_p6p7_rev41.py`. Revision 5: `src/pts/re
 and `src/pts/research/agent_votes.py`, tests in `tests/test_p6p7_rev5.py`;
 `uv run python scripts/p6p7_rev5.py` (about 30 minutes; `--quick` for a short check) and
 `uv run python scripts/p6_ai_costs_rev5.py` (seconds, no API calls). AI experiment harness:
-`src/pts/ai_eval/` and `experiments/ai/`, tests in `tests/test_ai_eval.py`; it refuses any paid
-call unless both a live flag and an environment switch are set.
+`src/pts/ai_eval/` and `experiments/ai/`, tests in `tests/test_ai_eval.py` and (revision 5.1)
+`tests/test_ai_eval_e2e.py`; `uv run python scripts/p6_ai_costs_rev51.py` restates the experiment
+costs. It refuses any paid call unless a live flag, an environment switch, a monthly cap and a
+verified protocol lock are all present.
 
 **Evidence tags.** [E] published fact (checked or not re-checked, as stated), [C] calculation with
 stated assumptions, [A] assumption, [I] interpretation, [S] speculation. Case labels in doc 09:

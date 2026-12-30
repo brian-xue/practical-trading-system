@@ -220,6 +220,7 @@ figure he picks, and the sealed agent forecasts stay sealed (doc 12 principle 6)
    before card 13; absolute (recommended) or squared error as the primary loss, decided before the
    first card (doc 14 §5, §7).
 7. Revision 5: the AI experiments X1, X2 and X6 and their spending cap
-   (EXECUTION_CHECKLIST_REV5.md).
+   (revision 5.1: `EXECUTION_CHECKLIST_REV5_1.md`, which supersedes `EXECUTION_CHECKLIST_REV5.md`;
+   four months, each under $10 at the upper bound).
 6. Optional: whether he might ever want a sized short-volatility allocation (only then is E7-4 worth
    doing).

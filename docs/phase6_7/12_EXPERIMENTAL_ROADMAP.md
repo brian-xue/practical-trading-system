@@ -233,9 +233,10 @@ change.
 - **E6-6 Cheap model benchmark (new, offline).** Experiments X1, X2, X4, X5, X6 of
   `ai/07_BENCHMARK_EVALUATION_DESIGN.md` on past filings and news: about $12 of batch API calls and
   about 6 hours of Brian's time, once. Revision 5: X1, X2 and X6 first, as packages in
-  `experiments/ai/` (about $10 of batch token cost at list prices, $16 with a 1.5x margin and repeat runs, about
-  $20 of cash because of the $5 prepay minimums, three months under a $10 monthly cap; Brian about 13-15 hours; doc
-  EXECUTION_CHECKLIST_REV5.md). Decides which tasks need expensive models. Needs an API key
+  `experiments/ai/`. Revision 5.1 (2026-12-30), as implemented: about $14.4 of tokens typical,
+  $21.4 at the upper bound (batch for Anthropic only), about $19-24 of cash over four months, each
+  under $10 at the upper bound; Brian about 13.5-15.5 hours (`EXECUTION_CHECKLIST_REV5_1.md`,
+  superseding revision 5's three-month, $20 schedule). Decides which tasks need expensive models. Needs an API key
   and a monthly cap (suggested $10). Excludes the Track A names until 2027-02-28.
 - **E6-1 AI arms (X3).** A1 and A2 forecasts sealed before Brian's H1; H2 after; 30% of cards drawn
   at random for full review; cards tagged familiar, partly familiar or unfamiliar, with up to a third
