@@ -111,8 +111,10 @@ Full text: doc 14 §12. Summary:
   96 cards for an edge that the sign-flip test detects 92% of the time, and useful power only near
   192 to 300 cards.
 - No valid test can do much better at 36 cards: in the reviewer's world, data from the common path
-  are identical to those of a forecaster 9 pp better on every card, so any level-5% test has power
-  at most 0.05 / 0.282 = 17.7% against it.
+  are identical to those of a forecaster whose absolute loss is 1 pp lower than BA's on every card
+  (revision 5.5 correction: this note first said 9 pp, the gap between the forecasts, not between
+  their losses), so any level-5% test has power at most 0.05 / 0.282 = 17.7% against that small,
+  steady edge. The bound is 63% at 72 cards and vanishes at 96.
 - The interim is one function, `interim_cards` (two thirds), used by code and documents; it is
   futility only and cannot raise the false-pass rate.
 - Human-AI: power now simulated under the actual stratified, block-randomised design with a

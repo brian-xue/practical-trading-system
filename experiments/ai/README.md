@@ -1,6 +1,6 @@
 # AI experiments X1, X2, X6 (prepared, not run)
 
-Phase 6/7 revision 5.4, 2026-12-30. These three experiments test whether a language model adds
+Phase 6/7 revision 5.5, 2026-12-30. These three experiments test whether a language model adds
 measurable value to the research process before any agent system is built. Nothing here has made
 a paid API call. Every paid run needs the owner's explicit approval, an API key that the owner
 sets in their own shell, a sealed protocol and a monthly spending cap.
@@ -14,7 +14,8 @@ sets in their own shell, a sealed protocol and a monthly spending cap.
 Per-run costs and the month-by-month schedule come from `scripts/p6_ai_costs_rev54.py` (output
 `docs/phase6_7/results/p6_ai_costs_rev54.json`), with the prices in `src/pts/ai_eval/prices.py`;
 the revision 5.1 to 5.3 cost scripts are kept as records. Five months: $18.39 typical, $38.07
-upper, $45.64 cash; every month's upper bound, largest reservation and cash within $10. "Typical" counts thinking at low effort.
+upper, $50.00 cash (revision 5.5: Google's Gemini API is prepaid in $5 purchases, not billed after use;
+the script's own $45.64 assumed the old billing, see `docs/phase6_7/ai/06_COST_COMPARISON.md` §0d); every month's upper bound, largest reservation and cash within $10. "Typical" counts thinking at low effort.
 "Upper" assumes every answer runs to its output cap, plus both permitted resends of each cut-off
 answer in the reserve (revision 5.4) and one regeneration per X6 quiz.
 
@@ -26,11 +27,12 @@ group's verdict is `incomplete`. `run.py ... --resend-truncated N` (without `--b
 those items at twice the cap, at most twice per item, and sends nothing if more than N qualify. They are estimates, not quotes; the ledger
 records the actual cost of each call.
 
-## Start here: the X1 pilot (revision 5.4)
+## Start here: the X1 pilot (revision 5.5)
 
 Before the five-month plan, a small exploratory X1 pilot (`x1_pilot/PILOT.md`): 14 companies,
 about 2-3 days and 2.5-3 hours of the owner's time once approved, $1.23 typical and $3.33 upper in
-API cost (Haiku, Gemini Flash-Lite, Sonnet, and Opus on 8 hard filings only). It finds systematic
+API cost (Haiku, Gemini Flash-Lite, Sonnet, and Opus on 8 hard filings only), paid from $10 of
+prepaid credit (Anthropic's and Google's $5 minimums; what is left stays as credit for a year). It finds systematic
 errors, compares tiers on routine fields and tests the whole pipeline. It cannot show any floor,
 and its companies are kept out of the confirmatory X1 sample.
 

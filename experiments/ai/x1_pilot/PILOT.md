@@ -1,11 +1,11 @@
-# X1 pilot: a small, cheap feasibility check (revision 5.4, 2026-12-30)
+# X1 pilot: a small, cheap feasibility check (revision 5.5, 2026-12-30)
 
 **Status: prepared, not run.** No provider has been called. A run needs Brian's approval, his own
 key and a cap.
 
 ## 1. What the pilot is for, and what it cannot show
 
-It is a few days of work at about $1 to $3.50 of API spend. It runs the confirmatory X1 pipeline
+It is a few days of work at about $1 to $3.50 of API spend, paid from $10 of prepaid credit. It runs the confirmatory X1 pipeline
 end to end on about 14 companies, so problems show up before the five-month study spends money or
 labelling time. It looks for four things:
 
@@ -125,13 +125,21 @@ $5 prepayment for one more data point.
 **The small-model question.** "Is a cheap model enough for routine work?" is answered as a screen,
 not a verdict. Routine fields are the XBRL-tagged fields in periodic reports. On those fields, the
 screen checks whether a cheap model makes at most one error more than the mid-tier model and no
-unit or period error. If it does, the larger study is worth running with that model as the main
+unit or period error. Revision 5.5: both models are counted on the same document-field pairs, the
+ones the mid-tier model answered. A pair the cheap model left unanswered, cut off or never
+received counts as its error, so missing coverage can't make it look as good. The report gives
+the pairs compared, the cheap model's answered, cut-off and missing pairs, and its rows outside
+the pairs, each apart. If it passes, the larger study is worth running with that model as the main
 candidate. If it doesn't, the report shows where it fails.
 
 ## 5. Ground truth and human work
 
 Most gold values are deterministic. Numeric fields in periodic reports come from the company's
-own XBRL facts, with the period checked (revision 5.4). Two kinds of check stay with Brian:
+own XBRL facts. Revision 5.5 picks each fact from every eligible concept by its reporting context:
+its end date, its start date and its duration must match the report's period, so last year's
+comparative column never gets this period's label, and a June or September fiscal year gets its
+own quarter. A field with two different current values, or with no fact for the period, is left
+out and listed in `xbrl_unresolved.json` with the reason; the builder prints how many. Two kinds of check stay with Brian:
 
 | Check | Size | Time |
 |---|---|---|
@@ -158,8 +166,22 @@ batch reservation.
 | **Base total** | **$1.23** | **$3.33** |
 | Optional gemini-3.8-flash | $0.83 | $1.73 |
 
-**Cash.** Anthropic needs a $5 prepayment, and what the pilot doesn't use stays as credit for later
-runs. Google bills after use. Together that is about $5.59 at most.
+Four amounts are kept apart (official billing pages read 2026-12-30;
+`scripts/x1_pilot_costs.py` lists the sources):
+
+| Amount | Pilot | What it is |
+|---|---|---|
+| Token spend | $1.23 typical, $3.33 at most | The estimate above, from list prices |
+| Prepaid cash | $10.00 | Anthropic's $5 minimum plus Google's $5 minimum. Google's Gemini API is prepaid for new billing accounts since March 2026; revision 5.4 wrongly said Google bills after use |
+| Credit left | Anthropic $4.04 typical ($2.27 at worst), Google $4.73 ($4.41) | Stays with each provider for later runs, expires a year after purchase and is not refunded |
+| Enforced caps | `--month-cap-usd 5` | The local ledger, checked before every call, is the only cap this code enforces |
+
+On the providers' side, an empty prepaid balance stops calls: Google returns HTTP 402, with about
+10 minutes of billing delay. Google's project spend caps are experimental and can run about 10
+minutes over, and a Tier 1 account is capped at $250 a month. Free-trial and welcome GCP credits
+can't pay for the Gemini API, so Brian's GCP credits don't cover it. The optional gemini-3.8-flash
+arm still fits Google's $5 purchase. The same correction moves the five-month plan's cash at the
+upper bound from $45.64 to $50.00; its token figures and each month's $10 check are unchanged.
 
 **Resend limits.** They are per run: `--resend-truncated 2` for Haiku, Flash-Lite and Sonnet, and
 1 for Opus.
@@ -184,6 +206,10 @@ runs. Google bills after use. Together that is about $5.59 at most.
 | Every model that answered a row got it wrong (at least two) | `every_model_wrong` in the report | Check the gold first |
 | XBRL gold that the spot audit disputes | `unverified_gold` in the report | Left out of every share, error count and screen; fix the gold or leave the field out |
 | A batch left open after a crash | The ledger shows it pending | Run the same command again; it collects the batch and charges nothing new |
+| A batch resumed after a document, prompt, model or setting changed | `superseded` line in the run's output; answers in `<state>.superseded.jsonl` | Expected after a reseal; those answers are never recorded, and the changed items are sent again |
+| The report refuses to run | A message naming the seal or the differing document or gold | Reseal (step 6) or rebuild the subset (step 5); never edit sealed files |
+| XBRL fields left out | `xbrl_unresolved.json` and the build summary | Ambiguous or missing facts; they are not gold. Many in one company suggest a tagging oddity worth a look |
+| Two picks from one issuer (share classes, warrants) | `select_sample.py` drops the second and lists it | Nothing; the reserve takes its place and the quotas are checked again |
 
 ## 8. How to read the result
 
@@ -212,46 +238,113 @@ acceptance tests.
 
 ## 9. Execution checklist (Brian's Mac; everything is free until step 9)
 
-1. **Get the branch and set the SEC identity.** `git switch research/phase6-7-selection-options && git pull`,
-   with `SEC_USER_AGENT` set in his own shell.
+Every command runs from the repository root. `tests/test_x1_pilot_dryrun.py` reads the commands
+below from this file and checks that each script accepts them, so a stale flag fails the suite.
+
+1. **Get the branch and set the SEC identity** (a name and an email of his own, in his shell only):
+
+   ```
+   git fetch origin && git switch research/phase6-7-selection-options && git pull
+   export SEC_USER_AGENT="Your Name your-email@example.com"
+   ```
+
 2. **Select the sample:**
-   `uv run python experiments/ai/x1_pilot/select_sample.py --out runs/ai/x1_pilot`
-3. **Build the documents:**
-   `uv run python experiments/ai/x1/build_dataset.py --tickers runs/ai/x1_pilot/pilot_tickers.txt --out runs/ai/x1_pilot --target 14 --seed 20270115 --audit-n 10`
-4. **Label.** Fill `runs/ai/x1_pilot/labels.csv` and `xbrl_audit.csv`, then run
-   `uv run python experiments/ai/x1/make_gold.py --data runs/ai/x1_pilot` until it reports no
-   problems.
+
+   ```
+   uv run python experiments/ai/x1_pilot/select_sample.py --out runs/ai/x1_pilot
+   ```
+
+3. **Build the documents, then check the built sample** (quotas, one pick per issuer and per
+   filing, and separation from the confirmatory list, after any company the build dropped):
+
+   ```
+   uv run python experiments/ai/x1/build_dataset.py --tickers runs/ai/x1_pilot/pilot_tickers.txt --out runs/ai/x1_pilot --target 14 --seed 20270115 --audit-n 10
+   uv run python experiments/ai/x1_pilot/select_sample.py --out runs/ai/x1_pilot --check-built
+   ```
+
+4. **Label.** Fill `runs/ai/x1_pilot/labels.csv` and `runs/ai/x1_pilot/xbrl_audit.csv`, then run
+   this until it reports no problems:
+
+   ```
+   uv run python experiments/ai/x1/make_gold.py --data runs/ai/x1_pilot
+   ```
+
 5. **Tag the cases and make the flagship subset:**
-   `uv run python experiments/ai/x1_pilot/tag_cases.py --data runs/ai/x1_pilot`
-   `uv run python experiments/ai/x1_pilot/make_subset.py --data runs/ai/x1_pilot --out runs/ai/x1_pilot_hard --n 8`
-6. **Seal both folders:**
-   `uv run python experiments/ai/freeze.py --exp x1 --data runs/ai/x1_pilot`
-   `uv run python experiments/ai/freeze.py --exp x1 --data runs/ai/x1_pilot_hard`
+
+   ```
+   uv run python experiments/ai/x1_pilot/tag_cases.py --data runs/ai/x1_pilot
+   uv run python experiments/ai/x1_pilot/make_subset.py --data runs/ai/x1_pilot --out runs/ai/x1_pilot_hard --n 8
+   ```
+
+6. **Seal both folders.** The report refuses to run if either seal is missing or broken, or if the
+   subset's documents or gold differ from the main folder's:
+
+   ```
+   uv run python experiments/ai/freeze.py --exp x1 --data runs/ai/x1_pilot
+   uv run python experiments/ai/freeze.py --exp x1 --data runs/ai/x1_pilot_hard
+   ```
+
 7. **Free dry runs:**
-   `uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1_pilot --adapter regex --out runs/ai/out_pilot`
-   and `--adapter mock-noisy`.
-8. **Approval point.** Brian approves the runs and a cap, for example `--month-cap-usd 5`. He puts
-   the keys in his own shell only and sets `PTS_AI_EVAL_ALLOW_PAID=1`.
-9. **Paid runs, each with `--live --month-cap-usd 5 --out runs/ai/out_pilot`:**
-   - a smoke run per provider first: the Haiku and Flash-Lite commands below without `--batch`
-     and with `--cap-usd 0.01` (Haiku) or `--cap-usd 0.06` (Flash-Lite). Each stops after one or
-     two calls with one line that starts `stopped at the cap:` and exit code 1; that is the expected
-     result, not a crash. Those answers are kept, so the full run doesn't pay for it again;
-   - `--adapter anthropic --model claude-haiku-5-5 --batch --repeat-share 0.25 --data runs/ai/x1_pilot`
-   - `--adapter anthropic --model claude-sonnet-5-6 --batch --data runs/ai/x1_pilot`
-   - `--adapter anthropic --model claude-opus-5-6 --batch --data runs/ai/x1_pilot_hard`
-   - `--adapter google --model gemini-3.5-flash-lite --repeat-share 0.25 --data runs/ai/x1_pilot`
-   - if a summary lists cut-off answers, rerun that command without `--batch`, with
-     `--resend-truncated 2` (1 for Opus).
-10. **Compare:**
-    `uv run python experiments/ai/x1_pilot/compare.py --data runs/ai/x1_pilot --hard-data runs/ai/x1_pilot_hard --runs runs/ai/out_pilot`,
-    then read `runs/ai/out_pilot/pilot_report.md`.
 
-The offline tests in `tests/test_x1_pilot.py` cover:
+   ```
+   uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1_pilot --adapter regex --out runs/ai/out_pilot
+   uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1_pilot --adapter mock-noisy --out runs/ai/out_pilot
+   ```
 
-- selection, quotas and separation;
-- the pinned filings;
-- the tags and the subset;
-- the report end to end with recorded answers;
-- the refusal of a stale answer;
-- the cost bound.
+8. **Approval point.** Brian approves the runs and the cap. He buys the two $5 credits himself,
+   puts `ANTHROPIC_API_KEY` and `GEMINI_API_KEY` in his own shell only, and sets
+   `export PTS_AI_EVAL_ALLOW_PAID=1`.
+
+9. **Paid runs.** First one smoke run per provider. Each stops after one or two calls with one line
+   that starts `stopped at the cap:` and exit code 1; that is the expected result, not a crash, and
+   the answers are kept, so the full run doesn't pay for them again:
+
+   ```
+   uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1_pilot --live --month-cap-usd 5 --cap-usd 0.01 --out runs/ai/out_pilot --adapter anthropic --model claude-haiku-5-5
+   uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1_pilot --live --month-cap-usd 5 --cap-usd 0.06 --out runs/ai/out_pilot --adapter google --model gemini-3.5-flash-lite
+   ```
+
+   Then the four runs. The three batches can run side by side:
+
+   ```
+   uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1_pilot --live --month-cap-usd 5 --out runs/ai/out_pilot --adapter anthropic --model claude-haiku-5-5 --batch --repeat-share 0.25
+   uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1_pilot --live --month-cap-usd 5 --out runs/ai/out_pilot --adapter anthropic --model claude-sonnet-5-6 --batch
+   uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1_pilot_hard --live --month-cap-usd 5 --out runs/ai/out_pilot --adapter anthropic --model claude-opus-5-6 --batch
+   uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1_pilot --live --month-cap-usd 5 --out runs/ai/out_pilot --adapter google --model gemini-3.5-flash-lite --repeat-share 0.25
+   ```
+
+   - A batch that hasn't finished ends with `not collected yet`. Run the same command again later;
+     it collects the batch and charges nothing new.
+   - If a summary lists cut-off answers, resend them once with the same command without `--batch`
+     and with `--resend-truncated 2` (`--resend-truncated 1` for Opus), for example:
+
+   ```
+   uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1_pilot --live --month-cap-usd 5 --out runs/ai/out_pilot --adapter anthropic --model claude-sonnet-5-6 --resend-truncated 2
+   uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1_pilot_hard --live --month-cap-usd 5 --out runs/ai/out_pilot --adapter anthropic --model claude-opus-5-6 --resend-truncated 1
+   ```
+
+10. **Compare,** then read `runs/ai/out_pilot/pilot_report.md`:
+
+   ```
+   uv run python experiments/ai/x1_pilot/compare.py --data runs/ai/x1_pilot --hard-data runs/ai/x1_pilot_hard --runs runs/ai/out_pilot
+   ```
+
+The offline tests in `tests/test_x1_pilot.py` and `tests/test_ai_eval_rev55.py` cover selection,
+quotas, issuer and filing deduplication, separation, the pinned filings, XBRL context selection,
+the tags and the subset, the report and its input checks, stale and superseded answers and the cost
+bound. `tests/test_x1_pilot_dryrun.py` runs steps 2 to 10 end to end on made-up SEC data with
+stubbed providers, an interrupted batch and its recovery included. None of them calls a provider.
+
+## 10. What the evidence check cannot establish
+
+The scorer checks that the quote is in the document and prints the value at a power-of-1000 scale,
+with the same sign, as the right kind of number (not a year, a percentage or a head count), and for
+guidance fields only, that a stated range of amounts has the value as its midpoint. It cannot tell:
+
+- that the printed number is the quantity the field names ("revenue was 100" and "R&D was 100"
+  both carry 100);
+- this period's figure from a comparative printed in the same quote;
+- a GAAP figure from an adjusted one.
+
+The period field and the XBRL context guard the second, and Brian's spot audit and gold review are
+the only check on the first and third.

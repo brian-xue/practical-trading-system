@@ -1,9 +1,9 @@
 # X1: financial document extraction
 
-Revision 5.3, 2026-12-30. Status: prepared, not run. A paid run needs the owner's approval, a
+Revision 5.5, 2026-12-30. Status: prepared, not run. A paid run needs the owner's approval, a
 monthly cap, `--live` and `PTS_AI_EVAL_ALLOW_PAID=1`. This file is hashed into `protocol.lock`
 before the first model call; any change after that breaks the lock and a paid run refuses to start.
-The changes from revisions 5 and 5.1, each with its reason, are listed at the end.
+The changes from revision 5 on, each with its reason, are listed at the end.
 
 ## Question
 
@@ -262,6 +262,36 @@ later (20 minutes).
 5. A week later, fill `relabel.csv` and rerun `make_gold.py` only to report agreement (gold.json is
    already sealed; a changed label is a logged correction).
 6. Score, apply the decision rules above, write the result note.
+
+## Changes from revision 5.4, with reasons (revision 5.5)
+
+No floor, ceiling, margin or threshold changed. Each item has a regression test in
+`tests/test_ai_eval_rev55.py` with a positive control.
+
+1. XBRL gold is picked from every eligible concept by its reporting context: end date, start date
+   and duration must fit the report's period (a quarter is 80 to 100 days, a year 350 to 380, cash
+   flow year to date from the fiscal year's start). Before, the first concept with any fact for the
+   end date won, so a prior-year comparative tagged under another concept could take this period's
+   label. Two different current values, or none, leave the field out, listed in
+   `xbrl_unresolved.json`. A fact whose own fiscal year and period disagree with the form or
+   the dates keeps its value but no period, so it scores `gold_invalid` and is listed, never
+   `correct`.
+2. A wrong `fiscal_period` answer is `wrong_period`, also when the period is the value asked for.
+   Before, it fell through to the value comparison and read `wrong_value`, so the period veto in
+   the decision rules never saw it.
+3. A quote supports a number only when it prints that number as the same kind of quantity (not a
+   year, a percentage, a count or a share count for a dollar field) with the same sign. A midpoint
+   counts only for a guidance field, from a range whose two ends are amounts of that kind. Before, any two
+   numbers in a quote could make a midpoint, so a head-count range "supported" a revenue value.
+   What this check cannot establish is written in `scoring.quote_supports` and in the pilot's
+   §10: that the number is the quantity the field names, a comparative from a current figure in
+   the same quote, or GAAP from adjusted.
+4. A batch resumed after a crash is matched to its original requests by call id, binding and
+   effort. A result whose request has changed since (document, prompt, model or setting) is written
+   to `<state>.superseded.jsonl` and never recorded; the ledger is still settled, so nothing is paid
+   twice.
+5. The pilot's selection, comparison and report checks are in `experiments/ai/x1_pilot/PILOT.md`;
+   they do not touch this protocol's sample.
 
 ## Changes from revision 5.2, with reasons
 

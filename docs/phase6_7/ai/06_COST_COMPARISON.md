@@ -1,12 +1,41 @@
-# P6 Part 2, doc 06: Model and infrastructure cost comparison (revision 5.4)
+# P6 Part 2, doc 06: Model and infrastructure cost comparison (revision 5.5)
 
-Phase 6, AI-assisted research direction. Revision 5.4, 2026-12-30. §0c adds the X1 pilot's cost and
+Phase 6, AI-assisted research direction. Revision 5.5, 2026-12-30. §0d corrects Google's billing
+(prepaid, not billed after use) and keeps four amounts apart; it supersedes every "Google bills in
+arrears" line below. Revision 5.4 (same day): §0c adds the X1 pilot's cost and
 restates the five-month upper bounds (`scripts/p6_ai_costs_rev54.py`, output
 `docs/phase6_7/results/p6_ai_costs_rev54.json`); it supersedes the upper bounds and the schedule in
 §0b, whose typical costs still hold. §0 to §0a, §1 to §6 and the superseded §7 and §8 are as before.
 Revision 5.3's text of this document is in `../superseded/ai_06_COST_COMPARISON_rev5_3.md`, and the
 older revisions are listed there. No script makes an API call. This budget is a proposal, not
 spending approval.
+
+## 0d. Revision 5.5: Google is prepaid, and four amounts kept apart
+
+Official pages read 2026-12-30:
+
+- Google, https://ai.google.dev/gemini-api/docs/billing (updated 2026-09-28) and the April 15, 2026
+  announcement. Since March 23, 2026 the Gemini API has Prepay and Postpay plans, and new billing
+  accounts start on Prepay. A purchase is $5 at least and $5,000 at most, credit expires after a
+  year, and Prepay credit isn't refunded except when the account type changes. At a zero balance
+  requests fail with HTTP 402, with about 10 minutes of billing delay. Auto-reload has its own
+  monthly limit. Project spend caps are experimental and can run about 10 minutes over. Usage tiers
+  cap monthly spend (Tier 1 $250, Tier 2 $2,000). Welcome credits on accounts opened after
+  March 2, 2026, and the GCP $300 Free Trial, can't pay for the Gemini API.
+- Anthropic, https://support.claude.com/en/articles/8977456: credits expire a year after purchase
+  and aren't refunded; the API stops at a zero balance. The $5 minimum is as before.
+- OpenAI's minimum is still an assumption ($5); its help page could not be read from here.
+
+| Amount | Pilot | Five-month plan, at the upper bound |
+|---|---|---|
+| Token spend (estimate) | $1.23 typical, $3.33 upper | $18.39 typical, $38.07 upper (unchanged) |
+| Prepaid cash | $10.00 (Anthropic $5 + Google $5) | $50.00 (was $45.64; Google's $8.35 and $2.29 months now need $5 purchases) |
+| Credit left | Anthropic $4.04 typical / $2.27 upper; Google $4.73 / $4.41 | Expires a year after each purchase, no refund |
+| Enforced cap | The local ledger, `--month-cap-usd`, before every call | Same; every month stays within $10 of tokens and of cash |
+
+The ledger is the only cap this code enforces. A provider's empty balance is a second, later stop,
+not a cap to plan by. The pilot's figures are in `../results/x1_pilot_costs.json`, which also
+recomputes the five-month cash line; `../results/p6_ai_costs_rev54.json` is left as written.
 
 ## 0c. Revision 5.4: the pilot first, and upper bounds that count every permitted retry
 
@@ -22,8 +51,8 @@ spending approval.
 | **Base total** | **$1.23** | **$3.33** |
 | gemini-3.8-flash (optional) | $0.83 | $1.73 |
 
-With the optional arm the upper bound is $5.06. Cash at most about $5.59: Anthropic's $5 prepayment
-(what is left stays as credit) and Google billed after use.
+With the optional arm the upper bound is $5.06. [Revision 5.5: cash is $10, Anthropic's and Google's
+$5 minimums; see §0d. Revision 5.4 said about $5.59 with Google billed after use, which is wrong.]
 
 **Five-month upper bounds.** The revision 5.3 reserve counted one resend per cut-off item; the code
 permits two (at twice and four times the cap, at most 16,000 tokens), and an X6 quiz can be
@@ -95,7 +124,7 @@ Revision 5.2's four months no longer fit $10 at the upper bound once the caps gr
 3 would pass it), so X2 on Google moves to month 4 and the Opus reference to month 5. X2 on Gemini
 Flash stays optional and unscheduled. Experiment sums: X1 $13.30 typical ($23.03 upper), X2 $4.14
 ($7.92), X6 $0.95 ($1.55). Cash assumes one $5 prepayment for each Anthropic and OpenAI month
-(OpenAI's minimum is assumed) and Google billed in arrears.
+(OpenAI's minimum is assumed) and Google billed in arrears [wrong since March 2026; see §0d].
 
 ## 0a. Revision 5.2: month 1 is X1 only (superseded by §0b)
 
@@ -176,7 +205,7 @@ run at full price and the document count is near 88.
 
 One provider per month where it can, so each prepaid minimum is bought once. Cash is what is paid
 that month at the upper bound, prepaid purchases included (Anthropic $5 minimum, official; OpenAI
-$5 assumed; Google bills in arrears).
+$5 assumed; Google bills in arrears [wrong since March 2026; see §0d]).
 
 | Month | Work | Typical | Upper | Cash at upper |
 |---|---|---|---|---|
@@ -228,7 +257,7 @@ credit, the Anthropic months cost no new cash.
 Batch processing is 50% off at all three providers. Sources: https://platform.claude.com/docs/en/about-claude/pricing,
 https://platform.claude.com/docs/en/build-with-claude/prompt-caching, https://developers.openai.com/api/docs/pricing,
 https://aistudio.google.com/docs/pricing, https://ai.google.dev/gemini-api/docs/deprecations (all checked
-2026-12-29). Not verified: Third-party reports that Gemini 2.5 Pro routes to 3.8 Flash and 2.5 Flash to 3.5 Flash-Lite from 2026-12-01; the official changelog copies read end 2026-10-30.; OpenAI minimum cacheable prompt length (not stated on the pricing page; 1,024 assumed).; Minimum prepaid purchase outside Anthropic ($5 assumed for OpenAI; Google bills in arrears).
+2026-12-29). Not verified: Third-party reports that Gemini 2.5 Pro routes to 3.8 Flash and 2.5 Flash to 3.5 Flash-Lite from 2026-12-01; the official changelog copies read end 2026-10-30.; OpenAI minimum cacheable prompt length (not stated on the pricing page; 1,024 assumed).; Minimum prepaid purchase outside Anthropic ($5 assumed for OpenAI; Google: verified 2026-12-30 as a $5 prepaid minimum, §0d).
 
 - **Anthropic.** Prepaid credit, minimum purchase $5. Claude Max ($100 a month of API credit),
   Ultra ($200) and Team ($20 or $100 by seat type) include monthly API credits; Pro does not. If

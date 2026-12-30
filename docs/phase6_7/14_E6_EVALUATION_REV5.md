@@ -374,11 +374,20 @@ power at 96 cards at most.
 
 ### 12.4 What follows
 
-- **No test of any kind can do much better at 36 cards.** On the no-rare path of 12.1 the data are
-  identical to those of a forecaster who is 9 pp better on every card. A test with false-pass rate
-  at most 5% in the null world must pass that path with probability at most 0.05 / 0.282 = 0.177,
-  so its power against that clearly better forecaster is at most 17.7%. This is a proof about the
-  design, not a property of the chosen statistic.
+- **At 36 cards no test can tell this null from a small, steady edge.** On the no-rare path of
+  12.1 every outcome is 14, so the forecast's absolute loss is 4 and BA's is 5 on every card. The
+  data are identical to those of a forecaster whose loss is 1 pp lower than BA's on every card,
+  with no noise. (Corrected in revision 5.5: revision 5.4 said 9 pp, which is the gap between the
+  two forecasts, 19 − 10, not between their losses.) A test whose false-pass rate in this null
+  world is at most 5% must pass that path with probability at most 0.05 / 0.282, so its power
+  against that alternative is at most 17.7%. This is a proof about the design, not a property of
+  the chosen statistic, and it holds for any test that decides from the forecasts, benchmarks and
+  outcomes alone.
+- **Scope of that bound.** It limits power only against alternatives that produce the no-rare path:
+  here a deterministic 1-pp loss advantage over BA, about a fifth of BA's loss of 5. It says nothing
+  about larger or noisier edges. It weakens fast with size: 0.05 / 0.080 = 63% at 72 cards, and no
+  bound at all at 96 cards (0.05 / 0.034 > 1). It is therefore a reason not to read much into 36
+  cards, not evidence that a clearly better forecaster would go undetected.
 - **36 cards stay a descriptive learning journal**, as in revision 5. Nothing in revision 5.4 makes
   a confirmatory claim possible at that size.
 - **The bounded tests are valid without symmetry but need far larger journals**: they reach useful
