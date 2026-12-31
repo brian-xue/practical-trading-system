@@ -15,6 +15,7 @@ from test_x1_pilot_dryrun import _company, _fake_world
 PILOT = Path(__file__).resolve().parents[1] / "experiments/ai/x1_pilot"
 sys.path.insert(0, str(PILOT))
 
+import analyze_summary
 import edgar_cache
 import evidence
 import preflight as pf
@@ -369,6 +370,10 @@ def test_public_summary_only_and_reuse(checkout, monkeypatch, capsys):
     body = pub.git(remote, "show", first + ":" + path)
     assert "196/196" in body and "www.sec.gov/Archives/" in body and "C cheap then mid" in body
     assert "not_detected" in body and "provisional_match" in body
+    derived = analyze_summary.breakdown(body)
+    assert "| All | 14 | 98/98 | 98 | 0/98 | 42 / 0 |" in derived
+    assert "| Only periodic | 98 | 98 |" in derived
+    assert marker not in derived
     assert not any(
         k in body for k in (marker, "We expect improved demand", "prediction", "GC1", "sample_manifest")
     )
@@ -456,3 +461,23 @@ def test_publish_requires_complete_results_and_strict_public_identifiers(checkou
             pf.main()
     assert not (root / pub.REPORT).exists()
     assert pub.remote_head(root) == before
+
+
+def test_paired_hit_bounds():
+    assert analyze_summary.overlap(6, 1, 5) == (0, 1)
+    assert analyze_summary.overlap(7, 7, 5) == (5, 5)
+    assert analyze_summary.overlap(5, 4, 4) == (3, 4)
+    with pytest.raises(ValueError, match="exceed"):
+        analyze_summary.overlap(6, 7, 5)
+
+
+def test_public_analysis_refuses_inconsistent_tables(tmp_path, monkeypatch):
+    monkeypatch.setattr(Archive, "download", transport())
+    pf.run(tmp_path)
+    text = pub.report(tmp_path / "results/analysis")
+    with pytest.raises(ValueError, match="Issue counts"):
+        analyze_summary.breakdown(text.replace("provisional_match 42", "provisional_match 41"))
+    with pytest.raises(ValueError, match="Document lengths"):
+        analyze_summary.breakdown(text.replace("count 28, cut", "count 27, cut"))
+    with pytest.raises(ValueError, match="Field counts"):
+        analyze_summary.breakdown(text.replace("periodic · revenue | 14/14", "periodic · revenue | 13/14"))

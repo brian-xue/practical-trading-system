@@ -1,150 +1,229 @@
-# X1 real-data preflight | 31 December 2026
+# X1 | What survived from 26 real SEC documents
 
-**Status — collection blocked.** Start point `423e703` on
-`research/phase6-7-selection-options`. The free collector and local analysis
-are ready for the first authorized SEC run. Hold the paid comparison and all sealing.
+31 December 2026 · Phase 6 · [Mac summary at 062d8dc](https://github.com/brian-xue/practical-trading-system/blob/062d8dcd61ac2a62ab6e94019be739076d912ae6/docs/phase6_7/results/x1_preflight_summary.md) · [Decision](X1_PREFLIGHT_DECISION.md)
 
-The cloud host policy excludes www.sec.gov, data.sec.gov and efts.sec.gov. The request
-to add them was denied by the published configuration. No SEC contact was configured.
-The client stopped before sending a request. No reusable pilot cache was located.
-The failed run retrieved **zero filings**. None of the rates below can be estimated
-from that run. Offline fixtures exercised the code only.
+**Revise the free extraction step before comparing models.** The strongest
+immediate return is likely to come from retaining statement headers and
+matching dates, units and rows. Of 120 numeric questions with a candidate
+spelling in the input, the table reader could not find or interpret the
+row in 101. Only 16 have provisional support. No human labels or paid
+inference results are available in the published run.
 
-## What is known
+**Owner review.** This report contains diagnostic examples. Complete both blind
+passes using the local `results/REVIEW.md` before consulting the examples or
+the linked tables. There is no need to repeat the collection.
 
-The pilot pool contains 40 distinct tickers, split 12 familiar, 12 partly familiar
-and 16 unfamiliar. The ticker intersection with the confirmatory primary and reserve
-list, Track A and the infrastructure exclusion list is empty. CIK separation, SIC
-divisions, fiscal calendars, filing eligibility and text exclusions need the live draw.
-The [design manifest and projection](results/x1_preflight_plan.json) record hashes,
-queries and assumptions. No issuer has been selected or manually labelled.
+## Scope and evidence
 
-| Requested evidence | Current state | Produced locally under results/analysis |
+The Mac run retrieved 13 quarterly reports, one annual report and 12 earnings
+releases for 14 issuers. The 12 routine issuers split 4/4/4 across familiarity
+groups, span six SIC divisions and include four non-December fiscal year ends.
+Two additional filings were pinned by accession. Selection used seed 20270115
+and July 2025 through June 2026. The latest recorded retrieval was 31 December
+2026. The log counts 88 selection exclusions, two build omissions and 117
+unparsed search hits. These counts describe different stages and can overlap.
+Unparsed hits limit any inference about the search population.
+
+The [reconciliation](results/x1_preflight_breakdown.md) checks every filing
+against the published totals and groups issuers by CIK and SIC. This analysis
+uses the published counts and the code that produced them. The underlying
+HTML, excerpts, exact timestamps, hashes and review sheets remain on the Mac.
+The examples below identify what to inspect. They do not adjudicate the
+accounting treatment or establish true absence in the source.
+
+## 1. How much evidence is available?
+
+| Unit of analysis | Opportunities | Structured candidates | Eligible input hits | Provisional matches |
+|---|---:|---:|---:|---:|
+| 13 quarterly reports | 91 | 77 | 67 | 10 |
+| 1 annual report | 7 | 4 | 1 | 0 |
+| All periodic reports | 98 | 81 | 68 | 10 |
+| 12 releases, retrospective reference | 84 | 72 | 52 | 6 |
+| All document questions | 182 | 153 | 120 | 16 |
+
+**Structured coverage is 81/98 (82.7%) at issuer-field level.** The 72 release
+candidates reuse associated periodic facts. Counting each place a value could
+be read gives 153/182 (84.1%). Treating these as 153 distinct facts would double
+count the paired issuers. The 17 unique gaps comprise 12 with no recognized
+tag for that accession and five with competing current values. These become
+20 and nine gaps respectively after pairing. A missing recognized tag can
+reflect taxonomy coverage or an inapplicable concept.
+
+| Numeric field | Periodic tagged / 14 | Periodic hits | Release hits / paired tags | Provisional matches P + R |
+|---|---:|---:|---:|---:|
+| Revenue | 12 | 10 | 9/10 | 0 + 0 |
+| Net income | 14 | 13 | 11/12 | 0 + 0 |
+| Diluted EPS | 14 | 12 | 11/12 | 0 + 0 |
+| Operating cash flow | 13 | 11 | 6/12 | 3 + 1 |
+| Cash and equivalents | 10 | 8 | 8/10 | 7 + 5 |
+| Long-term debt | 4 | 4 | 2/4 | 0 + 0 |
+| Shares outstanding | 14 | 10 | 5/12 | 0 + 0 |
+
+Long-term debt accounts for 10 of the 17 issuer-level gaps. Check whether
+the issuer reports noncurrent debt, total debt or a current portion before
+adding concepts. Conversely, every periodic report has a net-income and EPS
+candidate. Neither field has a provisionally supported table row. Giving a
+model a larger role in these fields before checking the references would
+make its errors hard to interpret.
+
+Across the whole sample manufacturing supplies 9/16 provisional matches from
+six issuers. Services have 13/14 periodic tags and 13 input hits, yet only one
+periodic match. Finance has 16/21 tags and 13 hits. Three industry groups
+contain one issuer apiece. The non-December document group has 51/56 hits
+versus 69/126 in the other group. All 13 cut-only spellings fall in the
+latter. These are small, differently composed groups. A single annual report
+cannot establish an annual versus quarterly effect.
+
+## 2. Where the 182 numeric questions went
+
+| Primary diagnostic | Count | Interpretation |
+|---|---:|---|
+| No recognized tag for this accession | 20 | Check concept coverage and applicability |
+| Multiple current values | 9 | Resolve accounting scope and contexts |
+| Spelling found only in longer filing | 13 | Compare the retained text with the omitted region |
+| Spelling undetected even in full text | 20 | All in releases. Check rounding, scope and omissions |
+| Input hit without a recognized row | 65 | Inspect layout and row labels |
+| Row found but interpretation unclear | 36 | Inspect column dates, scale, duration and heading |
+| Number survived but the matching table did not | 2 | Keep the table and its context together |
+| Table and tagged value disagree | 1 | Inspect the original table and periodic reference |
+| Provisional match | 16 | Eligible for a limited comparison, still subject to audit |
+
+These primary categories sum to 182. The last five sum to the 120 eligible
+hits. An eligible hit requires a period label and a recognized spelling.
+A hit alone cannot validate the sign, line item or period. A provisional
+match requires compatible table evidence in both the input and the longer
+visible text. Both views originate with the same issuer.
+
+**Input selection.** Every periodic filing was cut to 72,000 characters.
+The window removed 2,376,181 of 3,384,181 periodic characters (70.2%).
+Six reports account for all 13 cut-only spellings, including eight in two
+reports. None of the releases was shortened. Of 153 tagged opportunities,
+33 (21.6%) lacked a recognized spelling in the input. The true fraction
+whose correct value was unavailable remains unknown. A rounded value can
+escape the search or an unrelated occurrence can pass it.
+
+**Table interpretation.** The 65 missing rows and 36 unclear rows account
+for 84.2% of eligible hits. Investigate these before raising the token budget.
+Even if the 13 cut-only cases and two lost tables all became matches with
+everything else unchanged, the count would rise only from 16 to 31 of 182.
+That is a sensitivity calculation. Moving a window could also lose evidence.
+
+**Context.** All 13 quarterly filings have a selected year-to-date cash-flow
+fact. Check quarter versus cumulative spans. Across document questions,
+160 have other end dates, 59 have multiple starts ending at the report date
+and 24 share-count candidates are dated after the report end. Comparative
+columns and cover-page dates can explain these flags. Sixteen documents
+contain adjusted-language markers and seven mention multiple scales.
+The run found no explicit unit mismatch or suspected scale error in its
+classified rows. Sparse table support limits what that zero can establish.
+
+## 3. Cases for source review after the blind passes
+
+| SEC index | Observation from the published run | Specific check |
 |---|---|---|
-| Selected companies, exclusions, accessions, retrieval times, hashes | Waiting for SEC | manifest.json |
-| Availability by issuer, SIC, division, filing, form, field and document kind | Unmeasured | coverage.json |
-| Unavailable input, context, unit, scale, GAAP and cut-window issues | No observed examples | REPORT.md, provisional.json |
-| Periodic versus release evidence | No observed pairs | pairs.json |
-| XBRL coverage and provisional regex accuracy | No denominator | REPORT.md, coverage.json |
-| Derived workload, retry risk and holds | Design projection only | economics.json |
-| Exceptions and decision | Review pending | triage.csv, DECISION.md |
+| [10-Q 0001193125-25-264157](https://www.sec.gov/Archives/edgar/data/926282/000119312525264157/0001193125-25-264157-index.html) | 330,602 characters reduced to 72,000. Only one of six selected amounts hit. Five were found only in full text. | Locate the five rows and their headers outside the original input. |
+| [10-K 0000029905-26-000009](https://www.sec.gov/Archives/edgar/data/29905/000002990526000009/0000029905-26-000009-index.html) | Three cut-only spellings among four candidates. One competing-value case and two tag gaps. | Separate annual coverage loss from concept selection. |
+| [10-Q 0001628280-26-028675](https://www.sec.gov/Archives/edgar/data/1383312/000162828026028675/0001628280-26-028675-index.html) | All six numbers hit. Two accompanying tables failed the input check despite matching in full text. | Compare the retained occurrence with the original dated, scaled table. |
+| [10-Q 0001193125-26-039347](https://www.sec.gov/Archives/edgar/data/857005/000119312526039347/0001193125-26-039347-index.html) | Seven candidates and seven hits. The reader found no corresponding rows. | Inspect line breaks and header structure before expanding the window. |
+| [8-K 0001193125-26-037588](https://www.sec.gov/Archives/edgar/data/857005/000119312526037588/0001193125-26-037588-index.html) | One table disagreement on the release paired with 10-Q 0001193125-26-039347. | Compare EX-99.1 with the periodic filing for line item, GAAP basis, duration, units and rounding. |
+| [8-K 0001406666-25-000043](https://www.sec.gov/Archives/edgar/data/1406666/000140666625000043/0001406666-25-000043-index.html) | The complete 2,076-character input had no hits for six selected references. | Check what the exhibit actually discloses and whether it points to additional material. Increasing the window cannot add text here. |
 
-## Run and share the summary from the Mac
+**Timing matters.** For the 12 paired issuers, the same 72 candidates yield
+63 periodic hits and 52 release hits. Issuer-level counts imply 43–48 hits
+in common and 4–9 hits unique to the release input. The current public table
+does not identify the exact overlap. Only 6 of 84 paired field comparisons
+had clear matching values and periods. The other 78 had insufficient evidence.
+Zero detected pair conflicts provides little reassurance. The one table
+disagreement above compares a release with a tagged reference, a different
+test. Never use later Companyfacts or questions derived from them as a
+release-time predictor.
 
-From your existing checkout on `research/phase6-7-selection-options`, with
-[uv](https://docs.astral.sh/uv/) available and GitHub push access, run
+## 4. What the deterministic baseline measures
 
-```sh
-git pull --ff-only && bash scripts/x1_preflight_mac.sh --publish
-```
+The original [regex](../../src/pts/ai_eval/baselines.py) returned four values
+in 248 attempts (1.6%), abstained 244 times and had no parser exception.
+The attempts include 182 numeric slots, 14 fiscal periods and 52 manual
+questions. Among the five numeric fields with implemented patterns it
+returned four values in 130 attempts, one revenue and three operating cash
+flow. Coverage measures the ability to return a value. It does not establish
+correctness or absence.
 
-`--publish` reuses a completed `runs/ai/x1_preflight/results/` or runs the free
-collection and analysis first. It commits and pushes just
-`docs/phase6_7/results/x1_preflight_summary.md` to the same research branch.
-The repository is **public**. The file includes counts, filing identifiers,
-links, diagnostic categories, workload and cost estimates. Normal Git author
-metadata is public too. Raw filings, contact settings, individual predictions,
-labels, excerpts and notes stay local. Omit `--publish` for local collection only.
+Only 16/182 numeric slots (8.8%) had sufficiently clear provisional references.
+They came from 12 documents and seven issuers. The **0/16** score breaks down
+as follows.
 
-The line `X1 summary on GitHub` confirms publication. Tell the analyst the
-summary is ready. No archive or file transfer is needed. Leave the public
-summary closed until blind review is complete. If the push fails, restore
-GitHub access and rerun the same command. A matching summary is reused.
-The publisher stops on unrelated local commits or edits to the report.
+| Scored field | Provisional rows | Result | Explanation |
+|---|---:|---|---|
+| Cash and equivalents | 12 | 12 false abstentions | The baseline has no pattern for this field. |
+| Operating cash flow | 4 | 2 false abstentions, 2 period errors | The two returned amounts passed the numeric tolerance but failed the fiscal-period check. A missing period also fails. |
 
-The launcher uses Python 3.12. A nonempty exported `SEC_USER_AGENT` takes priority.
-Otherwise the preflight reads that setting from the repository's `.env` using
-python-dotenv. There is no need to set `UV_ENV_FILE`. Use a single printable ASCII
-line with a real contact email. The usual form is `SEC_USER_AGENT="Your Name you@example.com"`.
-The parser also accepts an email alone or a contact inside a project identifier.
-Only an interactive run without either setting prompts for a contact on a cache miss.
+The latter split follows from the outcome totals and the absence of a cash
+pattern. The other two returned values had no scorable reference. The code
+looks for a narrow fiscal label such as “Q1 FY2026”. It does not establish
+whether the statement covers a quarter or year to date. The correct next
+comparison is a separately recorded table-aware baseline on fixed inputs.
+Preserve this original score. It cannot measure XBRL accuracy, general regex
+accuracy, qualitative performance or the effect of an LLM.
 
-For a local check, run `bash scripts/x1_preflight_mac.sh --check-config`. It reports
-the source or a configuration error without printing the value or contacting the SEC.
-If a stale shell value masks the file, use `unset SEC_USER_AGENT` in that shell.
-Keep the file and contact private. The contact is sent only as the SEC request identity.
-The collector needs no model keys and makes no inference calls. It uses one process,
-spaces fresh requests by at least 250 ms, stops on refusal or throttling, and preserves
-validated responses and retrieval times. If throttled, respect SEC's wait instructions
-before rerunning. A failed attempt leaves `runs/ai/x1_preflight/last_failure.json`.
-Do not widen dates, redraw or edit the pool to cure a failed check.
+## 5. Work and cost
 
-When collection succeeds, open **`runs/ai/x1_preflight/results/REVIEW.md` first**.
-Leave the analysis closed until completing the blind passes. A second invocation
-preserves completed files. Add `--offline` for a separate `replay/` from the same
-`cache/` without SEC requests, or `--plan` for the input-free projection.
-Keep the folder local. The private working files stay under ignored `runs/`.
-No action writes to the confirmatory study or a live trading system.
+The review allocation is 16 provisional candidates, 162 rows to verify,
+52 owner judgements and 18 unresolved rows. The verification and unresolved
+queues together include 14 fiscal-period questions. Eight of the 180
+queue entries also appear in the ten seeded audits. That leaves 172
+additional checks. The 12 priority entries comprise nine competing-value
+cases, two lost tables and one disagreement. Paired entries can refer to
+the same underlying fact.
 
-## Interpretation of the free baseline
+| Work assumption | Minutes |
+|---|---:|
+| 52 labels and 20 repeats at 1.2 minutes each | 86.4 |
+| Ten seeded audits at 1.5 minutes each | 15.0 |
+| Reading and decision | 60.0 |
+| Core subtotal | 161.4 |
+| If all 172 additional entries take two minutes each | 344.0 |
+| Total with exhaustive investigation | 505.4 |
 
-The collector retains the original 72,000-character window and tests the same
-number spellings in the full filing and in that window. **Failure to find a
-spelling is inconclusive.** Companies round amounts, use different units and
-present subtotals. An incidental number match can also survive when the relevant
-statement disappears. The diagnostics separate these cases from disagreements
-with a dated, scaled row. Full source examples are generated only after the draw.
+The estimates imply 2.69 hours of core work or 8.42 hours with full triage.
+Checking all twelve priority entries first would add at most 24 minutes
+under these assumptions, less if a case is already in the seeded audit.
+Doubling row times gives 15.85 hours including the same fixed reading time.
+With a fixed document mix and a single hour for reading, scaling all variable
+work linearly gives 26.45 hours at 48 issuers and 54.02 at 100. These are
+sensitivities. Log actual minutes separately for blind labels, seeded audits
+and targeted checks. Keep the seven-day interval for relabelling.
 
-Structured coverage has seven numeric opportunities per document. Periodic
-Companyfacts can supply a retrospective comparator for an earlier release.
-Using that later filing at the release timestamp would leak future information.
-The release-time baseline reads the release text alone. The existing regex
-attempts every applicable field, including unsupported fields. The report
-separates found values, abstentions and parser failures. Its accuracy denominator
-is limited to provisionally corroborated amounts with an unambiguous period.
-No XBRL self-score or unaudited accuracy claim enters a decision.
+The 26 prompts imply about 343,782 input tokens at four characters per token
+or 687,597 at two. Periodic reports account for 75.5% of the first estimate.
+Token counts, output truncation and latency have not been measured by a
+provider. The following scenarios use the repository price snapshot and
+assume 1,800 output tokens per report and 1,600 per release.
 
-## Economics before the first retrieval
-
-These are projections from repository prices and the existing design of 14
-periodic filings plus 11 releases. Estimated prompt sizes are 18,500 and 7,500
-tokens respectively. Typical output assumptions are 1,800 and 1,600 tokens.
-No provider prices were refreshed, no output was sampled and no money was spent.
-
-| Operating policy | Calls | Typical USD | Capped USD with retries | Dense input sensitivity USD |
+| Operating policy | Initial calls | Typical USD | With output caps and retries USD | Dense input with caps USD |
 |---|---:|---:|---:|---:|
 | A. Rules and XBRL | 0 | 0 | 0 | 0 |
-| B. Haiku on all inputs | 25 | 0.028 | 0.073 | 0.098 |
-| B. Haiku on releases only | 11 | 0.009 | 0.042 | 0.049 |
-| C. Haiku on all, Sonnet on eight | 33 | 0.212 | 0.976 | 1.264 |
-| C. Haiku on all, Opus on eight | 33 | 0.396 | 1.251 | 1.654 |
-| D. Opus on every input | 25 | 1.111 | 2.311 | 3.142 |
+| B. Haiku on all | 26 | 0.0283 | 0.0746 | 0.0992 |
+| B. Haiku on releases | 12 | 0.0090 | 0.0445 | 0.0529 |
+| C. Haiku plus Sonnet on eight | 34 | 0.1914 | 0.9591 | 1.2281 |
+| C. Haiku plus Opus on eight | 34 | 0.3545 | 1.2153 | 1.5806 |
+| D. Opus on all | 26 | 1.1316 | 2.3561 | 3.1922 |
 
-The operating policies omit experimental repeats. Eight hard documents are a
-routing assumption, five periodic and three releases. Actual ordering remains
-provisional until labelling. Dense input doubles estimated input tokens. Capped
-amounts assume 4,000 output tokens and both resends at 8,000 then 16,000 tokens
-for the largest eligible inputs, at most two per arm or one for Opus. Excess
-truncations require a decision. An output truncation probability remains unknown.
+Running only on releases saves $0.0193 per pilot and drops the periodic
+qualitative questions. Haiku plus selective Sonnet projects 83% lower
+token spend than Opus everywhere. No quality equivalence has been shown.
+Even at 100 issuers the two policies project about $1.37 and $8.08 at
+this mix. Compare minutes saved **after** rechecking, alongside harmful errors.
 
-| Comparison arm | Documents + repeats | Typical USD | Capped USD | Retry component USD | Sum of batch holds USD | Largest single hold USD |
-|---|---:|---:|---:|---:|---:|---:|
-| Haiku | 25 + 6 | 0.034 | 0.083 | 0.031 | 0.073 | 0.012 |
-| Flash-Lite | 25 + 6 | 0.258 | 0.578 | 0.142 | 0 | 0.131 |
-| Sonnet | 25 | 0.556 | 1.470 | 0.628 | 1.183 | 0.234 |
-| Opus | 8 | 0.368 | 1.178 | 0.628 | 0.780 | 0.468 |
-| Optional Flash | 25 | 0.833 | 1.733 | 0.471 | 0 | 0.416 |
+**Experimental budget.** The four comparison arms include six repeats each
+for Haiku and Flash-Lite, Sonnet on all and Opus on the provisional hard eight.
+They project $1.1985 typical and $3.3140 with caps, including approximately
+$1.4307 of retry exposure in the capped case. Adding optional Flash raises
+the latter to $5.0810, beyond the proposed $5 cap. The three batch arms
+have about $1.9883 of summed initial holds. The largest single hold is
+$0.4685. Holds are temporary reservations. See the [arm table](results/x1_preflight_summary.md)
+for individual values. Caps assume 4,000 output tokens and resends at
+8,000 and 16,000 for up to two items per arm, one for Opus. Spending remains
+zero. The existing $10 prepaid planning assumption is unchanged.
 
-The projected four-arm comparison costs $1.22 typical and $3.31 capped.
-The older $1.23 and $3.33 planning figures round repeats up separately by
-document kind. Here the existing runner draws six repeats across 25 documents.
-The small difference depends on input order. Retain the original budget.
-The optional arm raises the capped estimate to $5.04, above the proposed $5 cap.
-Batch holds reserve budget until settlement. They do not add to token spend.
-Rev 5.7 still requires $10 of prepaid credit for both providers and $50 at the
-five-month upper schedule starting from zero. No purchase is authorized.
-
-**Human time dominates the uncertainty.** At 1.2 minutes per label, 50 first
-labels plus 20 repeated labels take 84 minutes. Ten audits at 1.5 minutes and
-60 minutes for reading bring the estimate to 159 minutes across at least a week.
-Allow another two minutes per additional review row. Doubling row times gives
-258 minutes before additional exceptions. The fixed-mix workload sensitivity
-is 6.66 hours for 48 issuers and 12.79 hours for 100, scaling all row counts
-linearly. These are planning sensitivities, independent of the confirmatory design.
-
-Filtering periodic reports out of a cheap pass saves roughly $0.019 per pilot.
-That policy loses the periodic qualitative questions unless someone handles them.
-The useful measurement is minutes of correct, audited work saved after rechecking.
-The monetary difference alone cannot establish incremental value.
-
-See [method notes](X1_PREFLIGHT_METHODS.md) and [the decision memo](X1_PREFLIGHT_DECISION.md).
+See [methods and reproducibility](X1_PREFLIGHT_METHODS.md) and the
+[decision and next checks](X1_PREFLIGHT_DECISION.md).
