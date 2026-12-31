@@ -86,6 +86,36 @@ def _row(i, outcome, violations=()):
     )
 
 
+@pytest.mark.parametrize(
+    "value,unit,outcome,violations,veto",
+    [
+        (120, "USD_millions", "correct", [], False),
+        (117, "USD_millions", "wrong_value", ["value"], False),
+        (120, "USD_thousands", "wrong_unit", ["scale"], True),
+        (117, "USD_thousands", "wrong_value", ["value", "scale"], True),
+        (120_000, "USD_thousands", "correct", [], False),
+        (0.12, "USD_billions", "correct", [], False),
+    ],
+)
+def test_rev57_printed_scale_reaches_screen(value, unit, outcome, violations, veto):
+    result = _score(value=value, unit=unit)
+    mid = [_row(i, "correct") for i in range(14)]
+    low = [{**mid[0], **result}, *mid[1:]]
+    screen = cmp_.small_model_screen({cmp_.MID: mid, CHEAP: low})[CHEAP]
+    assert screen[FLAG] is (not veto)
+    assert screen["unit_or_period_errors"] == int(veto)
+    assert result["outcome"] == outcome
+    assert result.get("violations", []) == violations
+
+
+def test_rev57_scale_needs_supporting_evidence_and_preserves_period():
+    pred = dict(GOOD, value=117, unit="USD_thousands", period="Q1FY2026")
+    assert _score(**pred)["violations"] == ["value", "scale", "period"]
+    for quote in ("Revenue 120", "120 million shares", "Other costs were $5 million."):
+        assert score_field(GOLD, dict(pred, quote=quote), quote)["violations"] == ["value", "period"]
+    assert score_field(GOLD, pred, "No matching quote.")["violations"] == ["value", "period"]
+
+
 def test_screen_veto_counts_period_and_scale_behind_a_wrong_value_threshold_unchanged():
     mid = [_row(i, "correct") for i in range(14)]
     for viol, vetoed in ((["value"], False), (["value", "period"], True), (["scale"], True)):

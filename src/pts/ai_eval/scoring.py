@@ -422,6 +422,20 @@ def score_field(gold: GoldField, pred: dict | None, document: str) -> dict:
                     "violations": ["scale", *viol],
                     **extra,
                 }
+            # Rev 5.7: wrong digits can also carry the wrong scale. Only use explicit
+            # scales attached to the gold amount, after accepting equivalent conversions.
+            if quote_ok:
+                quote = pred["quote"]
+                scales = {
+                    n["scale"]
+                    for n in _printed(quote)
+                    if n["scale"]
+                    and _kind_ok(n, gold.unit)
+                    and _sign_ok(n, g, quote)
+                    and _close(n["abs"] * n["scale"], abs(g), gold.tolerance)
+                }
+                if scales and UNIT_SCALE[pred["unit"]] not in scales:
+                    viol.insert(0, "scale")
             return {"outcome": "wrong_value", "violations": ["value", *viol], **extra}
     elif gold.kind == "period":  # "Q3 FY2026" and "Q3FY2026" are the same label
         if norm_period(pred.get("value")) != norm_period(gold.value):
