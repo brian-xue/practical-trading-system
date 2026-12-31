@@ -1,6 +1,6 @@
 # AI experiments X1, X2, X6 (prepared, not run)
 
-Phase 6/7 revision 5.5, 2026-12-30. These three experiments test whether a language model adds
+Phase 6/7 revision 5.6, 2026-12-31. These three experiments test whether a language model adds
 measurable value to the research process before any agent system is built. Nothing here has made
 a paid API call. Every paid run needs the owner's explicit approval, an API key that the owner
 sets in their own shell, a sealed protocol and a monthly spending cap.
@@ -27,7 +27,7 @@ group's verdict is `incomplete`. `run.py ... --resend-truncated N` (without `--b
 those items at twice the cap, at most twice per item, and sends nothing if more than N qualify. They are estimates, not quotes; the ledger
 records the actual cost of each call.
 
-## Start here: the X1 pilot (revision 5.5)
+## Start here: the X1 pilot (revision 5.6)
 
 Before the five-month plan, a small exploratory X1 pilot (`x1_pilot/PILOT.md`): 14 companies,
 about 2-3 days and 2.5-3 hours of the owner's time once approved, $1.23 typical and $3.33 upper in
@@ -129,8 +129,9 @@ uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1 --adapter anthrop
 ## Order of work once approved
 
 Free work comes first: the builders, the owner's labelling, `make_gold.py`, `freeze.py` and the
-regex and mock dry runs on the real data. The checklist is
-`docs/phase6_7/EXECUTION_CHECKLIST_REV5_4.md`. The five-month schedule
+regex and mock dry runs on the real data. The pilot's own checklist is section 9 of
+`x1_pilot/PILOT.md`; the five-month checklist is `docs/phase6_7/EXECUTION_CHECKLIST_REV5_4.md`
+(Google corrected to prepaid in revision 5.6). The five-month schedule
 (`scripts/p6_ai_costs_rev54.py`) keeps every month under $10 at the upper bound, cash included:
 
 1. Month 1, Anthropic: X1 Haiku and Sonnet only, about $2.46 typical, $5.38 upper bound, $10 prepaid credit (about $4.62 left for later

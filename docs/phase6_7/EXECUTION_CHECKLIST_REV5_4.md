@@ -5,6 +5,12 @@ list has been started and no paid API call has been made. Every item marked **Ap
 Brian's explicit yes; a yes to one item covers that item only. The $5 and $10 figures are proposals,
 not spending approval.
 
+**Correction, revision 5.6 (2026-12-31).** This list said Google bills the Gemini API after use. That
+was wrong: Google's Gemini API is prepaid for new billing accounts since March 2026, with a $5
+minimum purchase (official billing page read 2026-12-30). The pilot needs $10 of prepaid cash
+(Anthropic $5, Google $5), and the five-month plan $50.00 at the upper bound. The pilot's current
+step-by-step checklist is section 9 of `experiments/ai/x1_pilot/PILOT.md` (revision 5.6).
+
 ## 1. What changed since revision 5.3
 
 The independent review of revision 5.3 (a8f18c9) was reproduced and every finding was confirmed; none
@@ -44,7 +50,7 @@ Full procedure in `experiments/ai/x1_pilot/PILOT.md` section 9. Summary:
 | `select_sample.py`, `build_dataset.py` (14 companies, seed 20270115) | Brian's Mac | 15 min | SEC pages are not reachable from the cloud |
 | Labels (about 50 rows) and 10 XBRL spot checks, `make_gold.py` until clean | Brian | about 1.25 h | |
 | `tag_cases.py`, `make_subset.py`, `freeze.py` on both folders, regex and mock dry runs | Brian | 15 min | Free |
-| **Approval:** the pilot runs, a cap of $5, Anthropic $5 prepayment, Google billed after use | Brian | | Keys only in his shell |
+| **Approval:** the pilot runs, a cap of $5, Anthropic $5 and Google $5 prepayments | Brian | | Keys only in his shell |
 | Smoke run per provider, then Haiku, Sonnet, Opus (8 hard documents) batches and Flash-Lite | Brian | minutes to a day | `--live --month-cap-usd 5` |
 | `compare.py`, read `pilot_report.md`, check the rows every model got wrong | Brian | about 1.25 h | |
 
@@ -126,7 +132,7 @@ revision 5.4 changes:
 ## 6. Decisions that need Brian
 
 1. **Approval: run the X1 pilot,** with a $5 cap, his own Anthropic key and $5 prepayment, and
-   Google post-paid. About $1.23 typical, $3.33 upper.
+   Google's $5 prepayment (revision 5.6 correction; it said post-paid). About $1.23 typical, $3.33 upper.
 2. Whether to add the optional gemini-3.8-flash arm (upper bound $5.06, just over the $5 target).
 3. Whether the pilot comes before the five-month M1 (default) or replaces it until its result is read.
 4. Before the confirmatory X1 lock: keep the floors and treat X1 as screening (default), or set

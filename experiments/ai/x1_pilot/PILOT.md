@@ -1,4 +1,4 @@
-# X1 pilot: a small, cheap feasibility check (revision 5.5, 2026-12-30)
+# X1 pilot: a small, cheap feasibility check (revision 5.6, 2026-12-31)
 
 **Status: prepared, not run.** No provider has been called. A run needs Brian's approval, his own
 key and a cap.
@@ -125,7 +125,9 @@ $5 prepayment for one more data point.
 **The small-model question.** "Is a cheap model enough for routine work?" is answered as a screen,
 not a verdict. Routine fields are the XBRL-tagged fields in periodic reports. On those fields, the
 screen checks whether a cheap model makes at most one error more than the mid-tier model and no
-unit or period error. Revision 5.5: both models are counted on the same document-field pairs, the
+unit, scale or period error. Revision 5.6 records value, unit, scale and period errors apart, so a
+wrong value with last year's period or a thousands-for-millions slip still counts as a unit or
+period error and blocks the screen; the one-extra-error rule is unchanged. Revision 5.5: both models are counted on the same document-field pairs, the
 ones the mid-tier model answered. A pair the cheap model left unanswered, cut off or never
 received counts as its error, so missing coverage can't make it look as good. The report gives
 the pairs compared, the cheap model's answered, cut-off and missing pairs, and its rows outside
@@ -138,7 +140,10 @@ Most gold values are deterministic. Numeric fields in periodic reports come from
 own XBRL facts. Revision 5.5 picks each fact from every eligible concept by its reporting context:
 its end date, its start date and its duration must match the report's period, so last year's
 comparative column never gets this period's label, and a June or September fiscal year gets its
-own quarter. A field with two different current values, or with no fact for the period, is left
+own quarter. Revision 5.6: a 10-Q's year-to-date cash flow must start on the fiscal-year start,
+read from the filing's own quarterly contexts and checked against the day after the prior annual
+report ends; if that start can't be settled, the field is left out with the reason instead of
+taking the longest duration on offer. A field with two different current values, or with no fact for the period, is left
 out and listed in `xbrl_unresolved.json` with the reason; the builder prints how many. Two kinds of check stay with Brian:
 
 | Check | Size | Time |
@@ -255,7 +260,10 @@ below from this file and checks that each script accepts them, so a stale flag f
    ```
 
 3. **Build the documents, then check the built sample** (quotas, one pick per issuer and per
-   filing, and separation from the confirmatory list, after any company the build dropped):
+   filing, and separation from the confirmatory list, after any company the build dropped). Revision
+   5.6: the check also refuses a built sample that is not exactly 14 companies, a routine company
+   from outside the picks and reserves, or familiarity counts other than exactly 4, 4 and 4, so a
+   reserve from the wrong group or a drop with no substitute stops here:
 
    ```
    uv run python experiments/ai/x1/build_dataset.py --tickers runs/ai/x1_pilot/pilot_tickers.txt --out runs/ai/x1_pilot --target 14 --seed 20270115 --audit-n 10
@@ -323,13 +331,16 @@ below from this file and checks that each script accepts them, so a stale flag f
    uv run python experiments/ai/run.py --exp x1 --data runs/ai/x1_pilot_hard --live --month-cap-usd 5 --out runs/ai/out_pilot --adapter anthropic --model claude-opus-5-6 --resend-truncated 1
    ```
 
-10. **Compare,** then read `runs/ai/out_pilot/pilot_report.md`:
+10. **Compare,** then read `runs/ai/out_pilot/pilot_report.md`. A model with no saved answer for a
+   document no longer stops the report: the report names those documents, and their fields count
+   as missing answers (errors) in the screen, as before:
 
    ```
    uv run python experiments/ai/x1_pilot/compare.py --data runs/ai/x1_pilot --hard-data runs/ai/x1_pilot_hard --runs runs/ai/out_pilot
    ```
 
-The offline tests in `tests/test_x1_pilot.py` and `tests/test_ai_eval_rev55.py` cover selection,
+The offline tests in `tests/test_x1_pilot.py`, `tests/test_ai_eval_rev55.py` and
+`tests/test_ai_eval_rev56.py` cover selection,
 quotas, issuer and filing deduplication, separation, the pinned filings, XBRL context selection,
 the tags and the subset, the report and its input checks, stale and superseded answers and the cost
 bound. `tests/test_x1_pilot_dryrun.py` runs steps 2 to 10 end to end on made-up SEC data with
@@ -339,7 +350,12 @@ stubbed providers, an interrupted batch and its recovery included. None of them 
 
 The scorer checks that the quote is in the document and prints the value at a power-of-1000 scale,
 with the same sign, as the right kind of number (not a year, a percentage or a head count), and for
-guidance fields only, that a stated range of amounts has the value as its midpoint. It cannot tell:
+guidance fields only, that a stated range of amounts has the value as its midpoint. Revision 5.6: a
+scale word printed with the number ("$120 thousand", "$0.12 billion") must give the answer's size,
+a quantity word after it ("million shares", "million units") must match the field's dimension, a
+currency sign can't support a share count, and a guidance range whose ends carry different scales
+or kinds ("$100 thousand to $140 million", "$100 million to 140 million shares") is not a range.
+It cannot tell:
 
 - that the printed number is the quantity the field names ("revenue was 100" and "R&D was 100"
   both carry 100);

@@ -140,7 +140,7 @@ Ultra or Team plan the Anthropic part is covered by its monthly API credit.
 
 ## Decisions for Brian
 
-0. Revision 5.4: run the X1 pilot first (a $5 cap, Anthropic $5 prepayment, Google post-paid;
+0. Revision 5.4: run the X1 pilot first (a $5 cap, Anthropic and Google $5 prepayments, $10 cash in all (revision 5.6: it said Google post-paid);
    about $1.23 typical, $3.33 at most; optional gemini-3.8-flash arm to $5.06)? The five-month plan
    below would follow only if the pilot says a larger study is worth it.
 1. Prepare X1 month 1? A yes commits Brian to three steps, each of which he can stop at: the free

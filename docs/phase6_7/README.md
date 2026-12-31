@@ -68,6 +68,16 @@ X2 decisions run in code, X6 stages run separately under a second seal, recorded
 to their inputs. A small X1 pilot (`../../experiments/ai/x1_pilot/PILOT.md`, about $1.23 typical,
 $3.33 at most, 2-3 days) now comes first. See `CORRECTIONS_2026-12-30_REV5_4.md` and
 `EXECUTION_CHECKLIST_REV5_4.md`.
+**Revision 5.5** (2026-12-30) fixes seven defects from a review of revision 5.4: XBRL facts chosen
+by reporting context, the small-model screen on identical document-field pairs, a wrong fiscal
+period vetoes, guidance-only range midpoints, issuer and filing deduplication, reports refuse
+unsealed or mismatched data, and batch resumes bound to the original requests; Google's Gemini API
+is prepaid. See `CORRECTIONS_2026-12-30_REV5_5.md`.
+**Revision 5.6** (2026-12-31) fixes five more: value, unit, scale and period errors recorded apart,
+a 10-Q's year-to-date cash flow tied to the fiscal-year start, reports that run with missing model
+records (still counted as errors), the built sample's exact size and 4/4/4 quotas, and stricter
+evidence checks for quantity words, scales and mixed ranges. See `CORRECTIONS_2026-12-31_REV5_6.md`
+and `results/p6p7_rev55_review_probe_before_after.txt`.
 
 **Part 2: AI-assisted research** (same day, separate commit). A new Phase 6 direction in `ai/`:
 whether AI agents widen the researchable universe, how human and AI judgement compare, an agent
@@ -107,7 +117,10 @@ information than as an income source, and as instruments only in accounts of rou
 | `14_E6_EVALUATION_REV5.md` | revision 5: the E6-1 and E6-2 rules (scaled loss, driver sign-flip test against every benchmark), the review's counterexample, scoring methods compared, end-to-end simulation, cards needed, limitations |
 | `CORRECTIONS_2026-12-29_REV5.md` | revision 5: each finding of the review of revision 4.1, its reproduction, what changed, before and after |
 | `EXECUTION_CHECKLIST_REV5.md` | revision 5 (superseded by revision 5.1): what X1, X2 and X6 need before they can run |
-| `EXECUTION_CHECKLIST_REV5_4.md` | revision 5.4 (current): what changed, the X1 pilot first, the five-month plan with restated upper bounds, Brian's hours, the decision rules, the decisions that need him, known limits |
+| `CORRECTIONS_2026-12-31_REV5_6.md` | revision 5.6: the five review findings, before and after, and the tests that fail on revision 5.5 |
+| `results/p6p7_rev55_review_probe_before_after.txt` | the reviewer's probe run unchanged on revision 5.5 and on revision 5.6 |
+| `CORRECTIONS_2026-12-30_REV5_5.md` | revision 5.5: the seven review findings, before and after |
+| `EXECUTION_CHECKLIST_REV5_4.md` | revision 5.4 (current, Google corrected to prepaid in revision 5.6): what changed, the X1 pilot first, the five-month plan with restated upper bounds, Brian's hours, the decision rules, the decisions that need him, known limits |
 | `CORRECTIONS_2026-12-30_REV5_4.md` | revision 5.4: each review finding with before and after evidence and the tests that fail on revision 5.3 |
 | `results/p6p7_rev54_review_probe_before_after.txt` | the reviewer's probe run unchanged on revision 5.3 and on revision 5.4 |
 | `results/p6_ai_costs_rev54.json`, `results/x1_pilot_costs.json` | outputs of `scripts/p6_ai_costs_rev54.py` and `scripts/x1_pilot_costs.py` |

@@ -1,0 +1,29 @@
+Reviewer probe review_phase6_7_rev55.py (sha256 54011046cfb2ee98a9c97252991143b3293b7eefeda506e672ab0585c613cbfd), run unchanged from the repository root.
+
+=== BEFORE: revision 5.5 (c1defd1), exit 1 ===
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+REPRODUCED veto 
+  correct {'correct': 14} veto_count=0 flag=True
+  ordinary_value {'wrong_value': 1, 'correct': 13} veto_count=0 flag=True
+  period_only {'wrong_period': 1, 'correct': 13} veto_count=1 flag=False
+  prior {'wrong_value': 1, 'correct': 13} veto_count=0 flag=True
+  scale {'wrong_value': 1, 'correct': 13} veto_count=0 flag=True
+REPRODUCED missing Removing two candidate records crashes report with KeyError 'D12-periodic'.
+REPRODUCED strata Accepted (total, routine counts f/p/u) [(13, (4, 3, 4)), (13, (4, 4, 3)), (14, (5, 3, 4)), (14, (5, 4, 3))]. Expected 14, (4,4,4).
+REPRODUCED flow_period Only Q2 present, no YTD cash flow. Selected {'value': 12, 'unit': 'USD', 'end': '2026-06-30', 'start': '2026-04-01', 'fy': 2026, 'fp': 'Q2', 'concept': 'us-gaap:NetCashProvidedByUsedInOperatingActivities', 'period_end': '2026-06-30'}. Unresolved []
+REPRODUCED evidence Quotes accepted as support for USD 120 million: ['The company had 120 million shares outstanding.', 'Last year revenue was $120 thousand.', 'Between $100 thousand and $140 million.']
+5 groups of counterexamples reproduced, 0 probe errors.
+
+=== AFTER: revision 5.6 (f0c28e6), exit 0 ===
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+CHECK veto 
+  correct {'correct': 14} veto_count=0 flag=True
+  ordinary_value {'wrong_value': 1, 'correct': 13} veto_count=0 flag=True
+  period_only {'wrong_period': 1, 'correct': 13} veto_count=1 flag=False
+  prior {'wrong_value': 1, 'correct': 13} veto_count=1 flag=False
+  scale {'wrong_unit': 1, 'correct': 13} veto_count=1 flag=False
+CHECK missing Candidate coverage {'pairs_compared': 14, 'candidate_answered': 12, 'candidate_truncated': 0, 'candidate_missing': 2, 'candidate_errors_when_answered': 0, 'candidate_errors': 2, 'reference_errors': 0, 'reference_errors_where_both_answered': 0, 'reference_unanswered_left_out': 0, 'candidate_unmatched_rows': 0, 'unit_or_period_errors': 0}, flag=False
+CHECK strata Accepted (total, routine counts f/p/u) []. Expected 14, (4,4,4).
+CHECK flow_period Only Q2 present, no YTD cash flow. Selected None. Unresolved [{'field_id': 'operating_cash_flow', 'reason': 'no year-to-date fact from the fiscal-year start 2026-01-01'}]
+CHECK evidence Quotes accepted as support for USD 120 million: []
+0 groups of counterexamples reproduced, 0 probe errors.
