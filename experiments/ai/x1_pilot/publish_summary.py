@@ -295,12 +295,17 @@ def publish(root: Path, analysis: Path):
         body = report(analysis)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as exc:
         raise SystemExit("Incomplete or invalid X1 results. No report published.") from exc
+    push_report(root, REPORT, SUBJECT, body)
+
+
+def push_report(root: Path, report_path: Path, subject: str, body: str):
+    """Push one generated report, without including unrelated history or staged files."""
     check_checkout(root)
     remote = remote_head(root)
     head = git(root, "rev-parse", "HEAD").strip()
-    path = str(REPORT)
-    dest = root / REPORT
-    if dest.resolve() != root.resolve() / REPORT or dest.is_symlink():
+    path = str(report_path)
+    dest = root / report_path
+    if report_path.is_absolute() or dest.resolve() != root.resolve() / report_path or dest.is_symlink():
         raise SystemExit("Refusing a redirected report path.")
     if git(root, "status", "--porcelain", "--untracked-files=all", "--ignored", "--", path):
         if (
@@ -318,14 +323,14 @@ def publish(root: Path, analysis: Path):
             dest.write_text(body)
         if git(root, "status", "--porcelain", "--untracked-files=all", "--", path):
             git(root, "add", "--", path)
-            git(root, "commit", "--only", "-m", SUBJECT, "--", path)
+            git(root, "commit", "--only", "-m", subject, "--", path)
             head = git(root, "rev-parse", "HEAD").strip()
     if head != remote:
         # A failed push may leave exactly one report commit. Never send other local history.
         if (
             git(root, "rev-list", "--parents", "-n", "1", head).split() != [head, remote]
             or git(root, "diff", "--name-only", remote, head).splitlines() != [path]
-            or git(root, "log", "-1", "--format=%B", head).strip() != SUBJECT
+            or git(root, "log", "-1", "--format=%B", head).strip() != subject
             or git(root, "show", head + ":" + path) != body
         ):
             raise SystemExit(
