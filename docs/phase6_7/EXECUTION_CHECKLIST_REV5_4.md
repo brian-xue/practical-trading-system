@@ -7,7 +7,7 @@ not spending approval.
 
 **Correction, revision 5.6 (2026-12-31).** This list said Google bills the Gemini API after use. That
 was wrong: Google's Gemini API is prepaid for new billing accounts since March 2026, with a $5
-minimum purchase (official billing page read 2026-12-30). The pilot needs $10 of prepaid cash
+minimum purchase (official billing page read 2026-12-30). The pilot needs $10.00 of prepaid cash
 (Anthropic $5, Google $5), and the five-month plan $50.00 at the upper bound. The pilot's current
 step-by-step checklist is section 9 of `experiments/ai/x1_pilot/PILOT.md` (revision 5.6).
 
@@ -55,8 +55,8 @@ Full procedure in `experiments/ai/x1_pilot/PILOT.md` section 9. Summary:
 | `compare.py`, read `pilot_report.md`, check the rows every model got wrong | Brian | about 1.25 h | |
 
 Cost (`scripts/x1_pilot_costs.py`): $1.23 typical, $3.33 upper; with the optional gemini-3.8-flash
-arm $5.06 upper. Cash at most about $5.59 (the unused Anthropic credit stays for later). Brian's time
-about 2.5-3 hours over 2-3 days.
+arm $5.06 upper. The pilot requires $10.00 in prepaid cash ($5.00 each for Anthropic and Google).
+Brian's time is about 2.5-3 hours over 2-3 days.
 
 The pilot is exploratory. It cannot pass or fail any field kind and says nothing about production
 readiness. Its companies, seed and folders are kept apart from the confirmatory X1 sample.
@@ -83,16 +83,20 @@ covers each.
 | Month | Work | Typical | Upper | Cash at upper |
 |---|---|---|---|---|
 | M1 | Anthropic: X1 Haiku and Sonnet | $2.46 | $5.38 | $10.00 |
-| M2 | Google: X1 Flash-Lite and Flash | $4.39 | $8.35 | $8.35 |
+| M2 | Google: X1 Flash-Lite and Flash | $4.39 | $8.35 | $10.00 |
 | M3 | OpenAI: X1 and X2 gpt-6-luna, X1 gpt-6.1-terra, X6 quiz; X2 Haiku | $3.69 | $7.23 | $10.00 |
-| M4 | X2 Sonnet and Flash-Lite | $3.74 | $7.72 | $7.29 |
+| M4 | X2 Sonnet and Flash-Lite | $3.74 | $7.72 | $10.00 |
 | M5 | X1 Opus reference, X6 summaries | $4.11 | $9.39 | $10.00 |
-| Total | | $18.39 | $38.07 | $45.64 |
+| Total | | $18.39 | $38.07 | $50.00 |
 
 Revision 5.3 had $18.39 / $32.49 / $39.57. Typical cost is unchanged; the upper bound rises because
 it now counts the second resend and the quiz regeneration. Every month stays within $10 at the upper
-bound, cash and largest reservation included. Cash counts prepaid credit, so some of it is left at
-the end. If the pilot is approved first, its Anthropic credit is used in M1.
+bound, cash and largest reservation included.
+
+Revision 5.7 uses the prepaid schedule in `scripts/x1_pilot_costs.py`. Starting with zero credit,
+M1 and M5 each buy $10.00 from Anthropic, M2 buys $10.00 from Google, and M3 buys $10.00 from
+OpenAI. M4 buys $5.00 each from Anthropic and Google after applying their remaining balances.
+If the pilot runs first, apply its remaining Anthropic credit in M1 and Google credit in M2.
 
 Prerequisites, labelling and steps are as in `EXECUTION_CHECKLIST_REV5_3.md` section 2, with these
 revision 5.4 changes:

@@ -354,6 +354,17 @@ def test_flagship_is_scored_on_its_subset(tmp_path):
 # ---------------------------------------------------------------- cost
 
 
+def test_checklist_prepaid_cash_and_token_estimates():
+    checklist = (ROOT / "docs/phase6_7/EXECUTION_CHECKLIST_REV5_4.md").read_text()
+    assert "$5.59" not in checklist and "$45.64" not in checklist
+    assert "$10.00 in prepaid cash" in checklist
+    tokens = [(2.46, 5.38), (4.39, 8.35), (3.69, 7.23), (3.74, 7.72), (4.11, 9.39)]
+    for month, (typical, upper) in enumerate(tokens, start=1):
+        row = next(line for line in checklist.splitlines() if line.startswith(f"| M{month} |"))
+        assert row.endswith(f"| ${typical:.2f} | ${upper:.2f} | $10.00 |")
+    assert "| Total | | $18.39 | $38.07 | $50.00 |" in checklist
+
+
 def test_pilot_upper_cost_is_under_five_dollars(tmp_path, monkeypatch):
     costs = _load(ROOT / "scripts" / "x1_pilot_costs.py", "x1_pilot_costs_test")
     monkeypatch.setattr(costs, "OUT", tmp_path / "c.json")
@@ -366,7 +377,7 @@ def test_pilot_upper_cost_is_under_five_dollars(tmp_path, monkeypatch):
     for prov in ("anthropic", "google"):
         assert 0 <= t["credit_left_at_upper_usd"][prov] <= t["credit_left_at_typical_usd"][prov] <= 5.0
     assert set(r["four_amounts"]) == {"token_spend", "prepaid_cash", "credit_left", "enforced_caps"}
-    assert r["five_month_plan_cash_with_google_prepay_usd"] >= 45.64
+    assert r["five_month_plan_cash_with_google_prepay_usd"] == 50.0
     assert {a["model"] for a in r["arms"]} == {
         "claude-haiku-5-5",
         "gemini-3.5-flash-lite",
