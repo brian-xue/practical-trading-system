@@ -300,6 +300,9 @@ def select(
         "seed": seed,
         "primary": [f"{r['ticker']}={r['accession']}" for r in gc_pick] + picked,
         "reserve": reserve,
+        # Revision 5.6: each reserve's familiarity group, so check_built can recount the strata
+        # after a substitution.
+        "reserve_familiarity": {t: fam[t] for t in reserve},
         "picks": [
             {
                 "ticker": t,
@@ -362,15 +365,34 @@ def check_built(sample_dir: Path, items: list[dict], meta: dict, exclude_ciks=fr
         i["ticker"] for i in routine if meta.get(i["ticker"], {}).get("fiscal_year_end") not in (None, "1231")
     )
     rules = manifest.get("rules", {})
-    if n_gc < rules.get("n_going_concern", N_GOING_CONCERN):
+    want_gc, per = rules.get("n_going_concern", N_GOING_CONCERN), rules.get("per_stratum", PER_STRATUM)
+    if n_gc < want_gc:
         problems.append(f"only {n_gc} going-concern filings kept")
+    # Revision 5.6: the final size and the exact familiarity quotas, recounted on what was kept
+    # (a reserve from another group, or a dropped company with no substitute, is refused).
+    fam = {p["ticker"]: p["familiarity"] for p in manifest["picks"] if p["case"] == "routine"}
+    fam.update(manifest.get("reserve_familiarity", {}))
+    unknown = sorted(i["ticker"] for i in routine if i["ticker"] not in fam)
+    if unknown:
+        problems.append(f"kept companies outside the selected picks and reserves {unknown}")
+    counts = {g: sum(fam.get(i["ticker"]) == g for i in routine) for g in STRATA}
+    if any(counts[g] != per for g in STRATA):
+        problems.append(f"familiarity counts {counts}, need {per} in each of {list(STRATA)}")
+    if len(periodic) != per * len(STRATA) + want_gc:
+        problems.append(f"{len(periodic)} companies kept, need {per * len(STRATA) + want_gc}")
     if len(divs) < rules.get("min_divisions", MIN_DIVISIONS):
         problems.append(f"divisions {divs}")
     if len(non_dec) < rules.get("min_non_december", MIN_NON_DECEMBER):
         problems.append(f"non-December fiscal years {non_dec}")
     if problems:
         raise SystemExit("built sample refused: " + "; ".join(problems))
-    return {"companies": len(periodic), "going_concern": n_gc, "divisions": divs, "non_december": non_dec}
+    return {
+        "companies": len(periodic),
+        "going_concern": n_gc,
+        "familiarity": counts,
+        "divisions": divs,
+        "non_december": non_dec,
+    }
 
 
 def _sha(obj) -> str:

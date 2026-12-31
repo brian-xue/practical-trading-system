@@ -118,8 +118,19 @@ def methods(runs: Path) -> list[tuple[str, str, Path]]:
     return out
 
 
-def replay(data: Path, model: str, path: Path) -> list[dict]:
+def replay(data: Path, model: str, path: Path) -> tuple[list[dict], list[str]]:
+    """Scores a saved answer file again. Revision 5.6: a document with no saved answer is left out
+    and returned in the second list, so the report names it; the paired screen counts its fields
+    as missing answers, which is the existing missing-answer penalty."""
     items, cluster = load_x1(Path(data))
+    saved = set()
+    for line in Path(path).read_text().splitlines():
+        if line.strip():
+            saved.add(json.loads(line)["item_id"])
+    missing = sorted(it[0] for it in items if it[0] not in saved)
+    items = [it for it in items if it[0] in saved]
+    if not items:
+        return [], missing
     sysmsg, tmpl = load_prompt("x1", "system.txt"), load_prompt("x1", "user.txt")
     with tempfile.TemporaryDirectory() as tmp:
         res = run_x1(
@@ -131,7 +142,7 @@ def replay(data: Path, model: str, path: Path) -> list[dict]:
             template=tmpl,
             cluster=cluster,
         )
-    return res["rows"]
+    return res["rows"], missing
 
 
 def share(rows: list[dict]) -> dict:
@@ -220,10 +231,17 @@ def _paired(ref: list[dict], cand: list[dict], keep) -> dict:
         "reference_errors_where_both_answered": sum(ref_rows[k]["outcome"] not in GOOD for k in answered),
         "reference_unanswered_left_out": len(ref_unanswered),
         "candidate_unmatched_rows": len(set(cand_rows) - set(ref_rows)),
-        "unit_or_period_errors": sum(
-            cand_rows[k]["outcome"] in ("wrong_unit", "wrong_period") for k in answered
-        ),
+        "unit_or_period_errors": sum(_unit_or_period(cand_rows[k]) for k in answered),
     }
+
+
+VETO = {"unit", "scale", "period"}
+
+
+def _unit_or_period(r: dict) -> bool:
+    """Revision 5.6: a unit, scale or period error counts for the veto even when the value is also
+    wrong (a prior-year figure, or the right digits at the wrong scale)."""
+    return r["outcome"] in ("wrong_unit", "wrong_period") or bool(VETO & set(r.get("violations", ())))
 
 
 def small_model_screen(by_method: dict[str, list[dict]]) -> dict:
@@ -287,13 +305,14 @@ def report(data: Path, runs: Path, hard: Path | None = None) -> dict:
     unverified: set[tuple[str, str]] = set()
     for name, model, path in methods(runs):
         src = hard if (name == FLAGSHIP and hard) else data
-        replayed = replay(src, model, path)
+        replayed, missing_docs = replay(src, model, path)
         # Disputed XBRL gold is reported, not scored: it would count a right answer as wrong.
         rows = [r for r in replayed if r.get("verified", True)]
         unverified |= {(r["item_id"], r["field_id"]) for r in replayed if not r.get("verified", True)}
         by_method[name] = rows
         d = describe(rows, cases)
         d["unverified_gold_rows"] = len(replayed) - len(rows)
+        d["documents_without_saved_answers"] = missing_docs
         d["cost_usd"] = cost(path)
         d["data"] = str(src)
         summ = path.with_suffix(".summary.json")
@@ -353,6 +372,12 @@ def markdown(rep: dict) -> str:
             f"| {m} | {a['correct']} of {a['n']} | {a['companies']} | {iv} | {len(d['truncated_items'])} "
             f"| {d['unverified_gold_rows']} | {d['cost_usd']:.4f} |"
         )
+    for m, d in rep["methods"].items():
+        if d.get("documents_without_saved_answers"):
+            lines.append(
+                f"\n{m} has no saved answer for {', '.join(d['documents_without_saved_answers'])}; "
+                "the screen counts those fields as missing answers (errors)."
+            )
     c = rep["xbrl_coverage"]
     lines += [
         "",

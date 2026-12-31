@@ -176,10 +176,50 @@ def _period_end(facts: dict, acc: str, report_date: str | None) -> str | None:
     return max(ends) if ends else None
 
 
-def _fits(fid: str, v: dict, end: str, form: str, all_hits: list[dict]) -> bool:
+def _fy_start(facts: dict, acc: str, end: str) -> tuple[str | None, str]:
+    """Revision 5.6: the fiscal-year start of a 10-Q, from the filing's own contexts. It is the
+    earliest start of the accession's durations that end at the period end, and it must fit the
+    quarter the filing reports (Q2: about two quarters) and, where the prior annual report is in the
+    data, fall the day after that year ended. Returns (start or None, reason when None)."""
+    starts, fps = set(), set()
+    for v in (v for c in facts.get("us-gaap", {}).values() for vs in c.get("units", {}).values() for v in vs):
+        if v.get("accn") != acc:
+            continue
+        if v.get("end") == end and v.get("fp"):
+            fps.add(v["fp"])
+        if v.get("end") == end and v.get("start") and (_span(v) or 0) < ANNUAL_DAYS[0]:
+            starts.add(v["start"])
+    if fps == {"FY"}:
+        return None, "annual"
+    if len(fps) != 1 or next(iter(fps)) not in ("Q1", "Q2", "Q3"):
+        return None, f"fiscal quarter unclear (fp {sorted(fps)})"
+    n = int(next(iter(fps))[1])
+    if not starts:
+        return None, "no duration context ends at the period end"
+    first = min(starts)
+    span = (_date(end) - _date(first)).days
+    if not n * QUARTER_DAYS[0] <= span <= n * QUARTER_DAYS[1]:
+        return None, f"earliest context starts {first}, which does not fit Q{n}"
+    annual_ends = {
+        v["end"]
+        for c in facts.get("us-gaap", {}).values()
+        for vs in c.get("units", {}).values()
+        for v in vs
+        if v.get("fp") == "FY" and v.get("start") and ANNUAL_DAYS[0] <= (_span(v) or 0) <= ANNUAL_DAYS[1]
+    }
+    near = {e for e in annual_ends if abs((_date(first) - _date(e)).days) <= 60}
+    if near and not any((_date(first) - _date(e)).days == 1 for e in near):
+        return None, f"start {first} is not the day after the prior fiscal year ended ({sorted(near)})"
+    return first, ""
+
+
+def _fits(fid: str, v: dict, end: str, form: str, fy_start: str | None = None) -> bool:
     """True when fact ``v`` is the current period's value for field ``fid``: same end date as the
     filing and, for flows, the duration a 10-K (a year) or 10-Q (a quarter; year to date for cash
-    flow) reports. Shares outstanding is a cover-page count dated on or after the period end."""
+    flow) reports. Shares outstanding is a cover-page count dated on or after the period end.
+    Revision 5.6: a 10-Q's year-to-date flow must start on the fiscal-year start (``_fy_start``);
+    before, the longest duration in the filing was taken, which is the quarter when the year-to-date
+    fact is missing."""
     if fid == "shares_outstanding":
         return v["end"] >= end
     if v["end"] != end:
@@ -192,8 +232,7 @@ def _fits(fid: str, v: dict, end: str, form: str, all_hits: list[dict]) -> bool:
     if form == "10-K" or v.get("fp") == "FY":
         return ANNUAL_DAYS[0] <= span <= ANNUAL_DAYS[1]
     if fid in YTD_FIELDS:
-        longest = max((_span(h) or 0) for h in all_hits if h["end"] == end)
-        return span == longest and span < ANNUAL_DAYS[0]
+        return fy_start is not None and v.get("start") == fy_start and span < ANNUAL_DAYS[0]
     return QUARTER_DAYS[0] <= span <= QUARTER_DAYS[1]
 
 
@@ -224,6 +263,8 @@ def xbrl_select(cik: str, acc: str, report_date: str | None = None, form: str | 
     out, unresolved = {}, []
     if end is None:
         return out, [{"field_id": "*", "reason": "no us-gaap facts for this accession"}]
+    quarterly = (form or "") != "10-K"
+    fy_start, fy_why = _fy_start(facts, acc, end) if quarterly else (None, "")
     for fid, (concepts, unit) in XBRL_FIELDS.items():
         found = []
         for c in concepts:
@@ -231,12 +272,18 @@ def xbrl_select(cik: str, acc: str, report_date: str | None = None, form: str | 
                 vals = facts.get(tax, {}).get(c, {}).get("units", {}).get(unit, [])
                 hits = [v for v in vals if v.get("accn") == acc]
                 kind = form or (hits[0].get("form") if hits else "") or ""
-                found += [(f"{tax}:{c}", v) for v in hits if _fits(fid, v, end, kind, hits)]
+                found += [(f"{tax}:{c}", v) for v in hits if _fits(fid, v, end, kind, fy_start)]
         if fid == "shares_outstanding" and found:
             latest = max(v["end"] for _, v in found)
             found = [(c, v) for c, v in found if v["end"] == latest]
         if not found:
-            unresolved.append({"field_id": fid, "reason": f"no fact for the period ending {end}"})
+            ytd = fid in YTD_FIELDS and quarterly and fy_why != "annual"
+            why = (
+                (f"no year-to-date fact from the fiscal-year start {fy_start}" if fy_start else fy_why)
+                if ytd
+                else f"no fact for the period ending {end}"
+            )
+            unresolved.append({"field_id": fid, "reason": why})
             continue
         values = sorted({v["val"] for _, v in found})
         if len(values) > 1:

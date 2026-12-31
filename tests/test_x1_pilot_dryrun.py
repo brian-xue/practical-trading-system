@@ -419,7 +419,10 @@ def test_offline_pilot_dry_run_end_to_end(tmp_path, monkeypatch, capsys):
     son = rep["methods"]["claude-sonnet-5-6"]["all"]
     assert son["correct"] == son["n"] > 0
     flash = rep["methods"]["gemini-3.5-flash-lite"]
-    assert flash["outcomes"].get("wrong_value", 0) > 0 and flash["systematic"]  # the slip is found
+    # The slip is found, and since revision 5.6 it is a scale error (wrong_unit), which also
+    # reaches the screen's unit veto; before, base-dollar gold made it read as a wrong value.
+    assert flash["outcomes"].get("wrong_unit", 0) > 0 and flash["systematic"]
+    assert screen_unit_veto(rep, "gemini-3.5-flash-lite") > 0
     screen = rep["small_model_screen"]
     assert screen["claude-haiku-5-5"]["worth_confirming_for_routine_fields"] is True
     assert screen["gemini-3.5-flash-lite"]["worth_confirming_for_routine_fields"] is False
@@ -492,3 +495,7 @@ def test_every_checklist_command_is_complete_and_accepted(monkeypatch):
     assert seen == set(SCRIPTS)  # every step's script appears
     live = [c for c in py if "--live" in c]
     assert live and all("--month-cap-usd 5" in c for c in live)  # no paid command without the cap
+
+
+def screen_unit_veto(rep: dict, model: str) -> int:
+    return rep["small_model_screen"][model]["unit_or_period_errors"]

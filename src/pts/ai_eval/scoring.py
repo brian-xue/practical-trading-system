@@ -105,8 +105,21 @@ def _close(a: float, b: float, rel: float = 1e-6) -> bool:
 _PRINTED_RE = re.compile(
     r"(?P<paren>\()?\s*(?P<minus>[-\u2212])?\s*(?P<cur>\$)?\s*"
     r"(?P<num>(?<![\w.])\d{1,3}(?:,\d{3})+(?:\.\d+)?|(?<![\w.,])\d+(?:\.\d+)?)"
-    r"(?![\d,]\d)\s*(?P<close>\))?\s*(?P<word>%|[A-Za-z]+)?"
+    r"(?![\d,]\d)\s*(?P<close>\))?\s*"
+    r"(?:(?P<scale>(?i:thousand|million|billion|mn|bn|k|m|b))\b\s*)?(?P<word>%|[A-Za-z]+)?"
 )
+# Revision 5.6: a scale word printed with a number fixes its size, and the word after the scale
+# word says what kind of quantity it is ("120 million shares" is a share count, not money).
+_SCALE_OF = {
+    "thousand": 1e3,
+    "k": 1e3,
+    "million": 1e6,
+    "mn": 1e6,
+    "m": 1e6,
+    "billion": 1e9,
+    "bn": 1e9,
+    "b": 1e9,
+}
 # Words after a number that make it something other than money or a share count.
 COUNT_WORDS = {
     "people",
@@ -160,7 +173,18 @@ def _printed(text: str) -> list[dict]:
         neg = minus or bool(m.group("paren") and m.group("close"))
         word = (m.group("word") or "").lower()
         year = bool(re.fullmatch(r"(19|20)\d{2}", raw)) and not m.group("cur")
-        out.append({"value": -v if neg else v, "abs": v, "neg": neg, "word": word, "year": year})
+        scale = _SCALE_OF.get((m.group("scale") or "").lower())
+        out.append(
+            {
+                "value": -v if neg else v,
+                "abs": v,
+                "neg": neg,
+                "word": word,
+                "year": year and not scale,
+                "scale": scale,
+                "cur": bool(m.group("cur")),
+            }
+        )
     return out
 
 
@@ -171,6 +195,8 @@ def _kind_ok(n: dict, unit: str | None) -> bool:
     word = n["word"]
     if n["year"]:
         return False
+    if n.get("cur") and dim not in ("currency", None):
+        return False  # "$120 million" is money, never a share count or a percentage
     if word in ("%", "percent"):
         return dim == "percent"
     if word in COUNT_WORDS:
@@ -204,8 +230,16 @@ def _genuine_range(gold: GoldField, quote: str, value: float, tol: float, unit: 
         ends = _printed(quote[m.start() : m.end() + 24])[:2]
         if len(ends) < 2 or not all(_kind_ok(n, unit) and not n["neg"] for n in ends):
             continue  # "1,200 to 1,300 employees" is a range of the wrong kind
-        mid = (a + b) / 2
-        if any(_close(mid * 10.0**k, value, tol) for k in (0, 3, -3, 6, -6, 9, -9)):
+        sa, sb = ends[0]["scale"], ends[1]["scale"]
+        if sa and sb and sa != sb:
+            continue  # revision 5.6: "$100 thousand to $140 million" mixes two scales
+        if ends[0]["cur"] != ends[1]["cur"] and ends[0]["word"] != ends[1]["word"]:
+            continue  # revision 5.6: "$100 million to 140 million shares" mixes two kinds
+        mid, scale, base = (a + b) / 2, sb or sa, _to_base(value, unit)
+        if scale and base is not None:
+            if _close(mid * scale, base, tol):
+                return True
+        elif any(_close(mid * 10.0**k, value, tol) for k in (0, 3, -3, 6, -6, 9, -9)):
             return True
     return False
 
@@ -241,8 +275,14 @@ def quote_supports(gold: GoldField, pred: dict) -> tuple[bool, str]:
         # The same printed number at another scale also carries it ("1,234 million" for 1234000
         # thousands): the unit check, not the quote check, decides whether the scale is right.
         opposite = False
+        base = _to_base(v, unit)
         for n in _printed(q):
-            if not any(_close(n["abs"] * 10.0**k, v, tol) for k in (0, 3, -3, 6, -6, 9, -9)):
+            if n["scale"] and base is not None:
+                # Revision 5.6: "$120 thousand" never carries 120 million; a printed scale must
+                # give the answer's size exactly.
+                if not _close(n["abs"] * n["scale"], base, tol):
+                    continue
+            elif not any(_close(n["abs"] * 10.0**k, v, tol) for k in (0, 3, -3, 6, -6, 9, -9)):
                 continue
             if not _kind_ok(n, unit):
                 continue
@@ -352,28 +392,56 @@ def score_field(gold: GoldField, pred: dict | None, document: str) -> dict:
     why = "quote in document" if quote_ok else "quote missing or not in document"
     if gold.quote_contains:
         quote_ok = quote_ok and _norm(gold.quote_contains) in _norm(pred["quote"])
+    # Revision 5.6: value, unit, scale and period errors are recorded apart ("violations"), so a
+    # wrong number never hides a wrong unit, scale or period; the outcome keeps one label per row.
+    period_wrong = bool(gold.period) and norm_period(pred.get("period")) != norm_period(gold.period)
     if gold.kind == "numeric":
         gdim, pdim = UNIT_DIM.get(gold.unit), UNIT_DIM.get(pred.get("unit"))
+        viol = ["period"] if period_wrong else []
         if pdim is None or pdim != gdim:
-            return {"outcome": "wrong_unit", "reason": f"unit dimension {pdim} vs {gdim}", **extra}
+            return {
+                "outcome": "wrong_unit",
+                "reason": f"unit dimension {pdim} vs {gdim}",
+                "violations": ["unit", *viol],
+                **extra,
+            }
         g, p = _to_base(gold.value, gold.unit), _to_base(pred.get("value"), pred.get("unit"))
         if p is None:
-            return {"outcome": "wrong_unit", **extra}
+            return {"outcome": "wrong_unit", "violations": ["unit", *viol], **extra}
         if not math.isclose(p, g, rel_tol=gold.tolerance, abs_tol=1e-9):
-            raw = _to_base(pred.get("value"), gold.unit)
-            same_scale = raw is not None and math.isclose(raw, g, rel_tol=gold.tolerance)
-            out = "wrong_unit" if same_scale else "wrong_value"
-            return {"outcome": out, **extra}
+            # The same digits at another power of 1000 are a scale error, whether the gold is in
+            # base dollars or in millions (before 5.6 only the gold's own unit was tried).
+            scaled = any(
+                math.isclose(p * 10.0**k, g, rel_tol=gold.tolerance, abs_tol=1e-9)
+                for k in (3, -3, 6, -6, 9, -9)
+            )
+            if scaled:
+                return {
+                    "outcome": "wrong_unit",
+                    "reason": "wrong scale",
+                    "violations": ["scale", *viol],
+                    **extra,
+                }
+            return {"outcome": "wrong_value", "violations": ["value", *viol], **extra}
     elif gold.kind == "period":  # "Q3 FY2026" and "Q3FY2026" are the same label
         if norm_period(pred.get("value")) != norm_period(gold.value):
             # Revision 5.5: a wrong fiscal_period answer is a period error, so it reaches the
             # period veto like any other answer from the wrong period.
-            return {"outcome": "wrong_period", "reason": "wrong fiscal period label", **extra}
+            return {
+                "outcome": "wrong_period",
+                "reason": "wrong fiscal period label",
+                "violations": ["period"],
+                **extra,
+            }
     elif gold.kind in ("guidance_revision", "qualitative"):
         if _norm(pred.get("value")) != _norm(gold.value):
-            return {"outcome": "wrong_value", **extra}
-    if gold.period and norm_period(pred.get("period")) != norm_period(gold.period):
-        return {"outcome": "wrong_period", **extra}
+            return {
+                "outcome": "wrong_value",
+                "violations": ["value", *(["period"] if period_wrong else [])],
+                **extra,
+            }
+    if period_wrong:
+        return {"outcome": "wrong_period", "violations": ["period"], **extra}
     if quote_ok:
         quote_ok, why = quote_supports(gold, pred)
     return {"outcome": "correct" if quote_ok else "unsupported", "reason": why, **extra}
