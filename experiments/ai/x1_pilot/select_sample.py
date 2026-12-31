@@ -142,16 +142,17 @@ def sic_division(sic) -> str:
     return "unknown"
 
 
-def fetch_meta(tickers: list[str]) -> dict[str, dict]:
+def fetch_meta(tickers: list[str], source=None) -> dict[str, dict]:
     from common_edgar import get_json
 
-    tmap = _x1_build_dataset().ticker_map()
+    read = source.json if source else get_json
+    tmap = _x1_build_dataset().ticker_map(read)
     out = {}
     for t in tickers:
         if t not in tmap:
             out[t] = {"cik": None}
             continue
-        sub = get_json(f"https://data.sec.gov/submissions/CIK{tmap[t]}.json")
+        sub = read(f"https://data.sec.gov/submissions/CIK{tmap[t]}.json")
         out[t] = {
             "cik": tmap[t],
             "name": sub.get("name"),
@@ -196,20 +197,32 @@ def parse_gc_hits(payload: dict) -> list[dict]:
     return rows
 
 
-def fetch_gc(start: str, end: str, pages: int = 3) -> list[dict]:
+def fetch_gc(start: str, end: str, pages: int = 3, *, source=None) -> list[dict]:
     from common_edgar import get_json
 
     rows = []
     for k in range(pages):
-        rows += parse_gc_hits(get_json(gc_query(start, end, 100 * k)))
+        rows += parse_gc_hits((source.json if source else get_json)(gc_query(start, end, 100 * k)))
     return rows
+
+
+def non_december(company: dict) -> bool:
+    from datetime import datetime
+
+    fye = str(company.get("fiscal_year_end") or "")
+    if len(fye) != 4:
+        return False
+    try:
+        return datetime.strptime("2000" + fye, "%Y%m%d").month != 12
+    except ValueError:
+        return False
 
 
 def _better(c: str, meta: dict, picked: list[str]) -> bool:
     divs = {sic_division(meta[p].get("sic")) for p in picked}
-    non_dec = sum(meta[p].get("fiscal_year_end") not in (None, "1231") for p in picked)
-    new_div = sic_division(meta[c].get("sic")) not in divs
-    needs_fy = non_dec < MIN_NON_DECEMBER and meta[c].get("fiscal_year_end") not in (None, "1231")
+    non_dec = sum(non_december(meta[p]) for p in picked)
+    new_div = sic_division(meta[c].get("sic")) not in (divs | {"unknown"})
+    needs_fy = non_dec < MIN_NON_DECEMBER and non_december(meta[c])
     return new_div or needs_fy
 
 
@@ -241,6 +254,7 @@ def select(
     for t, _f in sorted(pool):
         c = _cik(meta, t)
         if not c:
+            dropped.append({"ticker": t, "reason": "no_pool_cik"})
             continue
         if c in blocked:
             dropped.append({"ticker": t, "cik": c, "reason": "confirmatory_issuer"})
@@ -261,8 +275,8 @@ def select(
             if not left:
                 raise SystemExit(f"stratum {s} has fewer than {per_stratum} usable candidates")
             picked.append(next((c for c in left if _better(c, meta, picked)), left[0]))
-    divs = sorted({sic_division(meta[p].get("sic")) for p in picked})
-    non_dec = sorted(p for p in picked if meta[p].get("fiscal_year_end") not in (None, "1231"))
+    divs = sorted({sic_division(meta[p].get("sic")) for p in picked} - {"unknown"})
+    non_dec = sorted(p for p in picked if non_december(meta[p]))
     if len(divs) < MIN_DIVISIONS or len(non_dec) < MIN_NON_DECEMBER:
         raise SystemExit(f"quotas not met: divisions {divs}, non-December fiscal years {non_dec}")
     ex = excluded() | {t for t, _ in pool}
@@ -271,8 +285,18 @@ def select(
     for r in sorted(gc_rows, key=lambda r: (r["filed"] or "", r["accession"], r["ticker"])):
         c = _cik(meta, r["ticker"], r.get("cik"))
         if r["ticker"] in ex or not c or c in used_ciks or c in seen_cik or r["accession"] in seen_acc:
-            if c and c in seen_cik and r["ticker"] not in ex:
-                dropped.append({"ticker": r["ticker"], "cik": c, "reason": "same_issuer_going_concern"})
+            reason = (
+                "excluded_ticker"
+                if r["ticker"] in ex
+                else "missing_cik"
+                if not c
+                else "excluded_issuer"
+                if c in used_ciks
+                else "same_issuer_going_concern"
+                if c in seen_cik
+                else "duplicate_accession"
+            )
+            dropped.append({**r, "reason": reason})
             continue
         seen_cik.add(c)
         seen_acc.add(r["accession"])
@@ -282,6 +306,7 @@ def select(
     for r in gc_cand:
         m = meta.get(r["ticker"], {})
         if str(m.get("sic")) == "6770" or not m.get("cik"):
+            dropped.append({**r, "reason": "sic_6770" if str(m.get("sic")) == "6770" else "no_gc_meta"})
             continue
         gc_pick.append(r)
         if len(gc_pick) == n_gc:
@@ -360,10 +385,8 @@ def check_built(sample_dir: Path, items: list[dict], meta: dict, exclude_ciks=fr
         problems.append("ticker on the confirmatory, Track A or AI-infra list")
     n_gc = sum(i["accession"] in gc_acc for i in periodic)
     routine = [i for i in periodic if i["accession"] not in gc_acc]
-    divs = sorted({sic_division(meta.get(i["ticker"], {}).get("sic")) for i in routine})
-    non_dec = sorted(
-        i["ticker"] for i in routine if meta.get(i["ticker"], {}).get("fiscal_year_end") not in (None, "1231")
-    )
+    divs = sorted({sic_division(meta.get(i["ticker"], {}).get("sic")) for i in routine} - {"unknown"})
+    non_dec = sorted(i["ticker"] for i in routine if non_december(meta.get(i["ticker"], {})))
     rules = manifest.get("rules", {})
     want_gc, per = rules.get("n_going_concern", N_GOING_CONCERN), rules.get("per_stratum", PER_STRATUM)
     if n_gc < want_gc:
@@ -424,7 +447,7 @@ def write(out: Path, sel: dict, pool_path: Path, meta: dict, gc_rows: list[dict]
     (out / "sample_manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True))
 
 
-def main(argv=None):
+def main(argv=None, *, source=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--pool", default=str(HERE / "pool.txt"))
     ap.add_argument("--out", default="runs/ai/x1_pilot")
@@ -452,7 +475,7 @@ def main(argv=None):
     if gc_path.exists():
         gc_rows = json.loads(gc_path.read_text())
     else:
-        gc_rows = fetch_gc(a.start, a.end)
+        gc_rows = fetch_gc(a.start, a.end, source=source)
         gc_path.parent.mkdir(parents=True, exist_ok=True)
         gc_path.write_text(json.dumps(gc_rows, indent=1))
     meta_path = Path(a.meta_cache) if a.meta_cache else out / "meta.json"
@@ -460,9 +483,12 @@ def main(argv=None):
     want = [t for t, _ in pool] + sorted({r["ticker"] for r in gc_rows} - excluded())
     missing = [t for t in want if t not in meta]
     if missing:
-        meta.update(fetch_meta(missing[:200]))  # going-concern names past 200 are not needed
+        meta.update(fetch_meta(missing[:200], source))  # preserve the original metadata window
         meta_path.parent.mkdir(parents=True, exist_ok=True)
         meta_path.write_text(json.dumps(meta, indent=1, sort_keys=True))
+    if source:
+        tmap = _x1_build_dataset().ticker_map(source.json)
+        (out / "ticker_map.json").write_text(json.dumps(tmap, sort_keys=True))
     sel = select(
         pool,
         meta,
@@ -475,7 +501,7 @@ def main(argv=None):
         f"{len(sel['primary'])} companies ({N_GOING_CONCERN} going-concern), divisions "
         f"{sel['coverage']['divisions']}, non-December fiscal years "
         f"{sel['coverage']['non_december_fiscal_year']}."
-        f" {len(sel['dropped'])} tickers dropped as a repeated or confirmatory issuer."
+        f" {len(sel['dropped'])} exclusions logged."
         f" Next: build_dataset.py --tickers {out / 'pilot_tickers.txt'} --out {out} "
         f"--target {len(sel['primary'])} --seed {a.seed}"
     )

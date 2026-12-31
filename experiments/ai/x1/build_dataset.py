@@ -87,16 +87,16 @@ def ticker_list(path: Path) -> tuple[list[str], list[str]]:
     return primary, reserve
 
 
-def ticker_map() -> dict[str, str]:
-    data = get_json("https://www.sec.gov/files/company_tickers.json")
+def ticker_map(read_json=None) -> dict[str, str]:
+    data = (read_json or get_json)("https://www.sec.gov/files/company_tickers.json")
     return {v["ticker"].upper(): f"{int(v['cik_str']):010d}" for v in data.values()}
 
 
-def pick_filing(cik: str, start: str, end: str, rng: random.Random, pin: str = ""):
+def pick_filing(cik: str, start: str, end: str, rng: random.Random, pin: str = "", *, read_json=None):
     """One seeded 10-Q or 10-K filed in [start, end] and its earnings release. ``pin`` (an accession
     number, from a ``TICKER=ACCESSION`` line) takes that filing instead: the X1 pilot pins the
     going-concern filing its sample procedure found, so the rare case is the document sent."""
-    sub = get_json(f"https://data.sec.gov/submissions/CIK{cik}.json")["filings"]["recent"]
+    sub = (read_json or get_json)(f"https://data.sec.gov/submissions/CIK{cik}.json")["filings"]["recent"]
     items = sub.get("items", [""] * len(sub["form"]))
     reports = sub.get("reportDate", [""] * len(sub["form"]))
     rows = list(
@@ -137,11 +137,12 @@ def doc_url(cik: str, acc: str, name: str) -> str:
 
 def exhibit_991(cik: str, acc: str) -> str | None:
     idx = get_json(doc_url(cik, acc, "index.json"))
+    matches = []
     for it in idx.get("directory", {}).get("item", []):
         n = it["name"].lower()
-        if "ex99" in n.replace("-", "").replace("_", "") and n.endswith((".htm", ".html", ".txt")):
-            return doc_url(cik, acc, it["name"])
-    return None
+        if re.search(r"ex(?:hibit)?[._-]?99[._-]?0?1(?!\d)", n) and n.endswith((".htm", ".html", ".txt")):
+            matches.append(doc_url(cik, acc, it["name"]))
+    return matches[0] if len(matches) == 1 else None
 
 
 # Revision 5.5: durations, in days, that make a fact the current period's value for each kind of
@@ -248,7 +249,9 @@ def _label_ok(v: dict, form: str) -> bool:
     return year in ((fy, fy + 1) if fp == "FY" else (fy - 1, fy, fy + 1))
 
 
-def xbrl_select(cik: str, acc: str, report_date: str | None = None, form: str | None = None):
+def xbrl_select(
+    cik: str, acc: str, report_date: str | None = None, form: str | None = None, *, read_json=None
+):
     """Gold candidates for one filing and the fields left out, with the reason for each.
 
     Revision 5.5. Every concept listed for a field is searched, not only the first one that has any
@@ -258,7 +261,7 @@ def xbrl_select(cik: str, acc: str, report_date: str | None = None, form: str | 
     that context (across concepts or repeated facts) are ambiguous and left out, as is a fact whose
     fy/fp disagree with the form or the dates. Prior-year values therefore never carry this
     period's label."""
-    facts = get_json(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json")["facts"]
+    facts = (read_json or get_json)(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json")["facts"]
     end = _period_end(facts, acc, report_date)
     out, unresolved = {}, []
     if end is None:
@@ -373,7 +376,7 @@ def _ask(fid: str, fact: dict) -> str:
     return f"for the period from {fact['start']} to {fact['end']}"
 
 
-def main(argv=None):
+def main(argv=None, *, source=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--tickers", required=True)
     ap.add_argument("--out", default="runs/ai/x1")
@@ -387,7 +390,9 @@ def main(argv=None):
     rng = random.Random(a.seed)
     out = Path(a.out)
     (out / "docs").mkdir(parents=True, exist_ok=True)
-    tmap = ticker_map()
+    read = source.text if source else get
+    read_json = source.json if source else get_json
+    tmap = ticker_map(read_json) if source else ticker_map()
     primary, reserve = ticker_list(Path(a.tickers))
     items, gold, skipped, xbrl_left_out = [], {}, [], []
     companies, seen_ciks = 0, set()
@@ -402,29 +407,37 @@ def main(argv=None):
         if cik in seen_ciks:  # revision 5.5: another share class or warrant of a kept issuer
             skipped.append({"ticker": t, "reason": "same_issuer"})
             continue
-        f, rel = pick_filing(cik, a.start, a.end, rng, pin)
+        f, rel = pick_filing(cik, a.start, a.end, rng, pin, read_json=read_json)
         if f is None:
             skipped.append({"ticker": t, "reason": "no_filing"})
             continue
-        full = html_to_text(get(doc_url(cik, f[2], f[3])))
+        url = doc_url(cik, f[2], f[3])
+        full = html_to_text(read(url))
         text, cut = select_text(full, a.max_chars)
         if is_track_a(t, text):
-            skipped.append({"ticker": t, "reason": "names_track_a"})
+            trace = {"url": url, "accession": f[2]} if source else {}
+            skipped.append({"ticker": t, "reason": "names_track_a", **trace})
             continue
-        facts, unresolved = xbrl_select(cik, f[2], f[4], f[0])
+        facts, unresolved = xbrl_select(cik, f[2], f[4], f[0], read_json=read_json)
         if unresolved:
             xbrl_left_out.append({"ticker": t, "accession": f[2], "fields": unresolved})
         cid = f"{t}-{f[1]}"
         docs = [("periodic", f, text, len(full), cut)]
         if rel:
-            u = exhibit_991(cik, rel[2])
+            u = source.exhibit(cik, rel[2]) if source else exhibit_991(cik, rel[2])
             if u:
-                rfull = html_to_text(get(u))
+                rfull = html_to_text(read(u))
                 rtext, rcut = select_text(rfull, a.max_chars)
                 if is_track_a(t, rtext):
-                    skipped.append({"ticker": t, "reason": "release_names_track_a"})
+                    skipped.append(
+                        {"ticker": t, "reason": "release_names_track_a", "accession": rel[2], "url": u}
+                    )
                 else:
                     docs.append(("release", rel, rtext, len(rfull), rcut))
+            else:
+                skipped.append({"ticker": t, "reason": "no_unique_text_exhibit_99_1", "accession": rel[2]})
+        elif source:
+            skipped.append({"ticker": t, "reason": "no_2.02_in_window", "periodic_accession": f[2]})
         companies += 1
         seen_ciks.add(cik)
         for kind, src, txt, n_full, was_cut in docs:
@@ -440,6 +453,10 @@ def main(argv=None):
                     "form": src[0],
                     "filed": src[1],
                     "accession": src[2],
+                    "source_url": url if kind == "periodic" else u,
+                    "report_end": f[4],
+                    "periodic_form": f[0],
+                    "periodic_accession": f[2],
                     "file": f"docs/{did}.txt",
                     "chars_full": n_full,
                     "chars_sent": len(txt),

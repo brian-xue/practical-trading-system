@@ -34,8 +34,10 @@ Google. M4 buys $5.00 each from Anthropic and Google after using available credi
 Token estimates remain $1.23 typical and $3.33 upper for the pilot ($5.06 upper
 with the optional arm), and $18.39 typical and $38.07 upper for the five months.
 
-**Drive sync pending.** Once editing access is available, update the existing
-Drive copy of the checklist from the linked file, including sections 2 and 3.
+**Drive copy checked on 2026-12-31.** Use `EXECUTION_CHECKLIST_REV5_7.md` in
+the Phase 6–7 folder. Its contents, including sections 2 and 3, match the
+repository checklist. The older Drive file named `EXECUTION_CHECKLIST_REV5_4.md`
+still has the obsolete amounts because the connection cannot replace it.
 
 ## Offline verification
 
