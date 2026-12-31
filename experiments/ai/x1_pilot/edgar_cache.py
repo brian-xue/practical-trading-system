@@ -15,7 +15,35 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from dotenv import dotenv_values
+
 HOSTS = {"www.sec.gov", "data.sec.gov", "efts.sec.gov"}
+ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
+
+
+def sec_user_agent(*, interactive: bool = False) -> tuple[str, str]:
+    """Resolve the contact without exporting the repository's other settings or logging the value."""
+    agent = os.environ.get("SEC_USER_AGENT", "").strip()
+    source = "environment"
+    if not agent and ENV_FILE.is_file():
+        try:
+            agent = (dotenv_values(ENV_FILE, encoding="utf-8-sig").get("SEC_USER_AGENT") or "").strip()
+        except (OSError, UnicodeError):
+            raise SystemExit(
+                "Cannot read the repository .env as UTF-8. Check file permissions and encoding."
+            ) from None
+        source = "repository .env"
+    if not agent and interactive and sys.stdin.isatty():
+        agent = getpass.getpass("SEC User-Agent (your name and contact email, hidden): ").strip()
+        source = "prompt"
+    if not agent:
+        raise SystemExit("SEC_USER_AGENT is missing or empty. Set it in the repository .env or shell.")
+    if not agent.isascii() or not agent.isprintable():
+        raise SystemExit(f"SEC_USER_AGENT from {source} must be a single line of printable ASCII.")
+    # A contact can stand alone or appear inside a client identifier, e.g. App/1.0 (email).
+    if not re.search(r"[\w.+%-]+@[\w-]+(?:\.[\w-]+)+", agent):
+        raise SystemExit(f"SEC_USER_AGENT from {source} needs a contact email. Check that setting locally.")
+    return agent, source
 
 
 def sha(data: bytes) -> str:
@@ -46,16 +74,14 @@ class Archive:
         self.offline = offline
         self.entries = {}
         self.last = 0.0
-        self.agent = os.environ.get("SEC_USER_AGENT", "").strip()
+        self.agent = None
         self.opener = urllib.request.build_opener(NoRedirect())
 
     def download(self, url):
         if self.offline:
             raise SystemExit(f"Offline cache miss for {url}")
-        if not self.agent and sys.stdin.isatty():
-            self.agent = getpass.getpass("SEC User-Agent (your name and contact email, hidden): ").strip()
-        if not re.fullmatch(r"[ -~]+ [^\s@]+@[^\s@]+\.[^\s@]+", self.agent):
-            raise SystemExit("Set SEC_USER_AGENT to your name and contact email in ASCII before fetching.")
+        if self.agent is None:
+            self.agent, _ = sec_user_agent(interactive=True)
         req = urllib.request.Request(url, headers={"User-Agent": self.agent, "Accept-Encoding": "identity"})
         for attempt in range(3):
             time.sleep(max(0, 0.25 - (time.monotonic() - self.last)))

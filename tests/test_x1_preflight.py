@@ -15,6 +15,7 @@ from test_x1_pilot_dryrun import _company, _fake_world
 PILOT = Path(__file__).resolve().parents[1] / "experiments/ai/x1_pilot"
 sys.path.insert(0, str(PILOT))
 
+import edgar_cache
 import evidence
 import preflight as pf
 from edgar_cache import Archive, load
@@ -234,6 +235,64 @@ def test_conflict_with_release_withholds_provisional_score():
     rows = [row("periodic", 20), row("release", 23)]
     assert pf.diag.cross_documents(rows)[0]["comparison"] == "potential_conflict"
     assert all(r["regex_score"]["outcome"] == "unscored" for r in rows)
+
+
+@pytest.mark.parametrize(
+    "agent",
+    [
+        "analyst@example.invalid",
+        "Test Analyst analyst@example.invalid",
+        "Project/1.0 (contact: analyst+data@example.invalid) research",
+    ],
+)
+def test_contact_from_repo_dotenv_reaches_request(tmp_path, monkeypatch, agent, capsys):
+    from unittest.mock import MagicMock
+
+    path = tmp_path / ".env"
+    path.write_text(f'\ufeffexport SEC_USER_AGENT="{agent}" # local only\nX1_UNRELATED=test-secret\n')
+    monkeypatch.setattr(edgar_cache, "ENV_FILE", path)
+    monkeypatch.delenv("SEC_USER_AGENT", raising=False)
+    monkeypatch.delenv("X1_UNRELATED", raising=False)
+    monkeypatch.setattr(edgar_cache.getpass, "getpass", lambda *_: pytest.fail("unexpected prompt"))
+    monkeypatch.setattr(sys, "argv", ["preflight.py", "--check-config"])
+    pf.main()
+    out, err = capsys.readouterr()
+    assert "repository .env" in out and agent not in out + err and "test-secret" not in out + err
+    assert "X1_UNRELATED" not in edgar_cache.os.environ
+    assert "SEC_USER_AGENT" not in edgar_cache.os.environ
+    cache = Archive(tmp_path / "cache")
+    opener = MagicMock()
+    resp = opener.return_value.__enter__.return_value
+    resp.status, resp.read.return_value = 200, b"{}"
+    monkeypatch.setattr(cache.opener, "open", opener)
+    cache.read("https://www.sec.gov/files/company_tickers.json")
+    assert opener.call_args.args[0].get_header("User-agent") == agent
+    assert all(agent.encode() not in p.read_bytes() for p in cache.folder.iterdir())
+
+
+def test_contact_precedence_and_empty_fallback(tmp_path, monkeypatch):
+    path = tmp_path / ".env"
+    monkeypatch.setattr(edgar_cache, "ENV_FILE", path)
+    path.write_text("SEC_USER_AGENT=Test User file@example.invalid\n")
+    monkeypatch.setenv("SEC_USER_AGENT", "shell@example.invalid")
+    assert pf.sec_user_agent() == ("shell@example.invalid", "environment")
+    monkeypatch.setenv("SEC_USER_AGENT", "  ")
+    assert pf.sec_user_agent() == ("Test User file@example.invalid", "repository .env")
+    path.write_text("SEC_USER_AGENT=\n")
+    with pytest.raises(SystemExit, match="missing or empty"):
+        pf.sec_user_agent()
+
+
+@pytest.mark.parametrize(
+    "invalid", ["private-no-email", "私有 test@example.invalid", "test@example.invalid\r\nX-Other: secret"]
+)
+def test_contact_invalid_before_network_and_redacted(tmp_path, monkeypatch, invalid):
+    monkeypatch.setenv("SEC_USER_AGENT", invalid)
+    cache = Archive(tmp_path)
+    monkeypatch.setattr(cache.opener, "open", lambda *a, **kw: pytest.fail("network"))
+    with pytest.raises(SystemExit, match="SEC_USER_AGENT from environment") as exc:
+        cache.download("https://www.sec.gov/files/company_tickers.json")
+    assert invalid not in str(exc.value)
 
 
 def test_contact_never_written_and_rate_limit_stops(tmp_path, monkeypatch):

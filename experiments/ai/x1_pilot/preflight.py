@@ -22,7 +22,7 @@ import make_subset
 import select_sample as select
 import tag_cases
 from costing import economics
-from edgar_cache import Archive, load, save, sha
+from edgar_cache import Archive, load, save, sec_user_agent, sha
 from reporting import review_files, write_report
 
 WORK = ROOT / "runs/ai/x1_preflight"
@@ -222,8 +222,14 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--offline", action="store_true", help="Replay the SEC cache to a separate tree.")
     mode.add_argument("--plan", action="store_true", help="Print design and cost assumptions only.")
+    mode.add_argument(
+        "--check-config", action="store_true", help="Check SEC contact locally without printing it."
+    )
     opts = parser.parse_args()
-    if opts.plan:
+    if opts.check_config:
+        _, source = sec_user_agent()
+        print(f"SEC_USER_AGENT OK (source: {source}). No SEC requests made.")
+    elif opts.plan:
         print(json.dumps(plan(), indent=2, sort_keys=True))
     else:
         run(WORK, opts.offline)

@@ -78,15 +78,19 @@ The repeated fields, issuer clusters and 14-company limit preclude adoption clai
 
 ## Verification
 
-The offline suite reported 230 passes and eight multiprocessing deprecation
+The offline suite reported 237 passes and eight multiprocessing deprecation
 warnings. The tests include a complete fixture build and cache replay, rate-limit
 refusal, sample rejection, owner-edit protection, period/scale checks, retained
-digits with a lost table and paired conflicts. To rerun in the repository use
+digits with a lost table, paired conflicts, SEC contact loading, redaction and
+header validation. To rerun in the repository use
 
 ```sh
 uv run --frozen --extra dev --with jsonschema==4.25.1 python -m pytest -q -ra tests/test_ai_eval*.py tests/test_x1_pilot*.py tests/test_x1_preflight.py tests/test_p6_ai_costs.py
 ```
 
 The existing runner imports jsonschema, which is absent from the project dependencies.
-The Mac launcher supplies it explicitly and uses the project's locked NumPy version.
+The Mac launcher supplies it explicitly and uses the project's locked versions of
+NumPy and python-dotenv. The SEC client accepts a contact email anywhere in a
+printable ASCII identifier. It loads the repository setting only when the exported
+value is empty or absent. It leaves other file settings out of the process environment.
 No test validates live SEC layouts, live inference, provider billing or trading outcomes.

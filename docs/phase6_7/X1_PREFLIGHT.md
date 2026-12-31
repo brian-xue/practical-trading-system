@@ -31,16 +31,24 @@ queries and assumptions. No issuer has been selected or manually labelled.
 
 ## Run once on the Mac
 
-Use the updated branch or the extracted X1 source bundle. From its root, with
+From your existing checkout on `research/phase6-7-selection-options`, with
 [uv](https://docs.astral.sh/uv/) available, run
 
 ```sh
-bash scripts/x1_preflight_mac.sh
+git pull --ff-only && bash scripts/x1_preflight_mac.sh
 ```
 
-It uses Python 3.12 and pins the two external packages needed by this path. When prompted,
-type your name followed by a space and your contact email in ASCII. An existing
-`SEC_USER_AGENT` works too. The contact is sent only as the SEC request identity.
+The launcher uses Python 3.12. A nonempty exported `SEC_USER_AGENT` takes priority.
+Otherwise the preflight reads that setting from the repository's `.env` using
+python-dotenv. There is no need to set `UV_ENV_FILE`. Use a single printable ASCII
+line with a real contact email. The usual form is `SEC_USER_AGENT="Your Name you@example.com"`.
+The parser also accepts an email alone or a contact inside a project identifier.
+Only an interactive run without either setting prompts for a contact on a cache miss.
+
+For a local check, run `bash scripts/x1_preflight_mac.sh --check-config`. It reports
+the source or a configuration error without printing the value or contacting the SEC.
+If a stale shell value masks the file, use `unset SEC_USER_AGENT` in that shell.
+Keep the file and contact private. The contact is sent only as the SEC request identity.
 The collector needs no model keys and makes no inference calls. It uses one process,
 spaces fresh requests by at least 250 ms, stops on refusal or throttling, and preserves
 validated responses and retrieval times. If throttled, respect SEC's wait instructions
