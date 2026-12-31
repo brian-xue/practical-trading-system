@@ -18,6 +18,7 @@ sys.path.insert(0, str(PILOT))
 import edgar_cache
 import evidence
 import preflight as pf
+import publish_summary as pub
 from edgar_cache import Archive, load
 
 
@@ -330,3 +331,128 @@ def test_number_retained_but_statement_cut():
     row = pf.diag.assess("revenue", f, [], "", text, full, full, [], rows)
     assert row["issue"] == "table_lost_despite_number_hit" and row["review"] == "verify"
     assert row["rendering"] == "in_input"
+
+
+@pytest.fixture
+def checkout(tmp_path, monkeypatch):
+    """Use a real local bare remote. Never change the project checkout or access GitHub."""
+    root, remote = tmp_path / "mac", tmp_path / "origin.git"
+    root.mkdir()
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    pub.git(root, "init", "--bare", "-q", str(remote))
+    pub.git(root, "init", "-q", "-b", pub.BRANCH)
+    pub.git(root, "config", "user.name", "Test")
+    pub.git(root, "config", "user.email", "test@example.invalid")
+    pub.git(root, "remote", "add", "origin", str(remote))
+    pub.git(root, "commit", "--allow-empty", "-m", "initial")
+    pub.git(root, "push", "-q", "origin", "HEAD:" + pub.REF)
+    monkeypatch.setattr(pub, "ORIGINS", {str(remote)})
+    monkeypatch.setattr(pf, "ROOT", root)
+    monkeypatch.setattr(pf, "WORK", root / "runs/ai/x1_preflight")
+    monkeypatch.setattr(pf, "inputs", lambda: {})
+    monkeypatch.setattr(Archive, "download", transport())
+    monkeypatch.setattr(sys, "argv", ["preflight.py", "--publish"])
+    return root, remote
+
+
+def test_public_summary_only_and_reuse(checkout, monkeypatch, capsys):
+    root, remote = checkout
+    marker = "private-owner@example.invalid"
+    (root / ".env").write_text("SEC_USER_AGENT=" + marker)
+    (root / "unrelated.txt").write_text(marker)
+    pub.git(root, "add", "unrelated.txt")
+    pf.main()
+    first = pub.remote_head(root)
+    path = str(pub.REPORT)
+    assert pub.git(remote, "ls-tree", "-r", "--name-only", first).splitlines() == [path]
+    body = pub.git(remote, "show", first + ":" + path)
+    assert "196/196" in body and "www.sec.gov/Archives/" in body and "C cheap then mid" in body
+    assert "not_detected" in body and "provisional_match" in body
+    assert not any(
+        k in body for k in (marker, "We expect improved demand", "prediction", "GC1", "sample_manifest")
+    )
+    assert pub.git(root, "diff", "--cached", "--name-only").splitlines() == ["unrelated.txt"]
+    assert "X1 summary on GitHub" in capsys.readouterr().out
+    monkeypatch.setattr(pf, "run", lambda *_: pytest.fail("Completed results must be reused"))
+    results = pf.WORK / "results"
+    for file in (
+        "pilot/labels.csv",
+        "analysis/REPORT.md",
+        "analysis/provisional.json",
+        "analysis/triage.csv",
+    ):
+        (results / file).write_text(marker)
+    for file in ("manifest", "coverage", "economics"):
+        src = results / f"analysis/{file}.json"
+        data = load(src)
+        data["notes"] = marker
+        if file == "manifest":
+            data["documents"][0].update(issuer=marker, source_url=marker)
+        if file == "coverage":
+            data["all"]["issues"][marker] = 123
+        src.write_text(json.dumps(data))
+    pf.main()
+    assert pub.remote_head(root) == first
+    assert (root / pub.REPORT).read_text() == body
+    assert (results / "pilot/labels.csv").read_text() == marker
+    assert marker not in capsys.readouterr().out
+    (root / pub.REPORT).write_text(marker)
+    with pytest.raises(SystemExit, match="Preserving local edits"):
+        pf.main()
+    assert (root / pub.REPORT).read_text() == marker
+    assert pub.remote_head(root) == first
+
+
+def test_publish_retry_after_push_failure(checkout):
+    root, remote = checkout
+    before = pub.remote_head(root)
+    pub.git(remote, "config", "receive.denyNonFastForwards", "true")
+    hook = remote / "hooks/pre-receive"
+    hook.write_text("#!/bin/sh\nexit 1\n")
+    hook.chmod(0o755)
+    with pytest.raises(SystemExit, match="retry --publish"):
+        pf.main()
+    pending = pub.git(root, "rev-parse", "HEAD").strip()
+    assert pending != before == pub.remote_head(root)
+    hook.write_text("#!/bin/sh\nexit 0\n")
+    pf.main()
+    assert pub.remote_head(root) == pending
+    pub.git(root, "commit", "--allow-empty", "-m", "unrelated local commit")
+    with pytest.raises(SystemExit, match="Local history"):
+        pf.main()
+    assert pub.remote_head(root) == pending
+
+
+def test_publish_refuses_wrong_checkout_before_fetching(checkout):
+    root, _ = checkout
+    pub.git(root, "switch", "-qc", "another-branch")
+    with pytest.raises(SystemExit, match="repository root"):
+        pf.main()
+    pub.git(root, "switch", "-q", pub.BRANCH)
+    pub.git(root, "remote", "set-url", "--push", "origin", "/unexpected/remote.git")
+    with pytest.raises(SystemExit, match="single origin"):
+        pf.main()
+    assert not pf.WORK.exists()
+
+
+def test_publish_requires_complete_results_and_strict_public_identifiers(checkout):
+    root, _ = checkout
+    before = pub.remote_head(root)
+    folder = pf.WORK / "results/analysis"
+    folder.mkdir(parents=True)
+    with pytest.raises(SystemExit, match="Incomplete"):
+        pf.main()
+    example = root / "example"
+    pf.run(example)
+    src = example / "results/analysis/manifest.json"
+    for key, value in (("accession", "private@example.invalid"), ("sic", "1000|owner"), ("pinned", False)):
+        data = json.loads(src.read_text())
+        next(d for d in data["documents"] if d["pinned"])[key] = value
+        (folder / "manifest.json").write_text(json.dumps(data))
+        for filename in ("coverage.json", "economics.json"):
+            (folder / filename).write_bytes((src.parent / filename).read_bytes())
+        with pytest.raises(SystemExit, match="invalid X1 results"):
+            pf.main()
+    assert not (root / pub.REPORT).exists()
+    assert pub.remote_head(root) == before

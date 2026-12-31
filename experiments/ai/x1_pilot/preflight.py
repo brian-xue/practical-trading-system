@@ -19,6 +19,7 @@ sys.path.insert(0, str(HERE.parent))
 
 import diagnostics as diag
 import make_subset
+import publish_summary
 import select_sample as select
 import tag_cases
 from costing import economics
@@ -223,6 +224,11 @@ def main():
     mode.add_argument("--offline", action="store_true", help="Replay the SEC cache to a separate tree.")
     mode.add_argument("--plan", action="store_true", help="Print design and cost assumptions only.")
     mode.add_argument(
+        "--publish",
+        action="store_true",
+        help="Reuse completed results or run once, then push a public summary to the research branch.",
+    )
+    mode.add_argument(
         "--check-config", action="store_true", help="Check SEC contact locally without printing it."
     )
     opts = parser.parse_args()
@@ -231,6 +237,14 @@ def main():
         print(f"SEC_USER_AGENT OK (source: {source}). No SEC requests made.")
     elif opts.plan:
         print(json.dumps(plan(), indent=2, sort_keys=True))
+    elif opts.publish:
+        publish_summary.check_checkout(ROOT)
+        results = WORK / "results"
+        if not results.exists():
+            run(WORK)
+        else:
+            print("Reusing completed X1 results. No SEC requests.")
+        publish_summary.publish(ROOT, results / "analysis")
     else:
         run(WORK, opts.offline)
 

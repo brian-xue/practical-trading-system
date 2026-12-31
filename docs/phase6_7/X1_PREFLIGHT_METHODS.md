@@ -3,7 +3,7 @@
 ## Design held fixed
 
 This exploratory workflow reuses the pilot selector, X1 builder, built-sample
-checks, scorer, tags, hard-document ranking, prompts and prices. The only new
+checks, scorer, tags, hard-document ranking, prompts and prices. The local
 output tree is `runs/ai/x1_preflight`. Nothing populates `gold.json` or
 `protocol.lock`. The real pilot, all thresholds and the confirmatory list are unchanged.
 
@@ -76,13 +76,29 @@ samples only candidate rows with an input hit. It cannot measure omitted fields.
 Show denominators and concrete passages before any inference about reliability.
 The repeated fields, issuer clusters and 14-company limit preclude adoption claims.
 
+## Optional public summary
+
+`--publish` reads only the completed analysis manifest, coverage and economics
+JSON files. It checks the pilot quotas and document counts, then renders fixed
+fields and validated SEC identifiers in a separate Markdown file. The report
+shows provisional denominators and issue counts by filing. It omits raw values,
+quotes, source paths from the input, personal settings and all owner worksheets.
+The SEC links are built from CIKs and accession numbers. The private manifest
+remains the record of exact timestamps, exclusions and hashes.
+
+The publisher checks the repository and research branch and restricts the push
+to a single report commit directly above the remote head. It never force-pushes.
+The plan, offline replay and incomplete attempts cannot be published this way.
+
 ## Verification
 
-The offline suite reported 237 passes and eight multiprocessing deprecation
+The offline suite reported 241 passes and eight multiprocessing deprecation
 warnings. The tests include a complete fixture build and cache replay, rate-limit
 refusal, sample rejection, owner-edit protection, period/scale checks, retained
 digits with a lost table, paired conflicts, SEC contact loading, redaction and
-header validation. To rerun in the repository use
+header validation. Local Git tests cover publication, retries, preservation of
+unrelated staged files, invalid inputs and incorrect destinations.
+To rerun in the repository use
 
 ```sh
 uv run --frozen --extra dev --with jsonschema==4.25.1 python -m pytest -q -ra tests/test_ai_eval*.py tests/test_x1_pilot*.py tests/test_x1_preflight.py tests/test_p6_ai_costs.py

@@ -29,14 +29,28 @@ queries and assumptions. No issuer has been selected or manually labelled.
 | Derived workload, retry risk and holds | Design projection only | economics.json |
 | Exceptions and decision | Review pending | triage.csv, DECISION.md |
 
-## Run once on the Mac
+## Run and share the summary from the Mac
 
 From your existing checkout on `research/phase6-7-selection-options`, with
-[uv](https://docs.astral.sh/uv/) available, run
+[uv](https://docs.astral.sh/uv/) available and GitHub push access, run
 
 ```sh
-git pull --ff-only && bash scripts/x1_preflight_mac.sh
+git pull --ff-only && bash scripts/x1_preflight_mac.sh --publish
 ```
+
+`--publish` reuses a completed `runs/ai/x1_preflight/results/` or runs the free
+collection and analysis first. It commits and pushes just
+`docs/phase6_7/results/x1_preflight_summary.md` to the same research branch.
+The repository is **public**. The file includes counts, filing identifiers,
+links, diagnostic categories, workload and cost estimates. Normal Git author
+metadata is public too. Raw filings, contact settings, individual predictions,
+labels, excerpts and notes stay local. Omit `--publish` for local collection only.
+
+The line `X1 summary on GitHub` confirms publication. Tell the analyst the
+summary is ready. No archive or file transfer is needed. Leave the public
+summary closed until blind review is complete. If the push fails, restore
+GitHub access and rerun the same command. A matching summary is reused.
+The publisher stops on unrelated local commits or edits to the report.
 
 The launcher uses Python 3.12. A nonempty exported `SEC_USER_AGENT` takes priority.
 Otherwise the preflight reads that setting from the repository's `.env` using
@@ -59,8 +73,8 @@ When collection succeeds, open **`runs/ai/x1_preflight/results/REVIEW.md` first*
 Leave the analysis closed until completing the blind passes. A second invocation
 preserves completed files. Add `--offline` for a separate `replay/` from the same
 `cache/` without SEC requests, or `--plan` for the input-free projection.
-Keep the folder local. All generated data are under ignored `runs/`. No action
-writes to the confirmatory study or a live trading system.
+Keep the folder local. The private working files stay under ignored `runs/`.
+No action writes to the confirmatory study or a live trading system.
 
 ## Interpretation of the free baseline
 
