@@ -2,8 +2,12 @@
 
 31 December 2026 · Phase 6 · [Mac summary at 062d8dc](https://github.com/brian-xue/practical-trading-system/blob/062d8dcd61ac2a62ab6e94019be739076d912ae6/docs/phase6_7/results/x1_preflight_summary.md) · [Decision](X1_PREFLIGHT_DECISION.md)
 
-**Revise the free extraction step before comparing models.** The strongest
-immediate return is likely to come from retaining statement headers and
+**Follow-up.** The [Luna analysis](X1_LUNA_ANALYSIS.md) covers the subsequent
+local pass on all 26 original inputs. See the [updated decision](X1_PREFLIGHT_DECISION.md)
+for priorities after that run. The sections below preserve the initial baseline.
+
+**Initial recommendation.** Revise the free extraction step before comparing
+models. The strongest immediate return is likely to come from retaining statement headers and
 matching dates, units and rows. Of 120 numeric questions with a candidate
 spelling in the input, the table reader could not find or interpret the
 row in 101. Only 16 have provisional support. No human labels or paid
