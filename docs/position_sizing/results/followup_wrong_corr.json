@@ -1,0 +1,254 @@
+{
+ "names": 10,
+ "sharpe_each": 0.3,
+ "vol_each": 0.3,
+ "grid": [
+  {
+   "assumed": 0.0,
+   "true": 0.0,
+   "times_kelly": 1.0,
+   "growth_full": 0.44999999999999996,
+   "growth_half": 0.33749999999999997,
+   "growth_best": 0.44999999999999996,
+   "vol_half": 0.4743416490252569
+  },
+  {
+   "assumed": 0.0,
+   "true": 0.2,
+   "times_kelly": 2.8,
+   "growth_full": -0.3599999999999999,
+   "growth_half": 0.135,
+   "growth_best": 0.1607142857142857,
+   "vol_half": 0.7937253933193771
+  },
+  {
+   "assumed": 0.0,
+   "true": 0.4,
+   "times_kelly": 4.6,
+   "growth_full": -1.1699999999999997,
+   "growth_half": -0.06749999999999995,
+   "growth_best": 0.09782608695652174,
+   "vol_half": 1.0173494974687902
+  },
+  {
+   "assumed": 0.0,
+   "true": 0.6,
+   "times_kelly": 6.3999999999999995,
+   "growth_full": -1.9799999999999998,
+   "growth_half": -0.2699999999999999,
+   "growth_best": 0.0703125,
+   "vol_half": 1.2
+  },
+  {
+   "assumed": 0.0,
+   "true": 0.8,
+   "times_kelly": 8.2,
+   "growth_full": -2.7899999999999996,
+   "growth_half": -0.4725,
+   "growth_best": 0.054878048780487805,
+   "vol_half": 1.3583077707206124
+  },
+  {
+   "assumed": 0.2,
+   "true": 0.0,
+   "times_kelly": 0.35714285714285715,
+   "growth_full": 0.26403061224489793,
+   "growth_half": 0.14636479591836732,
+   "growth_best": 0.44999999999999996,
+   "vol_half": 0.16940773179473462
+  },
+  {
+   "assumed": 0.2,
+   "true": 0.2,
+   "times_kelly": 1.0,
+   "growth_full": 0.1607142857142857,
+   "growth_half": 0.12053571428571427,
+   "growth_best": 0.1607142857142857,
+   "vol_half": 0.28347335475692037
+  },
+  {
+   "assumed": 0.2,
+   "true": 0.4,
+   "times_kelly": 1.6428571428571428,
+   "growth_full": 0.0573979591836735,
+   "growth_half": 0.09470663265306123,
+   "growth_best": 0.09782608695652174,
+   "vol_half": 0.3633391062388536
+  },
+  {
+   "assumed": 0.2,
+   "true": 0.6,
+   "times_kelly": 2.2857142857142856,
+   "growth_full": -0.045918367346938764,
+   "growth_half": 0.06887755102040816,
+   "growth_best": 0.0703125,
+   "vol_half": 0.42857142857142855
+  },
+  {
+   "assumed": 0.2,
+   "true": 0.8,
+   "times_kelly": 2.9285714285714284,
+   "growth_full": -0.14923469387755098,
+   "growth_half": 0.04304846938775511,
+   "growth_best": 0.054878048780487805,
+   "vol_half": 0.48510991811450443
+  },
+  {
+   "assumed": 0.4,
+   "true": 0.0,
+   "times_kelly": 0.2173913043478261,
+   "growth_full": 0.17438563327032136,
+   "growth_half": 0.0925094517958412,
+   "growth_best": 0.44999999999999996,
+   "vol_half": 0.10311774978809933
+  },
+  {
+   "assumed": 0.4,
+   "true": 0.2,
+   "times_kelly": 0.6086956521739131,
+   "growth_full": 0.13610586011342155,
+   "growth_half": 0.08293950850661626,
+   "growth_best": 0.1607142857142857,
+   "vol_half": 0.17254899854769068
+  },
+  {
+   "assumed": 0.4,
+   "true": 0.4,
+   "times_kelly": 1.0,
+   "growth_full": 0.09782608695652174,
+   "growth_half": 0.07336956521739131,
+   "growth_best": 0.09782608695652174,
+   "vol_half": 0.2211629342323457
+  },
+  {
+   "assumed": 0.4,
+   "true": 0.6,
+   "times_kelly": 1.391304347826087,
+   "growth_full": 0.059546313799621935,
+   "growth_half": 0.06379962192816635,
+   "growth_best": 0.0703125,
+   "vol_half": 0.2608695652173913
+  },
+  {
+   "assumed": 0.4,
+   "true": 0.8,
+   "times_kelly": 1.7826086956521738,
+   "growth_full": 0.021266540642722112,
+   "growth_half": 0.054229678638941396,
+   "growth_best": 0.054878048780487805,
+   "vol_half": 0.29528429798274186
+  },
+  {
+   "assumed": 0.6,
+   "true": 0.0,
+   "times_kelly": 0.15625,
+   "growth_full": 0.129638671875,
+   "growth_half": 0.06756591796875,
+   "growth_best": 0.44999999999999996,
+   "vol_half": 0.0741158826601964
+  },
+  {
+   "assumed": 0.6,
+   "true": 0.2,
+   "times_kelly": 0.4375,
+   "growth_full": 0.10986328124999999,
+   "growth_half": 0.0626220703125,
+   "growth_best": 0.1607142857142857,
+   "vol_half": 0.12401959270615269
+  },
+  {
+   "assumed": 0.6,
+   "true": 0.4,
+   "times_kelly": 0.71875,
+   "growth_full": 0.090087890625,
+   "growth_half": 0.05767822265625,
+   "growth_best": 0.09782608695652174,
+   "vol_half": 0.1589608589794985
+  },
+  {
+   "assumed": 0.6,
+   "true": 0.6,
+   "times_kelly": 1.0,
+   "growth_full": 0.0703125,
+   "growth_half": 0.052734375,
+   "growth_best": 0.0703125,
+   "vol_half": 0.1875
+  },
+  {
+   "assumed": 0.6,
+   "true": 0.8,
+   "times_kelly": 1.28125,
+   "growth_full": 0.050537109375,
+   "growth_half": 0.04779052734375,
+   "growth_best": 0.054878048780487805,
+   "vol_half": 0.21223558917509572
+  },
+  {
+   "assumed": 0.8,
+   "true": 0.0,
+   "times_kelly": 0.12195121951219513,
+   "growth_full": 0.10306365258774539,
+   "growth_half": 0.05320493753718025,
+   "growth_best": 0.44999999999999996,
+   "vol_half": 0.05784654256405573
+  },
+  {
+   "assumed": 0.8,
+   "true": 0.2,
+   "times_kelly": 0.34146341463414637,
+   "growth_full": 0.09101725163593098,
+   "growth_half": 0.05019333729922665,
+   "growth_best": 0.1607142857142857,
+   "vol_half": 0.09679577967309477
+  },
+  {
+   "assumed": 0.8,
+   "true": 0.4,
+   "times_kelly": 0.5609756097560976,
+   "growth_full": 0.0789708506841166,
+   "growth_half": 0.04718173706127306,
+   "growth_best": 0.09782608695652174,
+   "vol_half": 0.12406701188643784
+  },
+  {
+   "assumed": 0.8,
+   "true": 0.6,
+   "times_kelly": 0.7804878048780488,
+   "growth_full": 0.0669244497323022,
+   "growth_half": 0.04417013682331945,
+   "growth_best": 0.0703125,
+   "vol_half": 0.14634146341463417
+  },
+  {
+   "assumed": 0.8,
+   "true": 0.8,
+   "times_kelly": 1.0,
+   "growth_full": 0.054878048780487805,
+   "growth_half": 0.041158536585365856,
+   "growth_best": 0.054878048780487805,
+   "vol_half": 0.16564728911226984
+  }
+ ],
+ "six_names_one_theme": [
+  {
+   "theme_correlation": 0.3,
+   "portfolio_vol": 0.18248287590894657,
+   "theme_risk_share": 0.6000000000000001
+  },
+  {
+   "theme_correlation": 0.5,
+   "portfolio_vol": 0.19672315572906002,
+   "theme_risk_share": 0.6558139534883722
+  },
+  {
+   "theme_correlation": 0.7,
+   "portfolio_vol": 0.21,
+   "theme_risk_share": 0.6979591836734695
+  },
+  {
+   "theme_correlation": 0.9,
+   "portfolio_vol": 0.22248595461286988,
+   "theme_risk_share": 0.730909090909091
+  }
+ ]
+}

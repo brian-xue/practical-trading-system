@@ -1,10 +1,10 @@
 # 08 Correction memo: review of the Phase 7 options work
 
 2027-01-01. Brian's review named six areas. Each issue was reproduced on the old code (commit `ab98fdf`)
-before anything changed: [results/review_reproduction_before.json](results/review_reproduction_before.json).
+before anything changed: [results/review_reproduction_before.json](../phase7/results/review_reproduction_before.json).
 **All five findings that could be tested hold.** I disagree with none of them. Two need a nuance, given
-below. The first round's results are kept in `results/e71_audit_sims.json`; the rerun is in
-`results/sizing_recheck.json`.
+below. The first round's results are kept in `docs/phase7/results/e71_audit_sims.json`; the rerun is in
+`docs/phase7/results/sizing_recheck.json`.
 
 ## What changes for the decision
 

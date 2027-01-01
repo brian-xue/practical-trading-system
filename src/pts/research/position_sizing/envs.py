@@ -45,6 +45,8 @@ class Env:
     crash_rate: float = 0.0  # correlated crashes per year
     crash_size: float = -0.25
     regime: bool = False  # bull and bear markets
+    regime_drop: float = 0.18  # how far the premium falls in a bear market
+    regime_bear_m: int = 12  # average bear market in months; bull markets last three times as long
     corr_shift: float = 0.0  # extra common-driver volatility in the evaluation window
     vol_priced: bool = False  # the premium rises in proportion to market variance
     premium_shift: float = 0.0  # change of the premium when the evaluation window opens
@@ -100,8 +102,10 @@ def generate(
         state[:, 0] = rng.random(P) < 0.25
         u = rng.random((P, M))
         for m in range(1, M):
-            state[:, m] = np.where(state[:, m - 1], u[:, m] > 1 / 12, u[:, m] < 1 / 36)
-        prem = np.where(state, prem - 0.18, prem + 0.06)
+            state[:, m] = np.where(
+                state[:, m - 1], u[:, m] > 1 / env.regime_bear_m, u[:, m] < 1 / (3 * env.regime_bear_m)
+            )
+        prem = np.where(state, prem - env.regime_drop, prem + env.regime_drop / 3)
         mvol = np.where(state, 0.26, 0.12)
 
     alpha = np.zeros((P, M, N))

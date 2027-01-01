@@ -76,6 +76,24 @@ def path_metrics(nav: np.ndarray, rf_d: float, turnover, cost, exposure) -> np.n
     )
 
 
+def recovery(nav: np.ndarray) -> np.ndarray:
+    """The largest fall on each path: ``(years down, years back up, recovered)``.
+
+    When the old peak isn't regained, the second number is the time left after the trough.
+    (The ``recovered`` metric above is narrower: it says whether the last day is a new peak.)
+    """
+    D = nav.shape[1] - 1
+    peak = np.maximum.accumulate(nav, 1)
+    low = (nav / peak).argmin(1)
+    i = np.arange(len(nav))
+    top = peak[i, low]
+    start = np.where(nav >= top[:, None] * (1 - 1e-12), np.arange(D + 1), D + 1).min(1)
+    after = (nav >= top[:, None] * (1 - 1e-12)) & (np.arange(D + 1) > low[:, None])
+    back = after.any(1)
+    end = np.where(back, after.argmax(1), D)
+    return np.column_stack([(low - start) / 252, (end - low) / 252, back.astype(float)])
+
+
 def run(panel: Panel, target, cost_bp: float = 5.0, event_budget: float | None = None) -> np.ndarray:
     """Navs for one rule. ``target`` is an array ``(P, M, N)`` or a callback on ``State``.
 

@@ -1,0 +1,371 @@
+{
+ "budget": 0.01,
+ "single": [
+  {
+   "weight": 0.05,
+   "move": 0.04,
+   "kept": 1.0,
+   "growth_cost_of_full_position": 1.3123564855137873e-05,
+   "net_gain_from_trimming": 0.0,
+   "over_budget_full": 0.0010825,
+   "over_budget_trimmed": 0.0010825,
+   "es99_full": 0.007456157268649203,
+   "es99_trimmed": 0.007456157268649203
+  },
+  {
+   "weight": 0.05,
+   "move": 0.08,
+   "kept": 1.0,
+   "growth_cost_of_full_position": 3.889851771655939e-05,
+   "net_gain_from_trimming": 0.0,
+   "over_budget_full": 0.012145,
+   "over_budget_trimmed": 0.012145,
+   "es99_full": 0.014832419004663424,
+   "es99_trimmed": 0.014832419004663424
+  },
+  {
+   "weight": 0.05,
+   "move": 0.12,
+   "kept": 1.0,
+   "growth_cost_of_full_position": 7.209083601058378e-05,
+   "net_gain_from_trimming": 0.0,
+   "over_budget_full": 0.039165,
+   "over_budget_trimmed": 0.039165,
+   "es99_full": 0.02200835970740343,
+   "es99_trimmed": 0.02200835970740343
+  },
+  {
+   "weight": 0.1,
+   "move": 0.04,
+   "kept": 1.0,
+   "growth_cost_of_full_position": 4.2306004406920715e-05,
+   "net_gain_from_trimming": 0.0,
+   "over_budget_full": 0.012145,
+   "over_budget_trimmed": 0.012145,
+   "es99_full": 0.014912314537298407,
+   "es99_trimmed": 0.014912314537298407
+  },
+  {
+   "weight": 0.1,
+   "move": 0.08,
+   "kept": 0.7575757575757575,
+   "growth_cost_of_full_position": 0.0001416204454849727,
+   "net_gain_from_trimming": -3.9190159969112415e-05,
+   "over_budget_full": 0.076125,
+   "over_budget_trimmed": 0.0401825,
+   "es99_full": 0.029664838009326847,
+   "es99_trimmed": 0.022473362128277913
+  },
+  {
+   "weight": 0.1,
+   "move": 0.12,
+   "kept": 0.505050505050505,
+   "growth_cost_of_full_position": 0.00028658881877469746,
+   "net_gain_from_trimming": 1.506365065766997e-05,
+   "over_budget_full": 0.15142,
+   "over_budget_trimmed": 0.0401825,
+   "es99_full": 0.04401671941480686,
+   "es99_trimmed": 0.022230666371114573
+  },
+  {
+   "weight": 0.2,
+   "move": 0.04,
+   "kept": 0.7575757575757575,
+   "growth_cost_of_full_position": 0.00014892163293073448,
+   "net_gain_from_trimming": -0.00013420465602693023,
+   "over_budget_full": 0.076125,
+   "over_budget_trimmed": 0.0401825,
+   "es99_full": 0.029824629074596813,
+   "es99_trimmed": 0.022594415965603642
+  },
+  {
+   "weight": 0.2,
+   "move": 0.08,
+   "kept": 0.37878787878787873,
+   "growth_cost_of_full_position": 0.0005389947394495832,
+   "net_gain_from_trimming": -4.1815866004502056e-05,
+   "over_budget_full": 0.2132225,
+   "over_budget_trimmed": 0.0401825,
+   "es99_full": 0.059329676018653695,
+   "es99_trimmed": 0.022473362128277913
+  },
+  {
+   "weight": 0.2,
+   "move": 0.12,
+   "kept": 0.2525252525252525,
+   "growth_cost_of_full_position": 0.001144085967802198,
+   "net_gain_from_trimming": 0.00047256079968517053,
+   "over_budget_full": 0.29351,
+   "over_budget_trimmed": 0.0401825,
+   "es99_full": 0.08803343882961372,
+   "es99_trimmed": 0.022230666371114573
+  },
+  {
+   "weight": 0.3,
+   "move": 0.04,
+   "kept": 0.5050505050505051,
+   "growth_cost_of_full_position": 0.0003200617115260995,
+   "net_gain_from_trimming": -0.00036306457743156504,
+   "over_budget_full": 0.15142,
+   "over_budget_trimmed": 0.0401825,
+   "es99_full": 0.044736943611895216,
+   "es99_trimmed": 0.022594415965603645
+  },
+  {
+   "weight": 0.3,
+   "move": 0.08,
+   "kept": 0.25252525252525254,
+   "growth_cost_of_full_position": 0.0011938046150611935,
+   "net_gain_from_trimming": 0.0002129940096071086,
+   "over_budget_full": 0.29351,
+   "over_budget_trimmed": 0.0401825,
+   "es99_full": 0.08899451402798053,
+   "es99_trimmed": 0.022473362128277913
+  },
+  {
+   "weight": 0.3,
+   "move": 0.12,
+   "kept": 0.1683501683501684,
+   "growth_cost_of_full_position": 0.002578184458239341,
+   "net_gain_from_trimming": 0.0015066592901223136,
+   "over_budget_full": 0.35754,
+   "over_budget_trimmed": 0.0401825,
+   "es99_full": 0.13205015824442054,
+   "es99_trimmed": 0.022230666371114573
+  },
+  {
+   "weight": 0.5,
+   "move": 0.04,
+   "kept": 0.30303030303030304,
+   "growth_cost_of_full_position": 0.0008573976286980653,
+   "net_gain_from_trimming": -0.0006257286602595995,
+   "over_budget_full": 0.2589,
+   "over_budget_trimmed": 0.0401825,
+   "es99_full": 0.07456157268649202,
+   "es99_trimmed": 0.022594415965603645
+  },
+  {
+   "weight": 0.5,
+   "move": 0.08,
+   "kept": 0.15151515151515152,
+   "growth_cost_of_full_position": 0.003289386534920244,
+   "net_gain_from_trimming": 0.0015085759294661586,
+   "over_budget_full": 0.370955,
+   "over_budget_trimmed": 0.0401825,
+   "es99_full": 0.14832419004663422,
+   "es99_trimmed": 0.022473362128277913
+  },
+  {
+   "weight": 0.5,
+   "move": 0.12,
+   "kept": 0.10101010101010102,
+   "growth_cost_of_full_position": 0.007227074535841512,
+   "net_gain_from_trimming": 0.005355549367724484,
+   "over_budget_full": 0.41257,
+   "over_budget_trimmed": 0.0401825,
+   "es99_full": 0.22008359707403424,
+   "es99_trimmed": 0.022230666371114573
+  }
+ ],
+ "same_day": [
+  {
+   "names": 1,
+   "correlation": 0.0,
+   "loss_1_in_20": 0.009122449084162852,
+   "loss_1_in_100": 0.016091075888554768,
+   "over_1pct": 0.039945,
+   "shrink_to_hold_1pct": 1.0
+  },
+  {
+   "names": 1,
+   "correlation": 0.3,
+   "loss_1_in_20": 0.00939537841362739,
+   "loss_1_in_100": 0.015594967961464295,
+   "over_1pct": 0.04186,
+   "shrink_to_hold_1pct": 1.0
+  },
+  {
+   "names": 1,
+   "correlation": 0.6,
+   "loss_1_in_20": 0.009411511935241933,
+   "loss_1_in_100": 0.01559789186716368,
+   "over_1pct": 0.042455,
+   "shrink_to_hold_1pct": 1.0
+  },
+  {
+   "names": 2,
+   "correlation": 0.0,
+   "loss_1_in_20": 0.013327527663817559,
+   "loss_1_in_100": 0.021983231335743467,
+   "over_1pct": 0.096515,
+   "shrink_to_hold_1pct": 0.7071067811865475
+  },
+  {
+   "names": 2,
+   "correlation": 0.3,
+   "loss_1_in_20": 0.015339461130413647,
+   "loss_1_in_100": 0.024600719478021657,
+   "over_1pct": 0.127455,
+   "shrink_to_hold_1pct": 0.6201736729460422
+  },
+  {
+   "names": 2,
+   "correlation": 0.6,
+   "loss_1_in_20": 0.016884183798535447,
+   "loss_1_in_100": 0.028055693329025893,
+   "over_1pct": 0.145455,
+   "shrink_to_hold_1pct": 0.5590169943749475
+  },
+  {
+   "names": 4,
+   "correlation": 0.0,
+   "loss_1_in_20": 0.019128680546616605,
+   "loss_1_in_100": 0.03010944794370283,
+   "over_1pct": 0.17975,
+   "shrink_to_hold_1pct": 0.5
+  },
+  {
+   "names": 4,
+   "correlation": 0.3,
+   "loss_1_in_20": 0.02615143769064269,
+   "loss_1_in_100": 0.04190346720573719,
+   "over_1pct": 0.24734,
+   "shrink_to_hold_1pct": 0.36273812505500586
+  },
+  {
+   "names": 4,
+   "correlation": 0.6,
+   "loss_1_in_20": 0.030951885179428346,
+   "loss_1_in_100": 0.05220882391784823,
+   "over_1pct": 0.273465,
+   "shrink_to_hold_1pct": 0.2988071523335984
+  },
+  {
+   "names": 6,
+   "correlation": 0.0,
+   "loss_1_in_20": 0.023729388858662298,
+   "loss_1_in_100": 0.036617879363618634,
+   "over_1pct": 0.232625,
+   "shrink_to_hold_1pct": 0.4082482904638631
+  },
+  {
+   "names": 6,
+   "correlation": 0.3,
+   "loss_1_in_20": 0.036622236014191435,
+   "loss_1_in_100": 0.05968913572100593,
+   "over_1pct": 0.3101,
+   "shrink_to_hold_1pct": 0.2581988897471611
+  },
+  {
+   "names": 6,
+   "correlation": 0.6,
+   "loss_1_in_20": 0.04529397621526598,
+   "loss_1_in_100": 0.0769125714573084,
+   "over_1pct": 0.33836,
+   "shrink_to_hold_1pct": 0.20412414523193154
+  }
+ ],
+ "binary": [
+  {
+   "believed_p": 0.45,
+   "full_kelly": 0.0,
+   "growth_if_right": 0.0,
+   "growth_if_p_is_10_lower": 0.0,
+   "half_kelly_if_10_lower": 0.0,
+   "quarter_kelly_if_10_lower": 0.0,
+   "loss_if_no_full": -0.0
+  },
+  {
+   "believed_p": 0.5,
+   "full_kelly": 0.16666666666666663,
+   "growth_if_right": 0.0041494014073475485,
+   "growth_if_p_is_10_lower": -0.014082754272047908,
+   "half_kelly_if_10_lower": -0.006019702983504752,
+   "quarter_kelly_if_10_lower": -0.002755000482550802,
+   "loss_if_no_full": -0.08333333333333331
+  },
+  {
+   "believed_p": 0.55,
+   "full_kelly": 0.35000000000000014,
+   "growth_if_right": 0.01827384609340213,
+   "growth_if_p_is_10_lower": -0.020025379132208462,
+   "half_kelly_if_10_lower": -0.005431555702647493,
+   "quarter_kelly_if_10_lower": -0.001579012654285554,
+   "loss_if_no_full": -0.17500000000000007
+  },
+  {
+   "believed_p": 0.6,
+   "full_kelly": 0.5333333333333333,
+   "growth_if_right": 0.04251707063743189,
+   "growth_if_p_is_10_lower": -0.016261595852780003,
+   "half_kelly_if_10_lower": 0.0026595807387999743,
+   "quarter_kelly_if_10_lower": 0.003984084824588438,
+   "loss_if_no_full": -0.26666666666666666
+  },
+  {
+   "believed_p": 0.7,
+   "full_kelly": 0.8999999999999999,
+   "growth_if_right": 0.12289659127119024,
+   "growth_if_p_is_10_lower": 0.01993464955307442,
+   "half_kelly_if_10_lower": 0.04145324043078391,
+   "quarter_kelly_if_10_lower": 0.028240887506993113,
+   "loss_if_no_full": -0.44999999999999996
+  }
+ ],
+ "stop_orders_and_gaps": [
+  {
+   "weight": 0.05,
+   "gap": 0.2,
+   "portfolio_loss": 0.010000000000000002,
+   "loss_with_10pct_stop_if_no_gap": 0.005000000000000001
+  },
+  {
+   "weight": 0.05,
+   "gap": 0.4,
+   "portfolio_loss": 0.020000000000000004,
+   "loss_with_10pct_stop_if_no_gap": 0.005000000000000001
+  },
+  {
+   "weight": 0.05,
+   "gap": 0.6,
+   "portfolio_loss": 0.03,
+   "loss_with_10pct_stop_if_no_gap": 0.005000000000000001
+  },
+  {
+   "weight": 0.1,
+   "gap": 0.2,
+   "portfolio_loss": 0.020000000000000004,
+   "loss_with_10pct_stop_if_no_gap": 0.010000000000000002
+  },
+  {
+   "weight": 0.1,
+   "gap": 0.4,
+   "portfolio_loss": 0.04000000000000001,
+   "loss_with_10pct_stop_if_no_gap": 0.010000000000000002
+  },
+  {
+   "weight": 0.1,
+   "gap": 0.6,
+   "portfolio_loss": 0.06,
+   "loss_with_10pct_stop_if_no_gap": 0.010000000000000002
+  },
+  {
+   "weight": 0.2,
+   "gap": 0.2,
+   "portfolio_loss": 0.04000000000000001,
+   "loss_with_10pct_stop_if_no_gap": 0.020000000000000004
+  },
+  {
+   "weight": 0.2,
+   "gap": 0.4,
+   "portfolio_loss": 0.08000000000000002,
+   "loss_with_10pct_stop_if_no_gap": 0.020000000000000004
+  },
+  {
+   "weight": 0.2,
+   "gap": 0.6,
+   "portfolio_loss": 0.12,
+   "loss_with_10pct_stop_if_no_gap": 0.020000000000000004
+  }
+ ]
+}

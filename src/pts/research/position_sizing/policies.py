@@ -145,7 +145,7 @@ def bayes_mean(e: Estimates, prior_mean: float = PRIOR_MEAN, prior_sd: float = P
 
 
 def targets(
-    panel: Panel, names: list[str], e: Estimates | None = None, gross: float = 1.0
+    panel: Panel, names: list[str], e: Estimates | None = None, gross: float = 1.0, cap: float = NAME_CAP
 ) -> dict[str, np.ndarray]:
     """Monthly target weights ``(P, M, N)`` for the wealth-independent rules in ``names``."""
     e = e or estimate(panel)
@@ -169,27 +169,27 @@ def targets(
         elif s == "voltarget":
             w = eq * np.minimum(1, VOL_TARGET / e.port_vol)[..., None]
         elif s.startswith("kelly_sig"):  # stated forecasts taken at face value
-            w = maximise(0.5 * (prior + sig), e.cov, gross=gross)
+            w = maximise(0.5 * (prior + sig), e.cov, cap=cap, gross=gross)
         elif s == "kelly_conf":  # the same, scaled by stated confidence
-            w = maximise(0.5 * (prior + 2 * conf * sig), e.cov, gross=gross)
+            w = maximise(0.5 * (prior + 2 * conf * sig), e.cov, cap=cap, gross=gross)
         elif s.startswith("kelly"):
-            w = maximise(int(s[5:]) / 100 * e.mean, e.cov, gross=gross)
+            w = maximise(int(s[5:]) / 100 * e.mean, e.cov, cap=cap, gross=gross)
         elif s.startswith("bayes"):
-            w = maximise(int(s[5:]) / 100 * bayes_mean(e), e.cov, gross=gross)
+            w = maximise(int(s[5:]) / 100 * bayes_mean(e), e.cov, cap=cap, gross=gross)
         elif s == "robust":
-            w = maximise(0.5 * np.maximum(e.mean - e.se, 0), e.cov, gross=gross)
+            w = maximise(0.5 * np.maximum(e.mean - e.se, 0), e.cov, cap=cap, gross=gross)
         elif s == "minvar":
             big = np.full_like(e.mean, 100.0)
-            w = maximise(big, e.cov, gross=gross)
+            w = maximise(big, e.cov, cap=cap, gross=gross)
         elif s == "linear_sig":  # capped linear tilt around equal weight
             z = np.clip(sig / 0.08, -1, 1)
             w = eq * (1 + 0.5 * z)
             w = w / w.sum(-1, keepdims=True)
         elif s == "shuffled_sig":
             rng = np.random.default_rng(7)
-            w = maximise(0.5 * (prior + rng.permuted(sig, axis=-1)), e.cov, gross=gross)
+            w = maximise(0.5 * (prior + rng.permuted(sig, axis=-1)), e.cov, cap=cap, gross=gross)
         elif s.startswith("oracle"):
-            w = maximise(int(s[6:]) / 100 * panel.true_mu[:, h:], panel.true_cov[:, h:], gross=gross)
+            w = maximise(int(s[6:]) / 100 * panel.true_mu[:, h:], panel.true_cov[:, h:], cap=cap, gross=gross)
         else:
             raise KeyError(s)
         out[s] = w

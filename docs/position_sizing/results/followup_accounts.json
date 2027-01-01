@@ -1,0 +1,203 @@
+{
+ "gross": 0.75,
+ "price_median": 120,
+ "whole_shares": [
+  {
+   "capital": 5000,
+   "names": 5,
+   "position": 750.0,
+   "names_held": 4.9425,
+   "share_with_a_missing_name": 0.057,
+   "invested": 0.7202181949426567,
+   "tracking_error": 0.010893267955170035,
+   "largest_gap": 0.03062401234340472
+  },
+  {
+   "capital": 5000,
+   "names": 10,
+   "position": 375.0,
+   "names_held": 9.5905,
+   "share_with_a_missing_name": 0.29775,
+   "invested": 0.6926200695066443,
+   "tracking_error": 0.016758233790020425,
+   "largest_gap": 0.040686988752080946
+  },
+  {
+   "capital": 5000,
+   "names": 20,
+   "position": 187.5,
+   "names_held": 15.296,
+   "share_with_a_missing_name": 0.93375,
+   "invested": 0.5097902598086943,
+   "tracking_error": 0.026354899814313843,
+   "largest_gap": 0.03667084210823902
+  },
+  {
+   "capital": 10000,
+   "names": 5,
+   "position": 1500.0,
+   "names_held": 4.99,
+   "share_with_a_missing_name": 0.01,
+   "invested": 0.7354645996324863,
+   "tracking_error": 0.005265327519587954,
+   "largest_gap": 0.014721576694928467
+  },
+  {
+   "capital": 10000,
+   "names": 10,
+   "position": 750.0,
+   "names_held": 9.938,
+   "share_with_a_missing_name": 0.058,
+   "invested": 0.7245346617916649,
+   "tracking_error": 0.007869851388276691,
+   "largest_gap": 0.019059464264566017
+  },
+  {
+   "capital": 10000,
+   "names": 20,
+   "position": 375.0,
+   "names_held": 19.07975,
+   "share_with_a_missing_name": 0.42525,
+   "invested": 0.670467551877998,
+   "tracking_error": 0.013175789536746625,
+   "largest_gap": 0.02629112024854675
+  },
+  {
+   "capital": 25000,
+   "names": 5,
+   "position": 3750.0,
+   "names_held": 5.0,
+   "share_with_a_missing_name": 0.0,
+   "invested": 0.7438535484718711,
+   "tracking_error": 0.002199803735700771,
+   "largest_gap": 0.006186798373257043
+  },
+  {
+   "capital": 25000,
+   "names": 10,
+   "position": 1875.0,
+   "names_held": 9.9955,
+   "share_with_a_missing_name": 0.0045,
+   "invested": 0.7400764194384785,
+   "tracking_error": 0.0030287833814431958,
+   "largest_gap": 0.007213453614159501
+  },
+  {
+   "capital": 25000,
+   "names": 20,
+   "position": 937.5,
+   "names_held": 19.95525,
+   "share_with_a_missing_name": 0.03975,
+   "invested": 0.7247347795970559,
+   "tracking_error": 0.00478303188357626,
+   "largest_gap": 0.010014542627149934
+  },
+  {
+   "capital": 50000,
+   "names": 5,
+   "position": 7500.0,
+   "names_held": 5.0,
+   "share_with_a_missing_name": 0.0,
+   "invested": 0.7469881154095317,
+   "tracking_error": 0.0010972350297189127,
+   "largest_gap": 0.0030917182002857483
+  },
+  {
+   "capital": 50000,
+   "names": 10,
+   "position": 3750.0,
+   "names_held": 10.0,
+   "share_with_a_missing_name": 0.0,
+   "invested": 0.7450765163894265,
+   "tracking_error": 0.0015194572417646507,
+   "largest_gap": 0.0036547188046521916
+  },
+  {
+   "capital": 50000,
+   "names": 20,
+   "position": 1875.0,
+   "names_held": 19.99825,
+   "share_with_a_missing_name": 0.00175,
+   "invested": 0.7372930181448867,
+   "tracking_error": 0.0023098278543780396,
+   "largest_gap": 0.004704354295095905
+  },
+  {
+   "capital": 100000,
+   "names": 5,
+   "position": 15000.0,
+   "names_held": 5.0,
+   "share_with_a_missing_name": 0.0,
+   "invested": 0.7485574711567192,
+   "tracking_error": 0.0005224400913571679,
+   "largest_gap": 0.0014578105167878342
+  },
+  {
+   "capital": 100000,
+   "names": 10,
+   "position": 7500.0,
+   "names_held": 10.0,
+   "share_with_a_missing_name": 0.0,
+   "invested": 0.7474898205470399,
+   "tracking_error": 0.0007717205265058191,
+   "largest_gap": 0.001860218522966091
+  },
+  {
+   "capital": 100000,
+   "names": 20,
+   "position": 3750.0,
+   "names_held": 20.0,
+   "share_with_a_missing_name": 0.0,
+   "invested": 0.7434592914449176,
+   "tracking_error": 0.001184996125550564,
+   "largest_gap": 0.0024281118987620636
+  }
+ ],
+ "value": [
+  {
+   "capital": 5000,
+   "quarter_point": 12.5,
+   "cash_drag_2pct": 4.0,
+   "cost_ew_monthly_10bp": 4.3,
+   "cost_forecast_kelly_10bp": 60.0,
+   "monthly_hours_2_at_20_dollars": 480.0,
+   "gain_needed_to_pay_480": 0.096
+  },
+  {
+   "capital": 10000,
+   "quarter_point": 25.0,
+   "cash_drag_2pct": 8.0,
+   "cost_ew_monthly_10bp": 8.6,
+   "cost_forecast_kelly_10bp": 120.0,
+   "monthly_hours_2_at_20_dollars": 480.0,
+   "gain_needed_to_pay_480": 0.048
+  },
+  {
+   "capital": 25000,
+   "quarter_point": 62.5,
+   "cash_drag_2pct": 20.0,
+   "cost_ew_monthly_10bp": 21.5,
+   "cost_forecast_kelly_10bp": 300.0,
+   "monthly_hours_2_at_20_dollars": 480.0,
+   "gain_needed_to_pay_480": 0.0192
+  },
+  {
+   "capital": 50000,
+   "quarter_point": 125.0,
+   "cash_drag_2pct": 40.0,
+   "cost_ew_monthly_10bp": 43.0,
+   "cost_forecast_kelly_10bp": 600.0,
+   "monthly_hours_2_at_20_dollars": 480.0,
+   "gain_needed_to_pay_480": 0.0096
+  },
+  {
+   "capital": 100000,
+   "quarter_point": 250.0,
+   "cash_drag_2pct": 80.0,
+   "cost_ew_monthly_10bp": 86.0,
+   "cost_forecast_kelly_10bp": 1200.0,
+   "monthly_hours_2_at_20_dollars": 480.0,
+   "gain_needed_to_pay_480": 0.0048
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "label": "post hoc",
+ "seed": 890000,
+ "paths": 800,
+ "rules": {
+  "buyhold": {
+   "years_down": 3.4146825396825395,
+   "share_recovered": 0.5125,
+   "years_back_if_recovered": 3.017857142857143,
+   "years_waiting_if_not": 2.0654761904761907
+  },
+  "ew": {
+   "years_down": 3.257936507936508,
+   "share_recovered": 0.58375,
+   "years_back_if_recovered": 2.9365079365079363,
+   "years_waiting_if_not": 1.9603174603174602
+  },
+  "fixed60": {
+   "years_down": 2.2857142857142856,
+   "share_recovered": 0.68125,
+   "years_back_if_recovered": 2.253968253968254,
+   "years_waiting_if_not": 1.7142857142857142
+  },
+  "simple": {
+   "years_down": 2.7103174603174605,
+   "share_recovered": 0.6525,
+   "years_back_if_recovered": 2.6626984126984126,
+   "years_waiting_if_not": 1.6706349206349205
+  },
+  "voltarget": {
+   "years_down": 2.884920634920635,
+   "share_recovered": 0.64125,
+   "years_back_if_recovered": 2.4523809523809526,
+   "years_waiting_if_not": 1.7261904761904763
+  },
+  "ddcontrol": {
+   "years_down": 1.8908730158730158,
+   "share_recovered": 0.69,
+   "years_back_if_recovered": 4.333333333333333,
+   "years_waiting_if_not": 3.3253968253968256
+  },
+  "kelly50": {
+   "years_down": 3.4583333333333335,
+   "share_recovered": 0.52625,
+   "years_back_if_recovered": 3.1587301587301586,
+   "years_waiting_if_not": 2.6626984126984126
+  },
+  "bayes50": {
+   "years_down": 2.888888888888889,
+   "share_recovered": 0.595,
+   "years_back_if_recovered": 3.0753968253968256,
+   "years_waiting_if_not": 2.4543650793650795
+  }
+ }
+}

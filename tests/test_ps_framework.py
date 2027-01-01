@@ -203,3 +203,15 @@ def test_drawdown_metrics():
     assert m[summary.IX["max_dd"]] == pytest.approx(-0.5)
     assert m[summary.IX["dd_years"]] == pytest.approx(2 / 252)
     assert m[summary.IX["min_wealth"]] == pytest.approx(0.6)
+
+
+def test_recovery_times_the_largest_fall():
+    day = 252
+    up = np.linspace(1, 2, day + 1)
+    down = np.linspace(2, 1, day + 1)[1:]
+    back = np.linspace(1, 2.5, 3 * day + 1)[1:]
+    won = np.concatenate([up, down, back])
+    lost = np.concatenate([up, down, np.full(3 * day, 1.5)])
+    got = engine.recovery(np.stack([won, lost]))
+    assert got[0] == pytest.approx([1, 2, 1], abs=0.01)
+    assert got[1] == pytest.approx([1, 3, 0], abs=0.01)
