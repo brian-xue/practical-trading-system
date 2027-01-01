@@ -1,6 +1,7 @@
 # 05 Proposed E7-1 data check, run by hand on the Mac
 
-2027-01-01. **Proposal only. Nothing here has started.** It replaces the two-week audit in doc 12
+2027-01-01. **Not going ahead for now: Brian chose hand readings on 2027-01-01
+(document 07). Nothing here has started.** It replaces the two-week audit in doc 12
 if Brian agrees. It checks whether the data can be trusted. It doesn't test whether options predict
 anything, and it stores no returns.
 

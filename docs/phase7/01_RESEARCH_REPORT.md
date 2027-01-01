@@ -183,10 +183,12 @@ inside a cap. The equity-only benchmark is the name's last eight moves, shrunk t
 | 0.20, event sizes vary little | 4.48% | 4.18% | 4.16% | 0.68% to 0.55% |
 | 0.35, event sizes vary little | 4.48% | 4.50% | 4.30% | 0.68% to 0.60% |
 
-The blend is never clearly worse, and implied alone can be. The blend uses the best possible weights
-for the simulated world, so real results would be a little weaker. The gain is real but modest. Confirming
-it would take 153 to 616 independent reports, so it can't be proved on a handful of holdings. The
-case rests on published evidence, and the local check is about data quality.
+The blend is never clearly worse, and implied alone can be. The blend uses the best possible weights for
+the simulated world, so real results would be a little weaker. The gain is modest. **The simulation
+assumes that the implied move carries information about the coming report, so it doesn't test that.** It
+shows what such information would be worth. Confirming it would take 153 to 616 independent reports, so
+it can't be proved on a handful of holdings. The case rests on published evidence, and the local check
+is about data quality.
 
 ## 10. Can it help AI-assisted fundamental research?
 

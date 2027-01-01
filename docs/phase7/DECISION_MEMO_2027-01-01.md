@@ -1,6 +1,10 @@
 # Decision memo: can options information help someone who only buys shares?
 
-Phase 7, E7-1 independent round, 2027-01-01. Two pages. Details are in documents 01 to 06.
+Phase 7, E7-1 independent round, 2027-01-01. Two pages. Details are in documents 01 to 07.
+
+**Update, 2027-01-01 15:20Z.** Brian chose to read option prices by hand from his broker's screen. The
+data check in document 05 is not going ahead for now. Document 07 is the guide. The caveat on our sizing
+model, under "The strongest arguments against proceeding", is also new.
 
 ## Answer
 
@@ -16,7 +20,7 @@ not need a daily collector, a paid feed or any options trading.
 
 | Candidate | Decision | Why, in one line | What would change it |
 |---|---|---|---|
-| **1. Earnings-move size on each holding's card, used for position size** | **Proceed**, data check first | Best-supported use; adds to past moves rather than replacing them | Data check fails |
+| **1. Earnings-move size on each holding's card, used for position size** | **Proceed**, with hand readings (document 07) | Best-supported use; adds to past moves rather than replacing them | It changes no position in two seasons |
 | 2. Market-implied range beside our own scenarios (research prompt) | **Revise**: add one line to the same card, claim no benefit | Free by-product of 1; stops a scenario range that is far too narrow | Ignored on 10 cards in a row |
 | 3. Chance of a 20% fall (Martin-Shi bound) | **Defer** | Good published evidence, but needs index options too, and a small account can't test it locally | Item 1 in use for two seasons |
 | 4. Implied volatility added to the HAR volatility model | **Defer** | Adds a little to realized volatility, loses to it when used alone | A decision that needs a better one-month volatility number |
@@ -29,10 +33,10 @@ not need a daily collector, a paid feed or any options trading.
 
 ## What we would do next, in order
 
-1. Brian reads the data check (document 05) and says yes or no. It takes about three
-   hours of his time in all, by hand, with no scheduled job. He creates the free account himself.
-2. If it passes, each holding's card gets one line before its report: implied move, past moves, a
-   blend of the two, and the share count that keeps the loss inside his chosen cap.
+1. Brian sets his loss cap and account value in the private settings file (document 07).
+2. Before each report on a holding above roughly 5% of the account, he notes the prices by hand. The
+   calculator gives the implied move, past moves, a blend of the two, and the share count that keeps
+   the loss inside his cap.
 3. After two earnings seasons, keep it only if it changed a position size or stopped one being too
    large. This is a usefulness check, not proof of skill.
 
@@ -40,7 +44,9 @@ not need a daily collector, a paid feed or any options trading.
 
 - The gain over a simple average of past moves is modest. In our model, losses beyond the cap fall
   from 4.5-4.9% of reports to 4.2-4.4% when the blend replaces a well-shrunk history [C, on assumed
-  inputs].
+  inputs]. This model **assumes** that the implied move carries information about the coming report.
+  It shows what that information would be worth, and it does not test whether the information is
+  there. That part rests on published studies only.
 - We found no clean published test of implied move, past moves and their blend side by side.
 - If Brian holds a few names at 2-3% each, no earnings move makes a dangerous loss, and he can skip
   all of this. It matters for positions above roughly 5% of the account [I].

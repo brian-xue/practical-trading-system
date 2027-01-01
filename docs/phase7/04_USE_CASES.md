@@ -7,7 +7,7 @@ it is listed first. All examples use an invented stock.
 
 | Use | Decision it can change | Benchmark to beat | Brian's time | Decision |
 |---|---|---|---|---|
-| 1. Earnings-move line | Shares held through a report | Past moves, shrunk | About 5 minutes per report | **Proceed** after data check |
+| 1. Earnings-move line | Shares held through a report | Past moves, shrunk | About 5 minutes per report | **Proceed**, hand readings |
 | 2. Implied range check | Width of our scenarios | Range from past volatility | 2 minutes per research card | **Revise**: add to 1 |
 | 3. Large-fall estimate | Maximum position size | Stock's own volatility | Needs index chains too | **Defer** |
 | 4. Volatility input | Volatility forecast over a month | HAR | None, but needs a daily feed | **Defer** |
@@ -39,11 +39,11 @@ percent would fit." Brian decides.
 | Equity-only benchmark | Last eight absolute moves, shrunk halfway to the average of all holdings |
 | Measure of benefit | Did the number change shares held by 20% or more? Were losses beyond the cap rarer than with the benchmark rule? |
 | Data needed | Four quotes (call and put nearest the price, two expiries), stamped before the report, both sides quoted, spread under 25% of the mid price |
-| Build | One small function on top of the prototype, plus one card line |
+| Build | Built: `scripts/p7_earnings_card.py`, guide in document 07 |
 | Upkeep | One saved file or a hand reading per holding per report; no daily job |
 | Running cost | $0 |
 | Shortest realistic evaluation | **Usefulness:** two earnings seasons. **Statistical proof:** 153 to 616 reports [C]. About 100 names over four seasons would reach 400, as a written record without trades |
-| Abandon if | The data check fails; or after two seasons it changed no position; or Brian's positions are all too small for it to matter; or in a 200-report comparison the blend is no better than past moves |
+| Abandon if | After two seasons it changed no position; or Brian's positions are all too small for it to matter; or in a 200-report comparison the blend is no better than past moves |
 
 **When not to use it.** Names with only monthly expiries get a range, not a number. If a second big
 event falls before the first expiry, the card says so and gives no size.
