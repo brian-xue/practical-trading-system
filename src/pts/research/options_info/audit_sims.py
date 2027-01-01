@@ -509,7 +509,12 @@ def implied_move_meaning(seed: int = 11, reps: int = 2_000_000) -> dict:
 def sizing_value(
     seed: int = 12, reps: int = 400_000, imp_noise: float = 0.20, drift: float = 0.35, premium: float = 1.15
 ) -> dict:
-    """Equity holder who caps the loss from one report: size = cap / (1.65 x stated move SD).
+    """THEORETICAL: best weights for each simulated world, and levels rescaled with hindsight.
+
+    The calculator does neither. ``sizing_sims`` has the results for its real rule (review of
+    2027-01-01); this function is kept so that the first round's table can be reproduced.
+
+    Size = budget / (1.65 x stated move SD). The budget is a loss quantile, not a maximum.
 
     The true event SD has a name part, known to history, and an event part of log SD ``drift`` that
     past reports can't show. The implied move sees both with log noise ``imp_noise`` and a premium.

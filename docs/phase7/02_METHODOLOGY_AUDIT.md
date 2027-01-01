@@ -155,6 +155,9 @@ days per name. The chance of passing:
 | 95% | 98.3% | 60.4% |
 | 98% | 100.0% | 84.2% |
 
+*(Rechecked 2027-01-01 from the exact binomial formula: 0.7%, 32.0%, 98.3% and 100.0% without shared
+failures, and 0.4%, 19.1%, 60.6% and 84.3% with them. The simulated figures stand.)*
+
 Two days on which the source itself fails sink every name at once, and the gate can't tell this from
 bad chains. It also says nothing about *which* names fail.
 

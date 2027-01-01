@@ -164,7 +164,8 @@ def risk_neutral_prob_below(s: Slice, level: float) -> float:
     """Risk-neutral P(S_T < level * F), from the smile and its local slope.
 
     A *priced* probability, not a forecast: Martin and Shi (2025) report 3.1% risk-neutral against
-    2.1% realised for one-month falls over 20% in S&P 500 stocks. NaN outside quoted strikes.
+    2.1% realised for S&P 500 stocks being at least 20% down after one month. Both are about the
+    price at the end of the period, not about touching that level on the way. NaN outside quoted strikes.
     """
     k, v = (np.array(a) for a in s.smile) if s.smile else (np.array([]), np.array([]))
     if len(k) < 3 or not math.isfinite(s.forward.forward):

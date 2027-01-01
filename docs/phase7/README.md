@@ -12,7 +12,10 @@ Question: can option prices improve decisions for someone who buys shares and ne
 | [05_E7_1_DATA_VERIFICATION](05_E7_1_DATA_VERIFICATION.md) | Proposed data check, not going ahead for now |
 | [06_SOURCES](06_SOURCES.md) | Sources, and how far each one was checked |
 | [07_BROKER_READING_GUIDE](07_BROKER_READING_GUIDE.md) | Ready to use: what to note from the broker's screen, when, and how to get a share limit |
-| [results/e71_audit_sims.json](results/e71_audit_sims.json) | All simulation output |
+| [08_CORRECTION_MEMO](08_CORRECTION_MEMO_2027-01-01.md) | What the review of 2027-01-01 found, and before-and-after results |
+| [results/sizing_recheck.json](results/sizing_recheck.json) | Rerun with the calculator's own rule |
+| [results/review_reproduction_before.json](results/review_reproduction_before.json) | The review findings, reproduced on the old code |
+| [results/e71_audit_sims.json](results/e71_audit_sims.json) | First round's simulation output, unchanged. Its sizing table uses fitted weights |
 
 ## Evidence tags
 
@@ -27,11 +30,14 @@ assumptions held, and say nothing by themselves about real markets.
 - `scripts/p7_e71_audit.py`: reruns every simulation in about two and a half minutes on four cores.
 - `scripts/p7_check_saved_chain.py`: checks files already saved on the computer. It never connects.
 - `scripts/p7_earnings_card.py`: turns prices read by hand into a share limit. It never connects.
-- `tests/test_p7_options_info.py`: 86 tests. `tests/test_p7_hand_card.py`: 45 tests.
+- `scripts/p7_sizing_recheck.py`: reruns the sizing evidence with the calculator's rule, under a minute.
+- `scripts/p7_review_reproduction.py`: shows each review finding on commit `ab98fdf`.
+- `tests/test_p7_options_info.py`, `tests/test_p7_hand_card.py`, `tests/test_p7_sizing_sims.py`.
 
 ```
 PYTHONPATH=src python scripts/p7_e71_audit.py --out docs/phase7/results/e71_audit_sims.json
-python -m pytest tests/test_p7_options_info.py tests/test_p7_hand_card.py
+PYTHONPATH=src python scripts/p7_sizing_recheck.py --out docs/phase7/results/sizing_recheck.json
+python -m pytest tests/test_p7_options_info.py tests/test_p7_hand_card.py tests/test_p7_sizing_sims.py
 ```
 
 The code needs numpy, scipy and pandas only.

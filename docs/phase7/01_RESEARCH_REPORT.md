@@ -48,7 +48,10 @@ replace HAR.
 - ○ As a predictor of index returns out of sample the variance premium did badly (R² -8.9%) in the
   Goyal, Welch and Zafirov review.
 - ○ Single stocks show a much smaller gap than the index (Driessen, Maenhout and Vilkov 2009).
-- Our own D-0 overlay gained 9.0% in discovery and lost 9.4% in the locked look.
+- Our own D-0 forecast of three-month S&P 500 excess returns had an out-of-sample R² of +9.0% in
+  discovery and -9.4% in the locked look, against a running average (Clark-West t -1.02). These are
+  forecast errors compared with a benchmark. They are not gains or losses of money. *(Corrected
+  2027-01-01: the first version called them a gain and a loss.)*
 
 **Interpretation [I].** There is no case for new timing work. For us the premium is a nuisance: it
 makes implied moves too high on average by an amount that changes over time, so an implied move has
@@ -64,8 +67,15 @@ This is the best-supported use.
   VIX-style number, which lost significance once both were included. The recovered crash chance
   predicted crashes. Recovered skewness had little power for actual skewness (Lazarus, Stanton and
   Walden, November 2026 draft).
-- ● In the same sample the average recovered variance was 0.0033 and the realized one 0.0020. In
-  standard deviations that is about 5.7% against 4.5%, so implied moves ran about 28% high [C].
+- ● In the same sample the average recovered variance was 0.0033 and the realized one 0.0020 as rounded
+  in the text, or 0.0018 from the 4.24% return SD in their Table 1. So implied *variance* was 1.65 to
+  1.84 times realized. The square roots are 5.7% against 4.2-4.5%, a ratio of 1.28 to 1.36 [C]. That is
+  a ratio of root-mean-square moves. It is not how high a typical implied move ran: the median recovered
+  variance was 0.0021, or 4.6% as an SD. *(Corrected 2027-01-01: the first version said "about 28%
+  high".)*
+- **Their method is not ours.** They recover the whole distribution from at least eight strikes at two
+  weekly expiries after the report. Our calculator uses at-the-money prices and a straight-line split of
+  variance. Their results support the idea, not our numbers.
 - ● 9,996 announcements, 2020-2025. Implied event variance was 1.70 times realized in 2021 but only
   1.06 to 1.14 times in the later holdout, depending on the day count. A pricing model given the implied variance removed 0.80 of the
   benchmark's option-pricing error, and one given the firm's past moves removed 0.42. Simply using
@@ -78,8 +88,8 @@ This is the best-supported use.
 
 **What this means [I].**
 1. The implied move and the past-move average hold different information, so use both.
-2. The premium moved from about 28% to near zero between samples. A fixed haircut is unsafe. Show
-   the raw number and the recent realized-to-implied ratio beside it.
+2. The ratio of implied to realized event variance ran from about 1.7-1.8 in some samples to 1.06-1.14
+   in a later one. A fixed haircut is unsafe. Show the raw number and the recent realized-to-implied ratio beside it.
 3. Predictability is real but weak for a single event. In the Lazarus sample, the R² for one squared
    return was about 6.5% ●. Most of that is unavoidable noise: a move of known size still lands
    anywhere.
@@ -112,8 +122,10 @@ returns.
 
 **As a warning about large falls.**
 - ● For S&P 500 members, monthly from 1996 to 2022, a bound computed from stock and index options
-  matched crash frequencies well. For a 20% fall within a month: realized 2.1%, raw option
-  probability 3.1%, bound 2.2%. Within a year: 15.2%, 23.6% and 12.3%. It beat an elastic-net model
+  matched crash frequencies well. Here a crash means the stock is at least 20% down **at the end** of
+  the period. It doesn't count a stock that falls 30% and recovers by then, so the chance of touching
+  -20% at some point is higher than these figures. For a 20% fall measured after one month: realized 2.1%, raw option
+  probability 3.1%, bound 2.2%. After one year: 15.2%, 23.6% and 12.3%. It beat an elastic-net model
   built on 15 stock characteristics, past volatility among them, out of sample at each of the four
   horizons (Martin and Shi 2025).
 - Two caveats. ● The bound was rejected as an exact forecast at three and six months. ○ We
@@ -173,22 +185,39 @@ to us.
   1.22% once VIX was added (Schindelhauer and Zhou 2018). That matters more to a leveraged desk than
   to us.
 
-**Our calculation [C on A].** An investor sizes positions so that a one-in-twenty earnings loss stays
-inside a cap. The equity-only benchmark is the name's last eight moves, shrunk toward the average.
+**Our calculation [C on A], corrected 2027-01-01.** The first version of this table gave the blend the
+best weights for each simulated world and rescaled every rule to the realised level afterwards. Nobody
+can do either. The old table is kept in document 08 as a theoretical comparison. The rerun puts cent-rounded quotes with a
+spread through the calculator's own steps, with its fixed 50/50 weights and its fallbacks. Budget: 1% of
+the account per report. Ten holdings from 5% to 20%, which are never increased.
 
-| Assumed error of the implied move (log SD) | Losses over the cap: shrunk history | Implied | Both, weighted | Losses over twice the cap: history to both |
-|---|---|---|---|---|
-| 0.20, event sizes vary a lot | 4.93% | 4.11% | 4.15% | 0.94% to 0.55% |
-| 0.35, event sizes vary a lot | 4.93% | 4.39% | 4.39% | 0.94% to 0.65% |
-| 0.20, event sizes vary little | 4.48% | 4.18% | 4.16% | 0.68% to 0.55% |
-| 0.35, event sizes vary little | 4.48% | 4.50% | 4.30% | 0.68% to 0.60% |
+| Simulated world | Losses over budget: no change | Past reports only | **Calculator** | Same exposure, past reports only | Same exposure, flat cap |
+|---|---|---|---|---|---|
+| Options very informative | 5.00% | 2.94% | **2.20%** | 2.65% | 2.95% |
+| Options weakly informative | 5.04% | 2.95% | **2.50%** | 2.71% | 3.00% |
+| Options repeat past reports | 5.12% | 2.99% | **2.73%** | 2.71% | 2.97% |
+| Options misleading | 5.10% | 2.97% | **2.84%** | 2.71% | 3.00% |
 
-The blend is never clearly worse, and implied alone can be. The blend uses the best possible weights for
-the simulated world, so real results would be a little weaker. The gain is modest. **The simulation
-assumes that the implied move carries information about the coming report, so it doesn't test that.** It
-shows what such information would be worth. Confirming it would take 153 to 616 independent reports, so
-it can't be proved on a handful of holdings. The case rests on published evidence, and the local check
-is about data quality.
+Read the last three columns together. The calculator always looks better than past reports alone, even
+with misleading options, because its SD estimates run about 8% higher and so it holds less. At the same
+exposure, options help only when they are informative, and hurt when they are not.
+
+**Where the reduction comes from.** With very informative options: 61% from holding less, 16% from
+trimming the largest positions, 9% from past moves, 15% from option prices. With misleading options the
+last part is -6%. The simulation **assumes** how informative options are. It doesn't test it.
+
+**How many reports would prove it.** The earlier "153 to 616 independent reports" was for one outcome
+only: a better forecast score (t(4) log density), using the fitted weights, a one-sided 5% test, 80% power
+and independent reports. It was not about losses. For the calculator's own rule:
+
+| Outcome, calculator against past reports at the same exposure | Informative options | Weakly informative |
+|---|---|---|
+| Better forecast score | 170 (17 seasons of ten holdings) | 400 |
+| Smaller losses beyond the budget | 1,250 | 2,660 |
+| Fewer losses beyond the budget | 2,280 | 8,270 |
+
+These count ten reports a season with a common shock. Nobody with a handful of holdings can confirm
+this. The case rests on published evidence, and the local check is about data quality.
 
 ## 10. Can it help AI-assisted fundamental research?
 

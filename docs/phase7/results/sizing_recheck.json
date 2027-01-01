@@ -1,0 +1,4059 @@
+{
+ "what": "synthetic; calculator rule on cent-rounded quotes; budget 1% of the account per report",
+ "seeds": {
+  "development": 101,
+  "evaluation": "1000 + 10 x index"
+ },
+ "paths": 4000,
+ "calibration": {
+  "uniform": 0.7769099999864011,
+  "cap": 0.09537999999656677,
+  "mean_exposure_in_development": 0.07698934587999999
+ },
+ "worlds": {
+  "strong": {
+   "world": "options carry most of the event information",
+   "option prices unusable": 0.145996875,
+   "table": {
+    "no adjustment": {
+     "exposure": 0.0992974838453125,
+     "over budget": 0.05005,
+     "over 2x budget": 0.013462500000000002,
+     "loss beyond budget per report, bp": 4.276234576147157,
+     "annual return from reports, %": 0.7833943906221797,
+     "annual gains given up, %": 0.0,
+     "annual losses avoided, %": 0.0,
+     "annual trading cost, %": 0.0,
+     "annual turnover": 0.0,
+     "average of worst 1% of reports, %": -3.5564874683690815,
+     "worst report in 1,000, %": -5.281286338670426,
+     "average of worst 5% of seasons, %": -5.40859470863388
+    },
+    "uniform cut (set in development)": {
+     "exposure": 0.07698822641953125,
+     "over budget": 0.032364062500000006,
+     "over 2x budget": 0.007315625000000001,
+     "loss beyond budget per report, bp": 2.412280725377537,
+     "annual return from reports, %": 0.5323637164145986,
+     "annual gains given up, %": 2.062530625251092,
+     "annual losses avoided, %": 1.8865723728572505,
+     "annual trading cost, %": 0.08923702970312498,
+     "annual turnover": 1.7847405940624999,
+     "average of worst 1% of reports, %": -2.7621742734861003,
+     "worst report in 1,000, %": -4.10007171413308,
+     "average of worst 5% of seasons, %": -4.21404753981517
+    },
+    "flat cap (set in development)": {
+     "exposure": 0.07698775347218749,
+     "over budget": 0.030125,
+     "over 2x budget": 0.0056359375,
+     "loss beyond budget per report, bp": 1.910228252066698,
+     "annual return from reports, %": 0.5407210417570939,
+     "annual gains given up, %": 2.059360254582852,
+     "annual losses avoided, %": 1.8917609190368532,
+     "annual trading cost, %": 0.0892389214925,
+     "annual turnover": 1.78477842985,
+     "average of worst 1% of reports, %": -2.431506900518884,
+     "worst report in 1,000, %": -3.567569097141613,
+     "average of worst 5% of seasons, %": -3.8428729480174924
+    },
+    "past reports only": {
+     "exposure": 0.07946288402062501,
+     "over budget": 0.029353124999999997,
+     "over 2x budget": 0.0051828125,
+     "loss beyond budget per report, bp": 1.817669675013193,
+     "annual return from reports, %": 0.5713742575900251,
+     "annual gains given up, %": 2.0548260379564725,
+     "annual losses avoided, %": 1.9095509075089803,
+     "annual trading cost, %": 0.07933839929875,
+     "annual turnover": 1.5867679859750001,
+     "average of worst 1% of reports, %": -2.3741500224466896,
+     "worst report in 1,000, %": -3.475645677737561,
+     "average of worst 5% of seasons, %": -3.7653854700897003
+    },
+    "options only": {
+     "exposure": 0.07280672629359375,
+     "over budget": 0.0158078125,
+     "over 2x budget": 0.0019437500000000002,
+     "loss beyond budget per report, bp": 0.7532581967061104,
+     "annual return from reports, %": 0.495454461869919,
+     "annual gains given up, %": 3.2010380376921366,
+     "annual losses avoided, %": 3.002241610542485,
+     "annual trading cost, %": 0.105963030206875,
+     "annual turnover": 2.1192606041375,
+     "average of worst 1% of reports, %": -1.7084742801639545,
+     "worst report in 1,000, %": -2.4137756695950143,
+     "average of worst 5% of seasons, %": -2.8232915509566165
+    },
+    "calculator (fixed 50/50)": {
+     "exposure": 0.0763806032584375,
+     "over budget": 0.022040624999999998,
+     "over 2x budget": 0.0029765625,
+     "loss beyond budget per report, bp": 1.1228095663177031,
+     "annual return from reports, %": 0.5349672894938426,
+     "annual gains given up, %": 2.6227023010712127,
+     "annual losses avoided, %": 2.451392321917756,
+     "annual trading cost, %": 0.0916675223475,
+     "annual turnover": 1.8333504469500002,
+     "average of worst 1% of reports, %": -1.9520905040422685,
+     "worst report in 1,000, %": -2.7833075370453932,
+     "average of worst 5% of seasons, %": -3.194263577546656
+    },
+    "calculator, estimates shuffled": {
+     "exposure": 0.07634631717796876,
+     "over budget": 0.02875625,
+     "over 2x budget": 0.0054984375,
+     "loss beyond budget per report, bp": 1.8673606075808147,
+     "annual return from reports, %": 0.5341794139230714,
+     "annual gains given up, %": 2.2100206016081456,
+     "annual losses avoided, %": 2.038038122265813,
+     "annual trading cost, %": 0.09180466666937499,
+     "annual turnover": 1.8360933333875,
+     "average of worst 1% of reports, %": -2.426628574148209,
+     "worst report in 1,000, %": -3.5986909597000203,
+     "average of worst 5% of seasons, %": -3.7942915943151494
+    },
+    "matched uniform cut (hindsight)": {
+     "exposure": 0.07638060325844861,
+     "over budget": 0.031875,
+     "over 2x budget": 0.007165625,
+     "loss beyond budget per report, bp": 2.3650000644015416,
+     "annual return from reports, %": 0.5254775644949637,
+     "annual gains given up, %": 2.1186420378873216,
+     "annual losses avoided, %": 1.9378423337349495,
+     "annual trading cost, %": 0.09166752234745557,
+     "annual turnover": 1.8333504469491113,
+     "average of worst 1% of reports, %": -2.738701579459139,
+     "worst report in 1,000, %": -4.065327019288626,
+     "average of worst 5% of seasons, %": -4.1796237083652485
+    },
+    "matched flat cap (hindsight)": {
+     "exposure": 0.07638060325826321,
+     "over budget": 0.0295421875,
+     "over 2x budget": 0.00548125,
+     "loss beyond budget per report, bp": 1.8638403173601605,
+     "annual return from reports, %": 0.5339505219882789,
+     "annual gains given up, %": 2.115407432501167,
+     "annual losses avoided, %": 1.9430806858427336,
+     "annual trading cost, %": 0.09166752234819717,
+     "annual turnover": 1.8333504469639437,
+     "average of worst 1% of reports, %": -2.407552934736743,
+     "worst report in 1,000, %": -3.5365956517526476,
+     "average of worst 5% of seasons, %": -3.8082696336844095
+    },
+    "matched past reports (hindsight)": {
+     "exposure": 0.07638060325849887,
+     "over budget": 0.026481249999999998,
+     "over 2x budget": 0.004484375,
+     "loss beyond budget per report, bp": 1.588027583213901,
+     "annual return from reports, %": 0.5363154727546664,
+     "annual gains given up, %": 2.3463754039551166,
+     "annual losses avoided, %": 2.1764136080622776,
+     "annual trading cost, %": 0.0916675223472545,
+     "annual turnover": 1.8333504469450899,
+     "average of worst 1% of reports, %": -2.2523350030590747,
+     "worst report in 1,000, %": -3.3148519622265495,
+     "average of worst 5% of seasons, %": -3.5863341903065464
+    },
+    "theory: weights fitted to this world": {
+     "exposure": 0.08052846965390625,
+     "over budget": 0.0237703125,
+     "over 2x budget": 0.0032765625,
+     "loss beyond budget per report, bp": 1.216479690173639,
+     "annual return from reports, %": 0.579347529153614,
+     "annual gains given up, %": 2.400156635003156,
+     "annual losses avoided, %": 2.2592689958929726,
+     "annual trading cost, %": 0.075076056765625,
+     "annual turnover": 1.5015211353125,
+     "average of worst 1% of reports, %": -2.00238690938184,
+     "worst report in 1,000, %": -2.843540564346721,
+     "average of worst 5% of seasons, %": -3.270125573802665
+    },
+    "theory: true SD known": {
+     "exposure": 0.0793565312625,
+     "over budget": 0.0203046875,
+     "over 2x budget": 0.0023921874999999998,
+     "loss beyond budget per report, bp": 0.9468019816517415,
+     "annual return from reports, %": 0.560260612892202,
+     "annual gains given up, %": 2.6576285124972063,
+     "annual losses avoided, %": 2.5015976228236774,
+     "annual trading cost, %": 0.07976381033125,
+     "annual turnover": 1.595276206625,
+     "average of worst 1% of reports, %": -1.8252091049454977,
+     "worst report in 1,000, %": -2.5612021301512797,
+     "average of worst 5% of seasons, %": -3.047150039950419
+    }
+   },
+   "pairs": {
+    "calculator minus past reports only": {
+     "exposure": {
+      "mean": -0.0030822807621874995,
+      "se": 2.8355536648888493e-05
+     },
+     "over budget": {
+      "mean": -0.0073125,
+      "se": 0.00012163352458749148
+     },
+     "over 2x budget": {
+      "mean": -0.00220625,
+      "se": 6.043337112027792e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.6948601086954895,
+      "se": 0.010001738703600634
+     },
+     "annual return from reports, %": {
+      "mean": -0.03640696809618248,
+      "se": 0.0066239035622606655
+     }
+    },
+    "calculator minus matched past reports": {
+     "exposure": {
+      "mean": -6.137435698549965e-14,
+      "se": 2.917274582381969e-05
+     },
+     "over budget": {
+      "mean": -0.004440625000000001,
+      "se": 0.0001117601322996562
+     },
+     "over 2x budget": {
+      "mean": -0.0015078125,
+      "se": 5.3730223749738723e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.46521801689619724,
+      "se": 0.00844154677967974
+     },
+     "annual return from reports, %": {
+      "mean": -0.0013481832608237797,
+      "se": 0.005607499591472653
+     }
+    },
+    "calculator minus matched flat cap": {
+     "exposure": {
+      "mean": 1.742937842663661e-13,
+      "se": 8.710531249917184e-05
+     },
+     "over budget": {
+      "mean": -0.0075015625,
+      "se": 0.0001703595952869254
+     },
+     "over 2x budget": {
+      "mean": -0.0025046875,
+      "se": 8.060536137042221e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.7410307510424572,
+      "se": 0.01648130225541185
+     },
+     "annual return from reports, %": {
+      "mean": 0.0010167675055637896,
+      "se": 0.00850611852238476
+     }
+    },
+    "calculator minus matched uniform cut": {
+     "exposure": {
+      "mean": -1.111049793833807e-14,
+      "se": 8.713753903948638e-05
+     },
+     "over budget": {
+      "mean": -0.009834375000000001,
+      "se": 0.0002039924516248671
+     },
+     "over 2x budget": {
+      "mean": -0.0041890625,
+      "se": 0.00010628694847147171
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -1.242190498083838,
+      "se": 0.025010120653548403
+     },
+     "annual return from reports, %": {
+      "mean": 0.009489724998878941,
+      "se": 0.012958145646072462
+     }
+    },
+    "calculator minus shuffled": {
+     "exposure": {
+      "mean": 3.428608046875013e-05,
+      "se": 4.761873600562446e-05
+     },
+     "over budget": {
+      "mean": -0.006715625,
+      "se": 0.00014856128896515572
+     },
+     "over 2x budget": {
+      "mean": -0.0025218750000000002,
+      "se": 7.76763499234362e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.7445510412631114,
+      "se": 0.015178973099232518
+     },
+     "annual return from reports, %": {
+      "mean": 0.0007878755707711831,
+      "se": 0.009374587685242755
+     }
+    },
+    "calculator minus flat cap (feasible)": {
+     "exposure": {
+      "mean": -0.0006071502137500001,
+      "se": 8.713432067238381e-05
+     },
+     "over budget": {
+      "mean": -0.008084375000000001,
+      "se": 0.00017302524642033733
+     },
+     "over 2x budget": {
+      "mean": -0.002659375,
+      "se": 8.233193587095968e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.7874186857489945,
+      "se": 0.016874332172735058
+     },
+     "annual return from reports, %": {
+      "mean": -0.005753752263251158,
+      "se": 0.008684806906443094
+     }
+    },
+    "calculator minus fitted weights (theory)": {
+     "exposure": {
+      "mean": -0.004147866395468751,
+      "se": 2.64409777502811e-05
+     },
+     "over budget": {
+      "mean": -0.0017296875000000003,
+      "se": 9.962887877120389e-05
+     },
+     "over 2x budget": {
+      "mean": -0.00030000000000000003,
+      "se": 4.281853695278126e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.09367012385593569,
+      "se": 0.004745258739100847
+     },
+     "annual return from reports, %": {
+      "mean": -0.04438023965977132,
+      "se": 0.0034674619233840587
+     }
+    }
+   },
+   "share of the reduction in loss beyond budget": {
+    "holding less, evenly": 0.6060821188987083,
+    "trimming the largest positions": 0.15892553191505424,
+    "knowing which stocks moved most in the past": 0.08746449758168698,
+    "option prices": 0.1475278516045505
+   },
+   "estimate error (log SD)": {
+    "both": {
+     "bias": 0.13455216276172013,
+     "spread": 0.3205862855398998
+    },
+    "past": {
+     "bias": 0.057140711312000804,
+     "spread": 0.47312103952210466
+    },
+    "options": {
+     "bias": 0.21196361421143947,
+     "spread": 0.27570534295316523
+    }
+   }
+  },
+  "weak": {
+   "world": "options carry a little",
+   "option prices unusable": 0.1213203125,
+   "table": {
+    "no adjustment": {
+     "exposure": 0.09929802450734374,
+     "over budget": 0.050396875,
+     "over 2x budget": 0.013576562500000002,
+     "loss beyond budget per report, bp": 4.3022014179153,
+     "annual return from reports, %": 0.8416689312783058,
+     "annual gains given up, %": 0.0,
+     "annual losses avoided, %": 0.0,
+     "annual trading cost, %": 0.0,
+     "annual turnover": 0.0,
+     "average of worst 1% of reports, %": -3.561629924841298,
+     "worst report in 1,000, %": -5.279152299646387,
+     "average of worst 5% of seasons, %": -5.375177161125558
+    },
+    "uniform cut (set in development)": {
+     "exposure": 0.0769898552125,
+     "over budget": 0.0326609375,
+     "over 2x budget": 0.007640625,
+     "loss beyond budget per report, bp": 2.4251735512812873,
+     "annual return from reports, %": 0.5771162156064316,
+     "annual gains given up, %": 2.0804600903358397,
+     "annual losses avoided, %": 1.890976134830741,
+     "annual trading cost, %": 0.089232677179375,
+     "annual turnover": 1.7846535435874997,
+     "average of worst 1% of reports, %": -2.7662389184895306,
+     "worst report in 1,000, %": -4.103034897157151,
+     "average of worst 5% of seasons, %": -4.18862912638623
+    },
+    "flat cap (set in development)": {
+     "exposure": 0.0769885414284375,
+     "over budget": 0.030234375,
+     "over 2x budget": 0.005801562500000001,
+     "loss beyond budget per report, bp": 1.9301993733554563,
+     "annual return from reports, %": 0.5694970482155637,
+     "annual gains given up, %": 2.088870204292746,
+     "annual losses avoided, %": 1.8917715023844184,
+     "annual trading cost, %": 0.08923793231562502,
+     "annual turnover": 1.7847586463124998,
+     "average of worst 1% of reports, %": -2.445411264172355,
+     "worst report in 1,000, %": -3.5633500912067655,
+     "average of worst 5% of seasons, %": -3.8480967698028277
+    },
+    "past reports only": {
+     "exposure": 0.07924644435703126,
+     "over budget": 0.02945,
+     "over 2x budget": 0.005465625000000001,
+     "loss beyond budget per report, bp": 1.8280771755614043,
+     "annual return from reports, %": 0.592509539083793,
+     "annual gains given up, %": 2.1057559203557594,
+     "annual losses avoided, %": 1.9240716867622982,
+     "annual trading cost, %": 0.08020632060125002,
+     "annual turnover": 1.604126412025,
+     "average of worst 1% of reports, %": -2.380097265443749,
+     "worst report in 1,000, %": -3.444053035705911,
+     "average of worst 5% of seasons, %": -3.765009131728556
+    },
+    "options only": {
+     "exposure": 0.07362170847671874,
+     "over budget": 0.0209828125,
+     "over 2x budget": 0.00325,
+     "loss beyond budget per report, bp": 1.1378257651079744,
+     "annual return from reports, %": 0.5272198606005902,
+     "annual gains given up, %": 2.8979672658792466,
+     "annual losses avoided, %": 2.6699210364474437,
+     "annual trading cost, %": 0.1027052641225,
+     "annual turnover": 2.05410528245,
+     "average of worst 1% of reports, %": -1.9803572106824596,
+     "worst report in 1,000, %": -2.836793510162058,
+     "average of worst 5% of seasons, %": -3.1985110211395993
+    },
+    "calculator (fixed 50/50)": {
+     "exposure": 0.07665881558828125,
+     "over budget": 0.024946875,
+     "over 2x budget": 0.0040171875,
+     "loss beyond budget per report, bp": 1.39615074632508,
+     "annual return from reports, %": 0.5632438446980375,
+     "annual gains given up, %": 2.4886791676939666,
+     "annual losses avoided, %": 2.2864368158889565,
+     "annual trading cost, %": 0.09055683567625,
+     "annual turnover": 1.811136713525,
+     "average of worst 1% of reports, %": -2.1285902831527146,
+     "worst report in 1,000, %": -3.0847942551058627,
+     "average of worst 5% of seasons, %": -3.428103989610535
+    },
+    "calculator, estimates shuffled": {
+     "exposure": 0.07675667866859374,
+     "over budget": 0.029801562500000003,
+     "over 2x budget": 0.0059093750000000006,
+     "loss beyond budget per report, bp": 1.9646634329966155,
+     "annual return from reports, %": 0.5693667431410347,
+     "annual gains given up, %": 2.1662576640995885,
+     "annual losses avoided, %": 1.9698088937054126,
+     "annual trading cost, %": 0.09016538335499999,
+     "annual turnover": 1.8033076671,
+     "average of worst 1% of reports, %": -2.483340782732587,
+     "worst report in 1,000, %": -3.663249449658416,
+     "average of worst 5% of seasons, %": -3.8646642066405708
+    },
+    "matched uniform cut (hindsight)": {
+     "exposure": 0.07665881558825778,
+     "over budget": 0.032375,
+     "over 2x budget": 0.0075421875,
+     "loss beyond budget per report, bp": 2.3978473634610324,
+     "annual return from reports, %": 0.573591958219264,
+     "annual gains given up, %": 2.111222591349039,
+     "annual losses avoided, %": 1.919328353065334,
+     "annual trading cost, %": 0.0905568356763439,
+     "annual turnover": 1.8111367135268779,
+     "average of worst 1% of reports, %": -2.752550056924573,
+     "worst report in 1,000, %": -4.078395488804438,
+     "average of worst 5% of seasons, %": -4.168723481895419
+    },
+    "matched flat cap (hindsight)": {
+     "exposure": 0.07665881558832717,
+     "over budget": 0.029953125,
+     "over 2x budget": 0.005701562500000001,
+     "loss beyond budget per report, bp": 1.9043511874918795,
+     "annual return from reports, %": 0.5654613660442241,
+     "annual gains given up, %": 2.11987327848925,
+     "annual losses avoided, %": 1.9198484480302722,
+     "annual trading cost, %": 0.09055683567606627,
+     "annual turnover": 1.8111367135213254,
+     "average of worst 1% of reports, %": -2.4318272527946077,
+     "worst report in 1,000, %": -3.537526052406785,
+     "average of worst 5% of seasons, %": -3.828957609506832
+    },
+    "matched past reports (hindsight)": {
+     "exposure": 0.07665881558822277,
+     "over budget": 0.0270859375,
+     "over 2x budget": 0.004790625000000001,
+     "loss beyond budget per report, bp": 1.629086600457844,
+     "annual return from reports, %": 0.5620635651765188,
+     "annual gains given up, %": 2.353289304852391,
+     "annual losses avoided, %": 2.149866673526059,
+     "annual trading cost, %": 0.09055683567648393,
+     "annual turnover": 1.8111367135296783,
+     "average of worst 1% of reports, %": -2.273344219283024,
+     "worst report in 1,000, %": -3.292892527410897,
+     "average of worst 5% of seasons, %": -3.611528673841083
+    },
+    "theory: weights fitted to this world": {
+     "exposure": 0.08111694385390625,
+     "over budget": 0.0290078125,
+     "over 2x budget": 0.004956250000000001,
+     "loss beyond budget per report, bp": 1.6936799117184833,
+     "annual return from reports, %": 0.6188606049102452,
+     "annual gains given up, %": 2.0833288708895474,
+     "annual losses avoided, %": 1.921701323863213,
+     "annual trading cost, %": 0.07272432261375,
+     "annual turnover": 1.4544864522749998,
+     "average of worst 1% of reports, %": -2.289522175669287,
+     "worst report in 1,000, %": -3.304691594875697,
+     "average of worst 5% of seasons, %": -3.661804617771148
+    },
+    "theory: true SD known": {
+     "exposure": 0.0791213346146875,
+     "over budget": 0.020246875000000004,
+     "over 2x budget": 0.002421875,
+     "loss beyond budget per report, bp": 0.939335685547072,
+     "annual return from reports, %": 0.5843458537118554,
+     "annual gains given up, %": 2.7120417252891,
+     "annual losses avoided, %": 2.5226148105360324,
+     "annual trading cost, %": 0.080706759570625,
+     "annual turnover": 1.6141351914125,
+     "average of worst 1% of reports, %": -1.8191814721298112,
+     "worst report in 1,000, %": -2.540472427312288,
+     "average of worst 5% of seasons, %": -3.0537058035734774
+    }
+   },
+   "pairs": {
+    "calculator minus past reports only": {
+     "exposure": {
+      "mean": -0.00258762876875,
+      "se": 2.920272756656504e-05
+     },
+     "over budget": {
+      "mean": -0.004503125,
+      "se": 0.00010126843416155467
+     },
+     "over 2x budget": {
+      "mean": -0.0014484374999999999,
+      "se": 5.322733398517373e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.4319264292363241,
+      "se": 0.007096185844937977
+     },
+     "annual return from reports, %": {
+      "mean": -0.029265694385755478,
+      "se": 0.004912262609098724
+     }
+    },
+    "calculator minus matched past reports": {
+     "exposure": {
+      "mean": 5.84802553604824e-14,
+      "se": 3.009674092120176e-05
+     },
+     "over budget": {
+      "mean": -0.0021390625,
+      "se": 9.719487395127398e-05
+     },
+     "over 2x budget": {
+      "mean": -0.0007734375,
+      "se": 4.8361413169172046e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.23293585413276358,
+      "se": 0.006067721546338694
+     },
+     "annual return from reports, %": {
+      "mean": 0.0011802795215186661,
+      "se": 0.0042470195556743836
+     }
+    },
+    "calculator minus matched flat cap": {
+     "exposure": {
+      "mean": -4.593453048484797e-14,
+      "se": 8.746177985481096e-05
+     },
+     "over budget": {
+      "mean": -0.005006249999999999,
+      "se": 0.00015943778672677968
+     },
+     "over 2x budget": {
+      "mean": -0.001684375,
+      "se": 7.3984655653465e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.5082004411667991,
+      "se": 0.014312296347172515
+     },
+     "annual return from reports, %": {
+      "mean": -0.002217521346186632,
+      "se": 0.007191498947017658
+     }
+    },
+    "calculator minus matched uniform cut": {
+     "exposure": {
+      "mean": 2.3473445409649685e-14,
+      "se": 8.746032988746915e-05
+     },
+     "over budget": {
+      "mean": -0.007428125000000001,
+      "se": 0.00020075539716522315
+     },
+     "over 2x budget": {
+      "mean": -0.003525,
+      "se": 0.0001047310914933161
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -1.0016966171359523,
+      "se": 0.02244405941768597
+     },
+     "annual return from reports, %": {
+      "mean": -0.010348113521226516,
+      "se": 0.011902439592322366
+     }
+    },
+    "calculator minus shuffled": {
+     "exposure": {
+      "mean": -9.786308031249978e-05,
+      "se": 5.141788748326083e-05
+     },
+     "over budget": {
+      "mean": -0.0048546875,
+      "se": 0.0001433907125643023
+     },
+     "over 2x budget": {
+      "mean": -0.0018921875,
+      "se": 7.336966581582895e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.568512686671535,
+      "se": 0.014027791979675993
+     },
+     "annual return from reports, %": {
+      "mean": -0.00612289844299719,
+      "se": 0.008611932536801684
+     }
+    },
+    "calculator minus flat cap (feasible)": {
+     "exposure": {
+      "mean": -0.0003297258401562501,
+      "se": 8.746284832561692e-05
+     },
+     "over budget": {
+      "mean": -0.0052875,
+      "se": 0.00016051807028407092
+     },
+     "over 2x budget": {
+      "mean": -0.001784375,
+      "se": 7.513882227581823e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.5340486270303764,
+      "se": 0.014518948269024274
+     },
+     "annual return from reports, %": {
+      "mean": -0.006253203517526246,
+      "se": 0.007279787427480624
+     }
+    },
+    "calculator minus fitted weights (theory)": {
+     "exposure": {
+      "mean": -0.004458128265625001,
+      "se": 2.0512337633676977e-05
+     },
+     "over budget": {
+      "mean": -0.0040609374999999994,
+      "se": 8.622198672190292e-05
+     },
+     "over 2x budget": {
+      "mean": -0.0009390624999999999,
+      "se": 4.047048339876941e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.297529165393403,
+      "se": 0.004259665390146417
+     },
+     "annual return from reports, %": {
+      "mean": -0.055616760212207725,
+      "se": 0.0027446748317385503
+     }
+    }
+   },
+   "share of the reduction in loss beyond budget": {
+    "holding less, evenly": 0.655306555068493,
+    "trimming the largest positions": 0.16981678289150648,
+    "knowing which stocks moved most in the past": 0.09472119317293529,
+    "option prices": 0.08015546886706526
+   },
+   "estimate error (log SD)": {
+    "both": {
+     "bias": 0.12153677838684314,
+     "spread": 0.40038098017202645
+    },
+    "past": {
+     "bias": 0.055401181693680836,
+     "spread": 0.47278699408817904
+    },
+    "options": {
+     "bias": 0.18767237508000542,
+     "spread": 0.4098228382083064
+    }
+   }
+  },
+  "none": {
+   "world": "options only repeat past reports",
+   "option prices unusable": 0.0831421875,
+   "table": {
+    "no adjustment": {
+     "exposure": 0.09929648947515625,
+     "over budget": 0.0512296875,
+     "over 2x budget": 0.013692187500000001,
+     "loss beyond budget per report, bp": 4.389546787340451,
+     "annual return from reports, %": 0.7865565473272718,
+     "annual gains given up, %": 0.0,
+     "annual losses avoided, %": 0.0,
+     "annual trading cost, %": 0.0,
+     "annual turnover": 0.0,
+     "average of worst 1% of reports, %": -3.601633644950896,
+     "worst report in 1,000, %": -5.4457273879912425,
+     "average of worst 5% of seasons, %": -5.4894309566294
+    },
+    "uniform cut (set in development)": {
+     "exposure": 0.0769875318928125,
+     "over budget": 0.033160937499999994,
+     "over 2x budget": 0.0076234375,
+     "loss beyond budget per report, bp": 2.475594165079221,
+     "annual return from reports, %": 0.5346699346112648,
+     "annual gains given up, %": 2.0793075481873995,
+     "annual losses avoided, %": 1.9024923482881677,
+     "annual trading cost, %": 0.089235830329375,
+     "annual turnover": 1.7847166065875,
+     "average of worst 1% of reports, %": -2.7972509756889385,
+     "worst report in 1,000, %": -4.2344105338909985,
+     "average of worst 5% of seasons, %": -4.277694491066537
+    },
+    "flat cap (set in development)": {
+     "exposure": 0.07698561455046875,
+     "over budget": 0.030410937500000002,
+     "over 2x budget": 0.005903125,
+     "loss beyond budget per report, bp": 1.9751361689647902,
+     "annual return from reports, %": 0.5435119558214538,
+     "annual gains given up, %": 2.0848229681771397,
+     "annual losses avoided, %": 1.9168562414972543,
+     "annual trading cost, %": 0.08924349969875,
+     "annual turnover": 1.784869993975,
+     "average of worst 1% of reports, %": -2.47059149126387,
+     "worst report in 1,000, %": -3.60375415071406,
+     "average of worst 5% of seasons, %": -3.9192215947949958
+    },
+    "past reports only": {
+     "exposure": 0.079221501434375,
+     "over budget": 0.029873437500000002,
+     "over 2x budget": 0.005528125000000001,
+     "loss beyond budget per report, bp": 1.876701011023554,
+     "annual return from reports, %": 0.5593425217350163,
+     "annual gains given up, %": 2.105775786791227,
+     "annual losses avoided, %": 1.9461156892092195,
+     "annual trading cost, %": 0.080299952163125,
+     "annual turnover": 1.6059990432625,
+     "average of worst 1% of reports, %": -2.405937393311122,
+     "worst report in 1,000, %": -3.4667789387130727,
+     "average of worst 5% of seasons, %": -3.831967941854073
+    },
+    "options only": {
+     "exposure": 0.0730103400471875,
+     "over budget": 0.024771875000000002,
+     "over 2x budget": 0.0043359375,
+     "loss beyond budget per report, bp": 1.498644463572614,
+     "annual return from reports, %": 0.4857898784613507,
+     "annual gains given up, %": 2.691240563094786,
+     "annual losses avoided, %": 2.4789288732563146,
+     "annual trading cost, %": 0.105144597711875,
+     "annual turnover": 2.1028919542374997,
+     "average of worst 1% of reports, %": -2.2112959379124453,
+     "worst report in 1,000, %": -3.1987371498440025,
+     "average of worst 5% of seasons, %": -3.5214421314947177
+    },
+    "calculator (fixed 50/50)": {
+     "exposure": 0.07621141783203125,
+     "over budget": 0.0272765625,
+     "over 2x budget": 0.0048390625000000005,
+     "loss beyond budget per report, bp": 1.6665711441938988,
+     "annual return from reports, %": 0.5235261235256434,
+     "annual gains given up, %": 2.3921428860743728,
+     "annual losses avoided, %": 2.2067955605004026,
+     "annual trading cost, %": 0.0923402865725,
+     "annual turnover": 1.8468057314500002,
+     "average of worst 1% of reports, %": -2.2971467957136205,
+     "worst report in 1,000, %": -3.3325614601175544,
+     "average of worst 5% of seasons, %": -3.6665606836186684
+    },
+    "calculator, estimates shuffled": {
+     "exposure": 0.07630457661828124,
+     "over budget": 0.029940625,
+     "over 2x budget": 0.0060531249999999995,
+     "loss beyond budget per report, bp": 2.0031624252526217,
+     "annual return from reports, %": 0.5376639987452029,
+     "annual gains given up, %": 2.1889562541425236,
+     "annual losses avoided, %": 2.0174333170788272,
+     "annual trading cost, %": 0.09196765142749999,
+     "annual turnover": 1.83935302855,
+     "average of worst 1% of reports, %": -2.5081133342237365,
+     "worst report in 1,000, %": -3.6584610567759706,
+     "average of worst 5% of seasons, %": -3.925669729529631
+    },
+    "matched uniform cut (hindsight)": {
+     "exposure": 0.07621141783207347,
+     "over budget": 0.03254375,
+     "over 2x budget": 0.007448437500000001,
+     "loss beyond budget per report, bp": 2.414445253896726,
+     "annual return from reports, %": 0.52600984191323,
+     "annual gains given up, %": 2.151699224523693,
+     "annual losses avoided, %": 1.968835617337168,
+     "annual trading cost, %": 0.09234028657233113,
+     "annual turnover": 1.8468057314466229,
+     "average of worst 1% of reports, %": -2.767305898978856,
+     "worst report in 1,000, %": -4.183569569619635,
+     "average of worst 5% of seasons, %": -4.232634233322618
+    },
+    "matched flat cap (hindsight)": {
+     "exposure": 0.07621141783204903,
+     "over budget": 0.029734375,
+     "over 2x budget": 0.00566875,
+     "loss beyond budget per report, bp": 1.915169281215655,
+     "annual return from reports, %": 0.5344841304675049,
+     "annual gains given up, %": 2.1572400957112503,
+     "annual losses avoided, %": 1.9828507770790824,
+     "annual trading cost, %": 0.09234028657242882,
+     "annual turnover": 1.8468057314485766,
+     "average of worst 1% of reports, %": -2.4395361862313116,
+     "worst report in 1,000, %": -3.562177664738033,
+     "average of worst 5% of seasons, %": -3.87339027241109
+    },
+    "matched past reports (hindsight)": {
+     "exposure": 0.07621141783198904,
+     "over budget": 0.0271296875,
+     "over 2x budget": 0.004784375,
+     "loss beyond budget per report, bp": 1.6451130414996624,
+     "annual return from reports, %": 0.525657241579473,
+     "annual gains given up, %": 2.393018769190674,
+     "annual losses avoided, %": 2.2098025616706765,
+     "annual trading cost, %": 0.09234028657266888,
+     "annual turnover": 1.8468057314533772,
+     "average of worst 1% of reports, %": -2.282550208043062,
+     "worst report in 1,000, %": -3.2837197180904867,
+     "average of worst 5% of seasons, %": -3.6522077001644844
+    },
+    "theory: weights fitted to this world": {
+     "exposure": 0.08193916940687501,
+     "over budget": 0.033009375,
+     "over 2x budget": 0.0064281250000000015,
+     "loss beyond budget per report, bp": 2.1444443129796777,
+     "annual return from reports, %": 0.5908086685247861,
+     "annual gains given up, %": 1.7912081719390254,
+     "annual losses avoided, %": 1.653869052731391,
+     "annual trading cost, %": 0.06942928027312502,
+     "annual turnover": 1.3885856054625,
+     "average of worst 1% of reports, %": -2.5394836264955902,
+     "worst report in 1,000, %": -3.6891523059707727,
+     "average of worst 5% of seasons, %": -4.029065465441583
+    },
+    "theory: true SD known": {
+     "exposure": 0.07917709224812501,
+     "over budget": 0.020753125,
+     "over 2x budget": 0.0023656249999999997,
+     "loss beyond budget per report, bp": 0.9603907503602463,
+     "annual return from reports, %": 0.5752877830713674,
+     "annual gains given up, %": 2.6983544303903417,
+     "annual losses avoided, %": 2.5547890345809554,
+     "annual trading cost, %": 0.080477588908125,
+     "annual turnover": 1.6095517781625,
+     "average of worst 1% of reports, %": -1.8284879035091999,
+     "worst report in 1,000, %": -2.544796546274502,
+     "average of worst 5% of seasons, %": -3.0926082537715507
+    }
+   },
+   "pairs": {
+    "calculator minus past reports only": {
+     "exposure": {
+      "mean": -0.00301008360234375,
+      "se": 9.782700098493425e-06
+     },
+     "over budget": {
+      "mean": -0.002596875,
+      "se": 7.271889931904425e-05
+     },
+     "over 2x budget": {
+      "mean": -0.0006890625,
+      "se": 3.784110428907819e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.21012986682965493,
+      "se": 0.0035461982786636967
+     },
+     "annual return from reports, %": {
+      "mean": -0.035816398209373004,
+      "se": 0.002599263565309034
+     }
+    },
+    "calculator minus matched past reports": {
+     "exposure": {
+      "mean": 4.22153770274214e-14,
+      "se": 7.639388810869645e-06
+     },
+     "over budget": {
+      "mean": 0.00014687500000000003,
+      "se": 6.480554324826446e-05
+     },
+     "over 2x budget": {
+      "mean": 5.46875e-05,
+      "se": 3.397537427461562e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": 0.021458102694236553,
+      "se": 0.0029098331270837456
+     },
+     "annual return from reports, %": {
+      "mean": -0.0021311180538297076,
+      "se": 0.0020638298915503514
+     }
+    },
+    "calculator minus matched flat cap": {
+     "exposure": {
+      "mean": -1.7793468087834442e-14,
+      "se": 9.642740822461812e-05
+     },
+     "over budget": {
+      "mean": -0.0024578125000000004,
+      "se": 0.0001534342258522415
+     },
+     "over 2x budget": {
+      "mean": -0.0008296875,
+      "se": 6.933349688486445e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.2485981370217561,
+      "se": 0.013209296644591285
+     },
+     "annual return from reports, %": {
+      "mean": -0.010958006941861508,
+      "se": 0.006692479604497076
+     }
+    },
+    "calculator minus matched uniform cut": {
+     "exposure": {
+      "mean": -4.2216091733493496e-14,
+      "se": 9.641910893386212e-05
+     },
+     "over budget": {
+      "mean": -0.0052671875,
+      "se": 0.00019732139848426444
+     },
+     "over 2x budget": {
+      "mean": -0.002609375,
+      "se": 9.787482961881457e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.7478741097028274,
+      "se": 0.021539022503930187
+     },
+     "annual return from reports, %": {
+      "mean": -0.0024837183875865447,
+      "se": 0.010975744249412367
+     }
+    },
+    "calculator minus shuffled": {
+     "exposure": {
+      "mean": -9.315878625000014e-05,
+      "se": 4.344644263276351e-05
+     },
+     "over budget": {
+      "mean": -0.0026640625,
+      "se": 0.00012854291345859386
+     },
+     "over 2x budget": {
+      "mean": -0.0012140624999999999,
+      "se": 6.897256036855808e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.33659128105872255,
+      "se": 0.012288290325731572
+     },
+     "annual return from reports, %": {
+      "mean": -0.01413787521955944,
+      "se": 0.007601510033095961
+     }
+    },
+    "calculator minus flat cap (feasible)": {
+     "exposure": {
+      "mean": -0.0007741967184375002,
+      "se": 9.642047564013432e-05
+     },
+     "over budget": {
+      "mean": -0.003134375,
+      "se": 0.000155517561565672
+     },
+     "over 2x budget": {
+      "mean": -0.0010640625,
+      "se": 7.101345300645797e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.3085650247708911,
+      "se": 0.013623578448285793
+     },
+     "annual return from reports, %": {
+      "mean": -0.019985832295810434,
+      "se": 0.006810760894392175
+     }
+    },
+    "calculator minus fitted weights (theory)": {
+     "exposure": {
+      "mean": -0.00572775157484375,
+      "se": 2.741162758360821e-05
+     },
+     "over budget": {
+      "mean": -0.0057328125,
+      "se": 0.0001039587089040653
+     },
+     "over 2x budget": {
+      "mean": -0.0015890624999999998,
+      "se": 5.1270406670646575e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.4778731687857789,
+      "se": 0.0068291324218758736
+     },
+     "annual return from reports, %": {
+      "mean": -0.06728254499914262,
+      "se": 0.004165546162435327
+     }
+    }
+   },
+   "share of the reduction in loss beyond budget": {
+    "holding less, evenly": 0.7253467501315523,
+    "trimming the largest positions": 0.18335675309387983,
+    "knowing which stocks moved most in the past": 0.09917688408109573,
+    "option prices": -0.007880387306527787
+   },
+   "estimate error (log SD)": {
+    "both": {
+     "bias": 0.13610791845561668,
+     "spread": 0.4823660637495635
+    },
+    "past": {
+     "bias": 0.05955459426964417,
+     "spread": 0.47298819718249163
+    },
+    "options": {
+     "bias": 0.2126612426415892,
+     "spread": 0.5107029384648866
+    }
+   }
+  },
+  "overpriced": {
+   "world": "strong, but priced 50% too high",
+   "option prices unusable": 0.093540625,
+   "table": {
+    "no adjustment": {
+     "exposure": 0.0992970360915625,
+     "over budget": 0.050278125,
+     "over 2x budget": 0.0132921875,
+     "loss beyond budget per report, bp": 4.282181393040923,
+     "annual return from reports, %": 0.821869371328108,
+     "annual gains given up, %": 0.0,
+     "annual losses avoided, %": 0.0,
+     "annual trading cost, %": 0.0,
+     "annual turnover": 0.0,
+     "average of worst 1% of reports, %": -3.554641556444625,
+     "worst report in 1,000, %": -5.235944696613877,
+     "average of worst 5% of seasons, %": -5.3758351739806685
+    },
+    "uniform cut (set in development)": {
+     "exposure": 0.07698809183546874,
+     "over budget": 0.032379687500000004,
+     "over 2x budget": 0.0073671875000000005,
+     "loss beyond budget per report, bp": 2.412612914123407,
+     "annual return from reports, %": 0.5624589669066173,
+     "annual gains given up, %": 2.0686381393043836,
+     "annual losses avoided, %": 1.8842991028557794,
+     "annual trading cost, %": 0.08923577702437499,
+     "annual turnover": 1.7847155404875,
+     "average of worst 1% of reports, %": -2.760384952498809,
+     "worst report in 1,000, %": -4.05781409050159,
+     "average of worst 5% of seasons, %": -4.18821969934918
+    },
+    "flat cap (set in development)": {
+     "exposure": 0.07698726621765624,
+     "over budget": 0.030065625000000002,
+     "over 2x budget": 0.005778125000000001,
+     "loss beyond budget per report, bp": 1.9355076349575984,
+     "annual return from reports, %": 0.5568386090987502,
+     "annual gains given up, %": 2.0686883090891515,
+     "annual losses avoided, %": 1.8787316931021447,
+     "annual trading cost, %": 0.089239079495625,
+     "annual turnover": 1.7847815899125001,
+     "average of worst 1% of reports, %": -2.460076909468453,
+     "worst report in 1,000, %": -3.5997418784037514,
+     "average of worst 5% of seasons, %": -3.8443112997449775
+    },
+    "past reports only": {
+     "exposure": 0.07942488774671876,
+     "over budget": 0.029446874999999997,
+     "over 2x budget": 0.005442187500000001,
+     "loss beyond budget per report, bp": 1.8448720341384806,
+     "annual return from reports, %": 0.5823350536583088,
+     "annual gains given up, %": 2.071226446154345,
+     "annual losses avoided, %": 1.8985634848195756,
+     "annual trading cost, %": 0.07948859337937499,
+     "annual turnover": 1.5897718675874999,
+     "average of worst 1% of reports, %": -2.3995539369002787,
+     "worst report in 1,000, %": -3.4848119566754696,
+     "average of worst 5% of seasons, %": -3.7678727825896674
+    },
+    "options only": {
+     "exposure": 0.06448329250890626,
+     "over budget": 0.0098140625,
+     "over 2x budget": 0.0010671875000000002,
+     "loss beyond budget per report, bp": 0.43400864861657756,
+     "annual return from reports, %": 0.4076881338639335,
+     "annual gains given up, %": 4.0679083455886635,
+     "annual losses avoided, %": 3.7708781182756494,
+     "annual trading cost, %": 0.13925497433062498,
+     "annual turnover": 2.7850994866125003,
+     "average of worst 1% of reports, %": -1.437591656406266,
+     "worst report in 1,000, %": -2.0408035231303976,
+     "average of worst 5% of seasons, %": -2.3942617313845824
+    },
+    "calculator (fixed 50/50)": {
+     "exposure": 0.07206953274046875,
+     "over budget": 0.01773125,
+     "over 2x budget": 0.0021984375,
+     "loss beyond budget per report, bp": 0.864842732695179,
+     "annual return from reports, %": 0.49880025765252484,
+     "annual gains given up, %": 3.090303359517976,
+     "annual losses avoided, %": 2.8588569555317873,
+     "annual trading cost, %": 0.108910013404375,
+     "annual turnover": 2.1782002680874997,
+     "average of worst 1% of reports, %": -1.7873455030293246,
+     "worst report in 1,000, %": -2.580456489877775,
+     "average of worst 5% of seasons, %": -2.929659481550214
+    },
+    "calculator, estimates shuffled": {
+     "exposure": 0.0720032994325,
+     "over budget": 0.02533125,
+     "over 2x budget": 0.0047453125,
+     "loss beyond budget per report, bp": 1.60783729708105,
+     "annual return from reports, %": 0.4999452538798286,
+     "annual gains given up, %": 2.6263360330693812,
+     "annual losses avoided, %": 2.396257505648423,
+     "annual trading cost, %": 0.10917494663624999,
+     "annual turnover": 2.1834989327250005,
+     "average of worst 1% of reports, %": -2.297490086760071,
+     "worst report in 1,000, %": -3.3715664509918897,
+     "average of worst 5% of seasons, %": -3.561311656926753
+    },
+    "matched uniform cut (hindsight)": {
+     "exposure": 0.0720695327404558,
+     "over budget": 0.0287921875,
+     "over 2x budget": 0.0062203125,
+     "loss beyond budget per report, bp": 2.060750219834519,
+     "annual return from reports, %": 0.5048879606863711,
+     "annual gains given up, %": 2.5248881479498726,
+     "annual losses avoided, %": 2.2995294469975742,
+     "annual trading cost, %": 0.1089100134044268,
+     "annual turnover": 2.1782002680885357,
+     "average of worst 1% of reports, %": -2.5834747184538376,
+     "worst report in 1,000, %": -3.8020785939728983,
+     "average of worst 5% of seasons, %": -3.924671475722135
+    },
+    "matched flat cap (hindsight)": {
+     "exposure": 0.07206953274042989,
+     "over budget": 0.02578125,
+     "over 2x budget": 0.004656250000000001,
+     "loss beyond budget per report, bp": 1.5809936107047837,
+     "annual return from reports, %": 0.5001841673214881,
+     "annual gains given up, %": 2.5230684070850007,
+     "annual losses avoided, %": 2.293005912767906,
+     "annual trading cost, %": 0.10891001340453044,
+     "annual turnover": 2.1782002680906087,
+     "average of worst 1% of reports, %": -2.2696248742826395,
+     "worst report in 1,000, %": -3.323793007507588,
+     "average of worst 5% of seasons, %": -3.564223180440671
+    },
+    "matched past reports (hindsight)": {
+     "exposure": 0.0720695327403666,
+     "over budget": 0.022975000000000002,
+     "over 2x budget": 0.003834375,
+     "loss beyond budget per report, bp": 1.3276513120726081,
+     "annual return from reports, %": 0.4974399729468284,
+     "annual gains given up, %": 2.7670931825280314,
+     "annual losses avoided, %": 2.534286493836491,
+     "annual trading cost, %": 0.10891001340478364,
+     "annual turnover": 2.1782002680956727,
+     "average of worst 1% of reports, %": -2.113245542480642,
+     "worst report in 1,000, %": -3.074500549445634,
+     "average of worst 5% of seasons, %": -3.343436131806834
+    },
+    "theory: weights fitted to this world": {
+     "exposure": 0.08029277736953125,
+     "over budget": 0.023360937499999998,
+     "over 2x budget": 0.0032375,
+     "loss beyond budget per report, bp": 1.204088236647241,
+     "annual return from reports, %": 0.5920969565467683,
+     "annual gains given up, %": 2.4570253042666153,
+     "annual losses avoided, %": 2.2912037283594127,
+     "annual trading cost, %": 0.076017034888125,
+     "annual turnover": 1.5203406977625,
+     "average of worst 1% of reports, %": -1.9975685498037254,
+     "worst report in 1,000, %": -2.8381852050079828,
+     "average of worst 5% of seasons, %": -3.2571754109779616
+    },
+    "theory: true SD known": {
+     "exposure": 0.07939954417187499,
+     "over budget": 0.0204296875,
+     "over 2x budget": 0.002403125,
+     "loss beyond budget per report, bp": 0.9509196810346681,
+     "annual return from reports, %": 0.5814483963248718,
+     "annual gains given up, %": 2.6670015039099817,
+     "annual losses avoided, %": 2.49353716838252,
+     "annual trading cost, %": 0.07958996767875,
+     "annual turnover": 1.5917993535750001,
+     "average of worst 1% of reports, %": -1.8259098397283495,
+     "worst report in 1,000, %": -2.540397939885838,
+     "average of worst 5% of seasons, %": -3.0427442301166514
+    }
+   },
+   "pairs": {
+    "calculator minus past reports only": {
+     "exposure": {
+      "mean": -0.00735535500625,
+      "se": 3.0284297112631275e-05
+     },
+     "over budget": {
+      "mean": -0.011715625,
+      "se": 0.00013683179459594483
+     },
+     "over 2x budget": {
+      "mean": -0.00324375,
+      "se": 7.134788488136323e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.9800293014433016,
+      "se": 0.011849957871217877
+     },
+     "annual return from reports, %": {
+      "mean": -0.08353479600578408,
+      "se": 0.008235453913539836
+     }
+    },
+    "calculator minus matched past reports": {
+     "exposure": {
+      "mean": 1.0215848306183162e-13,
+      "se": 3.0590968445722863e-05
+     },
+     "over budget": {
+      "mean": -0.005243749999999999,
+      "se": 0.00011264763970921901
+     },
+     "over 2x budget": {
+      "mean": -0.0016359374999999998,
+      "se": 5.549104010249179e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.4628085793774294,
+      "se": 0.008091528160346303
+     },
+     "annual return from reports, %": {
+      "mean": 0.0013602847056964856,
+      "se": 0.005658243242906448
+     }
+    },
+    "calculator minus matched flat cap": {
+     "exposure": {
+      "mean": 3.885862465136114e-14,
+      "se": 8.944517109866679e-05
+     },
+     "over budget": {
+      "mean": -0.00805,
+      "se": 0.0001686858803562346
+     },
+     "over 2x budget": {
+      "mean": -0.0024578125000000004,
+      "se": 7.592219499187331e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.7161508780096048,
+      "se": 0.0151374674103428
+     },
+     "annual return from reports, %": {
+      "mean": -0.0013839096689631477,
+      "se": 0.008525686436636062
+     }
+    },
+    "calculator minus matched uniform cut": {
+     "exposure": {
+      "mean": 1.2949072369927705e-14,
+      "se": 8.944029130562056e-05
+     },
+     "over budget": {
+      "mean": -0.0110609375,
+      "se": 0.00020536777797425032
+     },
+     "over 2x budget": {
+      "mean": -0.004021874999999999,
+      "se": 9.805998609938818e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -1.1959074871393407,
+      "se": 0.02215892132199975
+     },
+     "annual return from reports, %": {
+      "mean": -0.00608770303384629,
+      "se": 0.012808834003027783
+     }
+    },
+    "calculator minus shuffled": {
+     "exposure": {
+      "mean": 6.623330796875013e-05,
+      "se": 4.790976037727748e-05
+     },
+     "over budget": {
+      "mean": -0.0076,
+      "se": 0.00015038761703956783
+     },
+     "over 2x budget": {
+      "mean": -0.002546875,
+      "se": 7.412144253287668e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.7429945643858711,
+      "se": 0.014751343744615897
+     },
+     "annual return from reports, %": {
+      "mean": -0.00114499622730367,
+      "se": 0.009745747406111458
+     }
+    },
+    "calculator minus flat cap (feasible)": {
+     "exposure": {
+      "mean": -0.004917733477187499,
+      "se": 8.943641033155814e-05
+     },
+     "over budget": {
+      "mean": -0.012334375000000002,
+      "se": 0.00018760931187795444
+     },
+     "over 2x budget": {
+      "mean": -0.0035796875000000004,
+      "se": 8.648399600346366e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -1.0706649022624193,
+      "se": 0.01825039228139576
+     },
+     "annual return from reports, %": {
+      "mean": -0.05803835144622523,
+      "se": 0.010140269931581089
+     }
+    },
+    "calculator minus fitted weights (theory)": {
+     "exposure": {
+      "mean": -0.0082232446290625,
+      "se": 3.254655416615582e-05
+     },
+     "over budget": {
+      "mean": -0.0056296875,
+      "se": 0.0001075152315399507
+     },
+     "over 2x budget": {
+      "mean": -0.0010390625,
+      "se": 4.5087044529659986e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.339245503952062,
+      "se": 0.0057614997248148555
+     },
+     "annual return from reports, %": {
+      "mean": -0.09329669889424351,
+      "se": 0.004361539365278517
+     }
+    }
+   },
+   "share of the reduction in loss beyond budget": {
+    "holding less, evenly": 0.6500471255551986,
+    "trimming the largest positions": 0.14038895667460619,
+    "knowing which stocks moved most in the past": 0.07413438462272395,
+    "option prices": 0.1354295331474713
+   },
+   "estimate error (log SD)": {
+    "both": {
+     "bias": 0.2428754252103008,
+     "spread": 0.29581823423853965
+    },
+    "past": {
+     "bias": 0.059192303409367764,
+     "spread": 0.4738469140660518
+    },
+    "options": {
+     "bias": 0.4265585470112338,
+     "spread": 0.25378237602908565
+    }
+   }
+  },
+  "underpriced": {
+   "world": "strong, but priced 35% too low",
+   "option prices unusable": 0.376184375,
+   "table": {
+    "no adjustment": {
+     "exposure": 0.09929828679046875,
+     "over budget": 0.050106250000000005,
+     "over 2x budget": 0.013331250000000001,
+     "loss beyond budget per report, bp": 4.243063612741845,
+     "annual return from reports, %": 0.801446966620447,
+     "annual gains given up, %": 0.0,
+     "annual losses avoided, %": 0.0,
+     "annual trading cost, %": 0.0,
+     "annual turnover": 0.0,
+     "average of worst 1% of reports, %": -3.520575897747704,
+     "worst report in 1,000, %": -5.228767886504697,
+     "average of worst 5% of seasons, %": -5.359608633604446
+    },
+    "uniform cut (set in development)": {
+     "exposure": 0.07698771928546874,
+     "over budget": 0.0325578125,
+     "over 2x budget": 0.007325,
+     "loss beyond budget per report, bp": 2.382827137706421,
+     "annual return from reports, %": 0.546270895161856,
+     "annual gains given up, %": 2.0631291420553426,
+     "annual losses avoided, %": 1.883029900931037,
+     "annual trading cost, %": 0.08924227002,
+     "annual turnover": 1.7848454004,
+     "average of worst 1% of reports, %": -2.7339919247935494,
+     "worst report in 1,000, %": -4.058528424512959,
+     "average of worst 5% of seasons, %": -4.1765907823813775
+    },
+    "flat cap (set in development)": {
+     "exposure": 0.07698791355718751,
+     "over budget": 0.029884374999999998,
+     "over 2x budget": 0.0056296875,
+     "loss beyond budget per report, bp": 1.914501211019338,
+     "annual return from reports, %": 0.5413556562146681,
+     "annual gains given up, %": 2.06037871354288,
+     "annual losses avoided, %": 1.8753635797316341,
+     "annual trading cost, %": 0.08924149293312501,
+     "annual turnover": 1.7848298586625,
+     "average of worst 1% of reports, %": -2.441623168309482,
+     "worst report in 1,000, %": -3.567981571218119,
+     "average of worst 5% of seasons, %": -3.856173590314637
+    },
+    "past reports only": {
+     "exposure": 0.07944728586578124,
+     "over budget": 0.02950625,
+     "over 2x budget": 0.00534375,
+     "loss beyond budget per report, bp": 1.8233066364955877,
+     "annual return from reports, %": 0.5721317946171233,
+     "annual gains given up, %": 2.0546767553990724,
+     "annual losses avoided, %": 1.8921617769835857,
+     "annual trading cost, %": 0.07940400369875,
+     "annual turnover": 1.588080073975,
+     "average of worst 1% of reports, %": -2.3745716007035527,
+     "worst report in 1,000, %": -3.4206820167665457,
+     "average of worst 5% of seasons, %": -3.775117046074655
+    },
+    "options only": {
+     "exposure": 0.0840382114953125,
+     "over budget": 0.031762500000000006,
+     "over 2x budget": 0.0050609374999999995,
+     "loss beyond budget per report, bp": 1.809493006478183,
+     "annual return from reports, %": 0.6432922119511741,
+     "annual gains given up, %": 1.7899950238693563,
+     "annual losses avoided, %": 1.6831916336853714,
+     "annual trading cost, %": 0.061040301180625006,
+     "annual turnover": 1.2208060236124998,
+     "average of worst 1% of reports, %": -2.3043681086169467,
+     "worst report in 1,000, %": -3.2952922311830273,
+     "average of worst 5% of seasons, %": -3.736059695034694
+    },
+    "calculator (fixed 50/50)": {
+     "exposure": 0.08224923624328125,
+     "over budget": 0.030853125000000002,
+     "over 2x budget": 0.0050265625,
+     "loss beyond budget per report, bp": 1.7695910621301227,
+     "annual return from reports, %": 0.6143609357314358,
+     "annual gains given up, %": 1.8846949685385166,
+     "annual losses avoided, %": 1.754980345840041,
+     "annual trading cost, %": 0.06819620218875,
+     "annual turnover": 1.363924043775,
+     "average of worst 1% of reports, %": -2.2970911255327335,
+     "worst report in 1,000, %": -3.2734458016954133,
+     "average of worst 5% of seasons, %": -3.7158460430829487
+    },
+    "calculator, estimates shuffled": {
+     "exposure": 0.08224981578046876,
+     "over budget": 0.034415625,
+     "over 2x budget": 0.007176562500000001,
+     "loss beyond budget per report, bp": 2.3598547614954004,
+     "annual return from reports, %": 0.6039144504228624,
+     "annual gains given up, %": 1.628087551977622,
+     "annual losses avoided, %": 1.4879244937819416,
+     "annual trading cost, %": 0.06819388404,
+     "annual turnover": 1.3638776808,
+     "average of worst 1% of reports, %": -2.670797185919888,
+     "worst report in 1,000, %": -3.9358679681150366,
+     "average of worst 5% of seasons, %": -4.143736222381292
+    },
+    "matched uniform cut (hindsight)": {
+     "exposure": 0.08224923624326202,
+     "over budget": 0.03655625,
+     "over 2x budget": 0.008567187500000002,
+     "loss beyond budget per report, bp": 2.778777145068145,
+     "annual return from reports, %": 0.6064708697039475,
+     "annual gains given up, %": 1.576488389622336,
+     "annual losses avoided, %": 1.438883700896437,
+     "annual trading cost, %": 0.06819620218882697,
+     "annual turnover": 1.3639240437765388,
+     "average of worst 1% of reports, %": -2.918321710674938,
+     "worst report in 1,000, %": -4.333179773836749,
+     "average of worst 5% of seasons, %": -4.453731803638129
+    },
+    "matched flat cap (hindsight)": {
+     "exposure": 0.08224923624316902,
+     "over budget": 0.034678125000000004,
+     "over 2x budget": 0.0070875,
+     "loss beyond budget per report, bp": 2.3445892149543788,
+     "annual return from reports, %": 0.6014182167771263,
+     "annual gains given up, %": 1.5746983068438418,
+     "annual losses avoided, %": 1.4320409651914348,
+     "annual trading cost, %": 0.06819620218919892,
+     "annual turnover": 1.3639240437839781,
+     "average of worst 1% of reports, %": -2.6531830885126135,
+     "worst report in 1,000, %": -3.9056528607660055,
+     "average of worst 5% of seasons, %": -4.165409594948899
+    },
+    "matched past reports (hindsight)": {
+     "exposure": 0.08224923624325416,
+     "over budget": 0.0322375,
+     "over 2x budget": 0.006109375,
+     "loss beyond budget per report, bp": 2.0582229214092993,
+     "annual return from reports, %": 0.6029890132857215,
+     "annual gains given up, %": 1.785212308463927,
+     "annual losses avoided, %": 1.6441257633198283,
+     "annual trading cost, %": 0.06819620218885833,
+     "annual turnover": 1.3639240437771667,
+     "average of worst 1% of reports, %": -2.4925970659571655,
+     "worst report in 1,000, %": -3.612041391145774,
+     "average of worst 5% of seasons, %": -3.9463848960314936
+    },
+    "theory: weights fitted to this world": {
+     "exposure": 0.0816786689546875,
+     "over budget": 0.030092187500000003,
+     "over 2x budget": 0.0047687499999999996,
+     "loss beyond budget per report, bp": 1.6949055623567333,
+     "annual return from reports, %": 0.609648432801933,
+     "annual gains given up, %": 1.9493399375800986,
+     "annual losses avoided, %": 1.8168328161613567,
+     "annual trading cost, %": 0.07047847134312499,
+     "annual turnover": 1.4095694268625003,
+     "average of worst 1% of reports, %": -2.255102394492237,
+     "worst report in 1,000, %": -3.1974609035379165,
+     "average of worst 5% of seasons, %": -3.660091937609442
+    },
+    "theory: true SD known": {
+     "exposure": 0.079331772004375,
+     "over budget": 0.0202875,
+     "over 2x budget": 0.0023125,
+     "loss beyond budget per report, bp": 0.9266089690837831,
+     "annual return from reports, %": 0.5784693018823379,
+     "annual gains given up, %": 2.6499139686997086,
+     "annual losses avoided, %": 2.4941252108608354,
+     "annual trading cost, %": 0.07986605914437502,
+     "annual turnover": 1.5973211828875,
+     "average of worst 1% of reports, %": -1.8065555104506834,
+     "worst report in 1,000, %": -2.5190520573970216,
+     "average of worst 5% of seasons, %": -3.0398125782378873
+    }
+   },
+   "pairs": {
+    "calculator minus past reports only": {
+     "exposure": {
+      "mean": 0.0028019503774999997,
+      "se": 2.5933733881921085e-05
+     },
+     "over budget": {
+      "mean": 0.001346875,
+      "se": 9.441368965776333e-05
+     },
+     "over 2x budget": {
+      "mean": -0.0003171875000000001,
+      "se": 4.8987389906009366e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.05371557436546466,
+      "se": 0.006383207546424378
+     },
+     "annual return from reports, %": {
+      "mean": 0.042229141114312495,
+      "se": 0.004218793949624046
+     }
+    },
+    "calculator minus matched past reports": {
+     "exposure": {
+      "mean": 2.7080931247480676e-14,
+      "se": 2.269130726972311e-05
+     },
+     "over budget": {
+      "mean": -0.001384375,
+      "se": 9.635320252722824e-05
+     },
+     "over 2x budget": {
+      "mean": -0.0010828125000000002,
+      "se": 5.3428134630580756e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.28863185927917684,
+      "se": 0.007060648178676716
+     },
+     "annual return from reports, %": {
+      "mean": 0.011371922445714265,
+      "se": 0.004520767092703122
+     }
+    },
+    "calculator minus matched flat cap": {
+     "exposure": {
+      "mean": 1.1222728302229257e-13,
+      "se": 7.587368825903938e-05
+     },
+     "over budget": {
+      "mean": -0.0038250000000000003,
+      "se": 0.0001474891706240253
+     },
+     "over 2x budget": {
+      "mean": -0.0020609375,
+      "se": 7.919119228334205e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.5749981528242563,
+      "se": 0.01664751985005621
+     },
+     "annual return from reports, %": {
+      "mean": 0.012942718954309557,
+      "se": 0.007584348490685753
+     }
+    },
+    "calculator minus matched uniform cut": {
+     "exposure": {
+      "mean": 1.9236764958741048e-14,
+      "se": 7.587810751114072e-05
+     },
+     "over budget": {
+      "mean": -0.005703125,
+      "se": 0.00018629121248748225
+     },
+     "over 2x budget": {
+      "mean": -0.003540625,
+      "se": 0.00010709094333733348
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -1.0091860829380221,
+      "se": 0.02345789755389884
+     },
+     "annual return from reports, %": {
+      "mean": 0.007890066027488285,
+      "se": 0.011564132671974512
+     }
+    },
+    "calculator minus shuffled": {
+     "exposure": {
+      "mean": -5.795371875000969e-07,
+      "se": 4.403388004259359e-05
+     },
+     "over budget": {
+      "mean": -0.0035625,
+      "se": 0.00013078555789168106
+     },
+     "over 2x budget": {
+      "mean": -0.00215,
+      "se": 7.650277188459584e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.5902636993652779,
+      "se": 0.01502714877389093
+     },
+     "annual return from reports, %": {
+      "mean": 0.010446485308573386,
+      "se": 0.008519965094620708
+     }
+    },
+    "calculator minus flat cap (feasible)": {
+     "exposure": {
+      "mean": 0.005261322686093749,
+      "se": 7.589034436624013e-05
+     },
+     "over budget": {
+      "mean": 0.00096875,
+      "se": 0.00013748078220516473
+     },
+     "over 2x budget": {
+      "mean": -0.000603125,
+      "se": 7.06288338190247e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.144910148889215,
+      "se": 0.013731844370103222
+     },
+     "annual return from reports, %": {
+      "mean": 0.07300527951676768,
+      "se": 0.006731491390352561
+     }
+    },
+    "calculator minus fitted weights (theory)": {
+     "exposure": {
+      "mean": 0.0005705672885937497,
+      "se": 5.336856922526552e-06
+     },
+     "over budget": {
+      "mean": 0.0007609374999999999,
+      "se": 4.380309908437743e-05
+     },
+     "over 2x budget": {
+      "mean": 0.0002578125,
+      "se": 2.1999828591956265e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": 0.07468549977338963,
+      "se": 0.0012769985084068788
+     },
+     "annual return from reports, %": {
+      "mean": 0.0047125029295027165,
+      "se": 0.0008591733748922016
+     }
+    }
+   },
+   "share of the reduction in loss beyond budget": {
+    "holding less, evenly": 0.5919962472644229,
+    "trimming the largest positions": 0.17553780008853775,
+    "knowing which stocks moved most in the past": 0.11577500363780358,
+    "option prices": 0.11669094900923566
+   },
+   "estimate error (log SD)": {
+    "both": {
+     "bias": -0.015724002697640894,
+     "spread": 0.42919303208378234
+    },
+    "past": {
+     "bias": 0.05680874439891527,
+     "spread": 0.47410263124535773
+    },
+    "options": {
+     "bias": -0.08825674979419706,
+     "spread": 0.4524765556504324
+    }
+   }
+  },
+  "regimes": {
+   "world": "strong, turning misleading for a while",
+   "option prices unusable": 0.137921875,
+   "table": {
+    "no adjustment": {
+     "exposure": 0.09929738861312501,
+     "over budget": 0.0507671875,
+     "over 2x budget": 0.013685937500000002,
+     "loss beyond budget per report, bp": 4.351565729554995,
+     "annual return from reports, %": 0.8194036526970897,
+     "annual gains given up, %": 0.0,
+     "annual losses avoided, %": 0.0,
+     "annual trading cost, %": 0.0,
+     "annual turnover": 0.0,
+     "average of worst 1% of reports, %": -3.588419347681503,
+     "worst report in 1,000, %": -5.369251447568362,
+     "average of worst 5% of seasons, %": -5.403633827287272
+    },
+    "uniform cut (set in development)": {
+     "exposure": 0.0769872575675,
+     "over budget": 0.032696875,
+     "over 2x budget": 0.007551562500000001,
+     "loss beyond budget per report, bp": 2.457656876815364,
+     "annual return from reports, %": 0.5599459973309923,
+     "annual gains given up, %": 2.0820362815125715,
+     "annual losses avoided, %": 1.897653987760323,
+     "annual trading cost, %": 0.0892405241825,
+     "annual turnover": 1.78481048365,
+     "average of worst 1% of reports, %": -2.78697572821239,
+     "worst report in 1,000, %": -4.171421766888195,
+     "average of worst 5% of seasons, %": -4.211017031684057
+    },
+    "flat cap (set in development)": {
+     "exposure": 0.0769866411040625,
+     "over budget": 0.0306515625,
+     "over 2x budget": 0.005871875,
+     "loss beyond budget per report, bp": 1.9597995846904241,
+     "annual return from reports, %": 0.5554327078251579,
+     "annual gains given up, %": 2.0882062808887296,
+     "annual losses avoided, %": 1.89931277207904,
+     "annual trading cost, %": 0.08924299003625001,
+     "annual turnover": 1.7848598007249998,
+     "average of worst 1% of reports, %": -2.462105820686026,
+     "worst report in 1,000, %": -3.559992823200143,
+     "average of worst 5% of seasons, %": -3.8384047628843594
+    },
+    "past reports only": {
+     "exposure": 0.07924715961843751,
+     "over budget": 0.03,
+     "over 2x budget": 0.0054109375,
+     "loss beyond budget per report, bp": 1.839617205779432,
+     "annual return from reports, %": 0.5830073634649483,
+     "annual gains given up, %": 2.1074826071209745,
+     "annual losses avoided, %": 1.9385569297439726,
+     "annual trading cost, %": 0.08020091597875001,
+     "annual turnover": 1.6040183195750002,
+     "average of worst 1% of reports, %": -2.3806146560065065,
+     "worst report in 1,000, %": -3.4340278599869642,
+     "average of worst 5% of seasons, %": -3.733838226368101
+    },
+    "options only": {
+     "exposure": 0.07308654525,
+     "over budget": 0.02111875,
+     "over 2x budget": 0.0035062500000000003,
+     "loss beyond budget per report, bp": 1.226500089686635,
+     "annual return from reports, %": 0.509323133216312,
+     "annual gains given up, %": 2.9243727724400057,
+     "annual losses avoided, %": 2.702493821101807,
+     "annual trading cost, %": 0.1048433734525,
+     "annual turnover": 2.09686746905,
+     "average of worst 1% of reports, %": -2.0625314291295824,
+     "worst report in 1,000, %": -3.0501687284603634,
+     "average of worst 5% of seasons, %": -3.2802325647363983
+    },
+    "calculator (fixed 50/50)": {
+     "exposure": 0.07640848258656249,
+     "over budget": 0.0250734375,
+     "over 2x budget": 0.0040640625,
+     "loss beyond budget per report, bp": 1.4261434372496469,
+     "annual return from reports, %": 0.5467560981883298,
+     "annual gains given up, %": 2.505666935954358,
+     "annual losses avoided, %": 2.310042366804825,
+     "annual trading cost, %": 0.09155562410625001,
+     "annual turnover": 1.831112482125,
+     "average of worst 1% of reports, %": -2.153880591017396,
+     "worst report in 1,000, %": -3.151657531000222,
+     "average of worst 5% of seasons, %": -3.429889341176029
+    },
+    "calculator, estimates shuffled": {
+     "exposure": 0.07645348151812499,
+     "over budget": 0.030140625,
+     "over 2x budget": 0.005989062500000001,
+     "loss beyond budget per report, bp": 1.995591580538011,
+     "annual return from reports, %": 0.540250435822114,
+     "annual gains given up, %": 2.1965164800672095,
+     "annual losses avoided, %": 1.9942348235754084,
+     "annual trading cost, %": 0.09137562837999999,
+     "annual turnover": 1.8275125676000001,
+     "average of worst 1% of reports, %": -2.504864459835729,
+     "worst report in 1,000, %": -3.672077860674927,
+     "average of worst 5% of seasons, %": -3.8622308212241974
+    },
+    "matched uniform cut (hindsight)": {
+     "exposure": 0.07640848258653692,
+     "over budget": 0.0322515625,
+     "over 2x budget": 0.007378125000000001,
+     "loss beyond budget per report, bp": 2.4116886775843756,
+     "annual return from reports, %": 0.5535010455634374,
+     "annual gains given up, %": 2.1359327806349118,
+     "annual losses avoided, %": 1.9470531588605724,
+     "annual trading cost, %": 0.09155562410635232,
+     "annual turnover": 1.831112482127046,
+     "average of worst 1% of reports, %": -2.7642408875934064,
+     "worst report in 1,000, %": -4.133552140145757,
+     "average of worst 5% of seasons, %": -4.177306309037664
+    },
+    "matched flat cap (hindsight)": {
+     "exposure": 0.07640848258634594,
+     "over budget": 0.030126562500000002,
+     "over 2x budget": 0.0057421875,
+     "loss beyond budget per report, bp": 1.9141680237930159,
+     "annual return from reports, %": 0.5490904528668318,
+     "annual gains given up, %": 2.142024739864345,
+     "annual losses avoided, %": 1.9487345253940425,
+     "annual trading cost, %": 0.09155562410711628,
+     "annual turnover": 1.8311124821423252,
+     "average of worst 1% of reports, %": -2.438510728432138,
+     "worst report in 1,000, %": -3.5283525888005642,
+     "average of worst 5% of seasons, %": -3.804149865517903
+    },
+    "matched past reports (hindsight)": {
+     "exposure": 0.07640848258658861,
+     "over budget": 0.0272171875,
+     "over 2x budget": 0.004721875,
+     "loss beyond budget per report, bp": 1.6213802157754722,
+     "annual return from reports, %": 0.5504355564369416,
+     "annual gains given up, %": 2.378491656146694,
+     "annual losses avoided, %": 2.1865465452456845,
+     "annual trading cost, %": 0.09155562410614555,
+     "annual turnover": 1.8311124821229114,
+     "average of worst 1% of reports, %": -2.2663495100087165,
+     "worst report in 1,000, %": -3.263377955578576,
+     "average of worst 5% of seasons, %": -3.5671734258344516
+    },
+    "theory: weights fitted to this world": {
+     "exposure": 0.08146570431687498,
+     "over budget": 0.030193750000000002,
+     "over 2x budget": 0.0053375,
+     "loss beyond budget per report, bp": 1.825125948388572,
+     "annual return from reports, %": 0.6049881169372517,
+     "annual gains given up, %": 1.9969790419515743,
+     "annual losses avoided, %": 1.842568539061657,
+     "annual trading cost, %": 0.07132673718500002,
+     "annual turnover": 1.4265347437,
+     "average of worst 1% of reports, %": -2.366125187110903,
+     "worst report in 1,000, %": -3.414469963999837,
+     "average of worst 5% of seasons, %": -3.7368563424878682
+    },
+    "theory: true SD known": {
+     "exposure": 0.07925210177875,
+     "over budget": 0.0206734375,
+     "over 2x budget": 0.00238125,
+     "loss beyond budget per report, bp": 0.944664563294177,
+     "annual return from reports, %": 0.5790989136897958,
+     "annual gains given up, %": 2.704058808450801,
+     "annual losses avoided, %": 2.5312080505369594,
+     "annual trading cost, %": 0.08018114733750001,
+     "annual turnover": 1.60362294675,
+     "average of worst 1% of reports, %": -1.8146816067452511,
+     "worst report in 1,000, %": -2.519132287766417,
+     "average of worst 5% of seasons, %": -3.0232782460836614
+    }
+   },
+   "pairs": {
+    "calculator minus past reports only": {
+     "exposure": {
+      "mean": -0.002838677031875,
+      "se": 3.0024413122048163e-05
+     },
+     "over budget": {
+      "mean": -0.0049265625,
+      "se": 0.0001137406900070914
+     },
+     "over 2x budget": {
+      "mean": -0.001346875,
+      "se": 5.634896114791614e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.4134737685297852,
+      "se": 0.00843220608537518
+     },
+     "annual return from reports, %": {
+      "mean": -0.03625126527661843,
+      "se": 0.00553675638764694
+     }
+    },
+    "calculator minus matched past reports": {
+     "exposure": {
+      "mean": -2.6109357731396444e-14,
+      "se": 3.078359217297509e-05
+     },
+     "over budget": {
+      "mean": -0.00214375,
+      "se": 0.00010837271402738522
+     },
+     "over 2x budget": {
+      "mean": -0.0006578124999999999,
+      "se": 5.360500055015327e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.1952367785258254,
+      "se": 0.007746972528593315
+     },
+     "annual return from reports, %": {
+      "mean": -0.0036794582486116547,
+      "se": 0.004998656173921574
+     }
+    },
+    "calculator minus matched flat cap": {
+     "exposure": {
+      "mean": 2.1656680962434117e-13,
+      "se": 8.723476230967209e-05
+     },
+     "over budget": {
+      "mean": -0.0050531249999999995,
+      "se": 0.00015863713978486732
+     },
+     "over 2x budget": {
+      "mean": -0.0016781250000000001,
+      "se": 7.623056323277722e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.4880245865433692,
+      "se": 0.014882155110621263
+     },
+     "annual return from reports, %": {
+      "mean": -0.0023343546785019455,
+      "se": 0.007637492147917674
+     }
+    },
+    "calculator minus matched uniform cut": {
+     "exposure": {
+      "mean": 2.5576929463255737e-14,
+      "se": 8.723553501884547e-05
+     },
+     "over budget": {
+      "mean": -0.007178125,
+      "se": 0.00020245073183567145
+     },
+     "over 2x budget": {
+      "mean": -0.0033140625,
+      "se": 0.00010197517842360988
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.9855452403347286,
+      "se": 0.02288928490442911
+     },
+     "annual return from reports, %": {
+      "mean": -0.006744947375107508,
+      "se": 0.011926513298166542
+     }
+    },
+    "calculator minus shuffled": {
+     "exposure": {
+      "mean": -4.4998931562500186e-05,
+      "se": 4.902122862646665e-05
+     },
+     "over budget": {
+      "mean": -0.0050671875,
+      "se": 0.00014303347841571168
+     },
+     "over 2x budget": {
+      "mean": -0.001925,
+      "se": 7.5537272884972e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.5694481432883641,
+      "se": 0.014467763593916515
+     },
+     "annual return from reports, %": {
+      "mean": 0.006505662366215953,
+      "se": 0.00904244336934994
+     }
+    },
+    "calculator minus flat cap (feasible)": {
+     "exposure": {
+      "mean": -0.0005781585175000002,
+      "se": 8.724189319267773e-05
+     },
+     "over budget": {
+      "mean": -0.005578125,
+      "se": 0.00016079652962542023
+     },
+     "over 2x budget": {
+      "mean": -0.0018078125,
+      "se": 7.7228425497916e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.5336561474407774,
+      "se": 0.0152040015381914
+     },
+     "annual return from reports, %": {
+      "mean": -0.008676609636828026,
+      "se": 0.0077560372695741325
+     }
+    },
+    "calculator minus fitted weights (theory)": {
+     "exposure": {
+      "mean": -0.0050572217303125,
+      "se": 1.5997894176836093e-05
+     },
+     "over budget": {
+      "mean": -0.005120312500000001,
+      "se": 9.205744993132224e-05
+     },
+     "over 2x budget": {
+      "mean": -0.0012734375,
+      "se": 4.5958754649475325e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.3989825111389251,
+      "se": 0.004551643901809548
+     },
+     "annual return from reports, %": {
+      "mean": -0.05823201874892189,
+      "se": 0.0029539737121916324
+     }
+    }
+   },
+   "share of the reduction in loss beyond budget": {
+    "holding less, evenly": 0.6631100942496476,
+    "trimming the largest positions": 0.170067977912103,
+    "knowing which stocks moved most in the past": 0.10008394644002502,
+    "option prices": 0.06673798139822441
+   },
+   "estimate error (log SD)": {
+    "both": {
+     "bias": 0.13119677270527147,
+     "spread": 0.41986730791161125
+    },
+    "past": {
+     "bias": 0.059734966502487795,
+     "spread": 0.47337249588228114
+    },
+    "options": {
+     "bias": 0.2026585789080551,
+     "spread": 0.46273803577216605
+    }
+   }
+  },
+  "linked errors": {
+   "world": "options repeat most of the error in past reports",
+   "option prices unusable": 0.0895828125,
+   "table": {
+    "no adjustment": {
+     "exposure": 0.0992970912621875,
+     "over budget": 0.050404687499999996,
+     "over 2x budget": 0.0134546875,
+     "loss beyond budget per report, bp": 4.286359733719184,
+     "annual return from reports, %": 0.820333257129657,
+     "annual gains given up, %": 0.0,
+     "annual losses avoided, %": 0.0,
+     "annual trading cost, %": 0.0,
+     "annual turnover": 0.0,
+     "average of worst 1% of reports, %": -3.547439963202476,
+     "worst report in 1,000, %": -5.281527743655077,
+     "average of worst 5% of seasons, %": -5.390953370999032
+    },
+    "uniform cut (set in development)": {
+     "exposure": 0.07698937042453124,
+     "over budget": 0.0326984375,
+     "over 2x budget": 0.007515625,
+     "loss beyond budget per report, bp": 2.411436862701481,
+     "annual return from reports, %": 0.5610389716792497,
+     "annual gains given up, %": 2.069653684021566,
+     "annual losses avoided, %": 1.8854266496439067,
+     "annual trading cost, %": 0.089230883350625,
+     "annual turnover": 1.7846176670125,
+     "average of worst 1% of reports, %": -2.754815699566973,
+     "worst report in 1,000, %": -4.10370168964852,
+     "average of worst 5% of seasons, %": -4.199979988046275
+    },
+    "flat cap (set in development)": {
+     "exposure": 0.07698644580390625,
+     "over budget": 0.030021875,
+     "over 2x budget": 0.005645312500000001,
+     "loss beyond budget per report, bp": 1.9136691369620158,
+     "annual return from reports, %": 0.5613650191074295,
+     "annual gains given up, %": 2.0733596120840683,
+     "annual losses avoided, %": 1.8894684667151047,
+     "annual trading cost, %": 0.089242581833125,
+     "annual turnover": 1.7848516366625,
+     "average of worst 1% of reports, %": -2.4353666927813804,
+     "worst report in 1,000, %": -3.5933877969732206,
+     "average of worst 5% of seasons, %": -3.8533637722567784
+    },
+    "past reports only": {
+     "exposure": 0.07946058879375001,
+     "over budget": 0.0295484375,
+     "over 2x budget": 0.0053484375,
+     "loss beyond budget per report, bp": 1.8273045689517704,
+     "annual return from reports, %": 0.5870527147037139,
+     "annual gains given up, %": 2.0730005640440523,
+     "annual losses avoided, %": 1.9064714267499938,
+     "annual trading cost, %": 0.07934600987375001,
+     "annual turnover": 1.5869201974749998,
+     "average of worst 1% of reports, %": -2.3774935180642798,
+     "worst report in 1,000, %": -3.468856541364665,
+     "average of worst 5% of seasons, %": -3.7759999628558383
+    },
+    "options only": {
+     "exposure": 0.07379321045484376,
+     "over budget": 0.0216796875,
+     "over 2x budget": 0.00316875,
+     "loss beyond budget per report, bp": 1.1698641917633639,
+     "annual return from reports, %": 0.5190004529963599,
+     "annual gains given up, %": 2.7962999795782655,
+     "annual losses avoided, %": 2.5807897584792046,
+     "annual trading cost, %": 0.102015523229375,
+     "annual turnover": 2.0403104645875,
+     "average of worst 1% of reports, %": -1.9949341572010373,
+     "worst report in 1,000, %": -2.834603676415676,
+     "average of worst 5% of seasons, %": -3.2242295218515626
+    },
+    "calculator (fixed 50/50)": {
+     "exposure": 0.07674647182921876,
+     "over budget": 0.0255375,
+     "over 2x budget": 0.004078125,
+     "loss beyond budget per report, bp": 1.4565308226145415,
+     "annual return from reports, %": 0.5548849861590512,
+     "annual gains given up, %": 2.425646401313769,
+     "annual losses avoided, %": 2.2360827544668043,
+     "annual trading cost, %": 0.09020247773187501,
+     "annual turnover": 1.8040495546375,
+     "average of worst 1% of reports, %": -2.1653672841650353,
+     "worst report in 1,000, %": -3.100435666220077,
+     "average of worst 5% of seasons, %": -3.4799149180985456
+    },
+    "calculator, estimates shuffled": {
+     "exposure": 0.0768120721034375,
+     "over budget": 0.029690625000000002,
+     "over 2x budget": 0.005796875,
+     "loss beyond budget per report, bp": 1.9434066656370388,
+     "annual return from reports, %": 0.5666516349952677,
+     "annual gains given up, %": 2.1454627795618846,
+     "annual losses avoided, %": 1.9674450314220193,
+     "annual trading cost, %": 0.08994007663499999,
+     "annual turnover": 1.7988015326999998,
+     "average of worst 1% of reports, %": -2.4714089863885387,
+     "worst report in 1,000, %": -3.626301641047517,
+     "average of worst 5% of seasons, %": -3.855859932870729
+    },
+    "matched uniform cut (hindsight)": {
+     "exposure": 0.07674647182920075,
+     "over budget": 0.0324953125,
+     "over 2x budget": 0.007443750000000001,
+     "loss beyond budget per report, bp": 2.3910286360087194,
+     "annual return from reports, %": 0.5581488849004657,
+     "annual gains given up, %": 2.092084195942347,
+     "annual losses avoided, %": 1.905784447836857,
+     "annual trading cost, %": 0.09020247773194702,
+     "annual turnover": 1.8040495546389403,
+     "average of worst 1% of reports, %": -2.7447576572750716,
+     "worst report in 1,000, %": -4.085564263769086,
+     "average of worst 5% of seasons, %": -4.1856260738877475
+    },
+    "matched flat cap (hindsight)": {
+     "exposure": 0.07674647182936702,
+     "over budget": 0.029809375000000003,
+     "over 2x budget": 0.005575,
+     "loss beyond budget per report, bp": 1.8954074023724747,
+     "annual return from reports, %": 0.5582529299603521,
+     "annual gains given up, %": 2.0958563321055435,
+     "annual losses avoided, %": 1.909660629059381,
+     "annual trading cost, %": 0.09020247773128194,
+     "annual turnover": 1.804049554625639,
+     "average of worst 1% of reports, %": -2.4261425556822047,
+     "worst report in 1,000, %": -3.5750831743430154,
+     "average of worst 5% of seasons, %": -3.8397980567739203
+    },
+    "matched past reports (hindsight)": {
+     "exposure": 0.0767464718292374,
+     "over budget": 0.0270359375,
+     "over 2x budget": 0.004678125,
+     "loss beyond budget per report, bp": 1.6197759037661454,
+     "annual return from reports, %": 0.5569236067976353,
+     "annual gains given up, %": 2.3304791126669353,
+     "annual losses avoided, %": 2.142954086458492,
+     "annual trading cost, %": 0.09020247773180043,
+     "annual turnover": 1.8040495546360085,
+     "average of worst 1% of reports, %": -2.267743754303872,
+     "worst report in 1,000, %": -3.2870579789819687,
+     "average of worst 5% of seasons, %": -3.6159953558909925
+    },
+    "theory: weights fitted to this world": {
+     "exposure": 0.08138392647328124,
+     "over budget": 0.0293515625,
+     "over 2x budget": 0.004925,
+     "loss beyond budget per report, bp": 1.7190504569022769,
+     "annual return from reports, %": 0.604309271929988,
+     "annual gains given up, %": 2.039881882810223,
+     "annual losses avoided, %": 1.8841371188049685,
+     "annual trading cost, %": 0.071652659155625,
+     "annual turnover": 1.4330531831125,
+     "average of worst 1% of reports, %": -2.2993426563069246,
+     "worst report in 1,000, %": -3.2740768761152417,
+     "average of worst 5% of seasons, %": -3.6815179308790995
+    },
+    "theory: true SD known": {
+     "exposure": 0.07940297210984375,
+     "over budget": 0.0205734375,
+     "over 2x budget": 0.002328125,
+     "loss beyond budget per report, bp": 0.9566054791854459,
+     "annual return from reports, %": 0.5768735062156488,
+     "annual gains given up, %": 2.6688206688099916,
+     "annual losses avoided, %": 2.4923062077419664,
+     "annual trading cost, %": 0.07957647660937499,
+     "annual turnover": 1.5915295321875,
+     "average of worst 1% of reports, %": -1.8293161002889895,
+     "worst report in 1,000, %": -2.5345239498812737,
+     "average of worst 5% of seasons, %": -3.0565671751558954
+    }
+   },
+   "pairs": {
+    "calculator minus past reports only": {
+     "exposure": {
+      "mean": -0.0027141169645312504,
+      "se": 1.2421309123935574e-05
+     },
+     "over budget": {
+      "mean": -0.0040109375,
+      "se": 8.767302721731924e-05
+     },
+     "over 2x budget": {
+      "mean": -0.0012703125000000002,
+      "se": 4.640331021204841e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.370773746337229,
+      "se": 0.005154954056133286
+     },
+     "annual return from reports, %": {
+      "mean": -0.03216772854466274,
+      "se": 0.0034993732000591863
+     }
+    },
+    "calculator minus matched past reports": {
+     "exposure": {
+      "mean": -1.864220930403171e-14,
+      "se": 1.2035624618217948e-05
+     },
+     "over budget": {
+      "mean": -0.0014984375,
+      "se": 7.437313156693892e-05
+     },
+     "over 2x budget": {
+      "mean": -0.0006000000000000001,
+      "se": 4.030227358120078e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.1632450811516038,
+      "se": 0.003953549464669766
+     },
+     "annual return from reports, %": {
+      "mean": -0.0020386206385842112,
+      "se": 0.002685499572450441
+     }
+    },
+    "calculator minus matched flat cap": {
+     "exposure": {
+      "mean": -1.4826283256663686e-13,
+      "se": 9.400503575553268e-05
+     },
+     "over budget": {
+      "mean": -0.004271875,
+      "se": 0.00016051940144622367
+     },
+     "over 2x budget": {
+      "mean": -0.0014968750000000002,
+      "se": 7.32729002638221e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.4388765797579332,
+      "se": 0.013875856806294584
+     },
+     "annual return from reports, %": {
+      "mean": -0.0033679438013010108,
+      "se": 0.006884750295818955
+     }
+    },
+    "calculator minus matched uniform cut": {
+     "exposure": {
+      "mean": 1.8004417401407125e-14,
+      "se": 9.401184728913988e-05
+     },
+     "over budget": {
+      "mean": -0.0069578125000000005,
+      "se": 0.00020121605225449128
+     },
+     "over 2x budget": {
+      "mean": -0.003365625,
+      "se": 0.0001019480097354333
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.934497813394178,
+      "se": 0.02150368602554884
+     },
+     "annual return from reports, %": {
+      "mean": -0.0032638987414145594,
+      "se": 0.011338764613217095
+     }
+    },
+    "calculator minus shuffled": {
+     "exposure": {
+      "mean": -6.560027421874997e-05,
+      "se": 4.632135715014279e-05
+     },
+     "over budget": {
+      "mean": -0.004153125,
+      "se": 0.00013552955950259888
+     },
+     "over 2x budget": {
+      "mean": -0.00171875,
+      "se": 6.867863831436365e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.48687584302249715,
+      "se": 0.01249089388735264
+     },
+     "annual return from reports, %": {
+      "mean": -0.011766648836216576,
+      "se": 0.007838650461858285
+     }
+    },
+    "calculator minus flat cap (feasible)": {
+     "exposure": {
+      "mean": -0.00023997397468750002,
+      "se": 9.400844267956343e-05
+     },
+     "over budget": {
+      "mean": -0.004484375,
+      "se": 0.00016145581252216673
+     },
+     "over 2x budget": {
+      "mean": -0.0015671875,
+      "se": 7.378665772973912e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.4571383143474743,
+      "se": 0.014017635667662856
+     },
+     "annual return from reports, %": {
+      "mean": -0.006480032948378247,
+      "se": 0.006936307019813466
+     }
+    },
+    "calculator minus fitted weights (theory)": {
+     "exposure": {
+      "mean": -0.0046374546440625,
+      "se": 2.8951922276935047e-05
+     },
+     "over budget": {
+      "mean": -0.0038140624999999997,
+      "se": 9.894934321866058e-05
+     },
+     "over 2x budget": {
+      "mean": -0.0008468750000000001,
+      "se": 4.663432210929412e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.2625196342877352,
+      "se": 0.005457755424862361
+     },
+     "annual return from reports, %": {
+      "mean": -0.049424285770936764,
+      "se": 0.0036143955393336973
+     }
+    }
+   },
+   "share of the reduction in loss beyond budget": {
+    "holding less, evenly": 0.6697687942450944,
+    "trimming the largest positions": 0.17514176623588726,
+    "knowing which stocks moved most in the past": 0.09740217775170538,
+    "option prices": 0.05768726176731305
+   },
+   "estimate error (log SD)": {
+    "both": {
+     "bias": 0.1275260158265565,
+     "spread": 0.42161895557560725
+    },
+    "past": {
+     "bias": 0.05764706694181316,
+     "spread": 0.4732018956727496
+    },
+    "options": {
+     "bias": 0.19740496471129987,
+     "spread": 0.3987600881079179
+    }
+   }
+  },
+  "misleading": {
+   "world": "options quiet before large moves, loud before small ones",
+   "option prices unusable": 0.1390359375,
+   "table": {
+    "no adjustment": {
+     "exposure": 0.09929790566828126,
+     "over budget": 0.05098125,
+     "over 2x budget": 0.0136890625,
+     "loss beyond budget per report, bp": 4.344377570366001,
+     "annual return from reports, %": 0.811906304545837,
+     "annual gains given up, %": 0.0,
+     "annual losses avoided, %": 0.0,
+     "annual trading cost, %": 0.0,
+     "annual turnover": 0.0,
+     "average of worst 1% of reports, %": -3.576102485310816,
+     "worst report in 1,000, %": -5.32731047137139,
+     "average of worst 5% of seasons, %": -5.3714228935241835
+    },
+    "uniform cut (set in development)": {
+     "exposure": 0.07698896529046874,
+     "over budget": 0.0330375,
+     "over 2x budget": 0.007617187500000001,
+     "loss beyond budget per report, bp": 2.4473648556197842,
+     "annual return from reports, %": 0.5543260778072905,
+     "annual gains given up, %": 2.0837914121353287,
+     "annual losses avoided, %": 1.9012825403189455,
+     "annual trading cost, %": 0.08923576151125,
+     "annual turnover": 1.784715230225,
+     "average of worst 1% of reports, %": -2.7775910264696817,
+     "worst report in 1,000, %": -4.134579489007156,
+     "average of worst 5% of seasons, %": -4.186089502356124
+    },
+    "flat cap (set in development)": {
+     "exposure": 0.07698766530015626,
+     "over budget": 0.030567187499999995,
+     "over 2x budget": 0.005825000000000001,
+     "loss beyond budget per report, bp": 1.9547323652790627,
+     "annual return from reports, %": 0.5539832288716636,
+     "annual gains given up, %": 2.086336662293111,
+     "annual losses avoided, %": 1.9034893161116762,
+     "annual trading cost, %": 0.0892409614725,
+     "annual turnover": 1.78481922945,
+     "average of worst 1% of reports, %": -2.4565855923716002,
+     "worst report in 1,000, %": -3.6085624352861374,
+     "average of worst 5% of seasons, %": -3.830967393162931
+    },
+    "past reports only": {
+     "exposure": 0.07913355551125,
+     "over budget": 0.029728124999999998,
+     "over 2x budget": 0.005387500000000001,
+     "loss beyond budget per report, bp": 1.8289381350823604,
+     "annual return from reports, %": 0.5835088532161364,
+     "annual gains given up, %": 2.112672934467958,
+     "annual losses avoided, %": 1.952130121761919,
+     "annual trading cost, %": 0.080657400628125,
+     "annual turnover": 1.6131480125625002,
+     "average of worst 1% of reports, %": -2.3747501453213196,
+     "worst report in 1,000, %": -3.4769803300888253,
+     "average of worst 5% of seasons, %": -3.73215998260617
+    },
+    "options only": {
+     "exposure": 0.07293502928593751,
+     "over budget": 0.0276265625,
+     "over 2x budget": 0.005443750000000001,
+     "loss beyond budget per report, bp": 1.8155419486790405,
+     "annual return from reports, %": 0.499522612974274,
+     "annual gains given up, %": 2.5531722479545804,
+     "annual losses avoided, %": 2.329501727701381,
+     "annual trading cost, %": 0.10545150552937502,
+     "annual turnover": 2.1090301105875002,
+     "average of worst 1% of reports, %": -2.418763443149029,
+     "worst report in 1,000, %": -3.558723761026138,
+     "average of worst 5% of seasons, %": -3.7590869645791223
+    },
+    "calculator (fixed 50/50)": {
+     "exposure": 0.07628218633359375,
+     "over budget": 0.028399999999999998,
+     "over 2x budget": 0.005265625,
+     "loss beyond budget per report, bp": 1.7799021238550494,
+     "annual return from reports, %": 0.54269687970597,
+     "annual gains given up, %": 2.314203507121352,
+     "annual losses avoided, %": 2.1224438044871006,
+     "annual trading cost, %": 0.09206287733875,
+     "annual turnover": 1.841257546775,
+     "average of worst 1% of reports, %": -2.3660504511913327,
+     "worst report in 1,000, %": -3.4421298713886266,
+     "average of worst 5% of seasons, %": -3.712301374651418
+    },
+    "calculator, estimates shuffled": {
+     "exposure": 0.07633257924109375,
+     "over budget": 0.0305671875,
+     "over 2x budget": 0.0061890625,
+     "loss beyond budget per report, bp": 2.0585190091277856,
+     "annual return from reports, %": 0.5549328926130254,
+     "annual gains given up, %": 2.1483800767793473,
+     "annual losses avoided, %": 1.9686868109189763,
+     "annual trading cost, %": 0.09186130570875,
+     "annual turnover": 1.837226114175,
+     "average of worst 1% of reports, %": -2.539192151195576,
+     "worst report in 1,000, %": -3.761619975048416,
+     "average of worst 5% of seasons, %": -3.9292276288208234
+    },
+    "matched uniform cut (hindsight)": {
+     "exposure": 0.07628218633356876,
+     "over budget": 0.03241875,
+     "over 2x budget": 0.007440625000000001,
+     "loss beyond budget per report, bp": 2.391803258724165,
+     "annual return from reports, %": 0.5462692534559228,
+     "annual gains given up, %": 2.149761889936664,
+     "annual losses avoided, %": 1.9615745610524495,
+     "annual trading cost, %": 0.09206287733885,
+     "annual turnover": 1.8412575467769998,
+     "average of worst 1% of reports, %": -2.750216983381833,
+     "worst report in 1,000, %": -4.095429658808264,
+     "average of worst 5% of seasons, %": -4.145772834727034
+    },
+    "matched flat cap (hindsight)": {
+     "exposure": 0.07628218633374095,
+     "over budget": 0.029948437499999998,
+     "over 2x budget": 0.0056578125000000005,
+     "loss beyond budget per report, bp": 1.8993062331690262,
+     "annual return from reports, %": 0.5459057200739649,
+     "annual gains given up, %": 2.152421530233985,
+     "annual losses avoided, %": 1.9638706679672324,
+     "annual trading cost, %": 0.0920628773381612,
+     "annual turnover": 1.8412575467632237,
+     "average of worst 1% of reports, %": -2.4281484094470374,
+     "worst report in 1,000, %": -3.562939667101022,
+     "average of worst 5% of seasons, %": -3.7897051537993667
+    },
+    "matched past reports (hindsight)": {
+     "exposure": 0.07628218633366061,
+     "over budget": 0.027142187499999998,
+     "over 2x budget": 0.004684375,
+     "loss beyond budget per report, bp": 1.6146092273171457,
+     "annual return from reports, %": 0.5492433423848461,
+     "annual gains given up, %": 2.3854757381643568,
+     "annual losses avoided, %": 2.200262498208756,
+     "annual trading cost, %": 0.09206287733848252,
+     "annual turnover": 1.8412575467696506,
+     "average of worst 1% of reports, %": -2.262578828016042,
+     "worst report in 1,000, %": -3.303314719665667,
+     "average of worst 5% of seasons, %": -3.5686502566329903
+    },
+    "theory: weights fitted to this world": {
+     "exposure": 0.08181504157109376,
+     "over budget": 0.032623437500000005,
+     "over 2x budget": 0.0061578125,
+     "loss beyond budget per report, bp": 2.0781503117629936,
+     "annual return from reports, %": 0.6159402351096023,
+     "annual gains given up, %": 1.8099774864422302,
+     "annual losses avoided, %": 1.6728426422219282,
+     "annual trading cost, %": 0.06993145638875001,
+     "annual turnover": 1.398629127775,
+     "average of worst 1% of reports, %": -2.4965268760596646,
+     "worst report in 1,000, %": -3.6455985603822274,
+     "average of worst 5% of seasons, %": -3.9069569712480523
+    },
+    "theory: true SD known": {
+     "exposure": 0.07918747783609376,
+     "over budget": 0.0206625,
+     "over 2x budget": 0.0023515625,
+     "loss beyond budget per report, bp": 0.940185980022086,
+     "annual return from reports, %": 0.588944657187064,
+     "annual gains given up, %": 2.701557804663617,
+     "annual losses avoided, %": 2.546269343025856,
+     "annual trading cost, %": 0.08044171132874998,
+     "annual turnover": 1.6088342265750002,
+     "average of worst 1% of reports, %": -1.811900947138163,
+     "worst report in 1,000, %": -2.5052344740733243,
+     "average of worst 5% of seasons, %": -3.0250361431620294
+    }
+   },
+   "pairs": {
+    "calculator minus past reports only": {
+     "exposure": {
+      "mean": -0.00285136917765625,
+      "se": 3.2715011029252253e-05
+     },
+     "over budget": {
+      "mean": -0.001328125,
+      "se": 9.629773295325668e-05
+     },
+     "over 2x budget": {
+      "mean": -0.00012187499999999998,
+      "se": 4.952731112457609e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.04903601122731068,
+      "se": 0.006295610900380243
+     },
+     "annual return from reports, %": {
+      "mean": -0.04081197351016654,
+      "se": 0.004406369832185291
+     }
+    },
+    "calculator minus matched past reports": {
+     "exposure": {
+      "mean": -6.686936768196538e-14,
+      "se": 3.367463298316531e-05
+     },
+     "over budget": {
+      "mean": 0.0012578125,
+      "se": 0.00010017101167681212
+     },
+     "over 2x budget": {
+      "mean": 0.0005812500000000001,
+      "se": 5.076725569141601e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": 0.16529289653790397,
+      "se": 0.006623242879374684
+     },
+     "annual return from reports, %": {
+      "mean": -0.006546462678876091,
+      "se": 0.004443716736236152
+     }
+    },
+    "calculator minus matched flat cap": {
+     "exposure": {
+      "mean": -1.4720170221638185e-13,
+      "se": 8.517562142573967e-05
+     },
+     "over budget": {
+      "mean": -0.0015484375000000001,
+      "se": 0.00014791619133250092
+     },
+     "over 2x budget": {
+      "mean": -0.0003921875,
+      "se": 6.976782413679055e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.11940410931397631,
+      "se": 0.01290666203394424
+     },
+     "annual return from reports, %": {
+      "mean": -0.003208840367994854,
+      "se": 0.006886761384665284
+     }
+    },
+    "calculator minus matched uniform cut": {
+     "exposure": {
+      "mean": 2.4996872627358613e-14,
+      "se": 8.518315577473952e-05
+     },
+     "over budget": {
+      "mean": -0.004018750000000001,
+      "se": 0.00018692478137033512
+     },
+     "over 2x budget": {
+      "mean": -0.0021750000000000003,
+      "se": 0.00010146194733341742
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.6119011348691149,
+      "se": 0.021443131192904526
+     },
+     "annual return from reports, %": {
+      "mean": -0.0035723737499527984,
+      "se": 0.010853048658047974
+     }
+    },
+    "calculator minus shuffled": {
+     "exposure": {
+      "mean": -5.0392907499999994e-05,
+      "se": 4.9103401992784554e-05
+     },
+     "over budget": {
+      "mean": -0.0021671875,
+      "se": 0.0001382791821344192
+     },
+     "over 2x budget": {
+      "mean": -0.0009234375,
+      "se": 7.349121719225732e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.2786168852727361,
+      "se": 0.013791704597022326
+     },
+     "annual return from reports, %": {
+      "mean": -0.012236012907055364,
+      "se": 0.008667849086474454
+     }
+    },
+    "calculator minus flat cap (feasible)": {
+     "exposure": {
+      "mean": -0.0007054789665625001,
+      "se": 8.518452363523778e-05
+     },
+     "over budget": {
+      "mean": -0.0021671875000000003,
+      "se": 0.00014910486764891376
+     },
+     "over 2x budget": {
+      "mean": -0.0005593750000000001,
+      "se": 7.051131816127791e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.1748302414240131,
+      "se": 0.013260540258980503
+     },
+     "annual return from reports, %": {
+      "mean": -0.011286349165693661,
+      "se": 0.006968001298446615
+     }
+    },
+    "calculator minus fitted weights (theory)": {
+     "exposure": {
+      "mean": -0.005532855237499999,
+      "se": 3.747464679751478e-05
+     },
+     "over budget": {
+      "mean": -0.0042234375,
+      "se": 0.00011591837470628665
+     },
+     "over 2x budget": {
+      "mean": -0.0008921875,
+      "se": 5.8376445162397374e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.29824818790794383,
+      "se": 0.00855448413142732
+     },
+     "annual return from reports, %": {
+      "mean": -0.07324335540363236,
+      "se": 0.005905631571395939
+     }
+    }
+   },
+   "share of the reduction in loss beyond budget": {
+    "holding less, evenly": 0.761393256581331,
+    "trimming the largest positions": 0.19204591185507208,
+    "knowing which stocks moved most in the past": 0.11101568792137184,
+    "option prices": -0.06445485635777476
+   },
+   "estimate error (log SD)": {
+    "both": {
+     "bias": 0.13211954949049906,
+     "spread": 0.5310293153791953
+    },
+    "past": {
+     "bias": 0.05992994810520674,
+     "spread": 0.47271272834057165
+    },
+    "options": {
+     "bias": 0.20430915087579132,
+     "spread": 0.6543006363643292
+    }
+   }
+  },
+  "noise": {
+   "world": "options unrelated to the stock",
+   "option prices unusable": 0.1294265625,
+   "table": {
+    "no adjustment": {
+     "exposure": 0.09929816714406249,
+     "over budget": 0.050903125,
+     "over 2x budget": 0.0136546875,
+     "loss beyond budget per report, bp": 4.362405883064513,
+     "annual return from reports, %": 0.8038569840214919,
+     "annual gains given up, %": 0.0,
+     "annual losses avoided, %": 0.0,
+     "annual trading cost, %": 0.0,
+     "annual turnover": 0.0,
+     "average of worst 1% of reports, %": -3.58875783889827,
+     "worst report in 1,000, %": -5.309264709892111,
+     "average of worst 5% of seasons, %": -5.4352349281697006
+    },
+    "uniform cut (set in development)": {
+     "exposure": 0.07698873020874998,
+     "over budget": 0.032993749999999995,
+     "over 2x budget": 0.0075828125,
+     "loss beyond budget per report, bp": 2.4607689385693776,
+     "annual return from reports, %": 0.5482883494683994,
+     "annual gains given up, %": 2.0848421003555258,
+     "annual losses avoided, %": 1.9043464916799933,
+     "annual trading cost, %": 0.08923774774125,
+     "annual turnover": 1.784754954825,
+     "average of worst 1% of reports, %": -2.7871922844937447,
+     "worst report in 1,000, %": -4.1175533965648325,
+     "average of worst 5% of seasons, %": -4.234983310895139
+    },
+    "flat cap (set in development)": {
+     "exposure": 0.07698818297312499,
+     "over budget": 0.0304546875,
+     "over 2x budget": 0.00584375,
+     "loss beyond budget per report, bp": 1.9504447997134817,
+     "annual return from reports, %": 0.5465260029256386,
+     "annual gains given up, %": 2.090522463350931,
+     "annual losses avoided, %": 1.908266349623947,
+     "annual trading cost, %": 0.08923993668375,
+     "annual turnover": 1.7847987336749997,
+     "average of worst 1% of reports, %": -2.452226686684324,
+     "worst report in 1,000, %": -3.5944092861003454,
+     "average of worst 5% of seasons, %": -3.8703191147399054
+    },
+    "past reports only": {
+     "exposure": 0.0792864150215625,
+     "over budget": 0.029753125,
+     "over 2x budget": 0.0054171875,
+     "loss beyond budget per report, bp": 1.8294435400580928,
+     "annual return from reports, %": 0.5740334850110437,
+     "annual gains given up, %": 2.1131155227785485,
+     "annual losses avoided, %": 1.9506331578946088,
+     "annual trading cost, %": 0.08004700849,
+     "annual turnover": 1.6009401698,
+     "average of worst 1% of reports, %": -2.372853288081464,
+     "worst report in 1,000, %": -3.47261573897207,
+     "average of worst 5% of seasons, %": -3.7640673851602373
+    },
+    "options only": {
+     "exposure": 0.07279289694062502,
+     "over budget": 0.027865625,
+     "over 2x budget": 0.005685937500000001,
+     "loss beyond budget per report, bp": 1.873734746788613,
+     "annual return from reports, %": 0.5004368416831199,
+     "annual gains given up, %": 2.509830347266859,
+     "annual losses avoided, %": 2.2956025427559275,
+     "annual trading cost, %": 0.10602108081375002,
+     "annual turnover": 2.120421616275,
+     "average of worst 1% of reports, %": -2.4551098369338042,
+     "worst report in 1,000, %": -3.6392577766867316,
+     "average of worst 5% of seasons, %": -3.81671236753314
+    },
+    "calculator (fixed 50/50)": {
+     "exposure": 0.076457362546875,
+     "over budget": 0.0286015625,
+     "over 2x budget": 0.00530625,
+     "loss beyond budget per report, bp": 1.7867309572222219,
+     "annual return from reports, %": 0.5430235874948758,
+     "annual gains given up, %": 2.276919361332742,
+     "annual losses avoided, %": 2.0929470850379315,
+     "annual trading cost, %": 0.09136321838875,
+     "annual turnover": 1.827264367775,
+     "average of worst 1% of reports, %": -2.3628490313430404,
+     "worst report in 1,000, %": -3.431451800561997,
+     "average of worst 5% of seasons, %": -3.733667061171797
+    },
+    "calculator, estimates shuffled": {
+     "exposure": 0.07648435135,
+     "over budget": 0.0301953125,
+     "over 2x budget": 0.0060921874999999995,
+     "loss beyond budget per report, bp": 1.9964558394772416,
+     "annual return from reports, %": 0.5349074311112629,
+     "annual gains given up, %": 2.1663451934808085,
+     "annual losses avoided, %": 1.9741659413379011,
+     "annual trading cost, %": 0.09125526317625,
+     "annual turnover": 1.8251052635249998,
+     "average of worst 1% of reports, %": -2.4890166304688064,
+     "worst report in 1,000, %": -3.6580807613604396,
+     "average of worst 5% of seasons, %": -3.891733965253142
+    },
+    "matched uniform cut (hindsight)": {
+     "exposure": 0.07645736254689348,
+     "over budget": 0.03253125,
+     "over 2x budget": 0.007425000000000001,
+     "loss beyond budget per report, bp": 2.4182531019683084,
+     "annual return from reports, %": 0.5420907358887811,
+     "annual gains given up, %": 2.1345914744094507,
+     "annual losses avoided, %": 1.9496863465084835,
+     "annual trading cost, %": 0.09136321838867607,
+     "annual turnover": 1.8272643677735216,
+     "average of worst 1% of reports, %": -2.7662526462780366,
+     "worst report in 1,000, %": -4.089944508461582,
+     "average of worst 5% of seasons, %": -4.204225591462504
+    },
+    "matched flat cap (hindsight)": {
+     "exposure": 0.07645736254709513,
+     "over budget": 0.030021874999999996,
+     "over 2x budget": 0.005732812500000001,
+     "loss beyond budget per report, bp": 1.9088025719072987,
+     "annual return from reports, %": 0.5404913992456039,
+     "annual gains given up, %": 2.1401089909754702,
+     "annual losses avoided, %": 1.9536045264306472,
+     "annual trading cost, %": 0.0913632183878695,
+     "annual turnover": 1.8272643677573899,
+     "average of worst 1% of reports, %": -2.4307917026736034,
+     "worst report in 1,000, %": -3.5538980320229028,
+     "average of worst 5% of seasons, %": -3.8394128259531293
+    },
+    "matched past reports (hindsight)": {
+     "exposure": 0.07645736254695919,
+     "over budget": 0.0271171875,
+     "over 2x budget": 0.0046921875,
+     "loss beyond budget per report, bp": 1.6137376123782619,
+     "annual return from reports, %": 0.5412078924229892,
+     "annual gains given up, %": 2.383562521348003,
+     "annual losses avoided, %": 2.1977745499810224,
+     "annual trading cost, %": 0.09136321838841326,
+     "annual turnover": 1.827264367768265,
+     "average of worst 1% of reports, %": -2.258539800465088,
+     "worst report in 1,000, %": -3.295724521792933,
+     "average of worst 5% of seasons, %": -3.5994055116939845
+    },
+    "theory: weights fitted to this world": {
+     "exposure": 0.08186198555781249,
+     "over budget": 0.032734375,
+     "over 2x budget": 0.006239062500000001,
+     "loss beyond budget per report, bp": 2.0873458326199805,
+     "annual return from reports, %": 0.6046397294681677,
+     "annual gains given up, %": 1.8092148453561745,
+     "annual losses avoided, %": 1.668671725664517,
+     "annual trading cost, %": 0.06974472634500001,
+     "annual turnover": 1.3948945269000002,
+     "average of worst 1% of reports, %": -2.5012863649247303,
+     "worst report in 1,000, %": -3.660817962034256,
+     "average of worst 5% of seasons, %": -3.9526284241438296
+    },
+    "theory: true SD known": {
+     "exposure": 0.0792052496778125,
+     "over budget": 0.0204578125,
+     "over 2x budget": 0.002328125,
+     "loss beyond budget per report, bp": 0.9374229283108293,
+     "annual return from reports, %": 0.5702004536308032,
+     "annual gains given up, %": 2.723688644685269,
+     "annual losses avoided, %": 2.557646376244501,
+     "annual trading cost, %": 0.080371669865,
+     "annual turnover": 1.6074333973000001,
+     "average of worst 1% of reports, %": -1.81124725251462,
+     "worst report in 1,000, %": -2.5077225303139627,
+     "average of worst 5% of seasons, %": -3.034335283019163
+    }
+   },
+   "pairs": {
+    "calculator minus past reports only": {
+     "exposure": {
+      "mean": -0.0028290524746874997,
+      "se": 4.409834466608731e-05
+     },
+     "over budget": {
+      "mean": -0.0011515624999999998,
+      "se": 0.00010639198740809667
+     },
+     "over 2x budget": {
+      "mean": -0.00011093749999999999,
+      "se": 5.3628911993194785e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.04271258283587079,
+      "se": 0.007866582675736871
+     },
+     "annual return from reports, %": {
+      "mean": -0.03100989751616799,
+      "se": 0.00519425519969774
+     }
+    },
+    "calculator minus matched past reports": {
+     "exposure": {
+      "mean": -8.418576946667145e-14,
+      "se": 4.5003301555809575e-05
+     },
+     "over budget": {
+      "mean": 0.001484375,
+      "se": 0.00011271329518549106
+     },
+     "over 2x budget": {
+      "mean": 0.0006140625,
+      "se": 5.4412050118268436e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": 0.17299334484396017,
+      "se": 0.008231112862345758
+     },
+     "annual return from reports, %": {
+      "mean": 0.0018156950718865702,
+      "se": 0.0052076181986549595
+     }
+    },
+    "calculator minus matched flat cap": {
+     "exposure": {
+      "mean": -2.2012709016694387e-13,
+      "se": 5.807948720530389e-05
+     },
+     "over budget": {
+      "mean": -0.0014203125000000001,
+      "se": 0.0001259151389821421
+     },
+     "over 2x budget": {
+      "mean": -0.0004265625,
+      "se": 6.192628162369651e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.12207161468507675,
+      "se": 0.009893125597010104
+     },
+     "annual return from reports, %": {
+      "mean": 0.002532188249271952,
+      "se": 0.005941805251896132
+     }
+    },
+    "calculator minus matched uniform cut": {
+     "exposure": {
+      "mean": -1.8481025737537847e-14,
+      "se": 5.806324293513995e-05
+     },
+     "over budget": {
+      "mean": -0.0039296875,
+      "se": 0.0001803521979299406
+     },
+     "over 2x budget": {
+      "mean": -0.0021187500000000004,
+      "se": 9.500771337515283e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.6315221447460863,
+      "se": 0.018904844788046552
+     },
+     "annual return from reports, %": {
+      "mean": 0.0009328516060946889,
+      "se": 0.010567034107381329
+     }
+    },
+    "calculator minus shuffled": {
+     "exposure": {
+      "mean": -2.698880312499972e-05,
+      "se": 3.023056134727544e-05
+     },
+     "over budget": {
+      "mean": -0.00159375,
+      "se": 0.00012196934805450594
+     },
+     "over 2x budget": {
+      "mean": -0.0007859375,
+      "se": 6.585139145616148e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.20972488225501967,
+      "se": 0.010790565953985394
+     },
+     "annual return from reports, %": {
+      "mean": 0.00811615638361289,
+      "se": 0.0072711631880565675
+     }
+    },
+    "calculator minus flat cap (feasible)": {
+     "exposure": {
+      "mean": -0.0005308204262499997,
+      "se": 5.8062197580680164e-05
+     },
+     "over budget": {
+      "mean": -0.001853125,
+      "se": 0.0001267263166174438
+     },
+     "over 2x budget": {
+      "mean": -0.0005375,
+      "se": 6.239864249441879e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.16371384249125964,
+      "se": 0.010122951269298455
+     },
+     "annual return from reports, %": {
+      "mean": -0.0035024154307627797,
+      "se": 0.006013708299832019
+     }
+    },
+    "calculator minus fitted weights (theory)": {
+     "exposure": {
+      "mean": -0.005404623010937499,
+      "se": 2.469817604863672e-05
+     },
+     "over budget": {
+      "mean": -0.0041328125,
+      "se": 0.00010237734439988436
+     },
+     "over 2x budget": {
+      "mean": -0.0009328125,
+      "se": 5.2945118165845444e-05
+     },
+     "loss beyond budget per report, bp": {
+      "mean": -0.3006148753977586,
+      "se": 0.006835729814307819
+     },
+     "annual return from reports, %": {
+      "mean": -0.06161614197329203,
+      "se": 0.005073710016066705
+     }
+    }
+   },
+   "share of the reduction in loss beyond budget": {
+    "holding less, evenly": 0.7548129469251375,
+    "trimming the largest positions": 0.19779302308283736,
+    "knowing which stocks moved most in the past": 0.11455830724933017,
+    "option prices": -0.06716427725730495
+   },
+   "estimate error (log SD)": {
+    "both": {
+     "bias": 0.13248531666430682,
+     "spread": 0.5158742910510967
+    },
+    "past": {
+     "bias": 0.056342447321907775,
+     "spread": 0.4732150536308492
+    },
+    "options": {
+     "bias": 0.20862818600670588,
+     "spread": 0.6594818465341004
+    }
+   }
+  }
+ },
+ "strong, normal shocks": {
+  "world": "options carry most of the event information",
+  "option prices unusable": 0.1464390625,
+  "table": {
+   "no adjustment": {
+    "exposure": 0.099296512070625,
+    "over budget": 0.062421875,
+    "over 2x budget": 0.015121875,
+    "loss beyond budget per report, bp": 4.623534222449135,
+    "annual return from reports, %": 0.779158306152834,
+    "annual gains given up, %": 0.0,
+    "annual losses avoided, %": 0.0,
+    "annual trading cost, %": 0.0,
+    "annual turnover": 0.0,
+    "average of worst 1% of reports, %": -3.314859094900928,
+    "worst report in 1,000, %": -4.616784467334681,
+    "average of worst 5% of seasons, %": -5.325615727605278
+   },
+   "uniform cut (set in development)": {
+    "exposure": 0.07698840343421876,
+    "over budget": 0.039623437500000004,
+    "over 2x budget": 0.007614062500000001,
+    "loss beyond budget per report, bp": 2.4678853209032523,
+    "annual return from reports, %": 0.5287659866556876,
+    "annual gains given up, %": 2.3265516692301125,
+    "annual losses avoided, %": 2.151227905779286,
+    "annual trading cost, %": 0.08923243454562502,
+    "annual turnover": 1.7846486909125001,
+    "average of worst 1% of reports, %": -2.5756857525487,
+    "worst report in 1,000, %": -3.5879039678861178,
+    "average of worst 5% of seasons, %": -4.150248415233829
+   },
+   "flat cap (set in development)": {
+    "exposure": 0.07698672112359374,
+    "over budget": 0.0363390625,
+    "over 2x budget": 0.0047859375,
+    "loss beyond budget per report, bp": 1.7960976454115842,
+    "annual return from reports, %": 0.5253833107911269,
+    "annual gains given up, %": 2.33595621459263,
+    "annual losses avoided, %": 2.157255436386012,
+    "annual trading cost, %": 0.08923916378812499,
+    "annual turnover": 1.7847832757625,
+    "average of worst 1% of reports, %": -2.185808987911486,
+    "worst report in 1,000, %": -2.966204806650897,
+    "average of worst 5% of seasons, %": -3.7692062484787523
+   },
+   "past reports only": {
+    "exposure": 0.07416766574562499,
+    "over budget": 0.0286328125,
+    "over 2x budget": 0.00270625,
+    "loss beyond budget per report, bp": 1.2017055921138988,
+    "annual return from reports, %": 0.4856426895564293,
+    "annual gains given up, %": 2.9107854158515782,
+    "annual losses avoided, %": 2.701830361491681,
+    "annual trading cost, %": 0.1005153853,
+    "annual turnover": 2.010307706,
+    "average of worst 1% of reports, %": -1.8854404519952315,
+    "worst report in 1,000, %": -2.5090180415925043,
+    "average of worst 5% of seasons, %": -3.364560919434357
+   },
+   "options only": {
+    "exposure": 0.07203263144406251,
+    "over budget": 0.015045312500000001,
+    "over 2x budget": 0.00030781250000000003,
+    "loss beyond budget per report, bp": 0.373300640565378,
+    "annual return from reports, %": 0.4717814918522552,
+    "annual gains given up, %": 3.693575118956151,
+    "annual losses avoided, %": 3.477943426764005,
+    "annual trading cost, %": 0.10905552250625,
+    "annual turnover": 2.1811104501250003,
+    "average of worst 1% of reports, %": -1.353387655493627,
+    "worst report in 1,000, %": -1.6727924111998926,
+    "average of worst 5% of seasons, %": -2.715261513314887
+   },
+   "calculator (fixed 50/50)": {
+    "exposure": 0.07329968427140625,
+    "over budget": 0.020995312500000002,
+    "over 2x budget": 0.0006828125,
+    "loss beyond budget per report, bp": 0.609700827633872,
+    "annual return from reports, %": 0.48062850562130005,
+    "annual gains given up, %": 3.304425365248678,
+    "annual losses avoided, %": 3.0933769535018163,
+    "annual trading cost, %": 0.103987311196875,
+    "annual turnover": 2.0797462239374997,
+    "average of worst 1% of reports, %": -1.5105715031610345,
+    "worst report in 1,000, %": -1.8875320167694585,
+    "average of worst 5% of seasons, %": -2.9568794835535304
+   },
+   "calculator, estimates shuffled": {
+    "exposure": 0.07334545368374999,
+    "over budget": 0.0310984375,
+    "over 2x budget": 0.004128125,
+    "loss beyond budget per report, bp": 1.5351326545413981,
+    "annual return from reports, %": 0.4891584907549629,
+    "annual gains given up, %": 2.8135459259132807,
+    "annual losses avoided, %": 2.6108734815950525,
+    "annual trading cost, %": 0.10380423354749999,
+    "annual turnover": 2.0760846709500003,
+    "average of worst 1% of reports, %": -2.1079745764743523,
+    "worst report in 1,000, %": -2.872423383368898,
+    "average of worst 5% of seasons, %": -3.542601688162686
+   },
+   "matched uniform cut (hindsight)": {
+    "exposure": 0.07329968427139164,
+    "over budget": 0.03613125,
+    "over 2x budget": 0.006542187500000001,
+    "loss beyond budget per report, bp": 2.1643462406275455,
+    "annual return from reports, %": 0.48768541866380055,
+    "annual gains given up, %": 2.7111535580357593,
+    "annual losses avoided, %": 2.5071620593314474,
+    "annual trading cost, %": 0.10398731119693347,
+    "annual turnover": 2.0797462239386695,
+    "average of worst 1% of reports, %": -2.450583375547671,
+    "worst report in 1,000, %": -3.4113653376860507,
+    "average of worst 5% of seasons, %": -3.953185285362229
+   },
+   "matched flat cap (hindsight)": {
+    "exposure": 0.07329968427151087,
+    "over budget": 0.0317328125,
+    "over 2x budget": 0.0037734375,
+    "loss beyond budget per report, bp": 1.4900321757806143,
+    "annual return from reports, %": 0.484230314760585,
+    "annual gains given up, %": 2.720463100960642,
+    "annual losses avoided, %": 2.5130164983527137,
+    "annual trading cost, %": 0.10398731119645653,
+    "annual turnover": 2.079746223929131,
+    "average of worst 1% of reports, %": -2.0498355644023167,
+    "worst report in 1,000, %": -2.7722830695395295,
+    "average of worst 5% of seasons, %": -3.5619673424887193
+   },
+   "matched past reports (hindsight)": {
+    "exposure": 0.07329968427148018,
+    "over budget": 0.0276234375,
+    "over 2x budget": 0.0025609375000000003,
+    "loss beyond budget per report, bp": 1.141184904004075,
+    "annual return from reports, %": 0.4760220161445176,
+    "annual gains given up, %": 3.0006400010703573,
+    "annual losses avoided, %": 2.7849850998464643,
+    "annual trading cost, %": 0.1039873111965793,
+    "annual turnover": 2.079746223931586,
+    "average of worst 1% of reports, %": -1.8557779258032723,
+    "worst report in 1,000, %": -2.4658955566326175,
+    "average of worst 5% of seasons, %": -3.31842227693993
+   },
+   "theory: weights fitted to this world": {
+    "exposure": 0.08051517985578126,
+    "over budget": 0.0283046875,
+    "over 2x budget": 0.001078125,
+    "loss beyond budget per report, bp": 0.8873778839372903,
+    "annual return from reports, %": 0.565164035600179,
+    "annual gains given up, %": 2.7154139311522147,
+    "annual losses avoided, %": 2.564620334084431,
+    "annual trading cost, %": 0.075125328859375,
+    "annual turnover": 1.5025065771875,
+    "average of worst 1% of reports, %": -1.6380636260019343,
+    "worst report in 1,000, %": -2.0282477910339276,
+    "average of worst 5% of seasons, %": -3.1945845557395014
+   },
+   "theory: true SD known": {
+    "exposure": 0.07931128345671876,
+    "over budget": 0.022168750000000004,
+    "over 2x budget": 0.00015000000000000001,
+    "loss beyond budget per report, bp": 0.5235562688862835,
+    "annual return from reports, %": 0.5488815794547238,
+    "annual gains given up, %": 3.025124318849449,
+    "annual losses avoided, %": 2.8620994725663884,
+    "annual trading cost, %": 0.07994091445562501,
+    "annual turnover": 1.5988182891125,
+    "average of worst 1% of reports, %": -1.4197933693782292,
+    "worst report in 1,000, %": -1.6873585959083657,
+    "average of worst 5% of seasons, %": -2.9533162484260584
+   }
+  },
+  "pairs": {
+   "calculator minus past reports only": {
+    "exposure": {
+     "mean": -0.0008679814742187502,
+     "se": 2.458928154042809e-05
+    },
+    "over budget": {
+     "mean": -0.0076375,
+     "se": 0.00012778667348741906
+    },
+    "over 2x budget": {
+     "mean": -0.0020234375,
+     "se": 5.651134530061515e-05
+    },
+    "loss beyond budget per report, bp": {
+     "mean": -0.5920047644800267,
+     "se": 0.007364515202828631
+    },
+    "annual return from reports, %": {
+     "mean": -0.005014183935129288,
+     "se": 0.00539632489472024
+    }
+   },
+   "calculator minus matched past reports": {
+    "exposure": {
+     "mean": -7.392655584914643e-14,
+     "se": 2.4634781171701003e-05
+    },
+    "over budget": {
+     "mean": -0.0066281249999999995,
+     "se": 0.00012446119457820058
+    },
+    "over 2x budget": {
+     "mean": -0.001878125,
+     "se": 5.486816757052205e-05
+    },
+    "loss beyond budget per report, bp": {
+     "mean": -0.531484076370203,
+     "se": 0.00699368414318665
+    },
+    "annual return from reports, %": {
+     "mean": 0.0046064894767824304,
+     "se": 0.00517060918668161
+    }
+   },
+   "calculator minus matched flat cap": {
+    "exposure": {
+     "mean": -1.0461788380045078e-13,
+     "se": 8.49022868038724e-05
+    },
+    "over budget": {
+     "mean": -0.0107375,
+     "se": 0.00020869972782468723
+    },
+    "over 2x budget": {
+     "mean": -0.003090625,
+     "se": 8.083651000742979e-05
+    },
+    "loss beyond budget per report, bp": {
+     "mean": -0.8803313481467423,
+     "se": 0.01563378409774171
+    },
+    "annual return from reports, %": {
+     "mean": -0.0036018091392849313,
+     "se": 0.008031840272691701
+    }
+   },
+   "calculator minus matched uniform cut": {
+    "exposure": {
+     "mean": 1.4615364474224178e-14,
+     "se": 8.488366275283562e-05
+    },
+    "over budget": {
+     "mean": -0.0151359375,
+     "se": 0.0002490208251795755
+    },
+    "over 2x budget": {
+     "mean": -0.005859375,
+     "se": 0.00011598079167842122
+    },
+    "loss beyond budget per report, bp": {
+     "mean": -1.5546454129936735,
+     "se": 0.02495414559436198
+    },
+    "annual return from reports, %": {
+     "mean": -0.007056913042500457,
+     "se": 0.012842133825744098
+    }
+   },
+   "calculator minus shuffled": {
+    "exposure": {
+     "mean": -4.576941234375003e-05,
+     "se": 4.455005199065622e-05
+    },
+    "over budget": {
+     "mean": -0.010103125,
+     "se": 0.00017354863555591436
+    },
+    "over 2x budget": {
+     "mean": -0.0034453125,
+     "se": 8.05583283196179e-05
+    },
+    "loss beyond budget per report, bp": {
+     "mean": -0.925431826907526,
+     "se": 0.014953364210704949
+    },
+    "annual return from reports, %": {
+     "mean": -0.008529985133662885,
+     "se": 0.0091883356921254
+    }
+   },
+   "calculator minus flat cap (feasible)": {
+    "exposure": {
+     "mean": -0.0036870368521875,
+     "se": 8.488469668584726e-05
+    },
+    "over budget": {
+     "mean": -0.01534375,
+     "se": 0.00022675727237404897
+    },
+    "over 2x budget": {
+     "mean": -0.004103125,
+     "se": 9.268813647794787e-05
+    },
+    "loss beyond budget per report, bp": {
+     "mean": -1.1863968177777124,
+     "se": 0.01828921851127443
+    },
+    "annual return from reports, %": {
+     "mean": -0.044754805169826765,
+     "se": 0.009183331469118226
+    }
+   },
+   "calculator minus fitted weights (theory)": {
+    "exposure": {
+     "mean": -0.007215495584375,
+     "se": 2.3812948237108627e-05
+    },
+    "over budget": {
+     "mean": -0.007309375,
+     "se": 0.0001251433033123816
+    },
+    "over 2x budget": {
+     "mean": -0.0003953125,
+     "se": 3.251749928924339e-05
+    },
+    "loss beyond budget per report, bp": {
+     "mean": -0.2776770563034182,
+     "se": 0.004189697979053742
+    },
+    "annual return from reports, %": {
+     "mean": -0.0845355299788789,
+     "se": 0.0038650602724507664
+    }
+   }
+  },
+  "share of the reduction in loss beyond budget": {
+   "holding less, evenly": 0.6126781408013009,
+   "trimming the largest positions": 0.16799752219859304,
+   "knowing which stocks moved most in the past": 0.08691124854039815,
+   "option prices": 0.13241308845970784
+  },
+  "estimate error (log SD)": {
+   "both": {
+    "bias": 0.21347676341037108,
+    "spread": 0.32283055742769273
+   },
+   "past": {
+    "bias": 0.19421148022025458,
+    "spread": 0.45839259844274427
+   },
+   "options": {
+    "bias": 0.23274204660048758,
+    "spread": 0.29110853561109934
+   }
+  }
+ },
+ "budget meaning": {
+  "normal": {
+   "average move / SD": 0.7979916411499333,
+   "5% fall, in SDs": 1.6458159833904626,
+   "5% fall, in average moves": 2.0624476479713314,
+   "SD known": {
+    "chance over budget": 0.04956325,
+    "average loss when over": 1.2529222140926077,
+    "1 in 1,000": 1.8685947717403237
+   },
+   "average move known": {
+    "chance over budget": 0.0313715,
+    "average loss when over": 1.209208151741097,
+    "1 in 1,000": 1.655776785435094
+   },
+   "average move, 25% log error": {
+    "chance over budget": 0.04018025,
+    "average loss when over": 1.2983035115499497,
+    "1 in 1,000": 2.0792068413658282
+   },
+   "average move, 45% log error": {
+    "chance over budget": 0.0550335,
+    "average loss when over": 1.4655172825642542,
+    "1 in 1,000": 3.0108608466309947
+   }
+  },
+  "t(6)": {
+   "average move / SD": 0.7497874964820241,
+   "5% fall, in SDs": 1.5856948051353128,
+   "5% fall, in average moves": 2.1148589601391534,
+   "SD known": {
+    "chance over budget": 0.044821,
+    "average loss when over": 1.3835312749438686,
+    "1 in 1,000": 2.5781774871511622
+   },
+   "average move known": {
+    "chance over budget": 0.0379195,
+    "average loss when over": 1.3655959915054503,
+    "1 in 1,000": 2.43141795884934
+   },
+   "average move, 25% log error": {
+    "chance over budget": 0.04441025,
+    "average loss when over": 1.4317161840851387,
+    "1 in 1,000": 2.8039224003324716
+   },
+   "average move, 45% log error": {
+    "chance over budget": 0.05641975,
+    "average loss when over": 1.5760917178978429,
+    "1 in 1,000": 3.7000472481802893
+   }
+  },
+  "t(4)": {
+   "average move / SD": 0.7070401255482449,
+   "5% fall, in SDs": 1.5084016226037977,
+   "5% fall, in average moves": 2.1334031380951264,
+   "SD known": {
+    "chance over budget": 0.040076,
+    "average loss when over": 1.474431613866316,
+    "1 in 1,000": 3.058491177073389
+   },
+   "average move known": {
+    "chance over budget": 0.0400855,
+    "average loss when over": 1.4744581557671148,
+    "1 in 1,000": 3.058779513865438
+   },
+   "average move, 25% log error": {
+    "chance over budget": 0.04563175,
+    "average loss when over": 1.5329139938721952,
+    "1 in 1,000": 3.4273879411503616
+   },
+   "average move, 45% log error": {
+    "chance over budget": 0.05638575,
+    "average loss when over": 1.66322384074394,
+    "1 in 1,000": 4.290175786801811
+   }
+  },
+  "t(3)": {
+   "average move / SD": 0.6368686576671966,
+   "5% fall, in SDs": 1.3597101313463527,
+   "5% fall, in average moves": 2.1349930083337303,
+   "SD known": {
+    "chance over budget": 0.0324645,
+    "average loss when over": 1.6020092062409965,
+    "1 in 1,000": 3.5636161115997034
+   },
+   "average move known": {
+    "chance over budget": 0.0411995,
+    "average loss when over": 1.6247071395060961,
+    "1 in 1,000": 3.956635465918262
+   },
+   "average move, 25% log error": {
+    "chance over budget": 0.04602075,
+    "average loss when over": 1.6710249911102777,
+    "1 in 1,000": 4.322759107609121
+   },
+   "average move, 45% log error": {
+    "chance over budget": 0.0553795,
+    "average loss when over": 1.7926087097755699,
+    "1 in 1,000": 5.277056753196203
+   }
+  },
+  "skewed down": {
+   "average move / SD": 0.7067186932517748,
+   "5% fall, in SDs": 1.6471998339281815,
+   "5% fall, in average moves": 2.3307715639288347,
+   "SD known": {
+    "chance over budget": 0.049823,
+    "average loss when over": 1.5707576847895945,
+    "1 in 1,000": 3.7090368951597155
+   },
+   "average move known": {
+    "chance over budget": 0.04987825,
+    "average loss when over": 1.570987368778594,
+    "1 in 1,000": 3.71107367794526
+   },
+   "average move, 25% log error": {
+    "chance over budget": 0.054285,
+    "average loss when over": 1.6334990940349747,
+    "1 in 1,000": 4.117044556145619
+   },
+   "average move, 45% log error": {
+    "chance over budget": 0.06241475,
+    "average loss when over": 1.7816506863107504,
+    "1 in 1,000": 5.16804130077142
+   }
+  },
+  "jump": {
+   "average move / SD": 0.7059893400786552,
+   "5% fall, in SDs": 1.5274940440870484,
+   "5% fall, in average moves": 2.1636219661855915,
+   "SD known": {
+    "chance over budget": 0.04517175,
+    "average loss when over": 1.8802189069833575,
+    "1 in 1,000": 3.1934340526101246
+   },
+   "average move known": {
+    "chance over budget": 0.0452645,
+    "average loss when over": 1.8813868332835013,
+    "1 in 1,000": 3.1984886253680243
+   },
+   "average move, 25% log error": {
+    "chance over budget": 0.050191,
+    "average loss when over": 1.8895568821761317,
+    "1 in 1,000": 3.95633493502109
+   },
+   "average move, 45% log error": {
+    "chance over budget": 0.05849825,
+    "average loss when over": 1.9794283615652999,
+    "1 in 1,000": 5.38158301665932
+   }
+  },
+  "calm or wild": {
+   "average move / SD": 0.6380712203723282,
+   "5% fall, in SDs": 1.4088219744134158,
+   "5% fall, in average moves": 2.207938439209557,
+   "SD known": {
+    "chance over budget": 0.0413195,
+    "average loss when over": 1.676704166176465,
+    "1 in 1,000": 3.1208987379568875
+   },
+   "average move known": {
+    "chance over budget": 0.046771,
+    "average loss when over": 1.7641353101875294,
+    "1 in 1,000": 3.4585616629412206
+   },
+   "average move, 25% log error": {
+    "chance over budget": 0.04931175,
+    "average loss when over": 1.8181344382057425,
+    "1 in 1,000": 4.0344864890305505
+   },
+   "average move, 45% log error": {
+    "chance over budget": 0.055945,
+    "average loss when over": 1.936943449814285,
+    "1 in 1,000": 5.343849392189469
+   }
+  }
+ },
+ "conversions": {
+  "t(4), SD 3%": {
+   "true average move": 0.021403545912868575,
+   "calculator average move": 0.021668413814875758,
+   "true SD": 0.030058206278887944,
+   "calculator SD": 0.030643764692109835,
+   "calculator average / true": 1.0123749542755873,
+   "calculator SD / true": 1.0194808169119915
+  },
+  "t(4), SD 6%": {
+   "true average move": 0.0428359712352535,
+   "calculator average move": 0.04293022989588147,
+   "true SD": 0.06047296360123708,
+   "calculator SD": 0.06071251335455048,
+   "calculator average / true": 1.0022004557830684,
+   "calculator SD / true": 1.0039612702776237
+  },
+  "t(4), SD 12%": {
+   "true average move": 0.08590674766157927,
+   "calculator average move": 0.08596565262022254,
+   "true SD": 0.1240328234691164,
+   "calculator SD": 0.12157379183377293,
+   "calculator average / true": 1.000685684887936,
+   "calculator SD / true": 0.9801743476721244
+  },
+  "normal, SD 3%": {
+   "true average move": 0.023935589066783194,
+   "calculator average move": 0.023936536824085627,
+   "true SD": 0.030006751265795877,
+   "calculator SD": 0.03385137501286491,
+   "calculator average / true": 1.000039596155323,
+   "calculator SD / true": 1.1281252913057418
+  },
+  "normal, SD 6%": {
+   "true average move": 0.04786590673675015,
+   "calculator average move": 0.047873073648172566,
+   "true SD": 0.06005404052187864,
+   "calculator SD": 0.06770275002573167,
+   "calculator average / true": 1.0001497289388424,
+   "calculator SD / true": 1.127363778313409
+  },
+  "normal, SD 12%": {
+   "true average move": 0.09568897751555933,
+   "calculator average move": 0.0957461472963436,
+   "true SD": 0.12043329880378843,
+   "calculator SD": 0.13540550005146118,
+   "calculator average / true": 1.0005974541924119,
+   "calculator SD / true": 1.1243194481624692
+  }
+ },
+ "size threshold": {
+  "largest position": {
+   "0.25%": {
+    "3%": 0.05050505050505051,
+    "5%": 0.030303030303030304,
+    "8%": 0.01893939393939394,
+    "12%": 0.012626262626262628,
+    "18%": 0.008417508417508417,
+    "25%": 0.0060606060606060615
+   },
+   "0.50%": {
+    "3%": 0.10101010101010102,
+    "5%": 0.06060606060606061,
+    "8%": 0.03787878787878788,
+    "12%": 0.025252525252525256,
+    "18%": 0.016835016835016835,
+    "25%": 0.012121212121212123
+   },
+   "1.00%": {
+    "3%": 0.20202020202020204,
+    "5%": 0.12121212121212122,
+    "8%": 0.07575757575757576,
+    "12%": 0.05050505050505051,
+    "18%": 0.03367003367003367,
+    "25%": 0.024242424242424246
+   },
+   "2.00%": {
+    "3%": 0.4040404040404041,
+    "5%": 0.24242424242424243,
+    "8%": 0.15151515151515152,
+    "12%": 0.10101010101010102,
+    "18%": 0.06734006734006734,
+    "25%": 0.04848484848484849
+   },
+   "3.00%": {
+    "3%": 0.6060606060606061,
+    "5%": 0.3636363636363636,
+    "8%": 0.22727272727272727,
+    "12%": 0.15151515151515152,
+    "18%": 0.10101010101010101,
+    "25%": 0.07272727272727272
+   }
+  },
+  "multiples of the budget": {
+   "1 x budget": {
+    "chance over budget, unknown stock": 0.0,
+    "chance over 2x budget": 0.0,
+    "share of reports whose limit would be lower": 2.25e-06
+   },
+   "2 x budget": {
+    "chance over budget, unknown stock": 0.00063125,
+    "chance over 2x budget": 0.0,
+    "share of reports whose limit would be lower": 0.0004845
+   },
+   "3 x budget": {
+    "chance over budget, unknown stock": 0.0024015,
+    "chance over 2x budget": 0.00023275,
+    "share of reports whose limit would be lower": 0.00591975
+   },
+   "4 x budget": {
+    "chance over budget, unknown stock": 0.005731,
+    "chance over 2x budget": 0.00063125,
+    "share of reports whose limit would be lower": 0.02512025
+   },
+   "5 x budget": {
+    "chance over budget, unknown stock": 0.01054625,
+    "chance over 2x budget": 0.00133325,
+    "share of reports whose limit would be lower": 0.06338425
+   },
+   "7 x budget": {
+    "chance over budget, unknown stock": 0.024152,
+    "chance over 2x budget": 0.0038655,
+    "share of reports whose limit would be lower": 0.19025775
+   },
+   "10 x budget": {
+    "chance over budget, unknown stock": 0.050693,
+    "chance over 2x budget": 0.01054625,
+    "share of reports whose limit would be lower": 0.425195
+   },
+   "15 x budget": {
+    "chance over budget, unknown stock": 0.099301,
+    "chance over 2x budget": 0.02816525,
+    "share of reports whose limit would be lower": 0.72396925
+   }
+  },
+  "accounts": {
+   "$5,000": {
+    "0.5% budget": {
+     "3 x budget, dollars": 75.0,
+     "5% position, dollars": 250.0,
+     "one share of $150, as weight": 0.03,
+     "limit at 9% SD, whole $150 shares": 1
+    },
+    "1.0% budget": {
+     "3 x budget, dollars": 150.0,
+     "5% position, dollars": 250.0,
+     "one share of $150, as weight": 0.03,
+     "limit at 9% SD, whole $150 shares": 2
+    },
+    "2.0% budget": {
+     "3 x budget, dollars": 300.0,
+     "5% position, dollars": 250.0,
+     "one share of $150, as weight": 0.03,
+     "limit at 9% SD, whole $150 shares": 4
+    }
+   },
+   "$10,000": {
+    "0.5% budget": {
+     "3 x budget, dollars": 150.0,
+     "5% position, dollars": 500.0,
+     "one share of $150, as weight": 0.015,
+     "limit at 9% SD, whole $150 shares": 2
+    },
+    "1.0% budget": {
+     "3 x budget, dollars": 300.0,
+     "5% position, dollars": 500.0,
+     "one share of $150, as weight": 0.015,
+     "limit at 9% SD, whole $150 shares": 4
+    },
+    "2.0% budget": {
+     "3 x budget, dollars": 600.0,
+     "5% position, dollars": 500.0,
+     "one share of $150, as weight": 0.015,
+     "limit at 9% SD, whole $150 shares": 8
+    }
+   },
+   "$25,000": {
+    "0.5% budget": {
+     "3 x budget, dollars": 375.0,
+     "5% position, dollars": 1250.0,
+     "one share of $150, as weight": 0.006,
+     "limit at 9% SD, whole $150 shares": 5
+    },
+    "1.0% budget": {
+     "3 x budget, dollars": 750.0,
+     "5% position, dollars": 1250.0,
+     "one share of $150, as weight": 0.006,
+     "limit at 9% SD, whole $150 shares": 11
+    },
+    "2.0% budget": {
+     "3 x budget, dollars": 1500.0,
+     "5% position, dollars": 1250.0,
+     "one share of $150, as weight": 0.006,
+     "limit at 9% SD, whole $150 shares": 22
+    }
+   },
+   "$50,000": {
+    "0.5% budget": {
+     "3 x budget, dollars": 750.0,
+     "5% position, dollars": 2500.0,
+     "one share of $150, as weight": 0.003,
+     "limit at 9% SD, whole $150 shares": 11
+    },
+    "1.0% budget": {
+     "3 x budget, dollars": 1500.0,
+     "5% position, dollars": 2500.0,
+     "one share of $150, as weight": 0.003,
+     "limit at 9% SD, whole $150 shares": 22
+    },
+    "2.0% budget": {
+     "3 x budget, dollars": 3000.0,
+     "5% position, dollars": 2500.0,
+     "one share of $150, as weight": 0.003,
+     "limit at 9% SD, whole $150 shares": 44
+    }
+   },
+   "$100,000": {
+    "0.5% budget": {
+     "3 x budget, dollars": 1500.0,
+     "5% position, dollars": 5000.0,
+     "one share of $150, as weight": 0.0015,
+     "limit at 9% SD, whole $150 shares": 22
+    },
+    "1.0% budget": {
+     "3 x budget, dollars": 3000.0,
+     "5% position, dollars": 5000.0,
+     "one share of $150, as weight": 0.0015,
+     "limit at 9% SD, whole $150 shares": 44
+    },
+    "2.0% budget": {
+     "3 x budget, dollars": 6000.0,
+     "5% position, dollars": 5000.0,
+     "one share of $150, as weight": 0.0015,
+     "limit at 9% SD, whole $150 shares": 89
+    }
+   }
+  }
+ },
+ "sample sizes, old table": {
+  "noise 0.2, drift 0.35": {
+   "fitted weights, rescaled (old)": {
+    "gain per report": 0.08907277954992317,
+    "SD per report": 0.4420631199281607,
+    "effect size (gain / SD)": 0.20149335136665167,
+    "reports for 80% power": 153
+   },
+   "calculator rule": {
+    "gain per report": 0.06888063623078781,
+    "SD per report": 0.2941083553651264,
+    "effect size (gain / SD)": 0.2342015620238828,
+    "reports for 80% power": 113
+   }
+  },
+  "noise 0.35, drift 0.35": {
+   "fitted weights, rescaled (old)": {
+    "gain per report": 0.06595995498973424,
+    "SD per report": 0.38637978230623143,
+    "effect size (gain / SD)": 0.17071274950265547,
+    "reports for 80% power": 213
+   },
+   "calculator rule": {
+    "gain per report": 0.05833689272359315,
+    "SD per report": 0.3288139920653166,
+    "effect size (gain / SD)": 0.17741608973867798,
+    "reports for 80% power": 197
+   }
+  },
+  "noise 0.2, drift 0.15": {
+   "fitted weights, rescaled (old)": {
+    "gain per report": 0.034887072273482096,
+    "SD per report": 0.27135763253885314,
+    "effect size (gain / SD)": 0.12856491983319077,
+    "reports for 80% power": 375
+   },
+   "calculator rule": {
+    "gain per report": 0.0277444699298265,
+    "SD per report": 0.2174466430978565,
+    "effect size (gain / SD)": 0.12759208206006098,
+    "reports for 80% power": 380
+   }
+  },
+  "noise 0.35, drift 0.15": {
+   "fitted weights, rescaled (old)": {
+    "gain per report": 0.0215083908430884,
+    "SD per report": 0.21459626867586595,
+    "effect size (gain / SD)": 0.10022723589651719,
+    "reports for 80% power": 616
+   },
+   "calculator rule": {
+    "gain per report": 0.016976424885034067,
+    "SD per report": 0.26198941820725635,
+    "effect size (gain / SD)": 0.06479813192914625,
+    "reports for 80% power": 1473
+   }
+  }
+ },
+ "sample sizes, calculator": {
+  "strong": {
+   "forecast score (log density)": {
+    "gain per report": 0.06213556428502221,
+    "SD per report": 0.30582301323166633,
+    "reports if independent": 150,
+    "seasons if clustered": 17,
+    "reports if clustered": 170
+   },
+   "how often a loss passes the budget": {
+    "gain per report": 0.0045953125,
+    "SD per report": 0.08754902957388076,
+    "reports if independent": 2245,
+    "seasons if clustered": 228,
+    "reports if clustered": 2280
+   },
+   "loss beyond the budget": {
+    "gain per report": 4.8445149477448276e-05,
+    "SD per report": 0.0006801399737986288,
+    "reports if independent": 1219,
+    "seasons if clustered": 125,
+    "reports if clustered": 1250
+   }
+  },
+  "weak": {
+   "forecast score (log density)": {
+    "gain per report": 0.03148240727450674,
+    "SD per report": 0.2468663680852366,
+    "reports if independent": 381,
+    "seasons if clustered": 40,
+    "reports if clustered": 400
+   },
+   "how often a loss passes the budget": {
+    "gain per report": 0.002090625,
+    "SD per report": 0.07619063825328376,
+    "reports if independent": 8212,
+    "seasons if clustered": 827,
+    "reports if clustered": 8270
+   },
+   "loss beyond the budget": {
+    "gain per report": 2.326502532173314e-05,
+    "SD per report": 0.0004792872358405101,
+    "reports if independent": 2624,
+    "seasons if clustered": 266,
+    "reports if clustered": 2660
+   }
+  },
+  "none": {
+   "forecast score (log density)": {
+    "gain per report": -0.006810749127122174,
+    "SD per report": 0.1383636735896978,
+    "reports if independent": null,
+    "seasons if clustered": null,
+    "reports if clustered": null
+   },
+   "how often a loss passes the budget": {
+    "gain per report": -8.4375e-05,
+    "SD per report": 0.05370635332706206,
+    "reports if independent": null,
+    "seasons if clustered": null,
+    "reports if clustered": null
+   },
+   "loss beyond the budget": {
+    "gain per report": -1.99763782826584e-06,
+    "SD per report": 0.00023456427966361538,
+    "reports if independent": null,
+    "seasons if clustered": null,
+    "reports if clustered": null
+   }
+  }
+ }
+}

@@ -1,0 +1,224 @@
+{
+ "about": "State at commit ab98fdf, before any correction. Synthetic.",
+ "finding_1_weights": {
+  "noise 0.2, drift 0.35": {
+   "oracle_intercept": -0.39740351645386257,
+   "oracle_weight_history": 0.06749488868476983,
+   "oracle_weight_implied": 0.8306440975343167,
+   "report: oracle weights, rescaled after the fact": {
+    "log_sd_error": 0.18169011290677328,
+    "mean_log_level": 0.012242672699490803,
+    "loss_over_cap": 0.0415425,
+    "loss_over_2x_cap": 0.0055125,
+    "mean_weight": 0.10983110722774425
+   },
+   "card: past moves only": {
+    "log_sd_error": 0.4350241435199825,
+    "mean_log_level": 0.05674463100399536,
+    "loss_over_cap": 0.04945,
+    "loss_over_2x_cap": 0.00936,
+    "mean_weight": 0.09879152025491074
+   },
+   "card: fixed 50/50": {
+    "log_sd_error": 0.23913173005545882,
+    "mean_log_level": 0.09834191121272128,
+    "loss_over_cap": 0.03584,
+    "loss_over_2x_cap": 0.0047075,
+    "mean_weight": 0.09717416217937819
+   }
+  },
+  "noise 0.35, drift 0.35": {
+   "oracle_intercept": -0.7232806523138509,
+   "oracle_weight_history": 0.153208821281367,
+   "oracle_weight_implied": 0.6160099302327006,
+   "report: oracle weights, rescaled after the fact": {
+    "log_sd_error": 0.27375363349476634,
+    "mean_log_level": 0.025819814650242762,
+    "loss_over_cap": 0.0439325,
+    "loss_over_2x_cap": 0.0064925,
+    "mean_weight": 0.10675118317333497
+   },
+   "card: past moves only": {
+    "log_sd_error": 0.4350241435199825,
+    "mean_log_level": 0.05674463100399536,
+    "loss_over_cap": 0.04945,
+    "loss_over_2x_cap": 0.00936,
+    "mean_weight": 0.09879152025491074
+   },
+   "card: fixed 50/50": {
+    "log_sd_error": 0.2786329700440934,
+    "mean_log_level": 0.09840837960507942,
+    "loss_over_cap": 0.037415,
+    "loss_over_2x_cap": 0.00515,
+    "mean_weight": 0.09810820205472365
+   }
+  },
+  "noise 0.2, drift 0.15": {
+   "oracle_intercept": -0.5536884334100912,
+   "oracle_weight_history": 0.1374985270758596,
+   "oracle_weight_implied": 0.6932065278566094,
+   "report: oracle weights, rescaled after the fact": {
+    "log_sd_error": 0.16595485625600193,
+    "mean_log_level": 0.010491740568586391,
+    "loss_over_cap": 0.0415625,
+    "loss_over_2x_cap": 0.0054525,
+    "mean_weight": 0.10596623285381855
+   },
+   "card: past moves only": {
+    "log_sd_error": 0.2901062119194956,
+    "mean_log_level": 0.011913099211859998,
+    "loss_over_cap": 0.0461325,
+    "loss_over_2x_cap": 0.0070425,
+    "mean_weight": 0.10302193603947592
+   },
+   "card: fixed 50/50": {
+    "log_sd_error": 0.1758559872165652,
+    "mean_log_level": 0.0759261453166536,
+    "loss_over_cap": 0.0354725,
+    "loss_over_2x_cap": 0.0045525,
+    "mean_weight": 0.09810300732010546
+   }
+  },
+  "noise 0.35, drift 0.15": {
+   "oracle_intercept": -0.9150932412625488,
+   "oracle_weight_history": 0.2578853889526269,
+   "oracle_weight_implied": 0.4249336924711798,
+   "report: oracle weights, rescaled after the fact": {
+    "log_sd_error": 0.22730693829194543,
+    "mean_log_level": 0.018386087750015098,
+    "loss_over_cap": 0.04303,
+    "loss_over_2x_cap": 0.0059775,
+    "mean_weight": 0.10394609816409478
+   },
+   "card: past moves only": {
+    "log_sd_error": 0.2901062119194956,
+    "mean_log_level": 0.011913099211859998,
+    "loss_over_cap": 0.0461325,
+    "loss_over_2x_cap": 0.0070425,
+    "mean_weight": 0.10302193603947592
+   },
+   "card: fixed 50/50": {
+    "log_sd_error": 0.226687024807775,
+    "mean_log_level": 0.07599261370901175,
+    "loss_over_cap": 0.037135,
+    "loss_over_2x_cap": 0.0049475,
+    "mean_weight": 0.09907700352541164
+   }
+  }
+ },
+ "finding_2_exposure": {
+  "same size for every name": {
+   "mean_weight": 0.09341365454304851,
+   "loss_over_cap": 0.0511875,
+   "loss_over_2x_cap": 0.0105825
+  },
+  "last 8 reports, shrunk": {
+   "mean_weight": 0.09715964323895292,
+   "loss_over_cap": 0.0493275,
+   "loss_over_2x_cap": 0.009405
+  },
+  "implied move and last 8, weighted": {
+   "mean_weight": 0.10983110722774425,
+   "loss_over_cap": 0.0415425,
+   "loss_over_2x_cap": 0.0055125
+  }
+ },
+ "finding_3_stale": {
+  "fresh": {
+   "implied": 0.05984134206012498,
+   "shares": 87,
+   "notes": []
+  },
+  "both legs 10% low": {
+   "implied": 0.05385491012769898,
+   "shares": 92,
+   "notes": []
+  },
+  "both legs 20% low": {
+   "implied": 0.047869211359345444,
+   "shares": 97,
+   "notes": []
+  },
+  "both legs 30% low": {
+   "implied": 0.04188416219740859,
+   "shares": 104,
+   "notes": []
+  },
+  "first call 15% low": {
+   "implied": 0.054186978198284164,
+   "shares": 92,
+   "notes": []
+  },
+  "quote time accepted": "no: card: unknown entry quote_time (check the spelling)"
+ },
+ "finding_4_quantile": {
+  "normal": {
+   "P(loss>budget)": 0.0494714680336481,
+   "5% quantile in SDs": 1.6448536269514729
+  },
+  "t4": {
+   "P(loss>budget)": 0.03997461231076101,
+   "5% quantile in SDs": 1.5074433190623235
+  },
+  "wording": {
+   "settings": "loss_cap_pct = \"\"         # most you accept losing on one report, as % of the account"
+  }
+ },
+ "finding_5_gates": {
+  "rate 85%, outage 0%": {
+   "simulated": 0.0071,
+   "exact": 0.007379154135002279
+  },
+  "rate 85%, outage 5%": {
+   "simulated": 0.0041,
+   "exact": 0.004418173113480117
+  },
+  "rate 90%, outage 0%": {
+   "simulated": 0.316775,
+   "exact": 0.31969872118403064
+  },
+  "rate 90%, outage 5%": {
+   "simulated": 0.19105,
+   "exact": 0.1914252343431466
+  },
+  "rate 93%, outage 0%": {
+   "simulated": 0.8347,
+   "exact": 0.8320593040964548
+  },
+  "rate 93%, outage 5%": {
+   "simulated": 0.492775,
+   "exact": 0.499372487766092
+  },
+  "rate 95%, outage 0%": {
+   "simulated": 0.9833,
+   "exact": 0.9827348616785309
+  },
+  "rate 95%, outage 5%": {
+   "simulated": 0.6043,
+   "exact": 0.6060927118839453
+  },
+  "rate 98%, outage 0%": {
+   "simulated": 1.0,
+   "exact": 0.9999975633213717
+  },
+  "rate 98%, outage 5%": {
+   "simulated": 0.84195,
+   "exact": 0.8425553825370999
+  }
+ },
+ "finding_5_lazarus": {
+  "sqrt implied variance 0.0033": 0.05744562646538029,
+  "range from rounding": [
+   0.057008771254956896,
+   0.057879184513951125
+  ],
+  "sqrt of 0.002 (one digit, text)": 0.044721359549995794,
+  "SD of returns (Table 1)": 0.0424,
+  "variance from Table 1 SD": 0.00179776,
+  "ratio as published before": 1.284523257866513,
+  "ratio with Table 1 SD": 1.354849680787271,
+  "variance ratio with Table 1 SD": 1.83561765752937,
+  "median implied SD": 0.0458257569495584,
+  "average implied SD if variance is lognormal": 0.0522805364932474
+ }
+}
